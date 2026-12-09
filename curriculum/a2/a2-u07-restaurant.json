@@ -1,0 +1,37 @@
+{
+  "id": "a2-u07-restaurant",
+  "level": "A2",
+  "title": "At the restaurant",
+  "canDo": "Order food and drinks, ask about dishes, and ask for the bill politely",
+  "grammar": [
+    "modal verbs möchten and können (Ich möchte bestellen, Können wir zahlen?)",
+    "Akkusativ with ein and kein",
+    "weil in simple reasons (Ich nehme Fisch, weil ich Fleisch nicht mag)",
+    "Was empfehlen Sie? and Gibt es...?",
+    "zusammen oder getrennt"
+  ],
+  "notYet": ["Konjunktiv II beyond möchten and hätte", "Passiv", "Genitiv", "relative clauses", "Plusquamperfekt"],
+  "vocabThemes": ["food", "drinks", "prices", "restaurant"],
+  "scenarios": [
+    {
+      "id": "cafe-order",
+      "title": "Café order",
+      "partnerRole": "a waiter in a café restaurant",
+      "learnerRole": "a guest who wants a meal and a drink"
+    },
+    {
+      "id": "asking-for-the-bill",
+      "title": "Asking for the bill",
+      "partnerRole": "a waiter who brings the bill",
+      "learnerRole": "a guest who wants to pay together or separately"
+    },
+    {
+      "id": "wrong-item",
+      "title": "A wrong dish arrives",
+      "partnerRole": "a waiter who brought a dish with meat to a vegetarian",
+      "learnerRole": "a vegetarian guest who politely complains"
+    }
+  ],
+  "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "sources": ["CEFR A2 can-do statements (service encounters)"]
+}

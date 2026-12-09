@@ -1,0 +1,58 @@
+# AGENTS.md
+
+Read `PROJECT.md` for the practice flow, `DECISIONS.md` for agreed choices, and `build-plan.md` before sequencing implementation.
+
+## Product rules that must not be broken
+
+1. **Level and context.** Use the learner’s A1–C2 choice and code-owned level constraints. Apply lesson limits when a lesson is selected. Support a session without a deck, lesson or persona.
+2. **No long generation pipeline.** One conversation turn is one model call, plus at most one retry. Whole-session analysis is the only large call, and it runs once after the session.
+3. **Fail open on level checks.** After one retry, use a parseable, nonempty reply and record its level-check result. Return a typed error when generation produces no usable reply.
+4. **Anki owns scheduling.** Read optional target cards and require confirmation for mistake-card or tag writes. Leave review intervals to Anki.
+5. **Keep the raw transcript.** Store exactly what speech-to-text returned, untouched, next to any cleaned version.
+6. **Do not commit vocabulary exports.** Nicos Weg and Anki data stay local. `data/` is git-ignored.
+
+## Stack
+
+- Next.js App Router, TypeScript in strict mode (no `any`).
+- Server code in route handlers and `src/server/`. Browser code only for UI, microphone and the speech adapter.
+- Postgres with Drizzle and Zod. Use Docker Compose locally and Vercel/Neon when hosted.
+- Models and speech are reached through small adapters (`src/server/llm`, `src/server/speech`). Never hardcode a provider or model name; read it from settings and env.
+
+## Folder layout
+
+```
+curriculum/            unit JSON files, read-only at runtime
+data/                  local exports and fixtures (git-ignored)
+docs/                  specs, one per topic
+scripts/               validation and import scripts
+src/app/               pages and API routes
+src/lib/schemas/       Zod schemas shared by server and browser
+src/server/            session builder, prompts, checker, analysis, adapters
+```
+
+## Conventions
+
+- Every JSON that enters the app (curriculum files, model replies, API bodies, AnkiConnect replies) is parsed with a Zod schema. A parse failure is an error with a useful message, never a silent default.
+- Model replies that must be structured are requested as JSON and validated. On invalid JSON: retry once, then return a typed error.
+- The checker, session builder and prompt builder are pure functions with unit tests. They must not call the network.
+- German text is compared after normalisation: lowercase, NFC, `ß` kept, punctuation stripped. Keep umlauts.
+- Store time as ISO 8601 strings and delays as integer milliseconds.
+- Validate deployment settings with Varlock. Keep provider credentials server-side and out of logs and client responses. For provider tests and endpoint configuration, read `docs/architecture.md`.
+- Small commits, one concern each. Add or update a test with every behaviour change.
+
+## Testing
+
+- Unit tests for checker, session builder, word matching and schemas (Vitest).
+- `npm run validate` must pass before any commit that touches `curriculum/`.
+- A level-contract test set (`docs/session-and-prompts.md`, "Level-contract test") runs against a real model and is run by hand, not in CI.
+
+## Definition of done for a task
+
+1. Behaviour matches the relevant doc, or the doc is updated in the same commit.
+2. Types check, tests pass, `npm run validate` passes.
+3. No new provider names, model names or magic numbers outside settings and curriculum.
+4. For anything that calls Anki, speech or a model: it has a clear failure state in the UI.
+
+## Working order
+
+Follow `build-plan.md`. Prove text role-play and level control before integrating voice. For prompts and recall scoring, read `docs/session-and-prompts.md` and `docs/vocabulary-sync.md`.

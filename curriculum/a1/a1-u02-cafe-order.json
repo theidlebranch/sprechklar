@@ -1,0 +1,31 @@
+{
+  "id": "a1-u02-cafe-order",
+  "level": "A1",
+  "title": "Ordering at a café",
+  "canDo": "Order a drink or a snack, ask for the price and pay",
+  "grammar": [
+    "möchten as a fixed phrase (ich möchte einen Kaffee)",
+    "ein, eine, ein and kein, keine, kein in set phrases",
+    "Was kostet...? and Was kosten...?",
+    "bitte, danke, gern",
+    "numbers up to 100"
+  ],
+  "notYet": ["Perfekt", "Konjunktiv II beyond möchten", "subordinate clauses", "comparatives", "Dativ"],
+  "vocabThemes": ["food", "drinks", "prices", "numbers"],
+  "scenarios": [
+    {
+      "id": "order-coffee",
+      "title": "Coffee and cake",
+      "partnerRole": "a waiter in a small café",
+      "learnerRole": "a guest who wants a drink and a snack"
+    },
+    {
+      "id": "wrong-drink",
+      "title": "The wrong drink arrives",
+      "partnerRole": "a waiter who brought tea instead of coffee",
+      "learnerRole": "a guest who ordered coffee"
+    }
+  ],
+  "limits": { "maxSentenceWords": 7, "unknownWordBudget": 1 },
+  "sources": ["CEFR A1 can-do statements (service encounters)"]
+}

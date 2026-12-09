@@ -1,0 +1,31 @@
+{
+  "id": "a1-u03-daily-routine",
+  "level": "A1",
+  "title": "My day",
+  "canDo": "Say what you do during the day, give simple times and talk about weekdays",
+  "grammar": [
+    "present tense of common regular and irregular verbs (arbeiten, essen, schlafen, gehen)",
+    "separable verbs in simple sentences (ich stehe um sieben auf)",
+    "telling the time: um + hour, Viertel nach, halb",
+    "days of the week and parts of the day with am and um",
+    "verb in second position in statements"
+  ],
+  "notYet": ["Perfekt", "Präteritum", "subordinate clauses", "modal verbs with separable verbs", "Genitiv"],
+  "vocabThemes": ["time", "daily routine", "weekdays", "work", "food"],
+  "scenarios": [
+    {
+      "id": "typical-day",
+      "title": "A typical day",
+      "partnerRole": "a curious neighbour who asks about your day",
+      "learnerRole": "a neighbour describing their normal day"
+    },
+    {
+      "id": "weekend-plans",
+      "title": "Plans for the weekend",
+      "partnerRole": "a friend who asks what you do on Saturday and Sunday",
+      "learnerRole": "a friend telling simple weekend plans"
+    }
+  ],
+  "limits": { "maxSentenceWords": 8, "unknownWordBudget": 1 },
+  "sources": ["CEFR A1 can-do statements (describing habits and routines)"]
+}

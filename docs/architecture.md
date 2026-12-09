@@ -1,0 +1,96 @@
+# Architecture
+
+## Overview
+
+```
+Browser (Next.js pages)
+   │  mic / speaker, push-to-talk, browser speech adapter
+   ▼
+Next.js server (route handlers)
+   ├─ session builder   CEFR profile + chosen context + optional targets → session spec
+   ├─ conversation loop prompt → model → checker → (retry once) → reply
+   ├─ checker           sentence length, unknown words
+   ├─ analysis          full transcript → mistakes, words used, report
+   └─ adapters ──► AnkiConnect (optional, local deployment)
+                ├─► separate STT and TTS providers
+                └─► Language model (OpenAI-compatible endpoint)
+Stores: curriculum/*.json (read-only), Postgres (sessions, turns, mistakes, cached cards)
+```
+
+The browser sends turns to the Next.js server. Provider calls use server-side adapters except any explicitly enabled browser speech fallback.
+
+## Components
+
+| Component | Responsibility | Pure? |
+| --- | --- | --- |
+| `curriculum loader` | Read and validate unit files at startup | No (file read) |
+| `session builder` | Freeze level profile, selected context, optional targets and limits | Yes |
+| `prompt builder` | Turn a session spec into system and turn prompts | Yes |
+| `checker` | Test a partner reply against limits | Yes |
+| `conversation loop` | Call model, run checker, retry once, store turn | No |
+| `analysis` | One model call on the full transcript, then code-side merge | No |
+| `word matcher` | Find target words in a transcript using word forms | Yes |
+| `anki adapter` | Due cards, add notes, tags, connectivity check | No |
+| `speech adapter` | `transcribe(audio)` and `speak(text)` behind one interface | No |
+| `llm adapter` | `chat(messages, options)` for any OpenAI-compatible endpoint | No |
+
+## Adapter interfaces
+
+```ts
+interface SpeechAdapter {
+  id: "browser" | "mistral";
+  startListening(opts: { lang: "de-DE" }): Promise<ListenHandle>; // returns raw transcript + timings
+  speak(text: string, opts: { lang: "de-DE" }): Promise<{ startedAtMs: number; endedAtMs: number }>;
+}
+
+interface LlmAdapter {
+  chat(input: { messages: ChatMessage[]; temperature?: number; maxTokens?: number }): Promise<{
+    text: string;
+    usage?: { inputTokens: number; outputTokens: number };
+    latencyMs: number;
+  }>;
+}
+
+interface AnkiAdapter {
+  ping(): Promise<boolean>;
+  dueCards(deck: string): Promise<VocabCard[]>;
+  addMistakeCard(m: Mistake): Promise<{ noteId: number }>;
+  tagNotes(noteIds: number[], tag: string): Promise<void>;
+}
+```
+
+Browser speech runs in the browser, so its adapter lives in client code and talks to the server only through the turn API. Mistral speech is called from the server.
+
+## Turn flow (speaking)
+
+1. Browser captures the learner's speech, gets a raw transcript and timings, and posts it to `POST /api/sessions/:id/turns`.
+2. Server stores the learner turn (raw transcript, delays so far).
+3. Server loads the saved session limits, builds the prompt and calls the model.
+4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn.
+5. Server stores the partner turn and returns text plus an optional hint for the learner's previous line.
+6. Browser speaks the reply and reports speech delay.
+
+Target budget for steps 1 to 6 is measured, not assumed. Store per-stage latency on every turn and look at the numbers before optimising.
+
+## Hints during the conversation
+
+After step 3, a separate tiny check may flag one obvious mistake in the learner's last line (for example article gender against a known lemma) using deterministic rules with no extra model call. Hints never block the reply and are optional (`liveHints`). Keep them to one line.
+
+## Error states the UI must show
+
+- Anki not reachable: banner, fall back to cached due words.
+- Speech provider failed: offer typed input for that turn.
+- Model failed or timed out: offer "try again", never lose the learner's turn.
+- Invalid selected lesson or level profile: show a clear error and preserve the selected inputs.
+
+## Provider configuration
+
+Expose independent model, STT and TTS settings in onboarding and admin. Each supports a selected hosted adapter and API key or a compatible service URL, with adapter-specific options such as model or voice. A URL still uses a known adapter protocol. Run a small test from the environment that will call the service. Test the model with a short German prompt, STT with a short learner-recorded clip, and TTS with a fixed German phrase. Report success, latency and actionable errors. Show a masked or configured indicator after saving a key.
+
+Varlock validates deployment settings such as the database URL, optional provider defaults and configuration encryption key. Store admin-entered credentials encrypted at rest with a server-managed key kept outside Postgres. Never return credential values or include them, the test sample or learner transcripts in diagnostic logs. Use the same endpoint checks for test and production calls. A protected Vercel deployment accepts supported hosted providers and explicitly approved remote origins. Block loopback, private, link-local and metadata destinations and validate redirects or disable them. Local Compose can use explicitly approved host endpoints. For a service on the learner’s laptop, run the app locally or use an intentionally reachable private endpoint.
+
+## Deployment and history
+
+Compose runs Next.js and Postgres as separate services. Publish the app to localhost and keep Postgres on the Compose network. Start by testing the host address from inside the app container for AnkiConnect and local services. Vercel uses Neon and deployment authentication. Local and hosted instances can use one dedicated data store if the learner opts into shared history. An instance-local setting controls which providers and Anki integration it can reach. If history is shared, scope endpoint settings, credentials and provider-test status to the deployment so settings for the Mac never become usable in Vercel.
+
+Store transcripts and corrections. Keep audio ephemeral by default. Send audio or text only to the configured provider for its specific task. Future multi-user access requires identity and data ownership checks on every route accessing saved sessions or credentials.

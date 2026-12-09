@@ -1,0 +1,97 @@
+# Vocabulary sync (Anki)
+
+Anki is an optional source of target expressions. Any session can use manual targets, Anki targets or zero targets. Anki owns card scheduling. The app writes chosen mistake cards only after confirmation.
+
+## Connection
+
+- Add-on: AnkiConnect (code `2055492159`). Anki desktop must be open on the same computer.
+- Endpoint: `http://host.docker.internal:8765` is the first Compose route to test against the Mac’s AnkiConnect instance. See `architecture.md` for connectivity. Requests are `POST` with JSON `{ "action": "...", "version": 6, "params": { ... } }`. Responses are `{ "result": ..., "error": ... }`.
+- Only the Next.js server calls it, never the browser. This avoids CORS configuration.
+- If an `apiKey` is set in the add-on config, send it as `"key"` in every request body. Put it in `.env.local` as `ANKI_CONNECT_KEY`.
+- On macOS, App Nap can pause Anki in the background. The add-on README explains how to disable it. If the app can not reach Anki, show a banner and use the cached due list.
+
+Adapter functions (see `docs/architecture.md`): `ping`, `dueCards`, `allCards`, `addMistakeCard`, `tagNotes`.
+
+## Actions used
+
+| Purpose | Action | Notes |
+| --- | --- | --- |
+| Is Anki reachable? | `version` | Cache the result for 30 seconds. |
+| Deck list for settings | `deckNames` | |
+| Due card ids | `findCards` | query `deck:"<deck>" is:due` |
+| All card ids of the deck | `findCards` | query `deck:"<deck>"` |
+| Card details | `cardsInfo` | Gives `fields`, `deckName`, `note` id, `due`, `interval`. |
+| Note details and tags | `notesInfo` | Use for tags and fields when needed. |
+| Create the mistake deck | `createDeck` | Once, if missing. |
+| Add a mistake card | `addNote` | See "Mistake cards". Set `options.allowDuplicate: false`. |
+| Tag notes | `addTags` | For example `used-in-app`. |
+| Note types | `modelNames`, `modelFieldNames` | Used by the setup check. |
+
+Verify exact parameter shapes against the add-on README when writing the adapter. Validate every response with Zod before using it.
+
+## Reading cards: field mapping
+
+Anki note types differ. Settings hold a field mapping per deck:
+
+```json
+{
+  "deck": "German",
+  "fields": { "front": "Front", "back": "Back", "plural": "Plural", "level": "Level", "theme": "Theme" }
+}
+```
+
+- Map the German expression and meaning explicitly. Either card side can hold the German. Preview the mapping and strip HTML and embedded audio markers from forms.
+- `level` and `theme` from fields if present, otherwise from tags (`A1`, `A2`, `theme:food`). Missing level or theme is allowed (the schema marks them optional).
+
+## Word forms
+
+The checker and the word matcher need all forms of a word, but cards usually hold only the lemma.
+
+1. At import, for each card without `forms`, produce `forms` once: lemma without article, plural for nouns, and the inflected forms a beginner sees (present tense forms for verbs, comparative for adjectives where relevant).
+2. Generation is model-assisted, run by a script (`scripts/generate-forms.ts`), output saved in `data/forms.json`, and reviewed by hand for the first 50 cards. Cache by `lemma`.
+3. Runtime never calls a model for forms. Missing forms are logged, the card still works with its lemma only.
+
+## Nicos Weg import (one-time, personal use)
+
+The author's own Nicos Weg vocabulary is already in Anki decks. Nothing from Nicos Weg is stored in this repository. If a file import is ever needed, it goes in `data/` (git-ignored) with `source: "file"`.
+
+## Word detection after a session
+
+For each target word, check the learner's raw transcripts:
+
+1. Match reviewed inflections as whole tokens and phrases using normalised learner turns. Support common German phrase patterns such as a conjugated verb and its object. A single shared word is insufficient evidence for a multiword expression.
+2. Record **used independently** when a valid form or phrase appears without an immediate cue supplying it. Record **repeated after a prompt** when the partner supplied the same expression immediately before the learner repeated it. A semantic hint alone still allows independent recall.
+3. Record **used with a correction** for an attempted use with evidence of a target-related correction in the same turn. Record **not used** when no supported match or attempt exists. Keep turn evidence so a later independent use can be recognised even after a prompted or incorrect attempt.
+4. Update usage counters once per target and completed session. Count independent correct use toward recall. Keep prompted use, incorrect use and non-use distinguishable when choosing future targets. These counters remain in Sprechklar.
+
+## Mistake cards (making mistakes stick)
+
+Each saved mistake that is not `pronunciation-guess` becomes one Anki note, so Anki's schedule repeats it.
+
+- Deck: `German Trainer Mistakes` (setting `mistakeDeck`), created on first use.
+- Note type: Anki's built-in `Basic`. Use a dedicated note type only if the author later wants one.
+- Front: the learner's wrong sentence with the wrong part marked, plus a short prompt such as "Fix this sentence".
+  Example front: `ich möchte eine Wasser`
+- Back: `better`, then `explanation`, then the lemma.
+  Example back: `ich möchte ein Wasser` / `Wasser is neuter: das Wasser, ein Wasser` / `das Wasser`
+- Tags: `german-trainer`, `mistake`, `cat:<category>`, `unit:<unit-id>`.
+- Deduplicate: use `options.allowDuplicate: false`. Before adding, check `mistakes.ankiNoteId`; store the returned note id after adding. If a card with the same front already exists, add the tag `repeat-mistake` to it instead of adding a duplicate. That is the signal that a mistake keeps coming back.
+- Add cards after the learner confirms them on the report page ("Send to Anki"), not silently. A "send all" button is fine.
+- A target-related mistake can influence the next session’s suggestions through the single usage update above.
+
+## Missed target words
+
+Words that were targets but never used are shown in the report. A button adds the tag `used-in-app-missed` to their notes. That only tags the notes; it never changes scheduling.
+
+## Failure behaviour
+
+| Situation | Behaviour |
+| --- | --- |
+| Anki not running | Banner "Anki is not reachable". Use cached due words (with their fetch time). Mistake cards queue in `mistakes` with `ankiNoteId = null` and are sent later. |
+| Deck missing | Settings page shows the error and the list of deck names. |
+| Field mapping wrong | Setup check lists missing fields; sessions can still start with the cached cards. |
+| `addNote` duplicate | Treat as success, add tag `repeat-mistake`. |
+
+## Later: Mochi
+
+Mochi has a REST API (`https://app.mochi.cards/api/`, HTTP Basic auth with the API key as username). If a Mochi adapter is added later, it implements the same adapter interface. Check how due status is exposed before relying on it.

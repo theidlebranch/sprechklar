@@ -1,0 +1,27 @@
+import { sql } from "drizzle-orm";
+import { ENV } from "varlock/env";
+import { connectDatabase } from "../../../server/db/client";
+
+export async function GET() {
+  const connectionString = ENV.DATABASE_URL;
+  if (!connectionString) {
+    return Response.json({ status: "unavailable", code: "DATABASE_URL_REQUIRED" }, { status: 503 });
+  }
+
+  const connection = connectDatabase(connectionString);
+  try {
+    await connection.db.execute(sql`select 1 from sessions limit 1`);
+    return Response.json({ status: "ok", database: "ready" });
+  } catch {
+    return Response.json(
+      {
+        status: "unavailable",
+        code: "DATABASE_NOT_READY",
+        message: "Check that PostgreSQL is running and run npm run db:migrate.",
+      },
+      { status: 503 },
+    );
+  } finally {
+    await connection.close();
+  }
+}

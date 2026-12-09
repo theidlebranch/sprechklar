@@ -1,0 +1,31 @@
+{
+  "id": "a2-u08-doctor-appointment",
+  "level": "A2",
+  "title": "At the doctor",
+  "canDo": "Make an appointment, say what hurts and understand simple advice",
+  "grammar": [
+    "Perfekt with haben for common verbs (ich habe schlecht geschlafen)",
+    "müssen and sollen for advice (Sie müssen viel trinken)",
+    "weh tun and body parts (Mein Kopf tut weh)",
+    "seit and vor with time (seit zwei Tagen)",
+    "polite requests with Könnten Sie... and Ich hätte gern..."
+  ],
+  "notYet": ["Passiv", "Genitiv", "Plusquamperfekt", "relative clauses", "Perfekt with sein beyond gehen and kommen"],
+  "vocabThemes": ["body", "health", "appointments", "time"],
+  "scenarios": [
+    {
+      "id": "make-appointment",
+      "title": "Phoning for an appointment",
+      "partnerRole": "a receptionist at a doctor's office",
+      "learnerRole": "a patient who needs an appointment"
+    },
+    {
+      "id": "at-the-doctor",
+      "title": "Describing your pain",
+      "partnerRole": "a doctor who asks simple questions",
+      "learnerRole": "a patient with a headache and a sore throat"
+    }
+  ],
+  "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "sources": ["CEFR A2 can-do statements (health and appointments)"]
+}

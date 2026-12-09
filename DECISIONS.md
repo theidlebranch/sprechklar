@@ -1,0 +1,35 @@
+# Product and technical decisions
+
+## Agreed
+
+| Topic | Decision |
+| --- | --- |
+| Audience | Build the practice experience for German learners in general. Start with a personal local instance and a private hosted deployment. |
+| Pricing | Make the app usable by others over time. Pricing and feature tiers are outside the current product scope. |
+| Levels | Learner chooses A1–C2. Use reusable CEFR profiles for open practice and add lesson-specific limits when a curated lesson is selected. The six existing A1/A2 lessons are the first release’s curated catalogue. Open practice covers A1–C2. |
+| Conversation context | Support level-only suggestions, CEFR lessons and situations, learner-written topics, and role-play with fictional, real or historical personas. Context inputs can be combined. Start with a curated mix of everyday roles and fictional, real and historical personas. |
+| Vocabulary | Optional for every session. Accept manual targets and, where connected, targets from Anki. Create natural opportunities to recall the expressions. Measure independent use, repetition, use needing correction and non-use. |
+| Corrections | Base feedback on the learner’s raw transcript. Provide a full post-session report and optional brief live hints. Use explicit confirmation for Anki exports and keep uncertain speech findings out of exported mistake cards. |
+| Provider setup | Configure the conversation model, speech-to-text and text-to-speech independently. Each supports a hosted provider with an API key or a compatible endpoint URL. Put settings in onboarding or admin, with a test request for each service. |
+| Deployment | One Next.js app. Docker Compose runs the app and Postgres as separate services locally. Vercel runs the hosted app with Neon. Use one Drizzle/Postgres schema and migration set. |
+| Configuration | Use Varlock for deployment-time configuration, validation and sensitivity metadata. Keep deployment secrets in Vercel or inject them at container start. Keep credentials entered through the app in server-only storage, separate from deployment configuration. |
+| Anki | Live AnkiConnect is an optional local integration. Anki owns review schedules. Hosted practice starts with manual or zero targets until a desktop connection is justified. |
+| Progress | Process completed sessions into per-learner analytics in a separate record linked to the session. Let the learner delete a transcript while retaining numeric activity. See `docs/progress.md`. |
+| Next practice | The **Try next** card opens an editable draft with the suggested focus. A session started directly from Today begins without that focus. |
+| Feedback disputes | Apply inaccurate-transcript flags and correction dismissals immediately. Run a targeted model recheck only when the learner requests it. |
+| History | Prefer shared local and hosted history if both can use the same database with little extra work and the learner chooses that setup. Separate histories are acceptable if automatic sharing would require synchronisation logic. |
+
+## Proposed release defaults
+
+- Test the entry points with a mix of lessons, suggested topics and conversation partners. Consider lightweight portraits where they make partners easier to choose.
+- For a personal shared-history setup, point both app instances at the same dedicated Neon database. Keep the Compose database for independent local mode and use isolated data for development and previews. Avoid two-way replication in the MVP.
+- Start provider setup with one supported hosted adapter and one documented URL-compatible option per service. Use small test payloads and show status without returning the credentials.
+- Use deterministic counts and an evidence-checked model analysis. Compare the learner with their own comparable sessions by default. See `docs/progress.md`.
+- In the private hosted deployment, use deployment authentication for access. Design persistence so that future multi-user access can isolate learner data before a public release.
+
+## Open
+
+- Which real or historical people and fictional personas should be in the first curated list?
+- Should transcripts have an optional automatic retention period?
+- How much context should onboarding ask for before its first test conversation, and should provider checks be skippable when speech is unavailable?
+- Which hosted and URL-based providers should ship first? Select them from German role-play, transcript accuracy and latency tests.

@@ -1,0 +1,23 @@
+{
+  "language": "de",
+  "note": "Normalised (lowercase, NFC) word forms that are always allowed in partner replies at A1 and A2: articles, pronouns, sein/haben/werden forms, modal verb forms, question words, basic conjunctions and prepositions, numbers 0-20, greetings. Extend by hand; no duplicates.",
+  "forms": [
+    "der", "die", "das", "den", "dem", "des",
+    "ein", "eine", "einen", "einem", "einer", "kein", "keine", "keinen", "keinem",
+    "ich", "du", "er", "sie", "es", "wir", "ihr", "mich", "dich", "ihn", "uns", "euch",
+    "mir", "dir", "ihm", "ihnen",
+    "mein", "meine", "meinen", "dein", "deine", "ihre", "unser", "unsere",
+    "bin", "bist", "ist", "sind", "seid", "war", "waren",
+    "habe", "hast", "hat", "haben", "habt", "hatte",
+    "werde", "wirst", "wird", "werden",
+    "kann", "kannst", "können", "könnt", "muss", "musst", "müssen", "will", "willst", "wollen",
+    "soll", "sollst", "sollen", "darf", "darfst", "dürfen", "möchte", "möchtest", "möchten",
+    "wer", "was", "wo", "wie", "wann", "warum", "woher", "wohin", "welche", "welcher", "welches", "viel", "viele",
+    "und", "oder", "aber", "weil", "denn", "dann", "auch", "noch", "schon", "nur", "sehr", "nicht", "nein", "ja", "doch",
+    "in", "an", "auf", "aus", "bei", "mit", "nach", "von", "zu", "für", "um", "über", "vor", "seit", "bis", "zum", "zur", "im", "am", "vom",
+    "hier", "da", "dort", "heute", "morgen", "jetzt", "immer", "oft", "manchmal", "gern", "gerne",
+    "null", "eins", "zwei", "drei", "vier", "fünf", "sechs", "sieben", "acht", "neun", "zehn",
+    "elf", "zwölf", "dreizehn", "vierzehn", "fünfzehn", "sechzehn", "siebzehn", "achtzehn", "neunzehn", "zwanzig",
+    "hallo", "guten", "tag", "abend", "nacht", "tschüss", "danke", "bitte", "entschuldigung", "gut", "schlecht"
+  ]
+}

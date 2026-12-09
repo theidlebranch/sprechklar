@@ -1,0 +1,33 @@
+# Curriculum format
+
+One JSON file per unit, in the folder for its level (`curriculum/a1/`, `curriculum/a2/`). The schema is `CurriculumUnit` in `src/lib/schemas/unit.ts`. Run `npm run validate` after every change.
+
+## File naming
+
+- File name = unit id + `.json`, for example `a2-u07-restaurant.json`.
+- Id pattern: `<level>-u<NN>-<slug>`. Numbers give the planned order inside a level. Gaps are fine while units are still being written.
+
+## Fields
+
+| Field | Rule |
+| --- | --- |
+| `title` | Short English title. |
+| `canDo` | One sentence that starts with a verb ("Order food...") and says what the learner can do after the unit. Based on CEFR can-do statements, in your own words. |
+| `grammar` | Grammar allowed in partner replies. Name the structure, give a tiny example in brackets when it helps. |
+| `notYet` | Grammar that partner replies must avoid. Keep it concrete ("Perfekt", "Genitiv"). It matters as much as `grammar`. |
+| `vocabThemes` | Word themes that match theme tags on Anki cards (lowercase English). |
+| `scenarios` | At least one. Each has a slug id, title, partner role and learner role (English, used in the prompt). |
+| `limits` | `maxSentenceWords` and `unknownWordBudget`. A1 starts at 7 and 1, A2 at 10 and 2. |
+| `sources` | Where the idea came from, for example "CEFR A1 can-do statements". Never paste copyrighted text. |
+
+## Writing guidelines
+
+1. Keep a unit small: one real-life situation, one or two new grammar points.
+2. Every unit lists what it builds on only through the cumulative rule: a unit may use all `grammar` of earlier units in the same or lower level. The session builder applies this rule; do not repeat earlier grammar here.
+3. Scenarios must allow short turns. Prefer situations where the partner asks simple questions and the learner answers.
+4. Include at least one scenario where something goes slightly wrong (wrong item, missing information). It forces useful language.
+5. Review LLM-drafted units by hand. Check that `grammar` is really taught at that level and that nothing in `notYet` is used by the scenario itself.
+
+## Other files in this folder
+
+- `common-words.json`: normalised word forms that are always allowed (articles, pronouns, `sein`/`haben`, numbers, question words, basic prepositions). The checker adds these to the learner's known words.

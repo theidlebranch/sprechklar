@@ -1,0 +1,52 @@
+# Session analysis and progress
+
+The progress page answers three questions. How much German did I practise? What is starting to stick? What should I try in my next conversation?
+
+## What to measure
+
+| Measure | How it is computed | How to show it |
+| --- | --- | --- |
+| Sessions and conversation time | Count deliberate completions. Sum elapsed time from the first practice turn to the end of the session. Exclude abandoned sessions from totals by default. | Sessions and conversation minutes by week. Label elapsed time clearly because it includes thinking, listening and response delays. |
+| Learner speaking time | Add recorded learner audio durations when available. With push-to-talk, this measures clip length, including pauses. | Show as an approximate speaking-time figure. Keep typed fallback and missing timing distinct from measured audio. |
+| Learner sentences and turns | Count learner turns. Estimate sentences from a German-aware segmenter with a fallback for unpunctuated transcripts. | Show sentence count as an estimate and make learner turns available as the simpler count. |
+| Unique words | Count distinct normalised word forms in learner transcripts. Preserve umlauts and ß. For a time range, count the union of retained forms rather than adding session totals. A transcript-deleted session can retain its individual numeric count, but its forms no longer contribute to the range-wide total. | Label this as distinct word forms used. `gehe` and `ging` count separately at first. Broader lemma grouping can come later. |
+| Active recall | Use saved evidence for independent use, repetition, use needing a correction and non-use. Track whether the conversation provided an opportunity when there is usable evidence. | Show a breakdown across sessions with targets. Keep zero-target sessions out of recall rates, and distinguish unused targets from targets the partner never made room for. |
+| Recurring corrections | Group confirmed, evidence-backed corrections by stable category across completed sessions. Count sessions affected as well as examples, so one long conversation cannot dominate. | Start by requiring evidence in at least two separate sessions before calling an issue recurring. Compare recent sessions at similar levels and session types when possible. |
+| Reinforced skills | Identify concrete successes, such as a target used independently in several sessions or a previously corrected phrase used accurately later. | Show the supporting examples. Missing corrections alone provide little evidence that a skill improved. |
+
+Use the learner’s own recent history as the baseline. The assistant has a different role and can produce more text on demand, so its vocabulary and sentence counts make a poor learner benchmark. Use partner turns to establish context, such as whether the partner supplied a phrase that the learner repeated. Keep a single-session snapshot separate from any claim about improvement.
+
+## Processing after a session
+
+1. **Save the session and deterministic metrics.** Close the session and compute timing, turn counts, word forms and first-pass recall evidence from saved turns. Use the existing session ID and a metrics version so retrying can replace a result without counting it again.
+2. **Run one whole-session model analysis.** Reuse the report call to propose corrections, a concrete example of something the learner did well and a candidate next focus. Ask for learner turn references and exact quotes. Code verifies that the quote occurs in the cited learner turn and marks uncertain transcript findings separately. An exact quote is evidence that the text was recorded. It still requires a valid correction or interpretation.
+3. **Build the progress view from saved results.** Derive trends and candidate practice priorities from repeat observations. If the analysis is pending or unavailable, show deterministic totals and any previously confirmed findings. Retry the analysis independently, replacing its results and preserving learner confirmations or dismissals.
+4. **Suggest one useful next practice.** Prefer a repeated, evidenced issue the learner can realistically practise at their current level. Link to a suggested topic, situation or manual targets. Also point out one specific success when there is evidence. For example, “You used *einen Termin vereinbaren* independently in two sessions. Next time, try using it in a past-tense explanation.”
+
+## Storage and privacy
+
+Save learner-owned session context, timestamps, structured counts and optional audio-duration measurements, along with evidence-backed corrections, recalled targets, and a small set of analysis findings. Keep links to their source turns and version the result so definitions can change. Audio stays ephemeral. Keep raw model-output blobs, hidden prompts and provider credentials out of the analytics records.
+
+Keep derived metrics rebuildable from retained session data. Keep analytics in their own Postgres record, linked by a unique foreign key from `session_analytics.session_id` to `sessions.id`. Store transcripts and text-backed findings separately from numeric aggregates. The report offers two clearly named actions:
+
+- **Delete transcript, keep activity.** Keep the session shell and numeric metrics such as duration, turn and sentence counts, and the per-session count of distinct forms. Delete stored dialogue, learner transcript edits, quoted corrections, per-word forms and other text-backed findings. Drop dependent practice recommendations and recall evidence, and label metrics that use only retained transcripts. Repeated analysis or a job already in flight must respect the deletion and cannot publish fresh text-backed results for that session.
+- **Delete session.** Remove the session and its linked analytics from totals, as well as the transcript and findings. Anki cards already sent are separate records in Anki.
+
+## Applying a suggested focus
+
+Put a small **Try next** card on Progress and surface the latest recommendation on the session report. The card explains the suggestion with a short example. **Practise this** opens Today with an editable focus already selected, such as **Past tense · describe what you did yesterday**. The learner can change the topic, remove the focus or start. Opening Today normally leaves the focus empty.
+
+## When the learner disputes feedback
+
+| Report action | Immediate effect | Optional follow-up |
+| --- | --- | --- |
+| **I didn’t say that** on a transcript turn | Mark the recognition as disputed. Set aside corrections, word matches and recommendations that depend on the turn. Keep timing and turn counts. Exclude its words and sentences from trusted transcript-derived counts until resolved. | Offer **Edit what I said**. Store the edited text separately from the original recogniser output. Recompute the affected text metrics from the learner’s version and offer **Recheck this turn** for feedback. With audio kept ephemeral, there is no original recording to retranscribe after the session. |
+| **This correction is wrong** on a correction | Dismiss that finding, leave the transcript intact and remove the finding from progress and Anki-export suggestions. Re-evaluate only usage classifications that depended on it. | Offer **Recheck correction**. Send the relevant turn and enough surrounding context to the configured model. Show the result as a new suggestion for the learner to accept or dismiss. |
+
+A dispute immediately affects future practice without making a model request. A recheck runs only when the learner asks for it. A full-report retry must respect saved disputes, dismissals and transcript edits. Use the current report revision when writing results so an older job cannot overwrite newer feedback or a deletion.
+
+## First progress page
+
+- **Practice activity** shows completed sessions, conversation minutes and distinct learner word forms. Show speaking time when measurable. Put estimated sentences and learner turns in session details.
+- **What’s sticking** shows one supported improvement or success, with an example.
+- **What to practise next** shows one evidenced focus and an action to start a suggested session. Show a short “still gathering examples” state until a meaningful pattern exists.
