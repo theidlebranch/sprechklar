@@ -1,4 +1,4 @@
-import { index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp } from "drizzle-orm/pg-core";
+import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { LearnerProfile } from "../../lib/schemas/profile";
 import type { CheckResult, LatencyMs, SessionSpec } from "../../lib/schemas/session";
 
@@ -23,7 +23,31 @@ export const turns = pgTable("turns", {
   index: integer("idx").notNull(),
   speaker: turnSpeaker("speaker").notNull(),
   text: text("text"),
+  requestId: uuid("request_id"),
+  processingUntil: timestamp("processing_until", { withTimezone: true, mode: "date" }),
   rawTranscript: text("raw_transcript"),
   check: jsonb("check").$type<ReturnType<typeof CheckResult.parse>>(),
   latencyMs: jsonb("latency_ms").$type<ReturnType<typeof LatencyMs.parse>>(),
-}, (table) => [primaryKey({ columns: [table.sessionId, table.index] })]);
+}, (table) => [
+  primaryKey({ columns: [table.sessionId, table.index] }),
+  uniqueIndex("turns_session_request_idx").on(table.sessionId, table.requestId),
+]);
+
+export const modelSettings = pgTable("model_settings", {
+  deploymentId: text("deployment_id").primaryKey(),
+  provider: text("provider").notNull(),
+  baseUrl: text("base_url").notNull(),
+  model: text("model").notNull(),
+  reasoning: text("reasoning"),
+  encryptedKey: text("encrypted_key"),
+  useDeploymentKey: boolean("use_deployment_key").notNull(),
+  revision: uuid("revision").notNull(),
+});
+
+export const sessionAnalytics = pgTable("session_analytics", {
+  sessionId: text("session_id").primaryKey().references(() => sessions.id, { onDelete: "cascade" }),
+  metrics: jsonb("metrics").$type<ReturnType<typeof import("../conversation/report").reportMetrics>>().notNull(),
+  analysis: jsonb("analysis").$type<NonNullable<ReturnType<typeof import("../conversation/report").parseAnalysis>>>(),
+  status: text("status", { enum: ["queued", "running", "ready", "failed", "empty"] }).notNull(),
+  lease: timestamp("lease", { withTimezone: true, mode: "date" }),
+});

@@ -8,6 +8,27 @@
       "when": 1796824310810,
       "tag": "0000_initial",
       "breakpoints": true
+    },
+    {
+      "idx": 1,
+      "version": "7",
+      "when": 1796824937152,
+      "tag": "0001_text_practice",
+      "breakpoints": true
+    },
+    {
+      "idx": 2,
+      "version": "7",
+      "when": 1796827784719,
+      "tag": "0002_model_settings",
+      "breakpoints": true
+    },
+    {
+      "idx": 3,
+      "version": "7",
+      "when": 1797075000068,
+      "tag": "0003_session_analytics",
+      "breakpoints": true
     }
   ]
 }
