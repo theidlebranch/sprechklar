@@ -1,0 +1,169 @@
+import { randomUUID } from "node:crypto";
+import { eq } from "drizzle-orm";
+import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
+import { resolveLearnerId } from "../access";
+import { connectDatabase } from "../db/client";
+import { sessions } from "../db/schema";
+import { analyzePractice, endPractice, listCompletedPractice, loadPractice, loadReport, simplifyPartnerTurn, startPractice, submitTurn } from "./store";
+
+const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
+vi.mock("./model", () => ({ modelClient: () => generate }));
+vi.mock("varlock/env", () => ({ ENV: process.env }));
+
+const withDatabase = process.env.RUN_DATABASE_TESTS === "1";
+const start = { unitId: "a1-u01-introductions", scenarioId: "new-colleague" };
+
+describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
+  let sessionId: string | undefined;
+  let learnerId: string;
+
+  beforeEach(async () => {
+    learnerId = await resolveLearnerId();
+    vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
+    vi.stubEnv("MODEL_NAME", "test-model");
+    vi.stubEnv("MODEL_SETTINGS_ID", undefined);
+  });
+
+  afterEach(async () => {
+    generate.mockReset();
+    vi.unstubAllEnvs();
+    if (!sessionId) return;
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      await connection.db.delete(sessions).where(eq(sessions.id, sessionId));
+    } finally {
+      await connection.close();
+      sessionId = undefined;
+    }
+  });
+
+  test("recovers a failed turn and reuses the saved reply for duplicate requests", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const input = { requestId: randomUUID(), text: "Hallo! Ich heiße Anna." };
+    generate.mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce("Hallo Anna! Wie geht es dir?");
+    await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "MODEL_REPLY_FAILED" });
+    const waiting = await loadPractice(learnerId, sessionId);
+    expect(waiting?.pending).toEqual(input);
+    expect(waiting?.turns).toHaveLength(1);
+    const reply = await submitTurn(learnerId, sessionId, input);
+    expect(await submitTurn(learnerId, sessionId, input)).toEqual(reply);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect((await loadPractice(learnerId, sessionId))?.turns).toHaveLength(2);
+    await endPractice(learnerId, sessionId);
+    expect((await loadPractice(learnerId, sessionId))?.ended).toBe(true);
+    await expect(submitTurn(learnerId, sessionId, { ...input, requestId: randomUUID() }))
+      .rejects.toMatchObject({ code: "SESSION_ENDED" });
+  });
+
+  test("simplifies only a saved partner reply without changing the transcript", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const input = { requestId: randomUUID(), text: "Guten Tag." };
+    generate.mockResolvedValueOnce("Guten Tag! Schön, dass du heute hier bist.");
+    const partner = await submitTurn(learnerId, sessionId, input);
+    const before = await loadPractice(learnerId, sessionId);
+    generate.mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce("Hallo! Schön, dass du hier bist.");
+
+    await expect(simplifyPartnerTurn(learnerId, sessionId, 0)).rejects.toMatchObject({ code: "PARTNER_REPLY_NOT_FOUND" });
+    await expect(simplifyPartnerTurn(learnerId, sessionId, partner.index)).rejects.toMatchObject({ code: "SIMPLIFICATION_FAILED" });
+    expect(await simplifyPartnerTurn(learnerId, sessionId, partner.index)).toBe("Hallo! Schön, dass du hier bist.");
+    expect(generate).toHaveBeenCalledTimes(3);
+    expect(await loadPractice(learnerId, sessionId)).toEqual(before);
+  });
+
+  test("serialises overlapping requests for the same turn", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const input = { requestId: randomUUID(), text: "Guten Tag." };
+    const delayed = Promise.withResolvers<string>();
+    const started = Promise.withResolvers<void>();
+    generate.mockImplementationOnce(() => {
+      started.resolve();
+      return delayed.promise;
+    });
+    const first = submitTurn(learnerId, sessionId, input);
+    try {
+      await started.promise;
+      await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "TURN_IN_PROGRESS" });
+    } finally {
+      delayed.resolve("Guten Tag! Wie heißt du?");
+      await first;
+    }
+    expect(generate).toHaveBeenCalledTimes(1);
+    expect((await loadPractice(learnerId, sessionId))?.turns).toHaveLength(2);
+  });
+
+  test("loads existing local history and rejects another learner on every session operation", async () => {
+    expect(learnerId).toBe("local");
+    sessionId = await startPractice(learnerId, start);
+    const request = { requestId: randomUUID(), text: "Guten Tag." };
+    generate.mockResolvedValueOnce("Guten Tag! Wie heißt du?");
+    const reply = await submitTurn(learnerId, sessionId, request);
+    const before = await loadPractice(learnerId, sessionId);
+    expect(before?.turns).toHaveLength(2);
+
+    const otherLearnerId = "other-learner";
+    expect(await loadPractice(otherLearnerId, sessionId)).toBeNull();
+    await expect(submitTurn(otherLearnerId, sessionId, request)).rejects.toMatchObject({ status: 404 });
+    await expect(simplifyPartnerTurn(otherLearnerId, sessionId, reply.index)).rejects.toMatchObject({ status: 404 });
+    await expect(endPractice(otherLearnerId, sessionId)).rejects.toMatchObject({ status: 404 });
+    expect(await loadPractice(learnerId, sessionId)).toEqual(before);
+    expect(generate).toHaveBeenCalledTimes(1);
+  });
+  test("claims analysis once and retries a failed report without changing its metrics", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const id = sessionId;
+    generate.mockResolvedValueOnce("Guten Tag! Wie heißt du?");
+    await submitTurn(learnerId, id, { requestId: randomUUID(), text: "Guten Tag." });
+    await endPractice(learnerId, id);
+    const queued = await loadReport(learnerId, id);
+    expect(await listCompletedPractice(learnerId)).toEqual(expect.arrayContaining([expect.objectContaining({ id })]));
+    expect((await listCompletedPractice("other-learner")).some((entry) => entry.id === id)).toBe(false);
+    expect(queued?.status).toBe("queued");
+    expect(await loadReport("other-learner", id)).toBeNull();
+
+    generate.mockRejectedValueOnce(new Error("timeout"));
+    await Promise.all([analyzePractice(learnerId, id, false), analyzePractice(learnerId, id, false)]);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect((await loadReport(learnerId, id))?.status).toBe("failed");
+    generate.mockResolvedValueOnce(JSON.stringify({
+      mistakes: [], strength: { turnIndex: 0, said: "Guten Tag.", explanation: "You used a polite greeting." }, focus: null,
+    }));
+    await analyzePractice(learnerId, id, true);
+    expect(await loadReport(learnerId, id)).toMatchObject({
+      status: "ready", metrics: queued?.metrics, analysis: { strength: { said: "Guten Tag." } },
+    });
+    expect((await loadPractice(learnerId, id))?.turns).toHaveLength(2);
+  });
+
+  test("skips model analysis for empty sessions", async () => {
+    sessionId = await startPractice(learnerId, start);
+    await endPractice(learnerId, sessionId);
+    await analyzePractice(learnerId, sessionId, false);
+    expect((await loadReport(learnerId, sessionId))?.status).toBe("empty");
+    expect(generate).not.toHaveBeenCalled();
+  });
+
+  test("keeps the original speech transcript while retrying the edited message", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const input = {
+      requestId: randomUUID(), text: "Guten Tag, ich heiße Anna.", rawTranscript: "guten Tag ich reise Anna",
+    };
+    generate.mockRejectedValueOnce(new Error("provider unavailable")).mockResolvedValueOnce("Guten Tag, Anna!");
+    await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "MODEL_REPLY_FAILED" });
+    const practice = await loadPractice(learnerId, sessionId);
+    expect(practice?.pending).toEqual(input);
+    expect(practice?.turns[0]).toMatchObject({ rawTranscript: input.rawTranscript, submittedText: input.text });
+    await expect(submitTurn(learnerId, sessionId, { ...input, rawTranscript: "other" }))
+      .rejects.toMatchObject({ code: "REQUEST_ID_REUSED" });
+    await submitTurn(learnerId, sessionId, input);
+    expect(generate.mock.calls[0]?.[0]).toEqual(expect.arrayContaining([{ role: "user", content: input.text }]));
+    expect(generate.mock.calls[1]?.[0]).toEqual(expect.arrayContaining([{ role: "user", content: input.text }]));
+
+    await endPractice(learnerId, sessionId);
+    generate.mockResolvedValueOnce(JSON.stringify({ mistakes: [], strength: null, focus: null }));
+    await analyzePractice(learnerId, sessionId, false);
+    const prompt = generate.mock.calls.at(-1)?.[0]?.[1]?.content;
+    expect(prompt).toContain(JSON.stringify({ index: 0, speaker: "learner", text: input.text }));
+    expect(prompt).not.toContain(input.rawTranscript);
+  });
+
+});
