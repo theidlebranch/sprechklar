@@ -2,6 +2,12 @@
 
 The progress page answers three questions. How much German did I practise? What is starting to stick? What should I try in my next conversation?
 
+## Current counting rules
+
+Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart tracks cumulative distinct word forms first seen by each week’s end. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.
+
+The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. The active recall and opportunity scoring below remains future work.
+
 ## What to measure
 
 | Measure | How it is computed | How to show it |

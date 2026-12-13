@@ -1,0 +1,50 @@
+import Link from "next/link";
+import { CircleHelp } from "lucide-react";
+import { PageContainer } from "../../components/layout/page-container";
+import { essentials } from "../../lib/essentials";
+import { getActivity } from "../../server/activity";
+import { Activity, Essentials, Growth } from "./charts";
+import { formatMinutes, progressSummary } from "./progress";
+import styles from "./progress.module.css";
+
+export const metadata = { title: "Progress · Sprechklar" };
+export const dynamic = "force-dynamic";
+
+export default async function Progress() {
+  const activity = await getActivity();
+  if (!activity) return (
+    <PageContainer>
+      <h1>Your progress</h1>
+      <p role="alert">Practice history is unavailable. Try reloading this page.</p>
+    </PageContainer>
+  );
+  const { sessions, today } = activity;
+  const summary = progressSummary(today, sessions, essentials);
+  return (
+    <PageContainer className={styles.page}>
+      <div className={styles.heading}>
+        <h1>Your progress</h1>
+        <Link href="/">Practise German →</Link>
+      </div>
+      {!sessions.length && <p className={styles.welcome}>Finish your first conversation to start tracking the words you use.</p>}
+      <dl className={styles.stats} aria-label="All time">
+        <div><dt>Conversations</dt><dd>{sessions.length}</dd></div>
+        <div><dt>Minutes elapsed</dt><dd>{formatMinutes(summary.minutes)}</dd></div>
+        <div><dt>Distinct word forms</dt><dd>{summary.words}</dd></div>
+        <div><dt>Essentials used</dt><dd>{summary.used} <small>of {essentials.length}</small></dd></div>
+      </dl>
+      <details className={styles.explain}>
+        <summary><CircleHelp size={16} aria-hidden /> How we count your practice</summary>
+        <p>We count finished conversations with at least one message from you. Elapsed minutes include thinking, listening and waiting for replies. Dates follow Berlin time.</p>
+        <p>We count distinct word forms from your submitted messages in saved transcripts, including typed edits. We ignore case and punctuation. For example, <i lang="de">gehe</i> and <i lang="de">ging</i> count separately.</p>
+        <p>Essentials are a fixed set of {essentials.length} phrases for everyday tasks, like ordering with <i lang="de">Ich möchte …</i>. They stay the same across levels and decks. An expression matches when all its words appear in order, together in one sentence. We count each expression once per conversation, even if you repeat it. Prompted and corrected uses count too. Frequency alone cannot tell us whether you recalled a phrase independently.</p>
+        <p><Link href="/glossary#word-forms">Read the practice glossary →</Link></p>
+      </details>
+      <div className={styles.panels}>
+        <Growth weekly={summary.weekly} />
+        <Essentials groups={summary.groups} />
+        <Activity days={summary.days} />
+      </div>
+    </PageContainer>
+  );
+}

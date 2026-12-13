@@ -1,0 +1,97 @@
+type Session = {
+  id: string;
+  title: string;
+  day: string;
+  minutes: number;
+  hasReport: boolean;
+  words: readonly string[];
+  expressions: readonly string[];
+};
+type Expression = { label: string; meaning: string };
+
+export const ranges = [4, 12, 26] as const;
+const calendarWeeks = 40;
+const weekLength = 7;
+
+const shortDate = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+const month = new Intl.DateTimeFormat("en-GB", { month: "short", timeZone: "UTC" });
+
+// Days are already Berlin-local dates. UTC arithmetic keeps offsets stable across DST.
+function offsetDate(today: string, offset: number) {
+  const date = new Date(today);
+  date.setUTCDate(date.getUTCDate() + offset);
+  return date;
+}
+
+export function progressSummary(today: string, sessions: readonly Session[], essentials: readonly Expression[]) {
+  const firstUse = new Map<string, string>();
+  const secondUse = new Map<string, string>();
+  const uses = new Map<string, number>();
+  const sessionsByDate = new Map<string, Pick<Session, "id" | "title" | "minutes" | "hasReport">[]>();
+  let minutes = 0;
+  // Process in date order so each form enters each series on the correct day.
+  const chronological = [...sessions].sort((a, b) => a.day.localeCompare(b.day));
+  for (const session of chronological) {
+    minutes += session.minutes;
+    for (const word of new Set(session.words)) {
+      if (!firstUse.has(word)) firstUse.set(word, session.day);
+      else if (!secondUse.has(word)) secondUse.set(word, session.day);
+    }
+    for (const label of new Set(session.expressions)) uses.set(label, (uses.get(label) ?? 0) + 1);
+    const list = sessionsByDate.get(session.day) ?? [];
+    list.push({ id: session.id, title: session.title, hasReport: session.hasReport, minutes: session.minutes });
+    sessionsByDate.set(session.day, list);
+  }
+
+  const expressions = essentials.map(({ label, meaning }) => ({ label, meaning, count: uses.get(label) ?? 0 }));
+  const groups = ["3+ conversations", "2 conversations", "1 conversation", "Not yet used"].map((title, i) => ({
+    title, items: expressions.filter(item => Math.min(item.count, 3) === 3 - i),
+  }));
+
+  const weekday = (new Date(today).getUTCDay() + 6) % weekLength;
+  const length = (calendarWeeks - 1) * weekLength + weekday + 1;
+  const days = Array.from({ length }, (_, i) => {
+    const date = offsetDate(today, i - length + 1);
+    const key = date.toISOString().slice(0, 10);
+    return {
+      key,
+      label: shortDate.format(date),
+      month: i % weekLength === 0 && date.getUTCDate() <= weekLength ? month.format(date) : null,
+      sessions: sessionsByDate.get(key) ?? [],
+    };
+  });
+
+  // Map insertion order follows the date of the first qualifying conversation.
+  const firstDates = [...firstUse.values()];
+  const secondDates = [...secondUse.values()];
+  let reused = 0;
+  let count = 0;
+  const maxWeeks = Math.max(...ranges);
+  const weekly = Array.from({ length: maxWeeks + 1 }, (_, i) => {
+    const date = offsetDate(today, (i - maxWeeks) * weekLength);
+    const key = date.toISOString().slice(0, 10);
+    while (count < firstDates.length && firstDates[count]! <= key) count++;
+    while (reused < secondDates.length && secondDates[reused]! <= key) reused++;
+    return { date: shortDate.format(date), count, reused };
+  });
+
+  return {
+    minutes, days, weekly, groups, words: firstUse.size,
+    used: expressions.filter(item => item.count > 0).length,
+  };
+}
+
+export type Summary = ReturnType<typeof progressSummary>;
+
+export function growthSeries(weekly: Summary["weekly"], weeks: typeof ranges[number], metric: "count" | "reused" = "count") {
+  const points = weekly.slice(-weeks - 1).map(point => ({ date: point.date, count: point[metric] }));
+  const first = points[0]!.count;
+  const total = points.at(-1)!.count;
+  return { total, gained: total - first, points: points.map(({ date, count }, i) => ({
+    date, count, x: (i / weeks) * 100, y: 92 - 84 * count / Math.max(1, total),
+  })) };
+}
+
+export function formatMinutes(minutes: number) {
+  return minutes > 0 && minutes < 1 ? "<1" : String(Math.round(minutes));
+}
