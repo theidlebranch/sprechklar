@@ -141,3 +141,16 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
   await page.getByText("Original recognition").click();
   await expect(page.getByText("guten tack")).toBeVisible();
 });
+
+test("browses A1 chapters and previews the selected task", async ({ page }) => {
+  await page.goto("/");
+  const groups = page.locator(".chapter-group");
+  await expect(groups).toHaveCount(4);
+  await expect(groups.locator(".lesson-picker")).toHaveCount(24);
+  await groups.nth(2).locator("summary").click();
+  const hotel = groups.nth(2).locator(".lesson-picker").first();
+  await expect(hotel).toContainText("zwischen");
+  await hotel.locator(".select-trigger").click();
+  await page.getByRole("option", { name: "A map over the phone" }).click();
+  await expect(hotel).toContainText("vor and neben");
+});

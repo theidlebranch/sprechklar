@@ -24,11 +24,24 @@ function LessonGroup({
   return (
     <section aria-labelledby={`level-${level}`}>
       <h2 id={`level-${level}`}>{level}</h2>
-      <ul className="lesson-list">
-        {lessons.map((lesson) => (
-          <LessonPicker key={lesson.id} lesson={{ id: lesson.id, title: lesson.title, canDo: lesson.canDo, scenarios: lesson.scenarios }} />
-        ))}
-      </ul>
+      {Array.from(Map.groupBy(lessons, lesson => lesson.section), ([title, group], index) =>
+        title ? (
+          <details className="chapter-group" key={title} open={index === 0}>
+            <summary>{group[0]?.chapter}–{group.at(-1)?.chapter} · {title}</summary>
+            <LessonList lessons={group} />
+          </details>
+        ) : <LessonList key={level} lessons={group} />
+      )}
     </section>
+  );
+}
+
+function LessonList({ lessons }: { lessons: CurriculumUnit[] }) {
+  return (
+    <ul className="lesson-list">
+      {lessons.map(({ id, chapter, title, canDo, scenarios }) => (
+        <LessonPicker key={id} lesson={{ id, chapter, title, canDo, scenarios }} />
+      ))}
+    </ul>
   );
 }

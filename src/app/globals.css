@@ -35,6 +35,7 @@ header a:hover, [aria-current=page], .wordmark { color: var(--ink) }
 .wordmark::before { content: "▟"; margin-right: .38rem }
 main { padding-block: clamp(1.5rem, 4vw, 2.4rem) }
 main > section, .history { margin-top: 2rem }
+.chapter-group > summary { padding: .8rem; margin-top: .5rem; background: var(--wash); color: var(--ink); font-size: .94rem; font-weight: 550; border-radius: var(--radius) }
 .lesson-list li { padding-block: .8rem; border-bottom: 1px solid var(--line) }
 .lesson-picker, .history li { display: grid; align-items: center; grid-template-columns: 1fr minmax(17rem, 43%); gap: var(--gap) }
 .lesson-picker form, .lesson-picker div { min-width: 0 }

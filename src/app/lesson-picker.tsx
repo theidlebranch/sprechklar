@@ -9,7 +9,7 @@ import { z } from "zod";
 import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeRequestError, postPractice } from "./practice-request";
 
-type Props = { lesson: Pick<CurriculumUnit, "id" | "title" | "canDo" | "scenarios"> };
+type Props = { lesson: Pick<CurriculumUnit, "id" | "chapter" | "title" | "canDo" | "scenarios"> };
 const StartedPractice = z.object({ id: z.uuid() });
 
 export function LessonPicker({ lesson }: Props) {
@@ -41,8 +41,8 @@ export function LessonPicker({ lesson }: Props) {
   return (
     <li className="lesson-picker">
       <div>
-        <strong>{lesson.title}</strong>
-        <p>{lesson.canDo}</p>
+        <strong>{lesson.chapter && `${lesson.chapter}. `}{lesson.title}</strong>
+        <p>{lesson.scenarios.find(s => s.id === scenarioId)?.task ?? lesson.canDo}</p>
       </div>
       <form onSubmit={(event) => { event.preventDefault(); void start(); }}>
         <InputGroup label={lesson.title}>

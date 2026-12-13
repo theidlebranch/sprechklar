@@ -24,6 +24,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       <p className="practice-level">{lesson.level} · {lesson.title}</p>
       <h1>Session report</h1>
       <p className="practice-role">{lesson.scenarioTitle}</p>
+      {lesson.grammarNote && <p className="practice-role"><strong>Grammar</strong> · {lesson.grammarNote}</p>}
       <dl className="report-metrics">
         <div><dt>Your turns</dt><dd>{metrics.learnerTurns}</dd></div>
         <div><dt>Estimated sentences</dt><dd>{metrics.sentences}</dd></div>
