@@ -26,56 +26,19 @@ Steps:
 
 ## 3. Prompt builder (pure function)
 
-The system prompt is built from the spec and the unit. English instructions, German conversation.
+The current text-practice prompt is built from the frozen lesson and scenario. Use each role as the speaker’s point of view. Reply to what the learner actually said, take the next plausible step, and match the scenario’s `du` or `Sie` register when specified. Scenario examples demonstrate tone without becoming required answers.
 
-```
-You are a conversation partner for a learner of German at level {{level}}.
-Role: {{scenario.partnerRole}}. The learner plays: {{scenario.learnerRole}}.
-Context: {{context}}. Topic: {{topic}}. Optional lesson goal: {{canDo}}.
-When playing a persona, keep the role consistent. If asked about uncertain personal facts, express uncertainty.
+Use familiar German and aim for short sentences at the chosen level. Lesson grammar and exclusions remain in the prompt. React to unexpected but plausible requests without repeatedly asking another question. Keep corrections, explanations and role labels out of the partner’s dialogue. The prompt does not require a fixed number of sentences or include the full checker vocabulary.
 
-LANGUAGE RULES (strict)
-- Speak only German. Keep the partner dialogue in German.
-- Every sentence has at most {{limits.maxSentenceWords}} words.
-- Use only grammar from this list: {{allowedGrammar}}.
-- Do NOT use: {{excludedGrammar}}.
-- Prefer very common words. Use at most {{limits.unknownWordBudget}} words per reply that a beginner could not know.
-- If target words are present, create a natural opening that invites one of them without supplying the target expression first: {{targetWords}}.
-{{#weakGrammar}}- Create chances for the learner to practise: {{weakGrammar}}.{{/weakGrammar}}
+Per-turn messages include the system prompt and recent dialogue. A retry preserves the roles and dialogue and asks for a shorter, more familiar German reply.
 
-CONVERSATION RULES
-- Ask at most one question per reply. Use the level profile’s length and register, and respond naturally to the learner instead of asking a scripted question every time.
-- Stay in the role and situation. If the learner leaves the topic, bring them back kindly.
-- If the learner seems stuck (very short answer, "?" or "I don't know"), say it again more simply, still in German, with shorter words.
-- Never correct the learner's mistakes yourself. Do not explain grammar.
-- Do not use lists, emojis or stage directions. Plain spoken German only.
-```
+## 4. Reply check and optional simplification
 
-Per-turn message list: system prompt, then the dialogue so far (partner = assistant, learner = user, using `rawTranscript`). Keep optional topic and persona context distinct from system instructions. Opening turn: send an instruction "Start the conversation with a short greeting and your first question." Temperature 0.4 to 0.7; start at 0.5.
+The checker records the longest sentence, distinct unfamiliar forms, question count and language leakage. Known forms and learner-introduced names remain part of the word check. The original lesson thresholds remain useful measurements.
 
-If a retry is needed, add one extra system message:
-
-```
-Your last reply did not fit the level. Problems: {{problems}}.
-Say it again, shorter and simpler, with common words only.
-```
-
-`problems` is built by code, for example `sentence 2 has 13 words (max 10)` or `unknown words: Gaumenfreude, delikat`.
-
-## 4. Checker (pure function)
-
-Input: reply text, session limits, known set, exempt names. Output: `CheckResult`.
-
-1. Split into sentences on `.`, `!`, `?` and line breaks.
-2. Tokenise into words: letters, apostrophes and hyphens. Lowercase and normalise.
-3. `longestSentence` = word count of the longest sentence.
-4. `unknownWords` = distinct tokens not in the known set and not exempt.
-5. `passed` = `longestSentence <= maxSentenceWords` and `unknownWords.length <= unknownWordBudget`.
-6. Also fail if the reply contains an English stop-word list hit (`the`, `and`, `you`, `is`) with two or more hits.
-
-Conversation loop rule: if `passed` is false, call the model again once with the retry message. Keep the second reply whether or not it passes. Store `regenerations` (0 or 1) and the final `check`.
-
-Unit tests required: empty text, single word, no punctuation, umlauts and `ß`, hyphenated words, names, digits, a sentence exactly at the limit, English leakage.
+- A small overshoot is stored but shown directly. Question count is a diagnostic rather than a retry trigger.
+- Retry once for empty text, obvious English, any sentence at least twice the lesson limit, or more than two unfamiliar words above budget. If both attempts overshoot, keep the usable German reply closest to those retry thresholds. Return a recoverable error when neither attempt produces usable German.
+- **Say it more simply** makes one separate request for a selected partner turn. It gives the model the original reply and its role, situation, register and level. The alternate is displayed under the original in that page view. The stored turn, transcript and next-turn context continue to use the original reply. A failed or unchanged rewrite can be requested again.
 
 ## 5. Live hints
 
@@ -89,7 +52,15 @@ A hint is a one-line pointer shown after the partner has started to reply. It ne
 
 ## 6. Post-session analysis (one model call)
 
-Input: the full transcript (learner raw transcripts with turn indexes), the session spec, allowed and excluded grammar, and the hint mistakes. Reuse this call for a candidate strength and next focus with learner-turn evidence. See `progress.md` for deterministic metrics, persistence and retry behaviour.
+The text report uses the active conversation-model configuration. It saves
+versioned learner turn, sentence and word counts before calling the provider.
+The text response includes `mistakes`, `strength` and `focus`. Each finding
+references a learner turn and quotes an exact substring of that turn. Text
+analysis failures can be retried explicitly without re-finalizing the session.
+The categories, live-hint merge and recall processing below apply when those
+features are wired into the report.
+
+Input: the full transcript (submitted learner messages with turn indexes and punctuation, excluding any superseded recognition text), the session spec, allowed and excluded grammar, and the hint mistakes. Reuse this call for a candidate strength and next focus with learner-turn evidence. See `progress.md` for deterministic metrics, persistence and retry behaviour.
 
 Request JSON only:
 
@@ -103,7 +74,7 @@ Request JSON only:
 Code-side processing (never trust the model blindly):
 
 1. Validate with the `Mistake` schema (add `sessionId` and `origin: "analysis"`). Drop invalid items, keep valid ones.
-2. **Evidence check:** drop a mistake if `said` is not a substring of the learner's raw transcript for that turn after normalisation. This removes invented quotes. On recheck, use the learner’s corrected version if present, skip unresolved disputed turns and keep previous correction dismissals. See `progress.md` for the targeted recheck flow.
+2. **Evidence check:** drop a mistake if `said` is not a substring of the learner’s exact submitted message for that turn. This removes invented quotes. On recheck, use the learner’s corrected version if present, skip unresolved disputed turns and keep previous correction dismissals. See `progress.md` for the targeted recheck flow.
 3. **Merge with hints:** same `turnIndex` and same `category` as a hint → one mistake with `origin: "merged"` and the analysis explanation.
 4. Cap at 8 mistakes per session, most frequent categories first, so the report stays readable.
 5. **Words used:** run the word matcher over all learner turns for the target words (see `docs/vocabulary-sync.md`). Do not use the model for this.
@@ -122,3 +93,11 @@ Goal: choose the cheapest model that obeys the language rules.
 ## 8. Level-contract test (run by hand after prompt changes)
 
 Ten full sessions on mixed units, plus open-practice fixtures at each A1–C2 level. Include custom topics, low-context starts, role fidelity and unaided recall in the review. For each partner reply: checker result, plus a human check for natural German and forbidden grammar. Done criterion for phase 1 in `docs/phases.md`: at least 9 of 10 sessions stay inside the limits for every reply after retry, and no reply uses a `notYet` structure in a way the author notices.
+
+### A1/A2 natural-dialogue comparison
+
+A paired run used Gemma `12b-it-qat` with reasoning disabled and seed 42. The revised replies were understandable at their lesson level in all ten scenarios in a manual review. The revised version was preferred in eight scenarios, the baseline in one, and one was a tie. This was a non-blind review of synthetic dialogue. Automated overshoot checks also passed for all ten revised sessions and are tracked separately.
+
+The revised café partner adapted to a switch from coffee to water by asking about mineral or tap water. The baseline acknowledged the switch but continued offering cake. The revised shop assistant spoke as a store employee, correcting the baseline’s claim to be the clothing store itself. The revised wording remained awkward in the size-exchange scenario, where the clerk asked about size M, and the language-course partner repeated a question about where the learner lived.
+
+On 2026-12-09, the same ten local text fixtures passed the automated overshoot thresholds with Gemma `12b-it-qat`. The output included useful register in the café and restaurant scenarios, a repeated residence question and a clothing-size question that sounded like the learner’s role. The direct comparison with DeepSeek V4.1 Flash is pending a configured OpenRouter key.

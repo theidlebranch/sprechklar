@@ -1,0 +1,152 @@
+import { z } from "zod";
+import { SessionSpec } from "../../lib/schemas/session";
+import type { CheckResult } from "../../lib/schemas/session";
+import type { CurriculumUnit } from "../../lib/schemas/unit";
+
+export const LessonSession = SessionSpec.required({ lesson: true }).extend({ mode: z.literal("writing") });
+export type LessonSession = z.infer<typeof LessonSession>;
+
+export type Message = { role: "system" | "user" | "assistant"; content: string };
+export type DraftUpdate = (delta: string | null) => void;
+export type Generate = (messages: Message[], onDelta?: DraftUpdate) => Promise<string | null>;
+
+const partnerName = "Alex";
+const englishWords = new Set(["the", "and", "you", "is", "are", "your", "would", "please", "this", "with", "hello"]);
+
+function words(text: string) {
+  return text.toLowerCase().normalize("NFC").match(/\p{L}+(?:['’-]\p{L}+)*/gu) ?? [];
+}
+
+export function buildSession({
+  units, commonWords, unitId, scenarioId, id, now,
+}: {
+  units: CurriculumUnit[];
+  commonWords: string[];
+  unitId: string;
+  scenarioId: string;
+  id: string;
+  now: Date;
+}): LessonSession | null {
+  const unit = units.find(({ id }) => id === unitId);
+  const scenario = unit?.scenarios.find(({ id }) => id === scenarioId);
+  if (!unit || !scenario) return null;
+  const earlier = units.slice(0, units.indexOf(unit));
+  return LessonSession.parse({
+    sessionId: id,
+    createdAt: now.toISOString(),
+    unit: unit.id,
+    scenario: scenario.id,
+    mode: "writing",
+    targetWords: [],
+    weakGrammar: null,
+    limits: unit.limits,
+    lesson: {
+      level: unit.level,
+      title: unit.title,
+      goal: unit.canDo,
+      scenarioTitle: scenario.title,
+      partnerRole: scenario.partnerRole,
+      learnerRole: scenario.learnerRole,
+      register: scenario.register,
+      partnerExample: scenario.partnerExample,
+      grammar: [...new Set([...unit.grammar, ...earlier.flatMap(({ grammar }) => grammar)])],
+      exclusions: unit.notYet,
+      knownWords: [...new Set(words([...commonWords, ...earlier.flatMap(({ practiceForms }) => practiceForms), ...unit.practiceForms, partnerName].join(" ")))],
+    },
+  });
+}
+
+function describeSituation({ lesson }: LessonSession) {
+  return `Du spielst ${lesson.partnerRole}. Dein Gegenüber ist ${lesson.learnerRole}. Situation: ${lesson.scenarioTitle}. Auf Deutsch auf Niveau ${lesson.level} antworten.`;
+}
+
+export function buildPrompt(spec: LessonSession): string {
+  const { lesson, limits } = spec;
+  return [
+    describeSituation(spec),
+    `Lernziel im Hintergrund: ${lesson.goal}.`,
+    lesson.register ? `Sprich dein Gegenüber mit „${lesson.register}“ an.` : "Passe deine Anrede an die Situation an.",
+    "Reagiere zuerst auf das, was die Person gerade gesagt hat. Spiele eine Person in dieser Situation und sprich so, wie diese Person im Alltag sprechen würde. Beschreibe deine Rolle nicht.",
+    "Sag lieber etwas Passendes oder mach einen nächsten Schritt, statt jedes Mal eine Frage zu stellen. Korrigiere und bewerte die Person nicht. Wenn etwas Unerwartetes passiert, geh darauf ein und bleib in der Situation.",
+    `Nutze vertraute Wörter und einfache Sätze. Meist reichen etwa ${limits.maxSentenceWords} Wörter pro Satz. Neue Wörter sind okay, wenn der Satz leicht verständlich bleibt.`,
+    `Orientiere dich an diesen Sprachmustern: ${lesson.grammar.join("; ")}. Vermeide: ${lesson.exclusions.join("; ")}.`,
+    `Wenn ein Name in der Situation hilfreich ist, kannst du dich Alex nennen. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat.`,
+    ...(lesson.partnerExample ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
+    "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels oder Erklärungen.",
+  ].join("\n");
+}
+
+function evaluateReply(text: string, spec: LessonSession, learnerNames: string[]) {
+  const tokens = words(text);
+  const known = new Set([...spec.lesson.knownWords, ...learnerNames]);
+  const unknownWords = [...new Set(tokens.filter((word) => !known.has(word)))];
+  const longestSentence = Math.max(0, ...text.split(/[.!?\n]+/).map((sentence) => words(sentence).length));
+  const questionCount = text.match(/\?/g)?.length ?? 0;
+  const usable = tokens.length > 0
+    && tokens.filter((word) => englishWords.has(word) && !known.has(word)).length < 2;
+  const { maxSentenceWords, unknownWordBudget } = spec.limits;
+  const overshoot = Math.max(0, longestSentence - (2 * maxSentenceWords - 1))
+    + Math.max(0, unknownWords.length - (unknownWordBudget + 2));
+  const passed = usable
+    && longestSentence <= maxSentenceWords
+    && unknownWords.length <= unknownWordBudget
+    && questionCount <= 1;
+  return { usable, overshoot, check: { longestSentence, unknownWords, questionCount, passed, needsRetry: !usable || overshoot > 0 } };
+}
+
+export function checkReply(text: string, spec: LessonSession, regenerations: 0 | 1, learnerNames: string[] = []): CheckResult {
+  return { ...evaluateReply(text, spec, learnerNames).check, regenerations };
+}
+
+function introducedNames(history: Message[]) {
+  return history.flatMap((message) => message.role === "user"
+    ? [...message.content.matchAll(/(?:[Ii]ch (?:heiße|bin)|[Mm]ein [Nn]ame ist) (\p{Lu}[\p{L}’-]*)/gu)]
+      .flatMap((match) => words(match[1] ?? ""))
+    : []);
+}
+
+export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate) {
+  const learnerNames = introducedNames(history);
+  const prompt = buildPrompt(spec);
+  const first = (await generate([{ role: "system", content: prompt }, ...history], onDelta))?.trim() ?? "";
+  const firstResult = evaluateReply(first, spec, learnerNames);
+  if (!firstResult.check.needsRetry) return { text: first, check: { ...firstResult.check, regenerations: 0 as const } };
+
+  const hints = firstResult.usable
+    ? `Kürze lange Sätze und ersetze bei Bedarf ungewohnte Wörter wie: ${firstResult.check.unknownWords.slice(0, 8).join(", ") || "keine"}.`
+    : "Antworte diesmal mit einer verständlichen Äußerung auf Deutsch.";
+  const retryPrompt = `${prompt}\nAntworte noch einmal einfacher. Behalte die Rolle und den Bezug zur letzten Nachricht. ${hints}`;
+  let retry = "";
+  try {
+    onDelta?.(null); // A new attempt replaces the previous draft.
+    retry = (await generate([{ role: "system", content: retryPrompt }, ...history], onDelta))?.trim() ?? "";
+  } catch (error) {
+    if (!firstResult.usable) throw error;
+  }
+
+  const retryResult = evaluateReply(retry, spec, learnerNames);
+  if (retryResult.usable && (!firstResult.usable || retryResult.overshoot < firstResult.overshoot)) {
+    return { text: retry, check: { ...retryResult.check, regenerations: 1 as const } };
+  }
+  return firstResult.usable ? { text: first, check: { ...firstResult.check, regenerations: 1 as const } } : null;
+}
+
+export async function simplifyReply(spec: LessonSession, original: string, generate: Generate, history: Message[] = []) {
+  const targetLength = Math.max(3, Math.floor(words(original).length * 0.75));
+  const prompt = [
+    `Du vereinfachst eine bereits gesprochene deutsche Antwort für Niveau ${spec.lesson.level}. Du setzt das Gespräch nicht fort.`,
+    `Rolle der sprechenden Person: ${spec.lesson.partnerRole}. Situation: ${spec.lesson.scenarioTitle}.`,
+    spec.lesson.register ? `Benutze „${spec.lesson.register}“.` : "Behalte die Anrede der ursprünglichen Antwort bei.",
+    `Schreibe die Antwort neu. Ziele auf höchstens ${targetLength} Wörter insgesamt. Wähle einfachere Wörter, lass Füllwörter weg und behalte die wichtigen Aussagen und Fragen bei.`,
+    "Beispiel: „Könnten Sie mir bitte sagen, wann Sie Zeit haben?“ wird „Wann haben Sie Zeit?“",
+    "Gib ausschließlich die neue deutsche Antwort aus. Wiederhole die Vorlage nicht unverändert.",
+  ].join("\n");
+  const rewritten = (await generate([
+    { role: "system", content: prompt },
+    { role: "user", content: `Ursprüngliche Antwort:\n${original}` },
+  ]))?.trim();
+  if (!rewritten || words(rewritten).join(" ") === words(original).join(" ")) return null;
+  const names = introducedNames(history);
+  const result = evaluateReply(rewritten, spec, names);
+  return result.check.needsRetry ? null : rewritten;
+}
