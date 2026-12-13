@@ -1,3 +1,4 @@
+import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
@@ -115,7 +116,9 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     await submitTurn(learnerId, id, { requestId: randomUUID(), text: "Guten Tag." });
     await endPractice(learnerId, id);
     const queued = await loadReport(learnerId, id);
-    expect(await listCompletedPractice(learnerId)).toEqual(expect.arrayContaining([expect.objectContaining({ id })]));
+    expect(queued?.endedAt).toEqual(expect.any(String));
+    const saved = (await listCompletedPractice(learnerId)).find(item => item.id === id);
+    expect(saved).toMatchObject({ startedAt: expect.any(String), endedAt: queued?.endedAt, metrics: queued?.metrics });
     expect((await listCompletedPractice("other-learner")).some((entry) => entry.id === id)).toBe(false);
     expect(queued?.status).toBe("queued");
     expect(await loadReport("other-learner", id)).toBeNull();
@@ -164,6 +167,20 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     const prompt = generate.mock.calls.at(-1)?.[0]?.[1]?.content;
     expect(prompt).toContain(JSON.stringify({ index: 0, speaker: "learner", text: input.text }));
     expect(prompt).not.toContain(input.rawTranscript);
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      const completed = await learnerActivity(connection.db, learnerId);
+      const entry = completed.find(item => item.id === sessionId);
+      expect(entry?.words).toEqual(["guten", "tag", "ich", "heiße", "anna"]);
+      expect(entry?.expressions).toEqual(["Guten Tag", "Ich heiße"]);
+      expect(await learnerActivity(connection.db, randomUUID())).toEqual([]);
+      await connection.db.update(sessions).set({ transcriptDeletedAt: new Date().toISOString() })
+        .where(eq(sessions.id, sessionId));
+      expect((await learnerActivity(connection.db, learnerId)).find(item => item.id === sessionId))
+        .toMatchObject({ words: [], expressions: [], hasReport: false });
+    } finally {
+      await connection.close();
+    }
   });
 
 });

@@ -1,0 +1,78 @@
+// Fixed phrases that are useful across situations. Count only complete token sequences.
+export const essentials = [
+  ["Guten Morgen", "Good morning"], ["Guten Tag", "Hello"], ["Guten Abend", "Good evening"],
+  ["Wie geht es dir", "How are you? (informal)"], ["Wie geht es Ihnen", "How are you? (formal)"],
+  ["Ich heiße", "My name is …"], ["Ich komme aus", "I come from …"], ["Ich wohne in", "I live in …"],
+  ["Ich möchte", "I would like …"], ["Ich hätte gern", "I would like to have …"],
+  ["Ich brauche", "I need …"], ["Ich suche", "I’m looking for …"], ["Ich nehme", "I’ll have …"],
+  ["Ich mag", "I like …"], ["Ich esse gern", "I like eating …"], ["Ich trinke gern", "I like drinking …"],
+  ["Können Sie", "Could you …? (formal)"], ["Kannst du", "Can you …? (informal)"],
+  ["Kann ich", "Can I …?"], ["Darf ich", "May I …?"], ["Ich habe eine Frage", "I have a question"],
+  ["Ich verstehe nicht", "I don’t understand"], ["Wie sagt man", "How do you say …?"],
+  ["Was bedeutet", "What does … mean?"], ["Noch einmal", "One more time"], ["Etwas langsamer", "A little slower"],
+  ["Wo ist", "Where is …?"], ["Wie komme ich", "How do I get …?"], ["Wie viel kostet", "How much does … cost?"],
+  ["Um wie viel Uhr", "At what time?"], ["Haben Sie", "Do you have …?"], ["Gibt es", "Is there …?"],
+  ["Das ist", "That is …"], ["Ich glaube", "I think …"], ["Ich finde", "I think / find …"],
+  ["Ich muss", "I have to …"], ["Ich kann", "I can …"], ["Ich weiß nicht", "I don’t know"],
+  ["Kein Problem", "No problem"], ["Alles klar", "All right"], ["Es tut mir leid", "I’m sorry"],
+  ["Ja bitte", "Yes, please"], ["Nein danke", "No, thank you"], ["Vielen Dank", "Thank you very much"],
+  ["Gern geschehen", "You’re welcome"], ["Bis bald", "See you soon"], ["Auf Wiedersehen", "Goodbye"],
+].map(([label, meaning]) => ({ label: label!, meaning: meaning! }));
+
+export function tokens(value: string) {
+  return value.normalize("NFC").toLocaleLowerCase("de").match(/\p{L}+/gu) ?? [];
+}
+
+const phrases = essentials.map(({ label }) => ({ label, match: " " + tokens(label).join(" ") + " " }));
+
+export function usage(messages: string[]) {
+  const words = new Set<string>();
+  const expressions = new Set<string>();
+  const lines: string[] = [];
+  for (const message of messages) {
+    for (const sentence of message.split(/[.!?;\n]+/u)) {
+      const forms = tokens(sentence);
+      if (!forms.length) continue;
+      forms.forEach(form => words.add(form));
+      const line = " " + forms.join(" ") + " ";
+      lines.push(line);
+      for (const item of phrases) if (line.includes(item.match)) expressions.add(item.label);
+    }
+  }
+  return { words: [...words], expressions: [...expressions], lines };
+}
+
+// These are optional conversation starters. Opening the guide does not record a use.
+const starters: Record<string, string[]> = {
+  "a1-u01-introductions": ["Guten Tag", "Ich heiße"],
+  "a1-u02-profile": ["Ich komme aus", "Ich wohne in"],
+  "a1-u03-family": ["Das ist", "Wie sagt man"],
+  "a1-u04-furniture": ["Ich suche", "Wie viel kostet"],
+  "a1-u05-objects": ["Was bedeutet", "Ich brauche"],
+  "a1-u06-office": ["Ich habe eine Frage", "Können Sie"],
+  "a1-u07-hobbies": ["Ich mag", "Ich finde"],
+  "a1-u08-plans": ["Um wie viel Uhr", "Kannst du"],
+  "a1-u09-food": ["Ich möchte", "Ich esse gern"],
+  "a1-u10-travel": ["Wie komme ich", "Um wie viel Uhr"],
+  "a1-u11-routine": ["Ich muss", "Ich kann"],
+  "a1-u12-trips": ["Ich möchte", "Bis bald"],
+  "a1-u13-directions": ["Wo ist", "Wie komme ich"],
+  "a1-u14-housing": ["Das ist", "Gibt es"],
+  "a1-u15-city": ["Ich wohne in", "Ich finde"],
+  "a1-u16-appointments": ["Es tut mir leid", "Kann ich"],
+  "a1-u17-dreams": ["Ich möchte", "Ich glaube"],
+  "a1-u18-health": ["Ich brauche", "Wie geht es dir"],
+  "a1-u19-people": ["Das ist", "Ich glaube"],
+  "a1-u20-chores": ["Kannst du", "Ich muss"],
+  "a1-u21-rules": ["Darf ich", "Ich finde"],
+  "a1-u22-clothes": ["Ich suche", "Ich nehme"],
+  "a1-u23-weather": ["Ich glaube", "Ich brauche"],
+  "a1-u24-celebrations": ["Vielen Dank", "Bis bald"],
+  "a2-u06-shopping": ["Haben Sie", "Ich nehme"],
+  "a2-u07-restaurant": ["Ich hätte gern", "Können Sie"],
+  "a2-u08-doctor-appointment": ["Ich brauche", "Ich habe eine Frage"],
+};
+
+export function lessonEssentials(unit: string) {
+  return essentials.filter(item => starters[unit]?.includes(item.label));
+}

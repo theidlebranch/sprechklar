@@ -201,6 +201,7 @@ export async function loadReport(learnerId: string, id: string) {
     const metrics = report?.metrics ?? reportMetrics(await sessionTurns(db, id));
     const expired = report?.status === "running" && (!report.lease || report.lease.getTime() <= Date.now());
     return {
+      endedAt: session.endedAt,
       metrics,
       analysis: report?.analysis ?? null,
       status: expired ? "failed" : report?.status ?? (metrics.learnerTurns ? "failed" : "empty"),
@@ -247,13 +248,14 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
 
 export async function listCompletedPractice(learnerId: string) {
   return usingDatabase(async (db) => {
-    const rows = await db.select({ id: sessions.id, spec: sessions.spec, endedAt: sessions.endedAt })
+    const rows = await db.select({ id: sessions.id, spec: sessions.spec, startedAt: sessions.startedAt, endedAt: sessions.endedAt, metrics: sessionAnalytics.metrics })
       .from(sessions)
+      .leftJoin(sessionAnalytics, eq(sessionAnalytics.sessionId, sessions.id))
       .where(and(eq(sessions.learnerId, learnerId), isNotNull(sessions.endedAt), isNull(sessions.transcriptDeletedAt)))
       .orderBy(desc(sessions.endedAt), desc(sessions.id));
-    return rows.flatMap(({ id, spec, endedAt }) => {
+    return rows.flatMap(({ id, spec, startedAt, endedAt, metrics }) => {
       const parsed = LessonSession.safeParse(spec);
-      return parsed.success && endedAt ? [{ id, endedAt, lesson: parsed.data.lesson }] : [];
+      return parsed.success && endedAt ? [{ id, startedAt, endedAt, lesson: parsed.data.lesson, metrics }] : [];
     });
   });
 }
