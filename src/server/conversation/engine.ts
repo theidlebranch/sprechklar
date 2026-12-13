@@ -49,7 +49,9 @@ export function buildSession({
       learnerRole: scenario.learnerRole,
       register: scenario.register,
       partnerExample: scenario.partnerExample,
-      grammar: [...new Set([...unit.grammar, ...earlier.flatMap(({ grammar }) => grammar)])],
+      task: scenario.task,
+      grammarNote: unit.chapter ? unit.grammar[0] : undefined,
+      grammar: [...new Set([...unit.grammar, ...earlier.filter(u => !u.chapter).flatMap(u => u.grammar)])],
       exclusions: unit.notYet,
       knownWords: [...new Set(words([...commonWords, ...earlier.flatMap(({ practiceForms }) => practiceForms), ...unit.practiceForms, partnerName].join(" ")))],
     },
@@ -65,6 +67,11 @@ export function buildPrompt(spec: LessonSession): string {
   return [
     describeSituation(spec),
     `Lernziel im Hintergrund: ${lesson.goal}.`,
+    ...(lesson.task ? [
+      `Aufgabe für dein Gegenüber: ${lesson.task}`,
+      `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
+      "Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik.",
+    ] : []),
     lesson.register ? `Sprich dein Gegenüber mit „${lesson.register}“ an.` : "Passe deine Anrede an die Situation an.",
     "Reagiere zuerst auf das, was die Person gerade gesagt hat. Spiele eine Person in dieser Situation und sprich so, wie diese Person im Alltag sprechen würde. Beschreibe deine Rolle nicht.",
     "Sag lieber etwas Passendes oder mach einen nächsten Schritt, statt jedes Mal eine Frage zu stellen. Korrigiere und bewerte die Person nicht. Wenn etwas Unerwartetes passiert, geh darauf ein und bleib in der Situation.",

@@ -147,3 +147,17 @@ test("resets the draft on retry but keeps the first result when the retry is wor
   expect(drafts).toEqual([first, null, second]);
   expect(result?.text).toBe(first);
 });
+
+test("uses the chosen task and only the current chapter hint in the prompt", () => {
+  const spec = buildSession({
+    ...curriculum, unitId: "a1-u13-directions", scenarioId: "hotel", id: "hotel", now: new Date(),
+  });
+  if (!spec) throw new Error("Missing directions scenario");
+  expect(spec.lesson.grammarNote).toContain("dative");
+  expect(spec.lesson.task).toContain("zwischen");
+  const prompt = buildPrompt(spec);
+  expect(prompt).toContain(spec.lesson.task);
+  expect(prompt).toContain(spec.lesson.grammarNote);
+  expect(prompt).toContain("frage einmal");
+  expect(prompt).not.toContain(lesson.lesson.grammarNote);
+});

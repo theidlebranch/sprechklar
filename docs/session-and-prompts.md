@@ -26,6 +26,8 @@ Steps:
 
 ## 3. Prompt builder (pure function)
 
+Numbered A1 chapters use the first grammar entry as a learner hint and each scenario's task as the practice goal. Freeze both in the session. Ask naturally for the target form and follow up once if skipped. Carry vocabulary forward without appending prior chapter hints to later prompts. The report prioritises evidence of the target form or a relevant opportunity to try it. Skipping a form is not an error.
+
 The current text-practice prompt is built from the frozen lesson and scenario. Use each role as the speaker’s point of view. Reply to what the learner actually said, take the next plausible step, and match the scenario’s `du` or `Sie` register when specified. Scenario examples demonstrate tone without becoming required answers.
 
 Use familiar German and aim for short sentences at the chosen level. Lesson grammar and exclusions remain in the prompt. React to unexpected but plausible requests without repeatedly asking another question. Keep corrections, explanations and role labels out of the partner’s dialogue. The prompt does not require a fixed number of sentences or include the full checker vocabulary.

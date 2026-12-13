@@ -31,6 +31,8 @@ export const SessionSpec = z.object({
     learnerRole: z.string(),
     register: z.enum(["du", "Sie"]).optional(),
     partnerExample: z.string().optional(),
+    task: z.string().min(1).optional(),
+    grammarNote: z.string().min(1).optional(),
     grammar: z.array(z.string()),
     exclusions: z.array(z.string()),
     knownWords: z.array(z.string()),
