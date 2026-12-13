@@ -1,0 +1,37 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>German speech check · Sprechklar</title>
+<style>
+body{max-width:48rem;margin:3rem auto;padding:0 1rem;background:#f5f2e9;color:#1d2722;font:1rem/1.5 system-ui}
+section{padding:1.2rem;margin:1rem 0;border:1px solid #cdd4c9;border-radius:.6rem;background:#fffcf5}
+button,select{font:inherit;margin:.2rem;padding:.3rem .6rem} pre{white-space:pre-wrap} h1,h2{line-height:1.1}
+</style>
+<h1>German speech check</h1>
+<p>On-device only. This page sends no recordings or transcripts to Sprechklar, OpenRouter, or any speech provider. Results live in this tab until it closes.</p>
+<section>
+<h2>Transcription</h2>
+<p>Select a sentence, read it aloud exactly as written, then select Stop as soon as you finish. Start with the control sentence to check that recognition works, then mark whether each test transcript kept the mistake.</p>
+<p>For the guided run, wait for “Speak now” each time. Read only the displayed German sentence, then pause. The page advances automatically.</p>
+<button id="guided" disabled>Start guided test</button>
+<p id="guided-status" aria-live="polite"></p>
+<details id="guided-review" hidden><summary>Test results</summary><pre id="guided-results"></pre></details>
+<label>Sentence <select id="fixture"></select></label>
+<p lang="de" id="sentence"></p>
+<button id="install" disabled>Install German language pack</button>
+<button id="start" disabled>Start</button><button id="stop" disabled>Stop</button>
+<p id="stt" role="status"></p><pre id="transcript" lang="de"></pre>
+<button data-score="kept" disabled>Kept</button><button data-score="repaired" disabled>Repaired</button><button data-score="other" disabled>Other</button>
+<p id="results" aria-live="polite"></p>
+</section>
+<section>
+<h2>Playback</h2>
+<label>German voice <select id="voice"></select></label>
+<label>Sample <select id="sample"></select></label>
+<label><input id="slow" type="checkbox"> Slow playback</label>
+<button id="play" disabled>Play</button>
+<p lang="de" id="line"></p><p id="tts" role="status"></p>
+</section>
+<script src="check.js"></script>
+</html>

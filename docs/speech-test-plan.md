@@ -65,3 +65,27 @@ Choose the cheapest combination that passes Test 1, has acceptable delay (Test 2
 
 - Never store audio from tests in the repository.
 - Keep the 20 test sentences in `docs/speech-test-sentences.md` once written, so tests can be repeated when a provider changes.
+
+## Local browser check
+
+From the repository root, run `python3 -m http.server 3101 --bind 127.0.0.1 --directory scripts/speech`.
+Open `http://127.0.0.1:3101/` in the browser you use for practice. The page
+contains 20 fixed prompts and ten playback samples. Read the prompts yourself.
+Select Stop as you finish, then score the transcript. Stop-to-final is an
+approximation. Playback timing uses the browser's start and end events.
+
+The test page only starts recognition with the on-device German pack and only
+lists local German playback voices. It keeps transcripts and scores in the tab.
+The test requires no database, OpenRouter request or audio files. In practice,
+the selected conversation model receives transcript text, and Postgres saves
+that text unchanged. A future cloud speech option would require explicit
+selection and would send audio to the selected transcription provider.
+
+## Chrome on-device benchmark
+
+2026-12-12, Google Chrome on macOS, one learner, 20 guided prompts. Chrome
+preserved 14 mistakes, corrected one (sentence 13), and introduced other
+differences in five (2, 5, 7, 15, 18). The count treats additions or substitutions
+as other even when the original error is still visible. This meets the 14/20
+threshold for a push-to-talk trial with a transcript preview. This run did not
+capture end-to-end voice latency. Anna was the learner’s preferred local voice.
