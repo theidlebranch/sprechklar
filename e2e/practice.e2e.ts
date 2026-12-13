@@ -1,0 +1,143 @@
+import { expect, test } from "@playwright/test";
+import { createServer } from "node:http";
+import { z } from "zod";
+
+let attempt = 0;
+let interrupt = false;
+let release: () => void;
+const model = createServer(async (req, res) => {
+  let body = "";
+  for await (const chunk of req) body += chunk;
+  const { stream } = z.object({ stream: z.boolean() }).parse(JSON.parse(body));
+  if (!stream) {
+    const content = JSON.stringify({ mistakes: [], strength: null, focus: null });
+    res.end(JSON.stringify({ choices: [{ message: { content } }] }));
+    return;
+  }
+  res.writeHead(200, { "Content-Type": "text/event-stream" });
+  const send = (content: string) => res.write(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
+  if (interrupt) {
+    interrupt = false;
+    send("Partial");
+    res.end();
+    return;
+  }
+  if (++attempt === 1) {
+    send("Hallo");
+    await new Promise<void>(resolve => { release = resolve; });
+    send(" Überraschung Verwaltungsgebäude Schreibtisch Stempel Papier.");
+  } else {
+    send("Guten Tag!");
+  }
+  res.end("data: [DONE]\n\n");
+});
+
+test.beforeAll(async () => {
+  await new Promise<void>(resolve => model.listen(55440, "127.0.0.1", resolve));
+});
+test.afterAll(() => { release?.(); model.closeAllConnections(); model.close(); });
+
+test("keyboard selection, incremental retry, saved transcript and history", async ({ page }) => {
+  attempt = 0;
+  await page.goto("/");
+  const scenario = page.locator(".select-trigger").first();
+  await scenario.click();
+  await expect(page.getByRole("option").first()).toBeVisible();
+  await page.keyboard.press("Escape");
+  await expect(scenario).toBeFocused();
+  await page.getByRole("button", { name: "Start", exact: true }).first().click();
+  const field = page.getByRole("textbox", { name: "Your message" });
+  await field.fill("Hallo!");
+  await field.press("Shift+Enter");
+  await expect(field).toHaveValue("Hallo!\n");
+  await field.press("Enter");
+  await expect(page.getByText("Hallo", { exact: true })).toBeVisible();
+  await expect(page.getByText("Drafting…")).toBeVisible();
+  release();
+  await expect(page.getByText("Guten Tag!")).toBeVisible();
+  await expect(field).toBeEnabled();
+  expect(attempt).toBe(2);
+  await field.fill("Wie geht es dir?");
+  await field.press("Enter");
+  await expect(page.locator(".transcript li")).toHaveCount(4);
+  await expect(field).toBeEnabled();
+  await page.reload();
+  await expect(page.locator(".transcript li")).toHaveCount(4);
+  await page.getByText("End session").click();
+  await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
+  await page.getByText("History", { exact: true }).click();
+  await page.locator(".history a").first().click();
+  await expect(page.getByText("Guten Tag!")).toHaveCount(2);
+});
+
+test("mobile dark mode and grouped settings", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  for (const path of ["/", "/settings", "/history"]) {
+    await page.goto(path);
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  }
+  await page.goto("/settings");
+  await expect(page.getByLabel("API key")).toHaveAttribute("type", "password");
+  await expect(page.getByLabel("Model ID")).toBeVisible();
+});
+
+test("denied mic, edited recognition, interrupted provider and saved-only playback", async ({ page }) => {
+  attempt = 0;
+  interrupt = true;
+  await page.setViewportSize({ width: 375, height: 750 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.addInitScript(() => {
+    let denied = true;
+    class Recognition {
+      processLocally = true;
+      static async available() { return "available"; }
+      onend = () => {};
+      onerror: (event: unknown) => void = () => {};
+      onresult: (event: unknown) => void = () => {};
+      start() {
+        if (denied) {
+          denied = false;
+          this.onerror({ error: "not-allowed" });
+          this.onend();
+        } else this.onresult({ results: [{ isFinal: true, 0: { transcript: "guten tack" } }] });
+      }
+      stop() { this.onend(); }
+      abort() {}
+    }
+    Object.defineProperty(window, "SpeechRecognition", { value: Recognition });
+    Object.defineProperty(window, "SpeechSynthesisUtterance", {
+      value: class { constructor(public text: string) {} },
+    });
+    Object.defineProperty(window, "speechSynthesis", { value: {
+      getVoices: () => [{ localService: true, lang: "de-DE" }],
+      cancel() {},
+      speak({ text }: { text: string }) { sessionStorage.setItem("spoken", text); },
+    } });
+  });
+  await page.goto("/");
+  await page.getByRole("button", { name: "Start", exact: true }).first().click();
+  const mic = page.getByRole("button", { name: "Start recording" });
+  await mic.click();
+  await expect(page.getByText(/permission was denied/)).toBeVisible();
+  const editor = page.getByLabel("Your message");
+  await expect(editor).toBeEditable();
+  await mic.click();
+  await page.getByRole("button", { name: "Stop recording" }).click();
+  await expect(editor).toHaveValue("guten tack");
+  await editor.fill("Guten Tag.");
+  await page.getByRole("button", { name: "Send message" }).click();
+  await expect(page.getByText("Retry reply")).toBeVisible();
+  await expect(page.getByText("Partial")).toHaveCount(0);
+  await page.getByText("Retry reply").click();
+  await expect(page.getByText("Hallo", { exact: true })).toBeVisible();
+  expect(await page.evaluate(() => sessionStorage.getItem("spoken"))).toBeNull();
+  release();
+  await expect(page.getByText("Guten Tag!", { exact: true })).toBeVisible();
+  await expect(editor).toBeEditable();
+  expect(await page.evaluate(() => sessionStorage.getItem("spoken"))).toBe("Guten Tag!");
+  await expect(page.locator(".transcript li")).toHaveCount(2);
+  await page.getByText("End session").click();
+  await page.getByText("Original recognition").click();
+  await expect(page.getByText("guten tack")).toBeVisible();
+});
