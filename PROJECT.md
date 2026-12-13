@@ -17,7 +17,7 @@ These are combinations of context within one speaking loop. The first release us
 ## What makes a session work
 
 - **Stay in character and at the learner’s level.** A session fixes the level, mode, topic or situation, roles and language constraints before the first turn. A CEFR level profile provides vocabulary and grammar guidance. A lesson can narrow that guidance further. The partner should react to what the learner actually says.
-- **Make corrections worth revisiting.** Keep the original transcript and use it to ground corrections. Give learners a full report plus optional brief live hints. Treat probable recognition errors as uncertain.
+- **Make corrections worth revisiting.** Ground corrections in the message the learner sent. Keep the original transcription for reference. Give learners a full report plus optional brief live hints. Treat probable recognition errors as uncertain.
 - **Practise active recall when requested.** Create a natural opening to use a target without immediately saying it for the learner. Distinguish independent use of a valid form or phrase, prompted repetition, use needing a correction and a target the learner did not use. Zero targets is a normal session.
 - **Show progress over time.** Use saved session results to show practice activity, repeated successes and a focus for the next conversation.
 - **Prefer useful language.** Give the learner reusable expressions for the chosen situation or topic. Let the lesson and learner’s interests guide which expressions are useful.
