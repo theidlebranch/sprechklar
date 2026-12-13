@@ -70,6 +70,10 @@ Browser speech runs in the browser, so its adapter lives in client code and talk
 5. Server stores the partner turn and returns text plus an optional hint for the learner's previous line.
 6. Browser speaks the reply and reports speech delay.
 
+The current turn endpoint accepts the same validated request in both modes. JSON clients receive `{ turn }`. With `Accept: text/event-stream`, the AI SDK transport receives transient `data-draft` deltas (null resets the draft) and a final text message identified by the persisted partner index. The checker may restore the first candidate after retry. Only the committed message triggers voice playback. Failures after streaming starts send a typed `data-failure` followed by a stream error. Refresh reads the saved transcript and retry uses the same request ID.
+
+The server requests streaming only for interactive turns. It validates provider SSE chunks and accepts complete JSON responses from compatible endpoints. A truncated stream without a finish marker fails without committing partial text.
+
 Target budget for steps 1 to 6 is measured, not assumed. Store per-stage latency on every turn and look at the numbers before optimising.
 
 ## Hints during the conversation
@@ -88,6 +92,10 @@ After step 3, a separate tiny check may flag one obvious mistake in the learner'
 Expose independent model, STT and TTS settings in onboarding and admin. Each supports a selected hosted adapter and API key or a compatible service URL, with adapter-specific options such as model or voice. A URL still uses a known adapter protocol. Run a small test from the environment that will call the service. Test the model with a short German prompt, STT with a short learner-recorded clip, and TTS with a fixed German phrase. Report success, latency and actionable errors. Show a masked or configured indicator after saving a key.
 
 Varlock validates deployment settings such as the database URL, optional provider defaults and configuration encryption key. Store admin-entered credentials encrypted at rest with a server-managed key kept outside Postgres. Never return credential values or include them, the test sample or learner transcripts in diagnostic logs. Use the same endpoint checks for test and production calls. A protected Vercel deployment accepts supported hosted providers and explicitly approved remote origins. Block loopback, private, link-local and metadata destinations and validate redirects or disable them. Local Compose can use explicitly approved host endpoints. For a service on the learner’s laptop, run the app locally or use an intentionally reachable private endpoint.
+
+The conversation-model override uses a stable, deployment-specific `MODEL_SETTINGS_ID`. Its credential is encrypted with AES-256-GCM using `MODEL_SETTINGS_ENCRYPTION_KEY`, kept in the environment. The ciphertext is authenticated against the deployment ID, adapter and exact endpoint. OpenRouter has a fixed endpoint. A compatible endpoint is set by the deployment operator through `MODEL_BASE_URL`. Deployment defaults take effect when the override is cleared. The public network policy requires HTTPS and validates addresses returned to the network connection. Compose uses the local network policy for Ollama. Vercel always uses the public policy. Use Vercel Deployment Protection for hosted access and the Compose loopback binding locally.
+
+Session routes resolve the learner in server code and scope reads and writes to that profile. Private mode resolves the existing `local` profile. Future account integration can map an authenticated account to that profile and add admin authorization for shared provider settings.
 
 ## Deployment and history
 
