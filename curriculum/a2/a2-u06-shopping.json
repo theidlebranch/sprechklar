@@ -17,15 +17,32 @@
       "id": "clothes-shop",
       "title": "Buying a jacket",
       "partnerRole": "a shop assistant in a clothes shop",
-      "learnerRole": "a customer looking for a jacket"
+      "learnerRole": "a customer looking for a jacket",
+      "register": "Sie",
+      "partnerExample": "Gerne. Welche Größe brauchen Sie? Die Jacke gibt es auch in Blau."
     },
     {
       "id": "too-small",
       "title": "The size does not fit",
       "partnerRole": "a shop assistant who offers another size",
-      "learnerRole": "a customer whose size is too small"
+      "learnerRole": "a customer whose size is too small",
+      "register": "Sie",
+      "partnerExample": "Die ist zu eng? Ich hole Ihnen eine Nummer größer."
     }
   ],
   "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "practiceForms": [
+    "andere", "anderen", "anderes", "andern", "angebot", "anprobieren", "bargeld", "bekommen", "bequem", "besser",
+    "besten", "bezahlen", "billige", "billiger", "blau", "blaue", "blauen", "brauche", "brauchen", "brauchst", "braun", "dunkel",
+    "dunkler", "eng", "euro", "farbe", "farben", "finde", "finden", "gefällt", "gekauft", "gelb",
+    "grau", "größe", "größen", "größer", "größere", "größeren", "größte", "grün", "gut", "günstig", "günstigste", "haben",
+    "helfen", "hell", "heller", "hemd", "heute", "hilfe", "hose", "ihren", "jacke", "kabine",
+    "karte", "kasse", "kleid", "kleiner", "kosten", "kostet", "kunde", "kundin", "kurz", "lang",
+    "leider", "mantel", "mein", "meine", "möglich", "natürlich", "nehme", "nehmen", "neu", "neue",
+    "passen", "passt", "preis", "probieren", "pullover", "rabatt", "rot", "schuhe", "schwarz", "schön",
+    "schöne", "schönsten", "sehen", "sitzt", "sofort", "steht", "suche", "suchen", "suchst", "teuer",
+    "teure", "teurer", "trage", "tragen", "umkleide", "umkleidekabine", "umtauschen", "verkäufer", "verkäuferin", "warm",
+    "weit", "weiß", "zahlen", "zeige", "zeigen", "zurück"
+  ],
   "sources": ["CEFR A2 can-do statements (shopping and service)"]
 }

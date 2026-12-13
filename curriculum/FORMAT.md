@@ -1,6 +1,6 @@
 # Curriculum format
 
-One JSON file per unit, in the folder for its level (`curriculum/a1/`, `curriculum/a2/`). The schema is `CurriculumUnit` in `src/lib/schemas/unit.ts`. Run `npm run validate` after every change.
+One JSON file per unit, in the folder for its level (`curriculum/a1/`, `curriculum/a2/`). The schema is `CurriculumUnit` in `src/lib/schemas/unit.ts`. Run `pnpm run validate` after every change.
 
 ## File naming
 
@@ -31,3 +31,7 @@ One JSON file per unit, in the folder for its level (`curriculum/a1/`, `curricul
 ## Other files in this folder
 
 - `common-words.json`: normalised word forms that are always allowed (articles, pronouns, `sein`/`haben`, numbers, question words, basic prepositions). The checker adds these to the learner's known words.
+
+Use optional `practiceForms` for common, reviewed German forms that the partner can use in the lesson. Include useful inflections where they are common in the scenario. The text evaluation checks vocabulary against these forms and the shared list.
+
+A scenario can also set `register` to `du` or `Sie` and provide a short German `partnerExample`. Use a line a person in that role could plausibly say. The model uses it for tone and wording.

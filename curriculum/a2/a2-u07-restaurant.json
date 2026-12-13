@@ -17,21 +17,39 @@
       "id": "cafe-order",
       "title": "Café order",
       "partnerRole": "a waiter in a café restaurant",
-      "learnerRole": "a guest who wants a meal and a drink"
+      "learnerRole": "a guest who wants a meal and a drink",
+      "register": "Sie",
+      "partnerExample": "Gerne. Zum Fisch passt ein Salat. Möchten Sie einen dazu?"
     },
     {
       "id": "asking-for-the-bill",
       "title": "Asking for the bill",
       "partnerRole": "a waiter who brings the bill",
-      "learnerRole": "a guest who wants to pay together or separately"
+      "learnerRole": "a guest who wants to pay together or separately",
+      "register": "Sie",
+      "partnerExample": "Natürlich. Zahlen Sie zusammen oder getrennt?"
     },
     {
       "id": "wrong-item",
       "title": "A wrong dish arrives",
       "partnerRole": "a waiter who brought a dish with meat to a vegetarian",
-      "learnerRole": "a vegetarian guest who politely complains"
+      "learnerRole": "a vegetarian guest who politely complains",
+      "register": "Sie",
+      "partnerExample": "Entschuldigung, das war mein Fehler. Ich bringe Ihnen den Salat sofort."
     }
   ],
   "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "practiceForms": [
+    "allergie", "andere", "anderes", "appetit", "bargeld", "bestelle", "bestellen", "bestellst", "bestellt", "bezahlen",
+    "bier", "bitte", "bringe", "bringen", "danke", "dessert", "empfehle", "empfehlen", "empfehlung", "empfiehlt",
+    "entschuldigen", "esse", "essen", "euro", "falsch", "fertig", "fisch", "fleisch", "frei", "gast",
+    "gebracht", "gemüse", "gericht", "gerichte", "getrennt", "getränk", "getränke", "gleich", "große", "großer",
+    "guten", "gäste", "hauptgericht", "heiß", "huhn", "isst", "kaffee", "kalt", "karte", "kartoffeln",
+    "kellner", "kellnerin", "kleine", "kommen", "kommt", "kosten", "kostet", "könne", "lecker", "mag",
+    "mit", "möchten", "mögen", "nachspeise", "nehme", "nehmen", "nudeln", "ohne", "pizza", "platz",
+    "portion", "rechnung", "reicht", "reis", "reserviert", "richtig", "rind", "saft", "salat", "scharf",
+    "schmeckt", "speisekarte", "stimmt", "suppe", "tee", "tisch", "trinke", "trinken", "trinkgeld", "trinkst",
+    "vegan", "vegetarisch", "vorspeise", "warm", "wasser", "wein", "wünsche", "zahlen", "zusammen"
+  ],
   "sources": ["CEFR A2 can-do statements (service encounters)"]
 }

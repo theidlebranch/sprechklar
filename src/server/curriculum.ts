@@ -10,7 +10,7 @@ async function readJson(file: string): Promise<unknown> {
   }
 }
 
-export async function loadCurriculum(root = join(process.cwd(), "curriculum")) {
+export async function readCurriculum(root = join(process.cwd(), "curriculum")) {
   const commonWordsFile = join(root, "common-words.json");
   const commonWords = CommonWords.safeParse(await readJson(commonWordsFile));
   if (!commonWords.success) {
@@ -46,5 +46,9 @@ export async function loadCurriculum(root = join(process.cwd(), "curriculum")) {
     units.push(unit);
   }
   if (!units.length) throw new Error(`${root}: no curriculum units found`);
-  return units;
+  return { units, commonWords: forms };
+}
+
+export async function loadCurriculum(root?: string) {
+  return (await readCurriculum(root)).units;
 }

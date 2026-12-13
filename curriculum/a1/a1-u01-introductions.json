@@ -16,15 +16,29 @@
       "id": "new-colleague",
       "title": "Meeting a new colleague",
       "partnerRole": "a friendly new colleague at a software company",
-      "learnerRole": "a new team member on the first day"
+      "learnerRole": "a new team member on the first day",
+      "register": "du",
+      "partnerExample": "Schön, dass du da bist! Ich bin Alex. Ich arbeite hier im Team."
     },
     {
       "id": "language-course",
       "title": "First day at a language course",
       "partnerRole": "another student at a German course",
-      "learnerRole": "a student at a German course"
+      "learnerRole": "a student at a German course",
+      "register": "du",
+      "partnerExample": "Hallo, ich heiße Alex. Ich bin heute auch neu hier."
     }
   ],
   "limits": { "maxSentenceWords": 7, "unknownWordBudget": 1 },
+  "practiceForms": [
+    "arbeite", "arbeiten", "arbeitest", "arbeitet", "auch", "berlin", "beruf", "dein", "deutsch", "deutschland",
+    "englisch", "euch", "frankreich", "frau", "freuen", "freut", "guten", "gutenabend", "hamburg", "heiße",
+    "heißen", "heißt", "herr", "ihr", "italien", "kennenlernen", "kollege", "kollegin", "komme", "kommen",
+    "kommst", "kurs", "land", "lebe", "leben", "lebst", "lehrer", "lehrerin", "mein", "morgen",
+    "nachname", "name", "natürlich", "nett", "neu", "neue", "neuer", "polen", "schon", "schweiz",
+    "schön", "sieh", "spanien", "sprache", "stadt", "studiere", "studieren", "studierst", "studium", "team",
+    "tunesien", "vorname", "vornamen", "wien", "willkommen", "wohne", "wohnen", "wohnst", "zusammen", "zürich",
+    "österreich"
+  ],
   "sources": ["CEFR A1 can-do statements (spoken interaction)"]
 }

@@ -9,6 +9,8 @@ export const Scenario = z.object({
   partnerRole: z.string().min(1),
   /** Who the learner plays. */
   learnerRole: z.string().min(1),
+  register: z.enum(["du", "Sie"]).optional(),
+  partnerExample: z.string().min(1).optional(),
 });
 export type Scenario = z.infer<typeof Scenario>;
 
@@ -25,6 +27,7 @@ export const CurriculumUnit = z.object({
   vocabThemes: z.array(z.string().min(1)).min(1),
   scenarios: z.array(Scenario).min(1),
   limits: Limits,
+  practiceForms: z.array(z.string().regex(/^[\p{L}’-]+$/u)).default([]),
   sources: z.array(z.string().min(1)),
 });
 export type CurriculumUnit = z.infer<typeof CurriculumUnit>;

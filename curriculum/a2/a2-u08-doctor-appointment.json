@@ -17,15 +17,31 @@
       "id": "make-appointment",
       "title": "Phoning for an appointment",
       "partnerRole": "a receptionist at a doctor's office",
-      "learnerRole": "a patient who needs an appointment"
+      "learnerRole": "a patient who needs an appointment",
+      "register": "Sie",
+      "partnerExample": "Am Montag um zehn ist noch ein Termin frei. Passt das für Sie?"
     },
     {
       "id": "at-the-doctor",
       "title": "Describing your pain",
       "partnerRole": "a doctor who asks simple questions",
-      "learnerRole": "a patient with a headache and a sore throat"
+      "learnerRole": "a patient with a headache and a sore throat",
+      "register": "Sie",
+      "partnerExample": "Verstehe. Seit wann haben Sie Kopfschmerzen?"
     }
   ],
   "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "practiceForms": [
+    "anrufen", "arm", "arzt", "ausruhen", "bauch", "bein", "bekommen", "beschreiben", "beschwerden", "besser",
+    "brauchen", "dienstag", "donnerstag", "fieber", "frei", "freitag", "gearbeitet", "gegessen", "gehabt", "genommen",
+    "gerade", "gern", "geschlafen", "gestern", "gesund", "getrunken", "grippe", "hals", "helfen", "heute",
+    "huste", "husten", "hätte", "karte", "kommen", "kopf", "krank", "kurz", "könnten", "lange",
+    "leicht", "leichte", "medikament", "messen", "mittwoch", "montag", "morgen", "müde", "müssen", "name",
+    "nehmen", "ohr", "passt", "praxis", "rezept", "rufe", "rufen", "ruhe", "rücken", "samstag",
+    "schlafen", "schlimm", "schlimmer", "schmerz", "schmerzen", "schmerzt", "schnupfen", "schwindlig", "seit", "sollen",
+    "sprechstunde", "stark", "starkes", "tabletten", "tagen", "telefon", "telefonnummer", "temperatur", "termin", "termine",
+    "trinken", "tropfen", "tun", "tut", "uhr", "untersuche", "untersuchen", "vereinbaren", "versicherung", "viel",
+    "vor", "warte", "warten", "weh", "weniger", "woche", "zeit", "zeitpunkt", "ärztin", "übel"
+  ],
   "sources": ["CEFR A2 can-do statements (health and appointments)"]
 }
