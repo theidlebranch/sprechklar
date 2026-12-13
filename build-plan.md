@@ -40,50 +40,91 @@ Commit a Varlock `.env.schema` as the configuration contract. Define typed URLs,
 
 ## Build sequence
 
+Follow the numbered tasks within each phase. Task 6.4 starts as soon as a complete local session saves a report. Use the completion checks to decide when each phase is ready.
+
 ### 1. Set up the app around the scaffold
 
-Keep the existing curriculum files, Zod schemas and validator. Add Next.js App Router, strict TypeScript, Vitest, linting, Drizzle/Postgres migrations and the Varlock Next.js integration. Start with the five logical tables in `docs/data-model.md`, adding only the fields needed for session state, cached deck data and safe retries. Add a Dockerfile for Next.js and a Compose file for `web`, `db` and its named volume. Keep deck exports under ignored `data/`.
+1. **App and checks.** Keep the curriculum, Zod schemas and validator. Set up Next.js App Router, strict TypeScript, Vitest and linting.
+2. **Persistence.** Add Drizzle/Postgres migrations for the five logical tables in `docs/data-model.md`. Add fields for session state, deck caching and safe retries as needed.
+3. **Local runtime.** Add the Dockerfile and Compose services for `web` and `db`, with a named database volume. Keep deck exports under Git-ignored `data/`.
+4. **Deployment configuration.** Wire the Varlock Next.js integration and the sensitive settings defined above.
 
-**Done when** a fresh `docker compose up` can start both services, run the documented migration and serve Today. Verify that database contents survive container recreation, incomplete configuration fails with a useful message, and validation, type checks and tests pass.
+**Completion checks**
+
+- A fresh `docker compose up` starts both services, applies the documented migration and serves Today.
+- Database contents survive container recreation. Incomplete configuration produces a useful error.
+- Curriculum validation, type checks and tests pass.
 
 ### 2. Prove the level contract from the command line
 
-Build and test the CEFR profiles, curriculum loader, session construction, German normalisation, prompt and checker. Exercise a suggestion, a curated situation, a custom topic and each persona category, including zero targets and no lesson. Freeze the selected context and limits at session start. Use separate, reviewed level vocabulary so practice works before Anki is connected.
+1. **Session rules.** Build and unit-test CEFR profiles, the curriculum loader, session construction, German normalisation, the prompt and the checker. Freeze context and limits at session start. Use reviewed level vocabulary that works before Anki is connected.
+2. **Practice entry points.** Add scripted fixtures for a suggestion, a curated situation, a custom topic and each persona category. Cover every A1–C2 level in open practice, including sessions with zero targets and no lesson.
+3. **Model configuration.** Use one server-side OpenAI-compatible client with a configurable endpoint, model and credential. Design independent onboarding and admin settings for conversation, transcription and playback. Implement a short real model connection test that respects the endpoint policy and keeps credentials private. Apply the same policy to practice requests.
+4. **Model comparison.** Run the same fixtures against the laptop’s Gemma 4 variant and a keyed endpoint. Record the model, automated rule compliance, latency and hosted cost where applicable. Record German-speaker review separately, including role consistency, level fit and higher-level nuance and register.
 
-Use one server-side OpenAI-compatible client with configurable endpoint, model and provider credential. Design onboarding and admin settings for all three adapters, and implement a short provider test that validates a real response without exposing credentials. Require the admin’s endpoint policy on every call, including test requests. Benchmark the Gemma 4 variant that runs on the laptop and a keyed endpoint option on the same fixtures. Follow the detailed model-selection checks and record latency, rule compliance and hosted cost where applicable. Keep the model name configurable.
+**Completion checks**
 
-**Done when** at least 9 of the existing 10 mixed A1/A2 scripted sessions pass their level checks after any retry. Add a scripted open-practice fixture for every A1–C2 level, covering the different start modes across the set. Have a German speaker review role-play consistency and level fit, including how higher levels handle nuance and register. Record any levels where evidence is incomplete before release. Record the model and the human review separately from the automated pass rate.
+- At least 9 of the 10 mixed A1/A2 scripted sessions pass after any retry.
+- Each A1–C2 level has an open-practice fixture. Any gaps in model or human-review evidence are recorded before release.
 
 ### 3. Build the text path and report
 
-Build Today, the session screen and its report using typed input and optional manual recall targets first. Persist the session spec and save each learner turn before calling the model. Use a request or turn identifier so a retry after a timeout attaches at most one partner turn. Preserve learner input exactly. Finalise once per session and save versioned deterministic metrics. Run one whole-transcript analysis for corrections and candidate strengths or focus areas. Validate evidence against the cited learner turns. See `docs/progress.md`. Show the transcript and offer an explicit analysis retry on failure. Add narrow rule-based hints where their accuracy is testable.
+1. **Start and practise.** Build Today and the session screen around typed input, with optional manual vocabulary targets. Save the frozen session spec.
+2. **Save and retry turns.** Preserve original learner input and save it before calling the model. Use a request or turn ID so retrying after a timeout attaches at most one partner reply.
+3. **Finalise and report.** Close the session once and save versioned deterministic metrics. Run one whole-transcript analysis for evidence-backed corrections, strengths and next focus. Check each quote against the cited learner turn. See `docs/progress.md`.
+4. **Recover and guide.** Show the saved transcript and offer an explicit analysis retry after failure. Add narrow rule-based live hints where accuracy is testable.
 
-**Done when** the learner can finish a session, refresh and recover it, retry a failed turn without duplicates and inspect three sample reports without invented quotes. A failed analysis leaves the transcript accessible.
+**Completion checks**
 
-### 4. Qualify speech and add push-to-talk
+- Finish a text session, refresh and recover it, and retry a failed turn without duplicates.
+- Inspect three sample reports and verify the quoted evidence. A failed analysis leaves the transcript accessible.
 
-Follow `docs/speech-test-plan.md` with a throwaway harness before building the voice interface. Try browser speech first and compare with the fallback provider if required. Record the measured error retention, latency, German voice clarity and cost. Use the detailed speech gates of at least 14 of 20 deliberate errors preserved and voice clarity of at least 4/5. Document which chosen settings process audio on-device and which send it to a service.
+### 4. Qualify speech and add voice practice
 
-Wire a keyed and URL-compatible configuration for each selected speech adapter and add their onboarding and admin checks. Use a short learner-recorded sample for transcription and a fixed German phrase for speech output. Preserve the exact final recogniser transcript, show it to the learner, and play and replay the German partner line. Fall back to typing on mic or STT failure and retain partner text on TTS failure. Keep audio ephemeral. Measure end-of-speech to first audio as well as STT, model including retry, and TTS timing.
+1. **Benchmark German speech.** Use a small harness and the fixtures in `docs/speech-test-plan.md`. Try browser transcription and playback first, and compare a fallback provider if required. Record error retention, latency, German voice clarity and cost. Document where each option processes audio.
+2. **Add voice to practice.** Use an explicit mic start and stop. Show live transcription in the message field, let the learner edit before sending, and keep the recogniser’s exact final text alongside any edits. Play and replay the German partner reply. Keep audio ephemeral.
+3. **Handle failure in the session.** Fall back to typing when mic permission is denied or transcription fails. Keep the partner’s text visible when playback fails.
+4. **Configure speech providers.** Add independent keyed and compatible endpoint options and onboarding/admin tests for the selected speech adapters. Test transcription with a short learner-recorded sample and test playback with a fixed German phrase.
+5. **Validate a full voice turn.** Measure end-of-speech to first audio, plus transcription, model time including retries, and playback startup. Record the learner’s assessment of the pace.
 
-**Done when** a real push-to-talk conversation can be completed and reported with zero or manual targets, permission denial and speech failures recover in the same session, and measured median and p90 turn latency are available for the learner’s release judgement.
+**Completion checks**
+
+- The recogniser preserves at least 14 of 20 deliberate mistakes. The selected voice scores at least 4/5 for clarity.
+- A real Chrome voice session can be completed and its report reopened from History. Verify both zero-target and manual-target sessions when the latter are available.
+- Permission denial and speech failures recover in the same session. Median and p90 turn latency are available for the release decision.
+
+### 4.6. Refine the interface and stream replies
+
+- Use pnpm, shared layout and UI SDK controls across Today, Settings, History, practice and reports. Keep lesson and scenario selection together.
+- Stream provisional partner text. Replace a retry in place, persist the checker’s selected reply and speak only that reply.
+- Exercise keyboard, mobile, microphone fallback, interruption, recovery and report reopening in Chrome with an isolated database. Keep real voice qualification separate.
 
 ### 5. Connect Anki and measure active recall
 
-Build the server-side AnkiConnect adapter using `docs/vocabulary-sync.md`. Check connectivity, choose the deck and preview the German and meaning field mapping before use. Strip display markup and audio markers from forms, group sibling cards of one note for selection, and keep stable source IDs. Use normalised tokens and phrases and reviewed common inflections. Add broader offline form generation only if matching and model evaluations show a coverage gap.
+1. **Score vocabulary recall.** Exercise the scoring with manual targets first. Freeze target forms at session start and prompt the partner to create a natural opening to use each expression. Match normalised tokens and phrases using reviewed common inflections. Extend offline form generation only if matching and model evaluations show a gap.
+2. **Classify and report use.** Count learner turns only. Distinguish independent recall, prompted repetition, use needing correction and non-use. Ground results in turn evidence and apply counters once on finalisation.
+3. **Connect Anki and map fields.** Build the server-side AnkiConnect adapter using `docs/vocabulary-sync.md`. Check connectivity, choose the deck and preview the German and meaning field mappings. Strip display markup and audio markers, group sibling cards of one note and retain stable source IDs.
+4. **Offer due targets.** Show fresh or cached due words with the cache timestamp. Without a usable connection or cache, allow zero targets.
+5. **Use results in later practice.** When they fit the selected unit, feed the recent miss rate and one recurring, confirmed grammar category into the next session.
 
-Show fresh or cached due words with the cache timestamp. Without a usable connection or cache, start with zero targets. Prompt the partner to create a natural opening for the learner to use each chosen expression. Count only learner turns, distinguish later recall from immediate repetition of a partner cue, and ground uses needing correction in turn evidence. Freeze target forms for the session and apply counters once when finalising. Feed the recent miss rate and one recurring, confirmed grammar category into later practice when they fit the chosen unit.
+**Completion checks**
 
-**Done when** the learner can pull real due cards from their deck, start with or without a target, use an inflected word or phrase, and see the expected result in the report. Anki being closed still allows practice.
+- Select real due cards, practise with or without a target, and verify an inflected word or phrase appears under the expected recall status.
+- Practise with Anki closed. Anki continues to own scheduling.
 
 ### 6. Close the feedback loop and ship both modes
 
-Add a small per-learner Progress page once session results are reliable. Show sessions, conversation minutes, distinct learner word forms, one evidence-backed success and one suggested next practice when evidence supports them. Offer an editable next-practice draft from the **Try next** card. Verify that summarising a date range deduplicates retained word forms across sessions, and retries and analysis outages leave totals correct. Keep numeric analytics in their own session-linked record. Test transcript-only deletion, a disputed transcript turn, a dismissed correction and an explicit targeted recheck. Check that revising, retrying or deleting a report cannot restore discarded findings or restart analysis after deletion.
+1. **Build Progress.** Show per-learner sessions, conversation minutes, distinct learner word forms, an evidence-backed success and a suggested next practice when supported. Make **Try next** open an editable draft. Keep numeric analytics in their own session-linked record. Deduplicate retained word forms across the selected date range and verify totals through retries and outages.
+2. **Handle transcript and feedback changes.** Verify transcript-only deletion, disputed speech, dismissed corrections and explicit targeted rechecks. Ensure a revision, retry or in-flight analysis cannot restore discarded findings or restart analysis after deletion.
+3. **Export confirmed corrections.** Add **Send to Anki** for explicitly selected, evidence-backed corrections. Use the configured mistake deck, a stable correction identity and the returned note ID. Keep unselected corrections local. Verify a retry after disconnect creates no duplicate and practice never marks existing cards as reviewed.
+4. **Deploy a private preview.** Once a complete local session saves a report, deploy the same app to Vercel behind authentication with Neon persistence. Apply migrations against the intended database. Check hosted onboarding and admin settings separately from deployment credentials, then test a session with manual or zero targets, its saved report and provider errors. Keep Anki actions local. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling) · [Vercel Authentication](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan)
+5. **Verify history and ownership.** If the learner opts in, test both app instances against the same dedicated personal database. Ship independent histories if sharing is unsuitable. Keep learner ownership explicit for future access controls.
+6. **Document setup and recovery.** Cover Compose, migrations and backup, local models, AnkiConnect, deck mapping, audio permissions and Vercel environments.
+7. **Run the release scenarios.** Check a fresh install and two consecutive real local voice sessions. Use a due expression and export one selected correction in the first. Verify that a missed expression or confirmed recurring error can shape the second. Exercise a level-only start, custom topic, persona role-play, zero targets, Anki closed, mic denied, failed provider tests, model timeout and failed analysis. Keep the coworker lesson among the fixtures.
 
-Implement **Send to Anki** for selected, evidence-backed corrections. Use the configurable mistake deck and a stable correction identity. Verify duplicate handling and store the returned Anki note ID. Keep unselected corrections local. Confirm that retrying after Anki disconnects does not produce duplicate notes and that practice never marks existing cards as reviewed.
+**Release checks**
 
-As soon as a complete local session saves a report, deploy the same app to a private Vercel Preview. Use Vercel Authentication to gate access, Neon for persistence, and Vercel-provided deployment defaults where helpful. Verify onboarding and admin updates for provider credentials or compatible URLs separately from the Vercel environment. Run migrations deliberately against the intended database before the hosted smoke test. Verify a session with manual or zero targets, its saved report, and hosted provider errors. Keep the Anki action local. Test shared history with both app instances pointed at the same dedicated personal database if the learner opts in. If the single database approach is unsuitable, ship independent histories. Keep user ownership explicit so access controls can be added before opening the app to multiple users. [Neon connection pooling](https://neon.com/docs/connect/connection-pooling) · [Vercel Authentication](https://vercel.com/changelog/protect-production-deployments-for-free-on-every-plan)
-
-Write setup and recovery instructions for Compose, migrations and backup, local models, AnkiConnect, deck mapping, audio permissions and Vercel environments. Run a fresh-install smoke test and two consecutive real local voice sessions. Use a due expression in the first, inspect the report and send one selected correction. In the next, confirm that a missed expression or confirmed recurring error can shape the practice. Exercise a level-only start, a custom topic, persona role-play, zero targets, Anki closed, mic denied, failed provider tests, model timeout and failed analysis. Keep the coworker lesson as one fixture among others.
-
-**Release when** the local voice path works with the real deck, the protected Vercel version completes a voice session and saves its report in Neon, the Progress page reflects the saved sessions without counting retries twice, and both model configurations and recovery paths have been exercised. The learner approves the pace and usefulness of the conversation, and build, lint, type checks, tests and curriculum validation pass. Record the chosen providers and measured results in the existing decision and test docs.
+- Local voice works with the real deck. A protected hosted voice session saves its report in Neon.
+- Progress reflects saved sessions without counting retries twice. Both model configurations and recovery paths have been exercised.
+- The learner approves the pace and usefulness. Build, lint, type checks, tests and curriculum validation pass.
+- Record the chosen providers and measured results in the decision and test docs.

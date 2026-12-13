@@ -2,7 +2,13 @@
 
 Today, Session, Report, Progress and provider setup are the MVP. Additional pages below describe follow-up views. Today is the home screen. Every page lists its route, what it shows, the data it reads, the actions it offers, and the states it must handle (loading, empty, error).
 
-Common layout: top bar with page links, an Anki status dot (green reachable, grey cached), and the current level and unit. Works on a laptop screen first; keep it usable on a phone for the writing session.
+## Current interface (step 4.6)
+
+Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
+
+The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep feedback and transcript together, including original recognition for edited speech.
+
+The route descriptions below also cover planned features such as Anki and timer mode.
 
 ## Today `/`
 
@@ -60,6 +66,8 @@ Common layout: top bar with page links, an Anki status dot (green reachable, gre
 
 ## Onboarding and admin `/settings`
 
+The conversation-model section ships with text practice. Select OpenRouter or the deployment's approved compatible endpoint. Test the current form with one short German prompt, save it for this deployment, or return to deployment defaults. Show a configured indicator for credentials. Add transcription, voice and Anki controls as those adapters ship.
+
 - Shows and edits: separate conversation model, STT and TTS settings. For each, offer a hosted provider with an API key or a compatible endpoint URL and the required model or voice options. Keep Anki configuration optional. Let the learner edit their level and feedback preferences independently.
 - Reads and writes: public settings and server-side provider configuration. Display configured status or a masked indicator for saved credentials.
 - Actions: send one model test prompt, transcribe a short sample, play a short TTS sample, and test the optional Anki connection. Show success, latency and a clear reason when a test fails.
@@ -81,3 +89,15 @@ Every route validates its input with a Zod schema and returns typed errors with 
 ## Later (not in version 1)
 
 Persona-specific voices, achievements and group conversations can follow the single-partner role-play flow. The MVP stores persona context with the session.
+
+Completed text sessions open the report at `/session/[id]/report`. Feedback quotes link to their source turns in the transcript. The saved transcript
+and learner counts appear as soon as the session ends. The report refreshes while
+feedback is preparing and offers Retry analysis if feedback is unavailable.
+
+History at `/history` lists the learner’s completed sessions with retained
+transcripts, newest first. Each session opens its saved report.
+
+During practice, click the microphone to start or stop on-device dictation.
+Words appear live in the message editor. After stopping, the learner can edit
+the final text before sending. Keep any original recognition separate from the text sent.
+Typing remains available between recordings.
