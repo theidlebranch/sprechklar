@@ -9,9 +9,9 @@ Order: the riskiest idea (level control) first, voice only after text conversati
 - [ ] Create the Next.js (App Router) project with TypeScript strict, move the existing `src/lib/schemas`, `curriculum` and `scripts` into it.
 - [ ] Add Vitest, ESLint, `.env.example` (model URL, model key, model name, Anki URL, Anki key).
 - [ ] Add SQLite with Drizzle and the five tables from `docs/data-model.md`.
-- [ ] Keep `npm run validate` and `npm run typecheck` working.
+- [ ] Keep `pnpm run validate` and `pnpm run typecheck` working.
 
-Done when: `npm run dev` shows an empty Today page, tests run, and the schemas import in both server and browser code.
+Done when: `pnpm run dev` shows an empty Today page, tests run, and the schemas import in both server and browser code.
 
 ## Phase 1: Level contract (no interface, script only)
 

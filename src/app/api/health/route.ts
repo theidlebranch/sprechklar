@@ -17,7 +17,7 @@ export async function GET() {
       {
         status: "unavailable",
         code: "DATABASE_NOT_READY",
-        message: "Check that PostgreSQL is running and run npm run db:migrate.",
+        message: "Check that PostgreSQL is running and run pnpm run db:migrate.",
       },
       { status: 503 },
     );
