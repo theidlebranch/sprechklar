@@ -1,0 +1,58 @@
+{
+  "id": "a1-u15-city",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 15,
+  "title": "Life in Giesing",
+  "canDo": "Ask about local facilities and rate a neighbourhood",
+  "grammar": [
+    "Use es gibt with the accusative. Gibt es hier einen Park? Ich finde den Park schön."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Life in Giesing"
+  ],
+  "scenarios": [
+    {
+      "id": "moving",
+      "title": "Moving to Giesing",
+      "partnerRole": "a local resident",
+      "learnerRole": "a prospective neighbour",
+      "register": "Sie",
+      "task": "Ask about a park and a supermarket with gibt es. Say how you like the area."
+    },
+    {
+      "id": "guide",
+      "title": "A local recommendation",
+      "partnerRole": "a new neighbour looking for a café",
+      "learnerRole": "a Giesing resident",
+      "register": "du",
+      "task": "Explain what is nearby with es gibt. Recommend a place and say what you like about it."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "giesing",
+    "park",
+    "apotheke",
+    "schule",
+    "café",
+    "gibt",
+    "ruhig",
+    "laut",
+    "schön",
+    "finde",
+    "bahnhof",
+    "supermarkt"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

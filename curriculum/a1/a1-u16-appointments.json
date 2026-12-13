@@ -1,0 +1,58 @@
+{
+  "id": "a1-u16-appointments",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 16,
+  "title": "Changing appointments",
+  "canDo": "Ask for help, respond to apologies and reschedule",
+  "grammar": [
+    "Use temporal prepositions to narrow down a time. Am Freitag um drei, nach der Arbeit, vor dem Essen."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Changing appointments"
+  ],
+  "scenarios": [
+    {
+      "id": "repair",
+      "title": "A leaking tap",
+      "partnerRole": "a plumber apologising for a delay",
+      "learnerRole": "a tenant needing help",
+      "register": "Sie",
+      "task": "Ask for help, acknowledge the apology and move the appointment to a time after work."
+    },
+    {
+      "id": "cover",
+      "title": "Cover a shift",
+      "partnerRole": "a colleague apologising for a missed meeting",
+      "learnerRole": "a coworker offering help",
+      "register": "du",
+      "task": "Offer help and agree on a new meeting before lunch. Specify the day and time."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "freitag",
+    "nach",
+    "vor",
+    "zwischen",
+    "arbeit",
+    "termin",
+    "verschieben",
+    "entschuldigung",
+    "problem",
+    "helfen",
+    "hilfe",
+    "später"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

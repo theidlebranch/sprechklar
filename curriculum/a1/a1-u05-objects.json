@@ -1,0 +1,61 @@
+{
+  "id": "a1-u05-objects",
+  "level": "A1",
+  "section": "Introductions, shopping & work",
+  "chapter": 5,
+  "title": "Objects & labels",
+  "canDo": "Name an object, clarify a word and read a label",
+  "grammar": [
+    "Use ein or eine when naming things. Das ist eine Tasche. Wie heißt das noch mal?"
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Objects & labels"
+  ],
+  "scenarios": [
+    {
+      "id": "counter",
+      "title": "The mystery object",
+      "partnerRole": "a clerk with an unfamiliar object",
+      "learnerRole": "a curious customer",
+      "register": "Sie",
+      "task": "Ask for the German name and a repetition. Confirm the name with an article and say thanks."
+    },
+    {
+      "id": "label",
+      "title": "A missing label",
+      "partnerRole": "a colleague sorting products",
+      "learnerRole": "a shop assistant reading a label",
+      "register": "du",
+      "task": "Read the label “Flasche · Glas · blau” aloud in full sentences. Clarify the product name and thank your colleague."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 7,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "tasche",
+    "flasche",
+    "schlüssel",
+    "glas",
+    "holz",
+    "rot",
+    "blau",
+    "grün",
+    "etikett",
+    "farbe",
+    "material",
+    "wiederholen",
+    "nochmal",
+    "danke"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

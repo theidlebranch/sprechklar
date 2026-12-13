@@ -1,6 +1,6 @@
 # Sprechklar
 
-The local foundation displays the six existing German lessons and provides Postgres storage for profiles, sessions and turns.
+The local foundation displays the 24 A1 chapters and three A2 lessons and provides Postgres storage for profiles, sessions and turns.
 
 ## Run Next.js on the Mac
 

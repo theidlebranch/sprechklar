@@ -1,0 +1,59 @@
+{
+  "id": "a1-u18-health",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 18,
+  "title": "Feeling unwell",
+  "canDo": "Describe pain, discuss illness and relay advice",
+  "grammar": [
+    "Conjugate sollen and leave the action at the end. Was soll ich machen? Du sollst dich ausruhen."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Feeling unwell"
+  ],
+  "scenarios": [
+    {
+      "id": "cold",
+      "title": "A sick day",
+      "partnerRole": "a friend checking in",
+      "learnerRole": "a friend at home with a cold",
+      "register": "du",
+      "task": "Describe where it hurts and ask what to do. Repeat the suggestion using ich soll."
+    },
+    {
+      "id": "tea",
+      "title": "A message for Max",
+      "partnerRole": "a flatmate asking about Max",
+      "learnerRole": "a friend relaying a note",
+      "register": "du",
+      "task": "Describe Max’s cold and pass on the note “Tee trinken, ausruhen” using er soll."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "soll",
+    "sollst",
+    "sollen",
+    "kopf",
+    "bauch",
+    "weh",
+    "schmerzen",
+    "krank",
+    "tee",
+    "trinken",
+    "bett",
+    "husten",
+    "ruhe"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

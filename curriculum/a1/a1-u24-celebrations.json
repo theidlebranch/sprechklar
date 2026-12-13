@@ -1,0 +1,57 @@
+{
+  "id": "a1-u24-celebrations",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 24,
+  "title": "Invitations & wishes",
+  "canDo": "Congratulate someone, invite them and express a wish",
+  "grammar": [
+    "Use würde plus a final infinitive. Ich würde gern feiern. Würdest du mitkommen? Wir würden gern tanzen."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Invitations & wishes"
+  ],
+  "scenarios": [
+    {
+      "id": "birthday",
+      "title": "A birthday surprise",
+      "partnerRole": "a friend celebrating a birthday",
+      "learnerRole": "a friend planning a treat",
+      "register": "du",
+      "task": "Congratulate your friend. Say what you would love to do and invite them with Würdest du …?"
+    },
+    {
+      "id": "graduation",
+      "title": "Graduation party",
+      "partnerRole": "a classmate who passed an exam",
+      "learnerRole": "a fellow graduate",
+      "register": "du",
+      "task": "Congratulate your classmate. Suggest how you would celebrate together with wir würden and invite them."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "würde",
+    "würdest",
+    "würden",
+    "gern",
+    "liebsten",
+    "feiern",
+    "glückwunsch",
+    "einladen",
+    "mitkommen",
+    "herzlichen",
+    "gratuliere"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "a1-u17-dreams",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 17,
+  "title": "Plans & wishes",
+  "canDo": "Say what you want to become and who will join you",
+  "grammar": [
+    "Use wollen for intention and möchten for wishes. Ich will Sänger werden. Mit dir, ohne mich. Was wirst du?"
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Plans & wishes"
+  ],
+  "scenarios": [
+    {
+      "id": "audition",
+      "title": "A pop audition",
+      "partnerRole": "a friend planning an audition",
+      "learnerRole": "an aspiring singer",
+      "register": "du",
+      "task": "Say what you want to become and what you would like to sing. Decide whether to go with a friend or without a band."
+    },
+    {
+      "id": "future",
+      "title": "After school",
+      "partnerRole": "a classmate comparing career plans",
+      "learnerRole": "a school leaver",
+      "register": "du",
+      "task": "Ask what your friend will become. Explain your plans with will and möchte, with or without a course."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "will",
+    "willst",
+    "wollen",
+    "möchte",
+    "möchten",
+    "werde",
+    "wirst",
+    "werden",
+    "mit",
+    "ohne",
+    "sänger",
+    "popstar",
+    "band",
+    "musik"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

@@ -1,0 +1,60 @@
+{
+  "id": "a1-u14-housing",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 14,
+  "title": "Otto’s house",
+  "canDo": "Read a housing ad and evaluate a home",
+  "grammar": [
+    "Distinguish the subject from the object. Mein Balkon ist klein. Ich mag seinen Balkon. Alone, use meiner or meinen."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Otto’s house"
+  ],
+  "scenarios": [
+    {
+      "id": "viewing",
+      "title": "Visiting Otto",
+      "partnerRole": "Otto showing you his home",
+      "learnerRole": "a friend visiting Otto",
+      "register": "du",
+      "task": "Describe your balcony and evaluate Otto’s. Use mein and deinen, then replace Balkon with a pronoun."
+    },
+    {
+      "id": "listing",
+      "title": "A rental listing",
+      "partnerRole": "a friend comparing flats",
+      "learnerRole": "a flat hunter",
+      "register": "du",
+      "task": "Discuss “2 Zimmer, Balkon, 700 €”. Compare your balcony with your friend’s using meiner and deinen."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "wohnung",
+    "haus",
+    "balkon",
+    "garten",
+    "zimmer",
+    "miete",
+    "hell",
+    "klein",
+    "groß",
+    "seinen",
+    "meinen",
+    "meiner",
+    "mag",
+    "otto"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

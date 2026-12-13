@@ -1,0 +1,58 @@
+{
+  "id": "a1-u22-clothes",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 22,
+  "title": "Clothes & comparisons",
+  "canDo": "Compare clothes and emphasise a favourite in a forum",
+  "grammar": [
+    "Use the comparative with als and the superlative with am. Besser als die Jacke. Am besten finde ich die Schuhe."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Clothes & comparisons"
+  ],
+  "scenarios": [
+    {
+      "id": "outfit",
+      "title": "Three outfits",
+      "partnerRole": "a friend choosing party clothes",
+      "learnerRole": "a friend giving feedback",
+      "register": "du",
+      "task": "Compare two jackets with viel schöner als. Pick your favourite of three outfits with am schönsten."
+    },
+    {
+      "id": "forum",
+      "title": "Fashion forum",
+      "partnerRole": "a forum member asking about an outfit",
+      "learnerRole": "a fashion forum contributor",
+      "register": "du",
+      "task": "Write a short post comparing the coat and jacket. Emphasise what you like best about the shoes."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "schuhe",
+    "jacke",
+    "hose",
+    "kleid",
+    "besser",
+    "besten",
+    "schöner",
+    "schönsten",
+    "als",
+    "viel",
+    "wirklich",
+    "forum"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

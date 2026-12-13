@@ -1,0 +1,60 @@
+{
+  "id": "a1-u21-rules",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 21,
+  "title": "Rules & opinions",
+  "canDo": "Discuss obligations, permission and your opinion",
+  "grammar": [
+    "Use müssen for duties and dürfen for permission. Du musst warten. Du darfst nicht gehen."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Rules & opinions"
+  ],
+  "scenarios": [
+    {
+      "id": "crossing",
+      "title": "At a red light",
+      "partnerRole": "a friend in a hurry",
+      "learnerRole": "a pedestrian at a crossing",
+      "register": "du",
+      "task": "Say what you must do at red and may do at green. Give your opinion about the rule."
+    },
+    {
+      "id": "pool",
+      "title": "Pool rules",
+      "partnerRole": "a new swimmer",
+      "learnerRole": "a regular at the pool",
+      "register": "du",
+      "task": "Explain “Duschen Pflicht, Rennen verboten” with müssen and nicht dürfen. Say what you think."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "muss",
+    "musst",
+    "müssen",
+    "darf",
+    "darfst",
+    "dürfen",
+    "rot",
+    "grün",
+    "ampel",
+    "warten",
+    "stehen",
+    "gehen",
+    "regeln",
+    "erlaubt"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

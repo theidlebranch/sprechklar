@@ -1,0 +1,59 @@
+{
+  "id": "a1-u19-people",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 19,
+  "title": "Looks & personality",
+  "canDo": "Make small talk, describe someone and react with surprise",
+  "grammar": [
+    "Keep inseparable prefixes attached. In the Perfekt, skip extra ge- with be- and er-. Ich habe ihn erkannt."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Looks & personality"
+  ],
+  "scenarios": [
+    {
+      "id": "reunion",
+      "title": "School reunion",
+      "partnerRole": "a classmate with an old photo",
+      "learnerRole": "a former pupil",
+      "register": "du",
+      "task": "React with surprise, describe a classmate’s looks and character and say who you recognised using erkannt."
+    },
+    {
+      "id": "visitor",
+      "title": "An unexpected visitor",
+      "partnerRole": "a neighbour surprised by an old friend’s visit",
+      "learnerRole": "a neighbour who had a visitor",
+      "register": "du",
+      "task": "Say who visited you with besucht. Describe how the person looks and what they told you with erzählt."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "erkannt",
+    "erkennen",
+    "besucht",
+    "besuchen",
+    "erzählt",
+    "überrascht",
+    "haare",
+    "bauch",
+    "nett",
+    "lustig",
+    "früher",
+    "wirklich",
+    "foto"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

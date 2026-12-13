@@ -6,12 +6,15 @@ import { loadCurriculum } from "./curriculum";
 
 const curriculumRoot = join(process.cwd(), "curriculum");
 
-test("loads the six lessons in order with practice goals", async () => {
+test("loads 24 A1 chapters and the A2 lessons in order with practice goals", async () => {
   const units = await loadCurriculum();
-  expect(units.map(({ id }) => id)).toEqual([
-    "a1-u01-introductions",
-    "a1-u02-cafe-order",
-    "a1-u03-daily-routine",
+  const chapters = units.filter(unit => unit.level === "A1");
+  expect(chapters.map(unit => unit.chapter)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
+  for (const chapter of chapters) {
+    expect(chapter.scenarios.length).toBeGreaterThanOrEqual(2);
+    expect(chapter.scenarios.every(s => s.task && s.register)).toBe(true);
+  }
+  expect(units.slice(chapters.length).map(({ id }) => id)).toEqual([
     "a2-u06-shopping",
     "a2-u07-restaurant",
     "a2-u08-doctor-appointment",

@@ -1,0 +1,58 @@
+{
+  "id": "a1-u02-profile",
+  "level": "A1",
+  "section": "Introductions, shopping & work",
+  "chapter": 2,
+  "title": "Personal details & work",
+  "canDo": "Exchange contact details and write a short profile",
+  "grammar": [
+    "Use ich for yourself and Sie for a formal question. Woher kommen Sie? Ich komme aus Köln."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Personal details & work"
+  ],
+  "scenarios": [
+    {
+      "id": "directory",
+      "title": "The staff directory",
+      "partnerRole": "an HR assistant",
+      "learnerRole": "a new employee",
+      "register": "Sie",
+      "task": "Say where you come from and what you do. Ask for the office number and give a made-up number."
+    },
+    {
+      "id": "bio",
+      "title": "A club profile",
+      "partnerRole": "a club organiser",
+      "learnerRole": "a new club member",
+      "register": "du",
+      "task": "Write three lines about your name, hometown and job. Ask the organiser where they come from."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 7,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "telefonnummer",
+    "adresse",
+    "nummer",
+    "mail",
+    "profil",
+    "beruf",
+    "köln",
+    "arzt",
+    "ärztin",
+    "arbeite",
+    "arbeiten"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

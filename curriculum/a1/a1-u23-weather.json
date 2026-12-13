@@ -1,0 +1,58 @@
+{
+  "id": "a1-u23-weather",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 23,
+  "title": "Rain changes the plan",
+  "canDo": "Describe the weather and give a reason",
+  "grammar": [
+    "Link a reason with denn and keep normal word order. Wir bleiben hier, denn es regnet."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Rain changes the plan"
+  ],
+  "scenarios": [
+    {
+      "id": "rain",
+      "title": "A picnic in the rain",
+      "partnerRole": "a friend packing lunch",
+      "learnerRole": "a picnic organiser",
+      "register": "du",
+      "task": "Describe the weather. Use denn to explain why you need a new plan."
+    },
+    {
+      "id": "packing",
+      "title": "What to pack",
+      "partnerRole": "a visitor packing for Munich",
+      "learnerRole": "a local friend",
+      "register": "du",
+      "task": "Compare today’s weather with tomorrow’s. Recommend clothes and explain your choice using denn."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "denn",
+    "regnet",
+    "regen",
+    "sonne",
+    "scheint",
+    "kalt",
+    "warm",
+    "wetter",
+    "wind",
+    "bleiben",
+    "draußen",
+    "nass"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

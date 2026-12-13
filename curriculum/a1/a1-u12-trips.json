@@ -1,0 +1,58 @@
+{
+  "id": "a1-u12-trips",
+  "level": "A1",
+  "section": "Free time, food & travel",
+  "chapter": 12,
+  "title": "Celebrations & trips",
+  "canDo": "Tell someone about a party or journey",
+  "grammar": [
+    "Use sein for travel and haben for activities in the Perfekt. Ich bin gefahren. Wir haben gefeiert."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Celebrations & trips"
+  ],
+  "scenarios": [
+    {
+      "id": "party",
+      "title": "After the party",
+      "partnerRole": "a friend who missed the birthday",
+      "learnerRole": "a party guest",
+      "register": "du",
+      "task": "Tell your friend how you got there and what you did at the party. Use both past auxiliaries."
+    },
+    {
+      "id": "trip",
+      "title": "A weekend away",
+      "partnerRole": "a colleague asking about your trip",
+      "learnerRole": "a returning traveller",
+      "register": "du",
+      "task": "Describe where you went and what you visited. Use bin and habe with participles."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "gefahren",
+    "gekommen",
+    "gegangen",
+    "gefeiert",
+    "getanzt",
+    "besucht",
+    "gereist",
+    "party",
+    "fest",
+    "geburtstag",
+    "reise",
+    "bus"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

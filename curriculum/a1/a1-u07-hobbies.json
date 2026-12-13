@@ -1,0 +1,59 @@
+{
+  "id": "a1-u07-hobbies",
+  "level": "A1",
+  "section": "Free time, food & travel",
+  "chapter": 7,
+  "title": "Hobbies & compliments",
+  "canDo": "Discuss skills, exchange compliments and ask for a favour",
+  "grammar": [
+    "Put können in second position in statements and the action last. Ich kann gut tanzen."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Hobbies & compliments"
+  ],
+  "scenarios": [
+    {
+      "id": "music",
+      "title": "After rehearsal",
+      "partnerRole": "a guitarist",
+      "learnerRole": "a new band member",
+      "register": "du",
+      "task": "Compliment the guitarist. Say what you can and cannot play, ask for a demonstration and thank them."
+    },
+    {
+      "id": "studio",
+      "title": "Art club",
+      "partnerRole": "a painter admiring your sketch",
+      "learnerRole": "a hobby artist",
+      "register": "du",
+      "task": "Thank the painter for a compliment. Describe your skills and ask politely for help using kannst du."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "kann",
+    "kannst",
+    "können",
+    "tanzen",
+    "singen",
+    "spielen",
+    "gitarre",
+    "malen",
+    "schwimmen",
+    "toll",
+    "super",
+    "zeigen"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

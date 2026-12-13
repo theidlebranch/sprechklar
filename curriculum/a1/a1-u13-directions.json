@@ -1,0 +1,61 @@
+{
+  "id": "a1-u13-directions",
+  "level": "A1",
+  "section": "Around town, plans & health",
+  "chapter": 13,
+  "title": "Finding Hotel Maritim",
+  "canDo": "Give directions using landmarks and describe locations",
+  "grammar": [
+    "For a fixed location (wo?), use the dative after neben, vor or zwischen. Das Hotel liegt neben der Bank."
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Finding Hotel Maritim"
+  ],
+  "scenarios": [
+    {
+      "id": "hotel",
+      "title": "Lost near the hotel",
+      "partnerRole": "a tourist looking for Hotel Maritim",
+      "learnerRole": "a local pedestrian",
+      "register": "Sie",
+      "task": "Give directions from the station. Locate the hotel between the bank and the church using zwischen."
+    },
+    {
+      "id": "map",
+      "title": "A map over the phone",
+      "partnerRole": "a receptionist helping you find the hotel",
+      "learnerRole": "a lost hotel guest",
+      "register": "Sie",
+      "task": "Say where you are using vor and neben. Ask for directions and confirm the hotel’s location."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "hotel",
+    "maritim",
+    "bank",
+    "neben",
+    "vor",
+    "hinter",
+    "zwischen",
+    "kirche",
+    "post",
+    "rechts",
+    "links",
+    "geradeaus",
+    "am",
+    "platz",
+    "liegt"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

@@ -10,6 +10,7 @@ export const Scenario = z.object({
   /** Who the learner plays. */
   learnerRole: z.string().min(1),
   register: z.enum(["du", "Sie"]).optional(),
+  task: z.string().min(1).optional(),
   partnerExample: z.string().min(1).optional(),
 });
 export type Scenario = z.infer<typeof Scenario>;
@@ -18,6 +19,8 @@ export const CurriculumUnit = z.object({
   /** `<level>-u<NN>-<slug>`, lowercase, unique across all files. */
   id: z.string().regex(/^(a1|a2|b1|b2|c1|c2)-u\d{2}-[a-z0-9-]+$/),
   level: Level,
+  section: z.string().min(1).optional(),
+  chapter: z.number().int().positive().optional(),
   title: z.string().min(1),
   canDo: z.string().min(1),
   /** Grammar that is in scope and may be used. */

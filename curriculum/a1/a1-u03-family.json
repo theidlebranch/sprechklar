@@ -1,0 +1,59 @@
+{
+  "id": "a1-u03-family",
+  "level": "A1",
+  "section": "Introductions, shopping & work",
+  "chapter": 3,
+  "title": "Family & languages",
+  "canDo": "Explain who is related and which languages they speak",
+  "grammar": [
+    "Change the verb with the speaker. Ich spreche Deutsch. Meine Eltern sprechen Arabisch."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Family & languages"
+  ],
+  "scenarios": [
+    {
+      "id": "photo",
+      "title": "A family photo",
+      "partnerRole": "a curious friend",
+      "learnerRole": "a friend showing a photo",
+      "register": "du",
+      "task": "Introduce one relative and then two. Say what languages each speaks."
+    },
+    {
+      "id": "translation",
+      "title": "Who can translate?",
+      "partnerRole": "a neighbour expecting visitors",
+      "learnerRole": "a multilingual neighbour",
+      "register": "du",
+      "task": "Explain how two people are related to you. Compare the languages you speak with theirs."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 7,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "mutter",
+    "vater",
+    "eltern",
+    "schwester",
+    "bruder",
+    "kinder",
+    "familie",
+    "spricht",
+    "sprechen",
+    "spreche",
+    "sprachen",
+    "arabisch"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

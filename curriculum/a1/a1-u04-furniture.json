@@ -1,0 +1,60 @@
+{
+  "id": "a1-u04-furniture",
+  "level": "A1",
+  "section": "Introductions, shopping & work",
+  "chapter": 4,
+  "title": "Shopping for furniture",
+  "canDo": "Ask for help, check prices and judge quality",
+  "grammar": [
+    "Match er, sie or es to the noun. Der Tisch kostet 80 Euro. Er ist stabil."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Shopping for furniture"
+  ],
+  "scenarios": [
+    {
+      "id": "showroom",
+      "title": "A small kitchen",
+      "partnerRole": "a furniture salesperson",
+      "learnerRole": "a customer furnishing a kitchen",
+      "register": "Sie",
+      "task": "Ask for help and the price of a table. Say if it is sturdy enough using er."
+    },
+    {
+      "id": "sale",
+      "title": "Your furniture sale",
+      "partnerRole": "a shopper looking for a sofa",
+      "learnerRole": "a furniture seller",
+      "register": "Sie",
+      "task": "Offer help, quote a price and explain why the sofa is good using es."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 7,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "tisch",
+    "stuhl",
+    "sofa",
+    "lampe",
+    "kostet",
+    "kosten",
+    "euro",
+    "stabil",
+    "teuer",
+    "billig",
+    "bequem",
+    "preis",
+    "helfen"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

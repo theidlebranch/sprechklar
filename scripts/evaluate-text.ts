@@ -29,9 +29,9 @@ if (!generate) throw new Error("Set MODEL_BASE_URL and MODEL_NAME to run the eva
 const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = [
   ["a1-u01-introductions", "new-colleague", "Hallo! Ich heiße Anna.", "Ich komme aus Berlin."],
   ["a1-u01-introductions", "language-course", "Guten Tag. Ich bin Paul.", "Ich wohne in Wien."],
-  ["a1-u02-cafe-order", "order-coffee", "Ich möchte einen Kaffee, bitte.", "Mit Milch, bitte.", "Ach, Moment. Heute lieber Wasser, bitte."],
-  ["a1-u02-cafe-order", "wrong-drink", "Entschuldigung, das ist Tee.", "Ich möchte Kaffee."],
-  ["a1-u03-daily-routine", "typical-day", "Ich stehe um sieben auf.", "Ich arbeite am Vormittag."],
+  ["a1-u09-food", "order-coffee", "Ich möchte einen Kaffee, bitte.", "Mit Milch, bitte.", "Ach, Moment. Heute lieber Wasser, bitte."],
+  ["a1-u09-food", "wrong-drink", "Entschuldigung, das ist Tee.", "Ich möchte Kaffee."],
+  ["a1-u11-routine", "typical-day", "Ich stehe um sieben auf.", "Ich arbeite am Vormittag."],
   ["a2-u06-shopping", "clothes-shop", "Ich suche einen blauen Pullover.", "Haben Sie Größe M?"],
   ["a2-u06-shopping", "too-small", "Die Hose ist zu klein.", "Haben Sie eine größere Hose?"],
   ["a2-u07-restaurant", "asking-for-the-bill", "Können wir zahlen, bitte?", "Getrennt, bitte."],

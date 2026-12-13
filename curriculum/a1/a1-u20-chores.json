@@ -1,0 +1,60 @@
+{
+  "id": "a1-u20-chores",
+  "level": "A1",
+  "section": "People, rules & celebrations",
+  "chapter": 20,
+  "title": "Household chores",
+  "canDo": "Give instructions, make requests and write a diary entry",
+  "grammar": [
+    "Pair an imperative with an accusative pronoun. Der Müll? Bring ihn bitte runter! Ruf mich an!"
+  ],
+  "notYet": [
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Household chores"
+  ],
+  "scenarios": [
+    {
+      "id": "cleanup",
+      "title": "Before guests arrive",
+      "partnerRole": "a flatmate asking what to do with the rubbish",
+      "learnerRole": "a flatmate organising a clean-up",
+      "register": "du",
+      "task": "Give two polite commands. Replace der Müll and die Tasche with ihn and sie."
+    },
+    {
+      "id": "diary",
+      "title": "Today’s diary",
+      "partnerRole": "a sibling remembering chores",
+      "learnerRole": "a sibling writing a diary",
+      "register": "du",
+      "task": "Ask your sibling to help using an imperative. Write a diary line quoting a request with mich or ihn."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "bring",
+    "hol",
+    "mach",
+    "ruf",
+    "ihn",
+    "sie",
+    "es",
+    "mich",
+    "müll",
+    "küche",
+    "sauber",
+    "runter",
+    "aufräumen",
+    "tagebuch"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

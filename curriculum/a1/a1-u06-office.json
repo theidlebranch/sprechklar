@@ -1,0 +1,60 @@
+{
+  "id": "a1-u06-office",
+  "level": "A1",
+  "section": "Introductions, shopping & work",
+  "chapter": 6,
+  "title": "Office & technology",
+  "canDo": "Arrange a call and reply to a short message",
+  "grammar": [
+    "Ask a yes/no question with the verb first. Haben Sie am Montag um zehn Zeit?"
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Office & technology"
+  ],
+  "scenarios": [
+    {
+      "id": "phone",
+      "title": "Printer repair",
+      "partnerRole": "a technician answering the phone",
+      "learnerRole": "an office worker with a broken printer",
+      "register": "Sie",
+      "task": "Call about the printer. Ask whether two possible appointment times work, then confirm one."
+    },
+    {
+      "id": "email",
+      "title": "A meeting by email",
+      "partnerRole": "a colleague proposing a meeting by email",
+      "learnerRole": "a colleague checking the calendar",
+      "register": "du",
+      "task": "Reply with a short email. Ask if a different day works and confirm a time."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 7,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "telefon",
+    "termin",
+    "montag",
+    "dienstag",
+    "zeit",
+    "uhr",
+    "büro",
+    "computer",
+    "drucker",
+    "nachricht",
+    "mail",
+    "anrufen",
+    "passt"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

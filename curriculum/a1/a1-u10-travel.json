@@ -1,0 +1,59 @@
+{
+  "id": "a1-u10-travel",
+  "level": "A1",
+  "section": "Free time, food & travel",
+  "chapter": 10,
+  "title": "Travel & transport",
+  "canDo": "Understand announcements, check connections and end a call",
+  "grammar": [
+    "Split separable verbs. Wann fährt der Zug ab? Er kommt um acht an."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Travel & transport"
+  ],
+  "scenarios": [
+    {
+      "id": "station",
+      "title": "A platform change",
+      "partnerRole": "a station agent announcing a change of platform and time",
+      "learnerRole": "a passenger buying a ticket",
+      "register": "Sie",
+      "task": "Ask about a ticket and repeat the new platform and departure time using fährt … ab."
+    },
+    {
+      "id": "call",
+      "title": "A call from the train",
+      "partnerRole": "a friend collecting you at the station",
+      "learnerRole": "a traveller calling home",
+      "register": "du",
+      "task": "Relay the announcement “Ankunft 18 Uhr, Gleis 4” with komme … an. Check the pickup and end the call politely."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "zug",
+    "gleis",
+    "fahrkarte",
+    "fährt",
+    "ab",
+    "kommt",
+    "an",
+    "verspätung",
+    "bahnhof",
+    "abfahrt",
+    "ankunft",
+    "wiederhören"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}

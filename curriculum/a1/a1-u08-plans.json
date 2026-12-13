@@ -1,0 +1,59 @@
+{
+  "id": "a1-u08-plans",
+  "level": "A1",
+  "section": "Free time, food & travel",
+  "chapter": 8,
+  "title": "Making plans",
+  "canDo": "Suggest a meeting, accept or decline and settle the details",
+  "grammar": [
+    "Keep the verb second after a time phrase. Am Samstag treffen wir uns um drei."
+  ],
+  "notYet": [
+    "Perfekt",
+    "passive voice",
+    "relative clauses",
+    "subordinate clauses with weil or dass"
+  ],
+  "vocabThemes": [
+    "Making plans"
+  ],
+  "scenarios": [
+    {
+      "id": "cinema",
+      "title": "A movie tonight",
+      "partnerRole": "a friend with film tickets",
+      "learnerRole": "a friend planning an evening out",
+      "register": "du",
+      "task": "Respond to the suggestion. Start with a time and propose where to meet."
+    },
+    {
+      "id": "invite",
+      "title": "A picnic message",
+      "partnerRole": "a friend busy on Saturday",
+      "learnerRole": "a picnic organiser",
+      "register": "du",
+      "task": "Write a short invitation with a time and place. If Saturday fails, suggest Sunday starting with Am Sonntag."
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 8,
+    "unknownWordBudget": 1
+  },
+  "practiceForms": [
+    "samstag",
+    "sonntag",
+    "treffen",
+    "kino",
+    "park",
+    "morgen",
+    "heute",
+    "leider",
+    "einladung",
+    "gern",
+    "lieber",
+    "zusammen"
+  ],
+  "sources": [
+    "Learner-provided A1 chapter outline"
+  ]
+}
