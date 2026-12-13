@@ -1,10 +1,23 @@
 # Sprechklar MVP build plan
 
+## Current implementation order
+
+Follow these checkpoints for the speaking coach. The detailed engineering phases below retain their acceptance checks and deployment requirements.
+
+0. **Visual direction accepted.** Today offers a daily rotation with 24 reusable lesson illustrations with a rolling seven-day summary and lesson cards. History and reports share the warm themes. See [Interface](docs/interface.md).
+1. **Vocabulary browser implemented locally.** [Import Nicos Weg](docs/vocabulary-sync.md) from local Anki or shared packages. Local text exports stay outside Git. Remaining work includes private hosted storage and cumulative CEFR profiles for open practice.
+2. **Personal progress implemented.** The charts and daily report links read current learner sessions, including earlier conversations. The first 47 essentials are grouped by observed use. Each lesson offers two optional starters. [Glossary](docs/glossary.md) covers distinct and reused forms. See [Progress](docs/progress.md).
+3. **Essentials.** Curate useful sentence patterns and communication functions. Estimate familiarity from independent use across sessions, show examples, and add an optional bounded word network alongside the list.
+4. **Guidance.** Support open A1–B1 practice, custom topics and roles. Explain one recommended conversation and allow up to three suggested expressions to be changed or cleared. Run the level contract evaluation.
+5. **Communication.** Use the existing analysis call to recognise a completed task, highlight one specific success and offer one next step. Keep optional self-reported confidence separate from observed recall.
+
+Live deck sync, confirmed exports, real speech qualification and deployment checks remain tracked below. Verify redistribution rights before any public catalogue release.
+
 ## What ships
 
-German speaking practice at any learner-selected level from A1 through C2, with one Next.js codebase for local Docker Compose and private Vercel use. Start from a suggestion, a CEFR lesson or situation, a learner-written topic, or a fictional, real or historical persona discussing a topic. Any of these can include a few optional manual or Anki targets. Practise by voice, hear an in-character reply, and finish with transcript-backed corrections and recall results.
+German speaking practice at any learner-selected level from A1 through B1, with one Next.js codebase for local Docker Compose and private Vercel use. Start from a suggestion, a CEFR lesson or situation, a learner-written topic, or a fictional, real or historical persona discussing a topic. Any of these can include a few optional manual or Anki targets. Practise by voice, hear an in-character reply, and finish with transcript-backed corrections and recall results.
 
-Ship the 24 A1 chapters and three existing A2 lessons as the curated catalogue and support A1–C2 through open practice. Start with a curated mix of everyday roles and fictional, real and historical personas. Include everyday partners such as a bank clerk, waiter, hairdresser, doctor, professor and coworker. Test a lesson, a free-topic discussion, everyday role-play, a character-led dialogue and a level-only start. Add optional portraits where they help learners choose. The owner can supply additional lessons later. Pricing and feature tiers are outside the current scope. When vocabulary practice is enabled, propose up to three relevant targets as a starting default and let the learner edit or clear them. Anki continues to schedule reviews.
+Ship the 24 A1 chapters and three existing A2 lessons as the curated catalogue and support A1–B1 through open practice. Start with a curated mix of everyday roles and fictional, real and historical personas. Include everyday partners such as a bank clerk, waiter, hairdresser, doctor, professor and coworker. Test a lesson, a free-topic discussion, everyday role-play, a character-led dialogue and a level-only start. Add optional portraits where they help learners choose. The owner can supply additional lessons later. Pricing and feature tiers are outside the current scope. When vocabulary practice is enabled, propose up to three relevant targets as a starting default and let the learner edit or clear them. Anki continues to schedule reviews.
 
 Today starts a session from whichever context the learner provides. Onboarding or admin provides independent model, transcription and speech-output configuration with test requests. Session supports push-to-talk, transcript, replay and typed fallback. Report shows evidence-backed corrections and recall status, with **Send to Anki** available locally. Progress shows session activity, what is sticking and a suggested next focus. A larger catalogue, standalone writing page, timer, Mochi and a hosted Anki bridge can follow the core loops.
 
@@ -14,7 +27,7 @@ The latest product brief governs the user flow. Use `AGENTS.md` for engineering 
 
 | Area | What disagrees | MVP decision |
 | --- | --- | --- |
-| Stack and scope | The overview proposes a separate React and Node API, A1–B1 and Anki or Mochi. The earlier scaffold centred A1/A2 lessons, live Anki and local SQLite. | One Next.js App Router app, one Drizzle/Postgres schema, A1–C2 practice, and a shared session UI. Run the app and Postgres in Compose locally. Deploy the app to Vercel with Neon for the private hosted version. |
+| Stack and scope | The overview proposes a separate React and Node API, A1–B1 and Anki or Mochi. The earlier scaffold centred A1/A2 lessons, live Anki and local SQLite. | One Next.js App Router app, one Drizzle/Postgres schema, A1–B1 practice, and a shared session UI. Run the app and Postgres in Compose locally. Deploy the app to Vercel with Neon for the private hosted version. |
 | Targets and known words | `PROJECT.md` describes 5–7 due targets. The session spec fills the set to five from non-due cards, while the schema permits ten. The latest brief makes targets optional. The overview includes unit vocabulary in the known set, while the detailed formula omits it. | Start with zero targets unless the learner adds some. Propose up to three from manual entry or Anki selection. Use the reviewed CEFR vocabulary profile, optional lesson forms and target forms for the checker. A personal deck can supply supplemental context. |
 | Level checks | The overview’s Strict/Normal/Stretch limits are global. The detailed specs use per-unit limits and Stretch adds two unknown words. The prompt requires one question and scoped grammar, but the checker only describes length, unknown forms and a heuristic for English. The overview also calls for glosses, while the partner is prompted to use plain spoken German. | Start with the selected CEFR profile’s limits and apply any tighter lesson limits. Keep Stretch as a proposed two-word increase to the unknown-word budget. Check sentence length, distinct unknown forms, empty replies, question count and obvious English leakage. Review naturalness and grammar by hand. Keep spoken replies in German and use English by default for A1/A2 explanations outside the spoken reply. |
 | Retry and hints | The agent rules cap each turn at one call plus one retry. The architecture and prompt specs allow a separate live hint call. Invalid structured output also has a retry, but the docs leave the combined budget unclear. | Allow two generation attempts total for a partner turn. Use the second nonempty, parseable reply and log any remaining level violation. Surface a typed error if neither attempt produces a usable reply. Keep live hints optional, deterministic and limited to high-confidence rules. |
@@ -58,14 +71,14 @@ Follow the numbered tasks within each phase. Task 6.4 starts as soon as a comple
 ### 2. Prove the level contract from the command line
 
 1. **Session rules.** Build and unit-test CEFR profiles, the curriculum loader, session construction, German normalisation, the prompt and the checker. Freeze context and limits at session start. Use reviewed level vocabulary that works before Anki is connected.
-2. **Practice entry points.** Add scripted fixtures for a suggestion, a curated situation, a custom topic and each persona category. Cover every A1–C2 level in open practice, including sessions with zero targets and no lesson.
+2. **Practice entry points.** Add scripted fixtures for a suggestion, a curated situation, a custom topic and each persona category. Cover every A1–B1 level in open practice, including sessions with zero targets and no lesson.
 3. **Model configuration.** Use one server-side OpenAI-compatible client with a configurable endpoint, model and credential. Design independent onboarding and admin settings for conversation, transcription and playback. Implement a short real model connection test that respects the endpoint policy and keeps credentials private. Apply the same policy to practice requests.
 4. **Model comparison.** Run the same fixtures against the laptop’s Gemma 4 variant and a keyed endpoint. Record the model, automated rule compliance, latency and hosted cost where applicable. Record German-speaker review separately, including role consistency, level fit and higher-level nuance and register.
 
 **Completion checks**
 
 - At least 9 of the 10 mixed A1/A2 scripted sessions pass after any retry.
-- Each A1–C2 level has an open-practice fixture. Any gaps in model or human-review evidence are recorded before release.
+- Each A1–B1 level has an open-practice fixture. Any gaps in model or human-review evidence are recorded before release.
 
 ### 3. Build the text path and report
 

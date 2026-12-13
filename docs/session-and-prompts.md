@@ -4,7 +4,7 @@ This is the core of the product. Code sets the session constraints, checks partn
 
 ## 1. Session builder (pure function, no model call)
 
-Input includes the learner-selected A1–C2 level, available practice context, optional targets and recent corrections. Output is a validated `SessionSpec`.
+Input includes the learner-selected A1–B1 level, available practice context, optional targets and recent corrections. Output is a validated `SessionSpec`.
 
 Steps:
 
@@ -17,7 +17,7 @@ Steps:
 
 ## 2. Known words
 
-`known = common forms ∪ CEFR profile forms ∪ optional lesson forms ∪ session target forms`. Deck-derived forms can supplement the profile when available. Use human evaluation alongside token checks, especially for productive compounds, idioms and register at B2–C2.
+`known = common forms ∪ CEFR profile forms ∪ optional lesson forms ∪ session target forms`. Deck-derived forms can supplement the profile when available. Use human evaluation alongside token checks, especially for productive compounds, idioms and register.
 
 - Matching is on normalised forms (lowercase, NFC, punctuation stripped, `ß` and umlauts kept).
 - Forms come from the vocabulary cache (`docs/vocabulary-sync.md`). A word missing from `forms` counts as unknown even if it is the right word: the checker is conservative. Fix coverage by improving forms, not by loosening the checker.
@@ -94,7 +94,7 @@ Goal: choose the cheapest model that obeys the language rules.
 
 ## 8. Level-contract test (run by hand after prompt changes)
 
-Ten full sessions on mixed units, plus open-practice fixtures at each A1–C2 level. Include custom topics, low-context starts, role fidelity and unaided recall in the review. For each partner reply: checker result, plus a human check for natural German and forbidden grammar. Done criterion for phase 1 in `docs/phases.md`: at least 9 of 10 sessions stay inside the limits for every reply after retry, and no reply uses a `notYet` structure in a way the author notices.
+Ten full sessions on mixed units, plus open-practice fixtures at each A1–B1 level. Include custom topics, low-context starts, role fidelity and unaided recall in the review. For each partner reply: checker result, plus a human check for natural German and forbidden grammar. Done criterion for phase 1 in `docs/phases.md`: at least 9 of 10 sessions stay inside the limits for every reply after retry, and no reply uses a `notYet` structure in a way the author notices.
 
 ### A1/A2 natural-dialogue comparison
 

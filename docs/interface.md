@@ -1,0 +1,19 @@
+# Sprechklar interface
+
+Lead with one achievable speaking task. Keep the goal and primary action visible together. Offer details where they are useful, including role context, optional grammar hints and accessible progress explanations.
+
+## Visual checkpoint
+
+- Today at `/` offers a real lesson start. Each Berlin day rotates the featured lesson within the last practised level (A1 by default). After the learner finishes a session, Today offers another uncompleted scenario in that lesson and links to the report. All scenarios in a lesson share one server-rendered SVG. The three A2 lessons reuse the corresponding A1 themes. Keep the full A1/A2 catalogue reachable below it.
+- `/preview/practice` shares the live practice layout and composer. The practice guide offers two optional Essentials for the current lesson. The sample starts mid-conversation, uses predetermined replies and saves no session. Microphone and playback use the same browser speech controls as live practice.
+- `/progress` shows completed practice, elapsed minutes, distinct learner word forms and essential phrases. Selecting a calendar day lists the sessions and links to their reports. Expand any frequency group to inspect the expressions.
+- `/vocabulary` separates essentials and the learner’s own words from the local A1, A2 and B1 catalogues. Filter by topic, search or usage, then expand an entry for all matching sessions, newest first. Each page contains up to 20 entries.
+- `/history` groups saved reports by date. Reports show feedback before the transcript and link quoted examples to the relevant turns.
+
+## Component conventions
+
+- Use the shared page shell, header and UI SDK controls. Compose page sections in feature components and keep styles beside the components in CSS modules. Keep global rules for tokens, typography, resets and shared controls. Prefer native controls for platform preferences.
+- Use Source Serif 4 for editorial headings, Geist for dialogue and actions, and Geist Mono sparingly for numerical details. The fonts are served locally.
+- Use the shared ink, paper, surface, line and wash tokens. Reserve terracotta for emphasis and sage for positive evidence. Pair colour with labels. Keep graphs operable by touch and keyboard.
+- A single sun or moon button switches between light and dark. The first visit follows the system until a choice is saved on this browser. Check both modes on narrow screens and laptops, with long German text, form failures and keyboard navigation.
+- Keep sample data separate from learner records. Every recommendation must explain what to practise and, when personalised, why it was chosen.
