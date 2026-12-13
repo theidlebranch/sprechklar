@@ -3,6 +3,8 @@ name: sprechklar
 services:
   web:
     build: .
+    volumes:
+      - ./data:/app/data:ro
     ports:
       - "127.0.0.1:3000:3000"
     environment:

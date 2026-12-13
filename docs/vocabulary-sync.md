@@ -95,3 +95,25 @@ Words that were targets but never used are shown in the report. A button adds th
 ## Later: Mochi
 
 Mochi has a REST API (`https://app.mochi.cards/api/`, HTTP Basic auth with the API key as username). If a Mochi adapter is added later, it implements the same adapter interface. Check how due status is exposed before relying on it.
+
+## Local text catalogue
+
+Run the importer from the project root on the host. It needs the project's Node dependencies and Python 3.14 or newer with SQLite and Zstandard support. It works offline and never connects to AnkiConnect. Keep packages and output under the ignored `data/` directory.
+
+For the configured local Mac profile, close Anki first so the SQLite file reflects the latest saved changes. The following command reads only the deck named `DW Nicos Weg A1` from the default User 1 collection in immutable mode.
+
+```sh
+node --import tsx scripts/import-vocabulary.ts A1 --local-a1
+```
+
+Alternatively download the shared [A1](https://ankiweb.net/shared/info/1228519730), [A2](https://ankiweb.net/shared/info/1761273876) or [B1](https://ankiweb.net/shared/info/492301569) packages into `data/` and run the matching command. Importing the shared A1 file replaces the local A1 catalogue.
+
+```sh
+node --import tsx scripts/import-vocabulary.ts A1 data/A1.apkg
+node --import tsx scripts/import-vocabulary.ts A2 data/A2.apkg
+node --import tsx scripts/import-vocabulary.ts B1 data/B1.apkg
+```
+
+The importer reads the collection only, leaving media and review schedules untouched. It reads German from Back for English-front notes, or GermanWord for named vocabulary notes. Translation may contain a German explanation. Separable-verb markers are removed and text after a Back line break becomes notes. It uses LessonTitle or tags as the topic and labels untagged entries General.
+
+Each run validates one record per source note ID and atomically replaces `data/<level>.json` on success. A malformed package, unknown field mapping or missing German label fails the import without replacing the existing file. Repeated labels from distinct notes are retained. Next.js reads these files on the host. Compose mounts the local data directory read-only. They are excluded from hosted builds and image layers.
