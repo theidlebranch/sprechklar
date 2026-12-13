@@ -1,12 +1,27 @@
-import { PageContainer } from "../../../../components/layout/page-container";
+import { usage } from "../../../../lib/essentials";
+import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
+import { ArrowDown, ArrowLeft, ArrowUp, ArrowDownRight, Sprout, Target } from "lucide-react";
+import { PageContainer } from "../../../../components/layout/page-container";
 import { resolveLearnerId } from "../../../../server/access";
 import { loadPractice, loadReport } from "../../../../server/conversation/store";
+import { sessionDate, sessionDuration, sessionTime } from "../../../history/session-time";
 import { ReportStatus } from "../report-status";
 import { SimplerReply } from "../text-practice";
+import s from "./report.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Session report · Sprechklar" };
+
+type Evidence = { turnIndex: number; said: string };
+
+function Quote({ item }: { item: Evidence }) {
+  return (
+    <a className={s.quote} href={`#turn-${item.turnIndex}`} title="View this message in the transcript">
+      <q lang="de">{item.said}</q> <ArrowDownRight aria-hidden size={15} />
+    </a>
+  );
+}
 
 export default async function ReportPage({ params }: { params: Promise<{ id: string }> }) {
   const { id } = await params;
@@ -16,58 +31,96 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!practice.ended) redirect(`/session/${id}`);
   const report = await loadReport(learner, id);
   if (!report) notFound();
-  const { lesson } = practice.spec;
-  const { analysis, metrics } = report;
+  const { lesson, createdAt } = practice.spec;
+  const { analysis, metrics, endedAt } = report;
+  const { expressions, words } = usage(practice.turns.flatMap(turn =>
+    turn.speaker === "learner" ? [turn.submittedText ?? turn.rawTranscript] : []));
 
   return (
-    <PageContainer className="report-shell">
-      <p className="practice-level">{lesson.level} · {lesson.title}</p>
-      <h1>Session report</h1>
-      <p className="practice-role">{lesson.scenarioTitle}</p>
-      {lesson.grammarNote && <p className="practice-role"><strong>Grammar</strong> · {lesson.grammarNote}</p>}
-      <dl className="report-metrics">
-        <div><dt>Your turns</dt><dd>{metrics.learnerTurns}</dd></div>
-        <div><dt>Estimated sentences</dt><dd>{metrics.sentences}</dd></div>
+    <PageContainer className={s.page}>
+      <div className={s.links} id="overview">
+        <Link href="/history"><ArrowLeft size={16} aria-hidden />All sessions</Link>
+        <a href="#transcript">Jump to transcript<ArrowDown size={16} aria-hidden /></a>
+      </div>
+      <div className={s.intro}>
+        <h1>Session report</h1>
+        <time dateTime={endedAt}>{sessionDate(endedAt)} · {sessionTime(endedAt)}</time>
+      </div>
+      <h2 className={s.title}>{lesson.scenarioTitle}</h2>
+      <p className={s.subtitle}>{lesson.level} · {lesson.title}</p>
+      <dl className={s.stats}>
+        <div><dt>Elapsed time</dt><dd>{sessionDuration(createdAt, endedAt)}</dd></div>
+        <div><dt>Your replies</dt><dd>{metrics.learnerTurns}</dd></div>
+        <div><dt>Est. sentences</dt><dd>{metrics.sentences}</dd></div>
         <div><dt>Distinct word forms</dt><dd>{metrics.distinctWords}</dd></div>
       </dl>
-      <div className="report-grid">
-        <section className="report-panel" aria-labelledby="feedback">
-          <h2 id="feedback">Feedback</h2>
-          <ReportStatus id={id} status={report.status} />
-          {analysis?.mistakes.length ? <>
+      <details className={s.context}>
+        <summary>Practice goal and words you used</summary>
+        <p>{lesson.task ?? lesson.goal}</p>
+        {lesson.grammarNote && <p><strong>Grammar</strong> · {lesson.grammarNote}</p>}
+        <p>Time includes listening and pauses. Only your submitted replies count towards words and sentences. Different forms such as <i lang="de">gehe</i> and <i lang="de">ging</i> count separately.</p>
+        {expressions.length > 0 && <p><strong>Essential expressions</strong> · <span lang="de">{expressions.join(" · ")}</span></p>}
+        {words.length > 0 && <p lang="de">{words.sort((a, b) => a.localeCompare(b, "de")).join(" · ")}</p>}
+        <p><Link href="/vocabulary">Explore your vocabulary →</Link></p>
+      </details>
+
+      <section className={s.feedback} aria-labelledby="feedback">
+        <h2 id="feedback">Feedback</h2>
+        <ReportStatus id={id} status={report.status} />
+        {analysis?.strength && (
+          <div className={s.strength}>
+            <h3><Sprout size={19} aria-hidden />What went well</h3>
+            <p>{analysis.strength.explanation}</p>
+            <Quote item={analysis.strength} />
+          </div>
+        )}
+        {analysis?.focus && (
+          <div className={s.focus}>
+            <h3><Target size={18} aria-hidden />Next time, try this</h3>
+            <p>{analysis.focus.explanation}</p>
+            <Quote item={analysis.focus} />
+          </div>
+        )}
+        {analysis?.mistakes.length ? (
+          <div className={s.corrections}>
             <h3>Corrections</h3>
-            <ul className="report-corrections">
+            <ol>
               {analysis.mistakes.map((item, index) => (
                 <li key={index}>
-                  <a href={`#turn-${item.turnIndex}`}><q lang="de">{item.said}</q></a>
-                  <strong lang="de">{item.better}</strong>
+                  <dl>
+                    <div><dt>You said</dt><dd><Quote item={item} /></dd></div>
+                    <div><dt>Try instead</dt><dd lang="de">{item.better}</dd></div>
+                  </dl>
                   <p>{item.explanation}</p>
                 </li>
               ))}
-            </ul>
-          </> : null}
-          {analysis?.strength && <><h3>What went well</h3><p><a href={`#turn-${analysis.strength.turnIndex}`}><q lang="de">{analysis.strength.said}</q></a> {analysis.strength.explanation}</p></>}
-          {analysis?.focus && <><h3>Next practice</h3><p><a href={`#turn-${analysis.focus.turnIndex}`}><q lang="de">{analysis.focus.said}</q></a> {analysis.focus.explanation}</p></>}
-          {analysis && !analysis.mistakes.length && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
-        </section>
-        <section className="report-panel" aria-labelledby="transcript">
-          <h2 id="transcript">Transcript</h2>
-          {practice.turns.length ? (
-            <ol className="transcript report-transcript">
-              {practice.turns.map((turn) => (
-                <li key={turn.index} id={`turn-${turn.index}`} data-speaker={turn.speaker}>
-                  <strong>{turn.speaker === "learner" ? "You" : lesson.partnerRole}</strong>
-                  <p lang="de">{turn.speaker === "learner" ? turn.submittedText ?? turn.rawTranscript : turn.text}</p>
-                  {turn.speaker === "learner" && turn.submittedText !== undefined && (
-                    <details><summary>Original recognition</summary><p lang="de">{turn.rawTranscript}</p></details>
-                  )}
-                  {turn.speaker === "partner" && <SimplerReply sessionId={id} index={turn.index} />}
-                </li>
-              ))}
             </ol>
-          ) : <p>No messages were exchanged.</p>}
-        </section>
-      </div>
+          </div>
+        ) : null}
+        {analysis && !analysis.mistakes.length && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
+      </section>
+
+      <section className={s.conversation} aria-labelledby="transcript">
+        <h2 id="transcript">Transcript</h2>
+        {practice.turns.length ? (
+          <ol className={s.messages}>
+            {practice.turns.map(turn => (
+              <li key={turn.index} id={`turn-${turn.index}`} data-speaker={turn.speaker} tabIndex={-1}>
+                <strong>{turn.speaker === "learner" ? "You" : lesson.partnerRole}</strong>
+                <p lang="de">{turn.speaker === "learner" ? turn.submittedText ?? turn.rawTranscript : turn.text}</p>
+                {turn.speaker === "learner" && turn.submittedText !== undefined && (
+                  <details><summary>Original recognition</summary><p lang="de">{turn.rawTranscript}</p></details>
+                )}
+                {turn.speaker === "partner" && <SimplerReply sessionId={id} index={turn.index} />}
+              </li>
+            ))}
+          </ol>
+        ) : <p>No messages were exchanged.</p>}
+        <div className={s.links}>
+          <a href="#feedback"><ArrowUp size={16} aria-hidden />Back to feedback</a>
+          <Link href="/">Choose another conversation</Link>
+        </div>
+      </section>
     </PageContainer>
   );
 }

@@ -1,115 +1,77 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#fcfcfa, #151514);
-  --ink: light-dark(#20201e, #f1f1eb);
-  --muted: light-dark(#666660, #adada6);
-  --line: light-dark(#deded9, #363634);
-  --wash: light-dark(#f0f0ec, #252523);
-  --error: light-dark(#ac3324, #ff9685);
-  --mono: ui-monospace, "SFMono-Regular", Consolas, monospace;
+  --paper: light-dark(#f8f6f1, #191917);
+  --surface: light-dark(#fffefa, #232320);
+  --ink: light-dark(#27251f, #f5f1e8);
+  --muted: light-dark(#6d675f, #bbb5ab);
+  --line: light-dark(#e3ded4, #403e37);
+  --wash: light-dark(#ede9e0, #34322d);
+  --accent: light-dark(#ad4227, #f59876);
+  --on-accent: light-dark(#fffefa, #291912);
+  --sage: light-dark(#397054, #92cba7);
+  --error: light-dark(#a33127, #ff9685);
+  --serif: "Source Serif 4 Variable", Georgia, serif;
+  --mono: "Geist Mono Variable", ui-monospace, monospace;
   --gap: 1rem;
-  --radius: 6px;
-  --header: 3.5rem;
+  --radius: .6rem;
+  --header: 72px;
 }
+:root[data-theme=light] { color-scheme: light }
+:root[data-theme=dark] { color-scheme: dark }
 
 * { box-sizing: border-box }
 body, h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0 }
-body { background: var(--paper); color: var(--ink); font: 15px/1.5 system-ui, sans-serif; overflow-wrap: anywhere }
+body { background: var(--paper); color: var(--ink); font: 15px/1.5 "Geist Variable", system-ui, sans-serif; overflow-wrap: anywhere }
 ul, ol, fieldset { padding: 0; list-style: none; border: 0; min-width: 0 }
 a { color: inherit; text-underline-offset: .2em }
-h1 { font-size: 1.6rem; letter-spacing: -.045em; font-weight: 600; line-height: 1.25 }
-h2, .practice-level, .transcript strong, dt, time { font: 500 .8rem/1.5 var(--mono); color: var(--muted) }
-h2 { text-transform: uppercase; letter-spacing: .06em; padding-bottom: .6rem; border-bottom: 1px solid var(--line) }
-h3, strong, label, .settings-field > span:first-child { font-size: .94rem; font-weight: 550 }
-small, .settings-help, .settings-status, .practice-role, .empty, .lesson-list p { color: var(--muted); font-size: .85rem }
-.practice-error, [role=alert], [aria-pressed=true] { color: var(--error); font-size: .86rem }
-.shell { width: min(100% - 2.5rem, 56rem); margin-inline: auto }
-header { border-bottom: 1px solid var(--line); height: var(--header) }
-header .shell, nav, .actions, .composer-actions, .practice-voice, .input-group { display: flex; align-items: center }
-header .shell, .composer-actions { justify-content: space-between; height: 100% }
-header a { text-decoration: none; font: .81rem var(--mono); color: var(--muted) }
-nav { gap: clamp(.65rem, 3vw, 1.5rem) }
-nav a { padding-block: .7rem }
-header a:hover, [aria-current=page], .wordmark { color: var(--ink) }
-.wordmark { font-weight: 700; font-size: 1.06rem; letter-spacing: -.055em }
-.wordmark::before { content: "▟"; margin-right: .38rem }
-main { padding-block: clamp(1.5rem, 4vw, 2.4rem) }
-main > section, .history { margin-top: 2rem }
-.chapter-group > summary { padding: .8rem; margin-top: .5rem; background: var(--wash); color: var(--ink); font-size: .94rem; font-weight: 550; border-radius: var(--radius) }
-.lesson-list li { padding-block: .8rem; border-bottom: 1px solid var(--line) }
-.lesson-picker, .history li { display: grid; align-items: center; grid-template-columns: 1fr minmax(17rem, 43%); gap: var(--gap) }
-.lesson-picker form, .lesson-picker div { min-width: 0 }
-.lesson-picker .select-trigger { border-radius: var(--radius) 0 0 var(--radius); border-right: 0 }
-.lesson-picker button[type=submit] { border-radius: 0 var(--radius) var(--radius) 0 }
-.history li { grid-template-columns: 1fr auto; gap: .15rem }
-.history li > p:first-child { grid-column: 2; grid-row: 1 / 3 }
-.history a { text-decoration: none }
-.history a:hover { text-decoration: underline }
+h1, h2 { font: 500 clamp(2rem,4vw,2.85rem)/1.15 var(--serif); letter-spacing: -.04em }
+h2 { font-size: 1.55rem; letter-spacing: -.03em }
+h3 { font-size: 1rem; font-weight: 550 }
+strong { font-weight: 600 }
+small, .empty { color: var(--muted); font-size: .85rem }
+.practice-error, [role=alert] { color: var(--error); font-size: .9rem }
+.shell { width: min(100% - 3.5rem, 1080px); margin-inline: auto }
+main { padding-block: clamp(1.5rem, 4vw, 2.8rem) 4rem }
 
-input, button, textarea { font: inherit; color: inherit; background: transparent; border: none }
+input, button, textarea, select { font: inherit; color: inherit; background: transparent; border: none }
 button, summary, [role=option] { cursor: pointer }
-button, input { font-size: .86rem; padding: .48rem .8rem; border-radius: var(--radius); border: 1px solid var(--line); min-height: 2.35rem }
+button, input { font-size: .89rem; padding: .5rem .85rem; border-radius: var(--radius); border: 1px solid var(--line); min-height: 2.5rem }
 button { display: inline-flex; align-items: center; justify-content: center; gap: .4rem; font-weight: 500; flex-shrink: 0 }
-button:hover:not(:disabled), [data-highlighted] { background: var(--wash) }
-button[type=submit], .send-icon { background: var(--ink); color: var(--paper); border-color: var(--ink) }
-button[type=submit]:hover:not(:disabled) { background: var(--ink); opacity: .8 }
+button:where(:hover:not(:disabled)), [data-highlighted] { background: var(--wash) }
+button:where([type=submit]) { background: var(--accent); color: var(--on-accent); border-color: var(--accent) }
 :disabled, [aria-disabled=true] { cursor: default; opacity: .5 }
-:focus-visible { outline: 2px solid var(--ink); outline-offset: 2px }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 3px }
+.actions, .input-group { display: flex; align-items: center }
+.actions { gap: .4rem; flex-wrap: wrap }
 .select-trigger { flex: 1; min-width: 0; justify-content: space-between; text-align: left; font-weight: 400 }
 .select-trigger span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .select-trigger svg { flex: none }
-.options, .tooltip { background: var(--paper); padding: .25rem; border: 1px solid var(--line); border-radius: var(--radius); z-index: 5; font-size: .86rem }
-.options { width: var(--anchor-width); max-height: var(--available-height); overflow-y: auto }
-[role=option] { padding: .5rem; border-radius: 4px }
+.options, .tooltip { background: var(--surface); padding: .25rem; border: 1px solid var(--line); border-radius: var(--radius); z-index: 5; font-size: .9rem }
+.options { width: var(--anchor-width); max-height: var(--available-height); overflow-y: auto; box-shadow: 0 .4rem 1.25rem #21170314 }
+[role=option] { padding: .5rem; border-radius: .4rem }
 [data-selected] { font-weight: 650 }
 .tooltip { padding: .3rem .6rem; font-size: .78rem; color: var(--paper); background: var(--ink) }
-.actions, .practice-voice { gap: .4rem; flex-wrap: wrap }
+.reply-icon { padding: .45rem; min-width: 2.1rem; min-height: 2.1rem; border: 0; color: var(--muted) }
 
-.practice-shell, .settings-shell { max-width: 43rem }
-.practice-shell { position: relative; display: flex; flex-direction: column; height: calc(100dvh - var(--header)); padding-block: 1.4rem var(--gap) }
-.practice-level { margin-bottom: .35rem; padding-right: 7rem }
-.practice-role { margin-top: .35rem }
-.practice-shell h1 { font-size: 1.3rem; padding-right: 7rem }
-.end-session { position: absolute; top: 1.5rem; right: 0 }
-.practice-conversation { display: flex; flex-direction: column; min-height: 0; flex: 1; margin-top: var(--gap); border-top: 1px solid var(--line) }
+.settings-shell { max-width: 45rem }
+.settings-card { margin-top: 1.75rem }
+.settings-card { background: var(--surface); padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 1rem }
+.settings-help, .settings-status { color: var(--muted); font-size: .88rem }
+.settings-status, .settings-test, .settings-field, .settings-form .actions { margin-block: 1rem }
+.settings-field { display: grid; gap: .4rem; grid-template-columns: minmax(0, 1fr) }
+.settings-field > span:first-child { font-weight: 550 }
 .empty { padding-block: 1.25rem }
 .transcript { overflow-y: auto; flex: 1; padding-inline: .2rem; overscroll-behavior: contain }
 .transcript li { padding-block: .95rem }
 .transcript p, .simpler-reply p { white-space: pre-wrap; font-size: 1.04rem; line-height: 1.6; margin-top: .25rem }
-[data-speaker=partner] > strong { color: var(--ink); font-weight: 650 }
 .transcript small { margin-left: .5rem }
 .transcript .actions { margin-top: .25rem; gap: .1rem; align-items: flex-start }
-.reply-icon, .voice-toggle, .send-icon { padding: .45rem; min-width: 2.1rem; min-height: 2.1rem; border: 0 }
-.reply-icon { color: var(--muted) }
-.practice-form { padding-top: .65rem; min-height: 3.2rem }
-.practice-form .input-group { display: block; padding: .6rem; border: 1px solid var(--line); border-radius: .65rem }
-.practice-form .input-group:focus-within { border-color: var(--muted) }
-.practice-form textarea { width: 100%; display: block; resize: none; padding: 0 .25rem; max-height: 25dvh; font-size: 1rem; outline: none }
-.composer-actions { gap: var(--gap); margin-top: .65rem }
-.settings-status, .settings-test, .settings-field, .settings-form .actions { margin-block: 1rem }
-.settings-field { display: grid; gap: .4rem; grid-template-columns: minmax(0, 1fr) }
 .simpler-button { justify-self: start; font-size: .8rem; min-height: 0; padding: .2rem .4rem }
-.report-metrics, .report-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: var(--gap); margin-top: 2rem }
-.report-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 2rem }
-dd { font-size: 1.6rem; font-variant-numeric: tabular-nums }
-.report-panel > :is(p, h3, button), .report-corrections li { margin-top: .85rem }
-.report-corrections strong { display: block }
-.report-transcript li:target { background: var(--wash) }
-summary { color: var(--muted); font-size: .83rem }
-
 @media (max-width: 640px) {
+  :root { --header: 60px }
   .shell { width: calc(100% - 2rem) }
-  .lesson-picker, .report-grid, .history li { grid-template-columns: minmax(0, 1fr); gap: .7rem }
-  .history li > p:first-child { grid-area: auto }
-  .wordmark { font-size: .94rem }
-  .wordmark::before { display: none }
-  nav a { font-size: .76rem }
   input, button { min-height: 2.65rem }
   input { font-size: 1rem }
-  .practice-shell { padding-block: .8rem max(.7rem, env(safe-area-inset-bottom)) }
-  .end-session { top: .8rem }
-  .practice-shell h1 { font-size: 1.1rem }
-  .report-metrics { gap: .5rem }
 }
 @media (prefers-reduced-motion: no-preference) {
   button, a { transition: color .12s, background-color .12s }

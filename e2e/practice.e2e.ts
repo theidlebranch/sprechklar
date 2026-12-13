@@ -42,7 +42,7 @@ test("keyboard selection, incremental retry, saved transcript and history", asyn
   await page.goto("/");
   const scenario = page.locator(".select-trigger").first();
   await scenario.click();
-  await expect(page.getByRole("option").first()).toBeVisible();
+  await expect(page.getByRole("option", { name: "Meeting a new colleague", exact: true })).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(scenario).toBeFocused();
   await page.getByRole("button", { name: "Start", exact: true }).first().click();
@@ -65,6 +65,8 @@ test("keyboard selection, incremental retry, saved transcript and history", asyn
   await expect(page.locator(".transcript li")).toHaveCount(4);
   await page.getByText("End session").click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
+  await page.getByText("Practice goal and words you used").click();
+  await expect(page.getByRole("link", { name: /Explore your vocabulary/ })).toBeVisible();
   await page.getByText("History", { exact: true }).click();
   await page.locator(".history a").first().click();
   await expect(page.getByText("Guten Tag!")).toHaveCount(2);

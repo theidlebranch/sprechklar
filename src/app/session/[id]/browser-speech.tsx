@@ -153,6 +153,7 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
             aria-pressed={phase !== "idle"} title={phase === "idle" ? "Start recording" : "Stop recording"}
             disabled={disabled || phase === "finishing"} onClick={() => active.current ? stop() : start()}>
             {phase === "idle" ? <Mic size={18} aria-hidden="true" /> : <Square size={16} aria-hidden="true" />}
+            {phase === "idle" ? "Speak" : phase === "finishing" ? "Finishing…" : "Stop"}
           </button>
         </>
       ) : (pack === "downloadable" || pack === "downloading") ? (

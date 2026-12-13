@@ -1,4 +1,4 @@
-import { PageContainer } from "../../../components/layout/page-container";
+import { PracticeRoom } from "../../../components/practice/practice-room";
 import { notFound, redirect } from "next/navigation";
 import { resolveLearnerId } from "../../../server/access";
 import { loadPractice } from "../../../server/conversation/store";
@@ -16,18 +16,8 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   if (ended) redirect(`/session/${id}/report`);
 
   return (
-    <PageContainer className="practice-shell">
-      <p className="practice-level">{spec.lesson.level} · {spec.lesson.title}</p>
-      <h1>{spec.lesson.scenarioTitle}</h1>
-      <p className="practice-role">You are {spec.lesson.learnerRole}. Your partner is {spec.lesson.partnerRole}.</p>
-      {spec.lesson.task && <p className="practice-role"><strong>Your task</strong> · {spec.lesson.task}</p>}
-      {spec.lesson.grammarNote && (
-        <details>
-          <summary>Grammar hint</summary>
-          <p className="practice-role">{spec.lesson.grammarNote}</p>
-        </details>
-      )}
+    <PracticeRoom unit={spec.unit} lesson={spec.lesson}>
       <TextPractice id={id} ended={ended} turns={turns} savedPending={pending} />
-    </PageContainer>
+    </PracticeRoom>
   );
 }
