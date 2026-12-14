@@ -1,5 +1,19 @@
 # Sprechklar MVP build plan
 
+## Grammar and personal practice checkpoints
+
+Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the learner flow. Verify each batch against its situations before marking it complete.
+
+- [x] 0 · Existing practice baseline. 81 tests including database integration, 14 Chrome tests, type checking, lint and curriculum validation passed.
+- [x] 1A · Browse the 72-topic checklist on Today.
+- [ ] 1B · Verify the three A1 pilot topics across six conversations, including real-model review.
+- [ ] 1C · Continue a personal focus from reports, Today and Progress.
+- [ ] 1D · Expand to all 21 A1 topics in batches 01–04, 05–09, 10–14, 15–18 and 19–21.
+- [ ] 2A · Evaluate open A1–B1 topics, saved setups and roles.
+- [ ] 2B · Complete 24 A2 topics in batches of six.
+- [ ] 2C · Complete 27 B1 topics in batches 01–06, 07–12, 13–17, 18–22 and 23–27.
+- [ ] 3 · Qualify richer recall, feedback controls, speech, Anki and hosting.
+
 ## Current implementation order
 
 Follow these checkpoints for the speaking coach. The detailed engineering phases below retain their acceptance checks and deployment requirements.

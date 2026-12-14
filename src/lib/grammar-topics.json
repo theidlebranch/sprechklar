@@ -1,0 +1,758 @@
+[
+  {
+    "id": "A1-01",
+    "level": "A1",
+    "title": "Präsens",
+    "german": "Präsens",
+    "group": "Verbs and tenses",
+    "objective": "Conjugate regular and common irregular verbs, including sein and haben",
+    "example": "Ich wohne in München. Er fährt Bus.",
+    "drill": "Describe your day and a friend's day"
+  },
+  {
+    "id": "A1-02",
+    "level": "A1",
+    "title": "Verb position 2",
+    "german": "Verb an zweiter Stelle",
+    "group": "Sentence structure",
+    "objective": "Keep the verb second, also when time comes first",
+    "example": "Morgen fahre ich nach Stuttgart.",
+    "drill": "Plan your week, starting each sentence with a time"
+  },
+  {
+    "id": "A1-03",
+    "level": "A1",
+    "title": "Questions",
+    "german": "Fragen",
+    "group": "Sentence structure",
+    "objective": "Yes/no questions (verb first) and W-questions: wer, was, wann, wo, woher, wohin, wie",
+    "example": "Kommst du mit? Wo ist Peter?",
+    "drill": "Interview a new neighbour"
+  },
+  {
+    "id": "A1-04",
+    "level": "A1",
+    "title": "Negation",
+    "german": "Verneinung",
+    "group": "Sentence structure",
+    "objective": "Use nicht for verbs and adjectives, kein for nouns",
+    "example": "Ich habe keine Zeit.",
+    "drill": "Turn down offers and invitations"
+  },
+  {
+    "id": "A1-05",
+    "level": "A1",
+    "title": "Gender and plural",
+    "german": "Genus und Plural",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Learn der/die/das and the plural with each noun",
+    "example": "der Tisch, die Tische",
+    "drill": "Name and count things in your room"
+  },
+  {
+    "id": "A1-06",
+    "level": "A1",
+    "title": "Articles",
+    "german": "Artikel",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Definite, indefinite, no article, and dieser",
+    "example": "ein Bett, dieses Bett",
+    "drill": "Shop for furniture"
+  },
+  {
+    "id": "A1-07",
+    "level": "A1",
+    "title": "Nominative and accusative",
+    "german": "Nominativ und Akkusativ",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Mark the direct object, especially masculine den/einen",
+    "example": "Ich nehme einen Kaffee.",
+    "drill": "Order in a café",
+    "practice": {
+      "point": "Asking what’s nearby with es gibt",
+      "rule": "Use the accusative after es gibt. For a masculine noun, ein becomes einen.",
+      "examples": [
+        "Gibt es hier einen Park?",
+        "Es gibt einen Supermarkt."
+      ],
+      "scenarios": [
+        "moving",
+        "guide"
+      ]
+    }
+  },
+  {
+    "id": "A1-08",
+    "level": "A1",
+    "title": "Dative basics",
+    "german": "Dativ",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Use dative after danken, gehören, helfen, geben and in es geht mir",
+    "example": "Kann ich dir helfen?",
+    "drill": "Offer help and say whose things are whose"
+  },
+  {
+    "id": "A1-09",
+    "level": "A1",
+    "title": "Genitive with names",
+    "german": "Genitiv bei Namen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Show possession with -s",
+    "example": "Karls Freunde kommen.",
+    "drill": "Describe your family's belongings"
+  },
+  {
+    "id": "A1-10",
+    "level": "A1",
+    "title": "Pronouns",
+    "german": "Pronomen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Personal pronouns (nom., acc., some dat.), man, etwas, nichts, alles, welch-",
+    "example": "Hast du welche?",
+    "drill": "Retell something without repeating the nouns"
+  },
+  {
+    "id": "A1-11",
+    "level": "A1",
+    "title": "Possessives",
+    "german": "Possessivartikel",
+    "group": "Nouns, pronouns and cases",
+    "objective": "mein, dein, sein, ihr, unser, euer, Ihr",
+    "example": "Das ist unsere Lehrerin.",
+    "drill": "Introduce your family"
+  },
+  {
+    "id": "A1-12",
+    "level": "A1",
+    "title": "Modal verbs",
+    "german": "Modalverben",
+    "group": "Verbs and tenses",
+    "objective": "können, müssen, dürfen, sollen, wollen, möchten, with the infinitive at the end",
+    "example": "Du darfst hier nicht rauchen.",
+    "drill": "Explain house or office rules",
+    "practice": {
+      "point": "Talking about skills with können",
+      "rule": "Use kann or kannst to say what someone can do. Put the action verb at the end in its infinitive form.",
+      "examples": [
+        "Ich kann Gitarre spielen.",
+        "Kannst du mir das zeigen?"
+      ],
+      "scenarios": [
+        "music",
+        "studio"
+      ]
+    }
+  },
+  {
+    "id": "A1-13",
+    "level": "A1",
+    "title": "Separable verbs",
+    "german": "Trennbare Verben",
+    "group": "Verbs and tenses",
+    "objective": "Move the prefix to the end",
+    "example": "Wann fängt der Kurs an?",
+    "drill": "Narrate your morning",
+    "practice": {
+      "point": "Talking about departures and arrivals",
+      "rule": "When you use abfahren or ankommen in a simple present tense sentence, put ab or an at the end.",
+      "examples": [
+        "Wann fährt der Zug ab?",
+        "Ich komme um sechs an."
+      ],
+      "scenarios": [
+        "station",
+        "call"
+      ]
+    }
+  },
+  {
+    "id": "A1-14",
+    "level": "A1",
+    "title": "Imperative",
+    "german": "Imperativ",
+    "group": "Verbs and tenses",
+    "objective": "du, ihr and Sie forms",
+    "example": "Mach bitte das Fenster zu!",
+    "drill": "Give instructions to one person, then a group"
+  },
+  {
+    "id": "A1-15",
+    "level": "A1",
+    "title": "Basic past",
+    "german": "Perfekt, war und hatte",
+    "group": "Verbs and tenses",
+    "objective": "Use the Perfekt of common verbs as well as war and hatte",
+    "example": "Ich habe schon gegessen. Ich war nicht da.",
+    "drill": "Tell what you did yesterday"
+  },
+  {
+    "id": "A1-16",
+    "level": "A1",
+    "title": "Polite set phrases",
+    "german": "Höfliche Wendungen",
+    "group": "Verbs and tenses",
+    "objective": "Ich möchte, ich würde gern, ich hätte gern (as fixed phrases)",
+    "example": "Ich hätte gern ein Brötchen.",
+    "drill": "Order at a bakery"
+  },
+  {
+    "id": "A1-17",
+    "level": "A1",
+    "title": "Time prepositions",
+    "german": "Temporale Präpositionen",
+    "group": "Prepositions and adverbs",
+    "objective": "am, im, um, ab, nach, vor, von … bis, für, über",
+    "example": "um halb sieben, im Sommer",
+    "drill": "Make an appointment"
+  },
+  {
+    "id": "A1-18",
+    "level": "A1",
+    "title": "Place and other prepositions",
+    "german": "Lokale und weitere Präpositionen",
+    "group": "Prepositions and adverbs",
+    "objective": "Use an, auf, aus, bei, in, nach, von, zu, unter, mit, ohne and für",
+    "example": "Ich gehe zur Schule.",
+    "drill": "Ask for and give directions"
+  },
+  {
+    "id": "A1-19",
+    "level": "A1",
+    "title": "Joining sentences",
+    "german": "Satzverbindungen",
+    "group": "Sentence structure",
+    "objective": "Connect ideas with und, oder, aber, denn or dann and try wenn",
+    "example": "Ich gehe nicht spazieren, denn es ist zu kalt.",
+    "drill": "Give choices and simple reasons"
+  },
+  {
+    "id": "A1-20",
+    "level": "A1",
+    "title": "Adjectives and numbers",
+    "german": "Adjektive und Zahlen",
+    "group": "Describing and forming words",
+    "objective": "Use adjectives after sein or with verbs and talk about numbers, prices and time",
+    "example": "Das ist sehr schön, aber zu teuer.",
+    "drill": "Compare prices while shopping"
+  },
+  {
+    "id": "A1-21",
+    "level": "A1",
+    "title": "Word building",
+    "german": "Wortbildung",
+    "group": "Describing and forming words",
+    "objective": "-er, -ung, -in, compounds, un-, -los, -bar",
+    "example": "Zahnarzt, arbeitslos",
+    "drill": "Guess and explain new words"
+  },
+  {
+    "id": "A2-01",
+    "level": "A2",
+    "title": "weil and denn",
+    "german": "Begründungen mit weil und denn",
+    "group": "Sentence structure",
+    "objective": "Verb at the end after weil, position 2 after denn",
+    "example": "Ich bleibe hier, weil ich krank bin.",
+    "drill": "Justify your choices"
+  },
+  {
+    "id": "A2-02",
+    "level": "A2",
+    "title": "dass",
+    "german": "Nebensätze mit dass",
+    "group": "Sentence structure",
+    "objective": "Report opinions and facts, verb at the end",
+    "example": "Ich glaube, dass er kommt.",
+    "drill": "Discuss a film or app"
+  },
+  {
+    "id": "A2-03",
+    "level": "A2",
+    "title": "wenn and damit",
+    "german": "Nebensätze mit wenn und damit",
+    "group": "Sentence structure",
+    "objective": "Conditions and purpose",
+    "example": "Ich spare, damit ich reisen kann.",
+    "drill": "Explain your goals"
+  },
+  {
+    "id": "A2-04",
+    "level": "A2",
+    "title": "aber, deshalb, trotzdem",
+    "german": "Aber, deshalb und trotzdem",
+    "group": "Sentence structure",
+    "objective": "Know which connector takes the verb right after it",
+    "example": "Es regnet, trotzdem gehe ich.",
+    "drill": "Argue about weekend plans"
+  },
+  {
+    "id": "A2-05",
+    "level": "A2",
+    "title": "Indirect W-questions",
+    "german": "Indirekte W-Fragen",
+    "group": "Sentence structure",
+    "objective": "Embed a question, verb at the end",
+    "example": "Wissen Sie, wo die Bank ist?",
+    "drill": "Ask politely at an office"
+  },
+  {
+    "id": "A2-06",
+    "level": "A2",
+    "title": "Relative clauses",
+    "german": "Relativsätze",
+    "group": "Sentence structure",
+    "objective": "Nominative, accusative, dative relative pronouns",
+    "example": "Der Mann, dem ich helfe, ist nett.",
+    "drill": "Guess-the-person game"
+  },
+  {
+    "id": "A2-07",
+    "level": "A2",
+    "title": "Perfekt in detail",
+    "german": "Perfekt mit haben und sein",
+    "group": "Verbs and tenses",
+    "objective": "Choose haben or sein with separable, inseparable and mixed verbs",
+    "example": "Ich bin umgezogen und habe viel verkauft.",
+    "drill": "Tell your life story"
+  },
+  {
+    "id": "A2-08",
+    "level": "A2",
+    "title": "Modal verbs in the past",
+    "german": "Modalverben im Präteritum",
+    "group": "Verbs and tenses",
+    "objective": "konnte, wollte, musste, sollte, durfte",
+    "example": "Als Kind durfte ich das nicht.",
+    "drill": "Compare school rules then and now"
+  },
+  {
+    "id": "A2-09",
+    "level": "A2",
+    "title": "Simple past",
+    "german": "Präteritum",
+    "group": "Verbs and tenses",
+    "objective": "Recognise and use common regular, irregular and mixed forms",
+    "example": "Er kam und sagte nichts.",
+    "drill": "Retell a short story"
+  },
+  {
+    "id": "A2-10",
+    "level": "A2",
+    "title": "Reflexive verbs",
+    "german": "Reflexive Verben",
+    "group": "Verbs and tenses",
+    "objective": "Reflexive pronouns, also with prepositions",
+    "example": "Ich interessiere mich für Musik.",
+    "drill": "Talk about hobbies and stress"
+  },
+  {
+    "id": "A2-11",
+    "level": "A2",
+    "title": "Verbs with prepositions",
+    "german": "Verben mit Präpositionen",
+    "group": "Verbs and tenses",
+    "objective": "Learn verb, preposition and case together",
+    "example": "Ich warte auf den Bus.",
+    "drill": "Small talk about plans and worries"
+  },
+  {
+    "id": "A2-12",
+    "level": "A2",
+    "title": "da- and wo- words",
+    "german": "Pronominaladverbien mit da- und wo-",
+    "group": "Prepositions and adverbs",
+    "objective": "darauf, dafür, worauf, wofür",
+    "example": "Worauf freust du dich?",
+    "drill": "Chain follow-up questions"
+  },
+  {
+    "id": "A2-13",
+    "level": "A2",
+    "title": "Two-way prepositions",
+    "german": "Wechselpräpositionen",
+    "group": "Prepositions and adverbs",
+    "objective": "Use accusative for a destination and dative for a location",
+    "example": "Ich hänge das Bild an die Wand. Es hängt an der Wand.",
+    "drill": "Furnish a new flat"
+  },
+  {
+    "id": "A2-14",
+    "level": "A2",
+    "title": "Position verbs",
+    "german": "Positionsverben",
+    "group": "Verbs and tenses",
+    "objective": "stellen/stehen, legen/liegen, hängen",
+    "example": "Ich lege das Buch auf den Tisch.",
+    "drill": "Tell a helper where to put boxes"
+  },
+  {
+    "id": "A2-15",
+    "level": "A2",
+    "title": "Verbs with two objects",
+    "german": "Verben mit zwei Objekten",
+    "group": "Verbs and tenses",
+    "objective": "Person in dative, thing in accusative",
+    "example": "Ich gebe meinem Bruder das Geld.",
+    "drill": "Plan presents for people"
+  },
+  {
+    "id": "A2-16",
+    "level": "A2",
+    "title": "Possessives in cases",
+    "german": "Possessivartikel in drei Fällen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Endings in nominative, accusative, dative",
+    "example": "Ich spreche mit meiner Chefin.",
+    "drill": "Describe your colleagues"
+  },
+  {
+    "id": "A2-17",
+    "level": "A2",
+    "title": "Pronouns",
+    "german": "Pronomen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Personal (acc./dat.), man, ein-, jed-, alles, etwas, nichts, der/die/das, dies-",
+    "example": "Ich brauche einen Stift. Hast du einen?",
+    "drill": "Shop and choose between items"
+  },
+  {
+    "id": "A2-18",
+    "level": "A2",
+    "title": "Genitive with names",
+    "german": "Genitiv bei Namen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Possession with -s",
+    "example": "Annas Wohnung ist groß.",
+    "drill": "Describe a family tree"
+  },
+  {
+    "id": "A2-19",
+    "level": "A2",
+    "title": "Comparison",
+    "german": "Komparativ und Superlativ",
+    "group": "Describing and forming words",
+    "objective": "Comparative and superlative, als and wie",
+    "example": "Berlin ist größer als Bonn.",
+    "drill": "Compare cities or phones"
+  },
+  {
+    "id": "A2-20",
+    "level": "A2",
+    "title": "Adjective endings",
+    "german": "Adjektivendungen",
+    "group": "Describing and forming words",
+    "objective": "After der and ein, nominative and accusative",
+    "example": "Ich suche einen blauen Pullover.",
+    "drill": "Describe clothes and people"
+  },
+  {
+    "id": "A2-21",
+    "level": "A2",
+    "title": "Konjunktiv II, polite use",
+    "german": "Höflichkeit mit Konjunktiv II",
+    "group": "Verbs and tenses",
+    "objective": "Wishes, advice with sollte, requests with könnte and würde",
+    "example": "Du solltest zum Arzt gehen.",
+    "drill": "Give health advice"
+  },
+  {
+    "id": "A2-22",
+    "level": "A2",
+    "title": "Passive, present",
+    "german": "Passiv im Präsens",
+    "group": "Verbs and tenses",
+    "objective": "werden + participle",
+    "example": "Das Konto wird eröffnet.",
+    "drill": "Explain a process at the bank"
+  },
+  {
+    "id": "A2-23",
+    "level": "A2",
+    "title": "Prepositions",
+    "german": "Präpositionen",
+    "group": "Prepositions and adverbs",
+    "objective": "Use seit, vor, ab, für, von … bis, bei, zu, nach, mit and gegen",
+    "example": "Ich lerne seit Oktober.",
+    "drill": "Talk through your CV"
+  },
+  {
+    "id": "A2-24",
+    "level": "A2",
+    "title": "Time adverbs",
+    "german": "Zeitadverbien",
+    "group": "Prepositions and adverbs",
+    "objective": "zuerst, dann, danach, später, schließlich, zuletzt",
+    "example": "Zuerst koche ich, danach lerne ich.",
+    "drill": "Explain a recipe or routine"
+  },
+  {
+    "id": "B1-01",
+    "level": "B1",
+    "title": "als and wenn",
+    "german": "Temporalsätze mit als und wenn",
+    "group": "Sentence structure",
+    "objective": "als for one past event, wenn for repeated or present",
+    "example": "Als ich ankam, war es dunkel.",
+    "drill": "Tell childhood memories"
+  },
+  {
+    "id": "B1-02",
+    "level": "B1",
+    "title": "Time clauses",
+    "german": "Temporalsätze",
+    "group": "Sentence structure",
+    "objective": "bevor, nachdem, während, seitdem",
+    "example": "Nachdem ich gegessen hatte, ging ich los.",
+    "drill": "Narrate a trip in order"
+  },
+  {
+    "id": "B1-03",
+    "level": "B1",
+    "title": "obwohl, da, falls, indem",
+    "german": "Nebensätze mit obwohl, da, falls und indem",
+    "group": "Sentence structure",
+    "objective": "Concession, reason, condition, method",
+    "example": "Man spart Energie, indem man das Licht ausmacht.",
+    "drill": "Debate saving energy"
+  },
+  {
+    "id": "B1-04",
+    "level": "B1",
+    "title": "Two-part connectors",
+    "german": "Zweiteilige Konnektoren",
+    "group": "Sentence structure",
+    "objective": "entweder … oder, zwar … aber, sowohl … als auch, weder … noch, nicht nur … sondern auch",
+    "example": "Er ist zwar klein, aber stark.",
+    "drill": "Weigh two job offers"
+  },
+  {
+    "id": "B1-05",
+    "level": "B1",
+    "title": "je … desto",
+    "german": "Je … desto",
+    "group": "Sentence structure",
+    "objective": "Two comparatives, correct verb order",
+    "example": "Je mehr ich übe, desto besser spreche ich.",
+    "drill": "Talk about habits and results"
+  },
+  {
+    "id": "B1-06",
+    "level": "B1",
+    "title": "Indirect questions",
+    "german": "Indirekte Fragen",
+    "group": "Sentence structure",
+    "objective": "ob for yes/no, W-word otherwise",
+    "example": "Ich weiß nicht, ob er kommt.",
+    "drill": "Ask for information on the phone"
+  },
+  {
+    "id": "B1-07",
+    "level": "B1",
+    "title": "Infinitive with zu",
+    "german": "Infinitiv mit zu",
+    "group": "Sentence structure",
+    "objective": "After verbs, adjectives and nouns",
+    "example": "Ich versuche, früher aufzustehen.",
+    "drill": "Talk about resolutions"
+  },
+  {
+    "id": "B1-08",
+    "level": "B1",
+    "title": "um … zu, ohne … zu, statt … zu",
+    "german": "Infinitivsätze mit um, ohne und statt",
+    "group": "Sentence structure",
+    "objective": "Express purpose and alternatives. Choose between um … zu and damit",
+    "example": "Er ging, ohne zu fragen.",
+    "drill": "Explain why and how you do things"
+  },
+  {
+    "id": "B1-09",
+    "level": "B1",
+    "title": "brauchen … zu",
+    "german": "Brauchen mit zu",
+    "group": "Verbs and tenses",
+    "objective": "Negative or limited necessity",
+    "example": "Du brauchst nicht zu kommen.",
+    "drill": "Reassure a colleague"
+  },
+  {
+    "id": "B1-10",
+    "level": "B1",
+    "title": "Präteritum",
+    "german": "Präteritum",
+    "group": "Verbs and tenses",
+    "objective": "Use regular, irregular, mixed and modal verbs. Choose between Perfekt and Präteritum",
+    "example": "Sie wuchs in Tunis auf.",
+    "drill": "Tell a biography"
+  },
+  {
+    "id": "B1-11",
+    "level": "B1",
+    "title": "Plusquamperfekt",
+    "german": "Plusquamperfekt",
+    "group": "Verbs and tenses",
+    "objective": "hatte or war + participle for the earlier past",
+    "example": "Der Zug war schon abgefahren.",
+    "drill": "Explain what went wrong"
+  },
+  {
+    "id": "B1-12",
+    "level": "B1",
+    "title": "Future",
+    "german": "Futur I",
+    "group": "Verbs and tenses",
+    "objective": "werden + infinitive for plans, promises, guesses",
+    "example": "Er wird wohl zu Hause sein.",
+    "drill": "Predict life in ten years"
+  },
+  {
+    "id": "B1-13",
+    "level": "B1",
+    "title": "Passive",
+    "german": "Passiv",
+    "group": "Verbs and tenses",
+    "objective": "Present, simple past and with modals",
+    "example": "Das muss repariert werden. Das Haus wurde 1990 gebaut.",
+    "drill": "Report a repair or a historical event"
+  },
+  {
+    "id": "B1-14",
+    "level": "B1",
+    "title": "Konjunktiv II, present",
+    "german": "Konjunktiv II der Gegenwart",
+    "group": "Verbs and tenses",
+    "objective": "Wishes and unreal conditions",
+    "example": "Wenn ich Zeit hätte, würde ich reisen.",
+    "drill": "What would you do if …"
+  },
+  {
+    "id": "B1-15",
+    "level": "B1",
+    "title": "Konjunktiv II, past",
+    "german": "Konjunktiv II der Vergangenheit",
+    "group": "Verbs and tenses",
+    "objective": "Use hätte or wäre with a participle and start wishes with the verb",
+    "example": "Hätte ich nur früher angefangen!",
+    "drill": "Talk about regrets"
+  },
+  {
+    "id": "B1-16",
+    "level": "B1",
+    "title": "Relative clauses, extended",
+    "german": "Erweiterte Relativsätze",
+    "group": "Sentence structure",
+    "objective": "With prepositions, with was, genitive dessen/deren",
+    "example": "Das ist die Firma, bei der ich arbeite.",
+    "drill": "Define things and describe your job"
+  },
+  {
+    "id": "B1-17",
+    "level": "B1",
+    "title": "Verbs with prepositions",
+    "german": "Verben mit Präpositionen",
+    "group": "Verbs and tenses",
+    "objective": "Use them in questions, da- words and relative clauses",
+    "example": "Ich freue mich darauf, dich zu sehen.",
+    "drill": "Job interview"
+  },
+  {
+    "id": "B1-18",
+    "level": "B1",
+    "title": "Genitive",
+    "german": "Genitiv",
+    "group": "Nouns, pronouns and cases",
+    "objective": "With definite, indefinite and possessive articles",
+    "example": "die Farbe meines Autos",
+    "drill": "Describe an accident for insurance"
+  },
+  {
+    "id": "B1-19",
+    "level": "B1",
+    "title": "wegen, trotz, statt",
+    "german": "Präpositionen mit Genitiv",
+    "group": "Prepositions and adverbs",
+    "objective": "Prepositions that take the genitive in standard German",
+    "example": "Trotz des Regens gehen wir.",
+    "drill": "Make formal excuses"
+  },
+  {
+    "id": "B1-20",
+    "level": "B1",
+    "title": "Adjective endings, full",
+    "german": "Adjektivendungen in allen Fällen",
+    "group": "Describing and forming words",
+    "objective": "Add dative (and genitive)",
+    "example": "mit dem neuen Vermieter",
+    "drill": "Complain about a holiday flat"
+  },
+  {
+    "id": "B1-21",
+    "level": "B1",
+    "title": "Participle as adjective",
+    "german": "Partizipien als Adjektive",
+    "group": "Describing and forming words",
+    "objective": "Use Partizip II and Partizip I before nouns",
+    "example": "das reparierte Auto, ein lachendes Kind",
+    "drill": "Describe a damaged item or a photo"
+  },
+  {
+    "id": "B1-22",
+    "level": "B1",
+    "title": "lassen",
+    "german": "Lassen",
+    "group": "Verbs and tenses",
+    "objective": "Have something done, or allow",
+    "example": "Ich lasse mein Rad reparieren.",
+    "drill": "Arrange services"
+  },
+  {
+    "id": "B1-23",
+    "level": "B1",
+    "title": "Indefinite pronouns",
+    "german": "Indefinitpronomen",
+    "group": "Nouns, pronouns and cases",
+    "objective": "jemand, niemand, irgend- words",
+    "example": "Irgendjemand hat angerufen.",
+    "drill": "Report a mystery at the office"
+  },
+  {
+    "id": "B1-24",
+    "level": "B1",
+    "title": "Pronoun order",
+    "german": "Reihenfolge der Pronomen",
+    "group": "Sentence structure",
+    "objective": "Order of dative and accusative objects",
+    "example": "Ich gebe es dir.",
+    "drill": "Answer quick requests to hand things over"
+  },
+  {
+    "id": "B1-25",
+    "level": "B1",
+    "title": "Degree particles",
+    "german": "Gradpartikeln",
+    "group": "Describing and forming words",
+    "objective": "ziemlich, sehr, besonders, zu",
+    "example": "Das ist ziemlich laut.",
+    "drill": "Discuss a neighbour conflict"
+  },
+  {
+    "id": "B1-26",
+    "level": "B1",
+    "title": "Word building",
+    "german": "Wortbildung",
+    "group": "Describing and forming words",
+    "objective": "Noun and adjective formation: un-, -lich, -reich, -heit, -keit",
+    "example": "die Möglichkeit, erfolgreich",
+    "drill": "Explain a word with other words"
+  },
+  {
+    "id": "B1-27",
+    "level": "B1",
+    "title": "n-declension",
+    "german": "n-Deklination",
+    "group": "Nouns, pronouns and cases",
+    "objective": "Extra -n on some masculine nouns",
+    "example": "Ich frage den Kollegen.",
+    "drill": "Talk about people at work"
+  }
+]
