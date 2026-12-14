@@ -1,3 +1,6 @@
+import { generateReply } from "./coached-reply";
+import { coachingPrompt, type Coaching } from "./goals";
+import { opportunities } from "../../lib/guidance";
 import { z } from "zod";
 import { SessionSpec } from "../../lib/schemas/session";
 import type { CheckResult } from "../../lib/schemas/session";
@@ -18,18 +21,21 @@ function words(text: string) {
 }
 
 export function buildSession({
-  units, commonWords, unitId, scenarioId, id, now,
+  units, commonWords, unitId, scenarioId, id, now, focus, plan,
 }: {
   units: CurriculumUnit[];
   commonWords: string[];
   unitId: string;
   scenarioId: string;
+  focus?: string;
+  plan?: LessonSession["plan"];
   id: string;
   now: Date;
 }): LessonSession | null {
   const unit = units.find(({ id }) => id === unitId);
   const scenario = unit?.scenarios.find(({ id }) => id === scenarioId);
   if (!unit || !scenario) return null;
+  if (focus !== undefined && !opportunities.some(([id, label]) => id === scenarioId && label === focus)) return null;
   const earlier = units.slice(0, units.indexOf(unit));
   return LessonSession.parse({
     sessionId: id,
@@ -37,7 +43,8 @@ export function buildSession({
     unit: unit.id,
     scenario: scenario.id,
     mode: "writing",
-    targetWords: [],
+    plan,
+    targetWords: focus ? [focus] : [],
     weakGrammar: null,
     limits: unit.limits,
     lesson: {
@@ -62,7 +69,7 @@ function describeSituation({ lesson }: LessonSession) {
   return `Du spielst ${lesson.partnerRole}. Dein Gegenüber ist ${lesson.learnerRole}. Situation: ${lesson.scenarioTitle}. Auf Deutsch auf Niveau ${lesson.level} antworten.`;
 }
 
-export function buildPrompt(spec: LessonSession): string {
+export function buildPrompt(spec: LessonSession, context: Coaching = { done: [], previous: [] }): string {
   const { lesson, limits } = spec;
   return [
     describeSituation(spec),
@@ -70,16 +77,17 @@ export function buildPrompt(spec: LessonSession): string {
     ...(lesson.task ? [
       `Aufgabe für dein Gegenüber: ${lesson.task}`,
       `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
-      "Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik.",
+      ...(spec.plan ? [] : ["Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik."]),
     ] : []),
+    ...spec.targetWords.map(label => `Wenn es passt, gib deinem Gegenüber Gelegenheit, „${label}“ zu sagen. Sage den Ausdruck nicht vor und bestehe nicht darauf.`),
     lesson.register ? `Sprich dein Gegenüber mit „${lesson.register}“ an.` : "Passe deine Anrede an die Situation an.",
     "Reagiere zuerst auf das, was die Person gerade gesagt hat. Spiele eine Person in dieser Situation und sprich so, wie diese Person im Alltag sprechen würde. Beschreibe deine Rolle nicht.",
     "Sag lieber etwas Passendes oder mach einen nächsten Schritt, statt jedes Mal eine Frage zu stellen. Korrigiere und bewerte die Person nicht. Wenn etwas Unerwartetes passiert, geh darauf ein und bleib in der Situation.",
     `Nutze vertraute Wörter und einfache Sätze. Meist reichen etwa ${limits.maxSentenceWords} Wörter pro Satz. Neue Wörter sind okay, wenn der Satz leicht verständlich bleibt.`,
     `Orientiere dich an diesen Sprachmustern: ${lesson.grammar.join("; ")}. Vermeide: ${lesson.exclusions.join("; ")}.`,
     `Wenn ein Name in der Situation hilfreich ist, kannst du dich Alex nennen. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat.`,
-    ...(lesson.partnerExample ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
-    "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels oder Erklärungen.",
+    ...(lesson.partnerExample && (!spec.plan || spec.plan.attempt === 1) ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
+    spec.plan ? coachingPrompt(spec.plan, context) : "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels oder Erklärungen.",
   ].join("\n");
 }
 
@@ -112,30 +120,33 @@ function introducedNames(history: Message[]) {
     : []);
 }
 
-export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate) {
+export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate, context: Coaching = { done: [], previous: [] }): Promise<{ text: string; check: CheckResult } | null> {
   const learnerNames = introducedNames(history);
-  const prompt = buildPrompt(spec);
-  const first = (await generate([{ role: "system", content: prompt }, ...history], onDelta))?.trim() ?? "";
+  const prompt = buildPrompt(spec, context);
+  const attempt = (content: string) => generateReply(spec, [{ role: "system", content }, ...history], generate, onDelta, context.done);
+  const initial = await attempt(prompt);
+  const first = initial?.text ?? "";
   const firstResult = evaluateReply(first, spec, learnerNames);
-  if (!firstResult.check.needsRetry) return { text: first, check: { ...firstResult.check, regenerations: 0 as const } };
+  if (!firstResult.check.needsRetry) return { text: first, check: { ...initial?.progress, ...firstResult.check, regenerations: 0 as const } };
 
   const hints = firstResult.usable
     ? `Kürze lange Sätze und ersetze bei Bedarf ungewohnte Wörter wie: ${firstResult.check.unknownWords.slice(0, 8).join(", ") || "keine"}.`
     : "Antworte diesmal mit einer verständlichen Äußerung auf Deutsch.";
   const retryPrompt = `${prompt}\nAntworte noch einmal einfacher. Behalte die Rolle und den Bezug zur letzten Nachricht. ${hints}`;
-  let retry = "";
+  let second: Awaited<ReturnType<typeof attempt>> = null;
   try {
     onDelta?.(null); // A new attempt replaces the previous draft.
-    retry = (await generate([{ role: "system", content: retryPrompt }, ...history], onDelta))?.trim() ?? "";
+    second = await attempt(retryPrompt);
   } catch (error) {
     if (!firstResult.usable) throw error;
   }
 
+  const retry = second?.text ?? "";
   const retryResult = evaluateReply(retry, spec, learnerNames);
   if (retryResult.usable && (!firstResult.usable || retryResult.overshoot < firstResult.overshoot)) {
-    return { text: retry, check: { ...retryResult.check, regenerations: 1 as const } };
+    return { text: retry, check: { ...second?.progress, ...retryResult.check, regenerations: 1 as const } };
   }
-  return firstResult.usable ? { text: first, check: { ...firstResult.check, regenerations: 1 as const } } : null;
+  return firstResult.usable ? { text: first, check: { ...initial?.progress, ...firstResult.check, regenerations: 1 as const } } : null;
 }
 
 export async function simplifyReply(spec: LessonSession, original: string, generate: Generate, history: Message[] = []) {

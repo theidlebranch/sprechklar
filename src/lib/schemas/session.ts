@@ -22,6 +22,11 @@ export const SessionSpec = z.object({
   /** One weak grammar point taken from the mistake log, or null. */
   weakGrammar: MistakeCategory.nullable(),
   limits: Limits,
+  plan: z.object({
+    attempt: z.int().positive(),
+    goals: z.array(z.string().min(1)).min(1),
+    previous: z.array(z.string()),
+  }).optional(),
   lesson: z.object({
     level: Level,
     title: z.string(),
@@ -41,6 +46,11 @@ export const SessionSpec = z.object({
 export type SessionSpec = z.infer<typeof SessionSpec>;
 
 export const CheckResult = z.object({
+  achieved: z.array(z.int().nonnegative()).optional(),
+  goalCorrections: z.array(z.object({
+    goal: z.int().nonnegative(), said: z.string().min(1), better: z.string().min(1),
+  })).optional(),
+  closed: z.boolean().optional(),
   longestSentence: z.number().int().min(0),
   unknownWords: z.array(z.string()),
   questionCount: z.number().int().min(0).optional(),
@@ -72,10 +82,8 @@ export const PartnerTurn = z.object({
 export const LearnerTurn = z.object({
   ...TurnBase,
   speaker: z.literal("learner"),
-  /** Exactly what speech to text returned (or what was typed). Never edited. */
-  rawTranscript: z.string(),
-  /** The reviewed text when the learner edited a recognized transcript. */
-  submittedText: z.string().optional(),
+  /** The exact message submitted to the conversation model. */
+  text: z.string().min(1),
   latencyMs: LatencyMs.optional(),
 });
 

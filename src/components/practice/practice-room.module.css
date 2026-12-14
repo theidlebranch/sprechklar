@@ -147,3 +147,11 @@
   .room :global(.practice-voice button) { flex-shrink: 1; padding-inline: .65rem }
   .room :global(.reply-icon) { min-width: 2.75rem; min-height: 2.75rem }
 }
+.round { color: var(--muted); font-size: .82rem }
+.goals { display: grid; gap: .45rem; margin-top: .55rem; font-size: .93em; line-height: 1.4 }
+.goals li { display: flex; align-items: flex-start; gap: .5rem }
+.goals svg { color: var(--muted); flex: none; margin-top: .12em }
+.goals [data-done=true], .goals [data-done=true] svg { color: var(--sage); font-weight: 550 }
+.room :global(.practice-finished) { color: var(--sage); padding: 1rem; text-align: center; background: var(--wash); border-radius: .9rem }
+.goals [data-corrected=true], .goals [data-corrected=true] svg { color: light-dark(#99460c, #ffb26d) }
+.correction { display: block; font-size: .88em; font-weight: 400; overflow-wrap: anywhere }

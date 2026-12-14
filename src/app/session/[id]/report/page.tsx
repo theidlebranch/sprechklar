@@ -1,3 +1,4 @@
+import { GoalList } from "../../../../components/practice/practice-room";
 import { usage } from "../../../../lib/essentials";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -8,6 +9,7 @@ import { loadPractice, loadReport } from "../../../../server/conversation/store"
 import { sessionDate, sessionDuration, sessionTime } from "../../../history/session-time";
 import { ReportStatus } from "../report-status";
 import { SimplerReply } from "../text-practice";
+import { markedParts, transcriptCorrections } from "./corrections";
 import s from "./report.module.css";
 
 export const dynamic = "force-dynamic";
@@ -31,10 +33,12 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!practice.ended) redirect(`/session/${id}`);
   const report = await loadReport(learner, id);
   if (!report) notFound();
-  const { lesson, createdAt } = practice.spec;
+  const { lesson, createdAt, plan } = practice.spec;
   const { analysis, metrics, endedAt } = report;
+  const corrections = transcriptCorrections(practice.turns, analysis?.mistakes ?? []);
+  const firstCorrection = corrections.keys().next().value;
   const { expressions, words } = usage(practice.turns.flatMap(turn =>
-    turn.speaker === "learner" ? [turn.submittedText ?? turn.rawTranscript] : []));
+    turn.speaker === "learner" ? [turn.text] : []));
 
   return (
     <PageContainer className={s.page}>
@@ -56,7 +60,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </dl>
       <details className={s.context}>
         <summary>Practice goal and words you used</summary>
-        <p>{lesson.task ?? lesson.goal}</p>
+        {plan ? <GoalList plan={plan} turns={practice.turns} report /> : <p>{lesson.task ?? lesson.goal}</p>}
         {lesson.grammarNote && <p><strong>Grammar</strong> · {lesson.grammarNote}</p>}
         <p>Time includes listening and pauses. Only your submitted replies count towards words and sentences. Different forms such as <i lang="de">gehe</i> and <i lang="de">ging</i> count separately.</p>
         {expressions.length > 0 && <p><strong>Essential expressions</strong> · <span lang="de">{expressions.join(" · ")}</span></p>}
@@ -81,23 +85,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             <Quote item={analysis.focus} />
           </div>
         )}
-        {analysis?.mistakes.length ? (
-          <div className={s.corrections}>
-            <h3>Corrections</h3>
-            <ol>
-              {analysis.mistakes.map((item, index) => (
-                <li key={index}>
-                  <dl>
-                    <div><dt>You said</dt><dd><Quote item={item} /></dd></div>
-                    <div><dt>Try instead</dt><dd lang="de">{item.better}</dd></div>
-                  </dl>
-                  <p>{item.explanation}</p>
-                </li>
-              ))}
-            </ol>
-          </div>
-        ) : null}
-        {analysis && !analysis.mistakes.length && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
+        {firstCorrection !== undefined ? (
+          <a className={s.jump} href={`#turn-${firstCorrection}`}>
+            See corrections in the transcript <ArrowDown size={15} aria-hidden />
+          </a>
+        ) : analysis && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
       </section>
 
       <section className={s.conversation} aria-labelledby="transcript">
@@ -107,10 +99,16 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             {practice.turns.map(turn => (
               <li key={turn.index} id={`turn-${turn.index}`} data-speaker={turn.speaker} tabIndex={-1}>
                 <strong>{turn.speaker === "learner" ? "You" : lesson.partnerRole}</strong>
-                <p lang="de">{turn.speaker === "learner" ? turn.submittedText ?? turn.rawTranscript : turn.text}</p>
-                {turn.speaker === "learner" && turn.submittedText !== undefined && (
-                  <details><summary>Original recognition</summary><p lang="de">{turn.rawTranscript}</p></details>
-                )}
+                <p lang="de">{markedParts(turn.text, corrections.get(turn.index) ?? []).map((part, i) =>
+                  part.marked ? <mark key={i}>{part.text}</mark> : part.text
+                )}</p>
+                {corrections.get(turn.index)?.map((item, i, items) => (
+                  <div className={s.correction} key={i}>
+                    <strong>Try instead</strong>
+                    <p lang="de">{items.length > 1 && <span>{item.said} → </span>}{item.better}</p>
+                    {item.explanation && <p>{item.explanation}</p>}
+                  </div>
+                ))}
                 {turn.speaker === "partner" && <SimplerReply sessionId={id} index={turn.index} />}
               </li>
             ))}

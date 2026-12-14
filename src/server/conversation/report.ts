@@ -6,13 +6,10 @@ const Finding = Evidence.extend({ explanation: z.string().trim().min(1).max(500)
 const Correction = Finding.extend({ better: z.string().trim().min(1).max(500) });
 const Payload = z.object({ mistakes: z.array(z.unknown()).max(32), strength: z.unknown(), focus: z.unknown() });
 
-type ReportTurn = { index: number; speaker: "learner" | "partner"; rawTranscript: string | null; text: string | null };
+type ReportTurn = { index: number; speaker: "learner" | "partner"; text: string | null };
 
-// The store omits text when the submitted message matches the original input.
 export function reportTranscript(turns: ReportTurn[]) {
-  return turns.map(({ index, speaker, text, rawTranscript }) => ({
-    index, speaker, text: speaker === "learner" ? text ?? rawTranscript : text,
-  }));
+  return turns.map(({ index, speaker, text }) => ({ index, speaker, text }));
 }
 
 export function parseAnalysis(reply: string | null, turns: ReportTurn[]) {

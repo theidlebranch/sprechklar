@@ -30,7 +30,7 @@ const SimplerResponse = z.object({ text: z.string().min(1) });
 export function TextPractice({ id, ended, turns, savedPending }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
-  const [rawTranscript, setRawTranscript] = useState<string | null>(null);
+  const [dictated, setDictated] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
   const [partnerDraft, setPartnerDraft] = useState("");
   const [savedReply, setSavedReply] = useState<{ index: number; text: string } | null>(null);
@@ -77,12 +77,12 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
         return;
       }
       setSavedReply({ index: Number(message.id), text: reply });
-      if (pending?.rawTranscript || rawTranscript !== null) {
+      if (dictated) {
         const failed = () => setPlaybackError(true);
         if (!speakGerman(`${id}:${message.id}`, reply, failed)) failed();
       }
       setDraft("");
-      setRawTranscript(null);
+      setDictated(false);
       setVoicePreview("");
     },
   });
@@ -105,7 +105,7 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
         follow.current = true;
         setSavedReply(null);
         setPlaybackError(false);
-        const input = pending ?? { requestId: crypto.randomUUID(), text: draft, rawTranscript: rawTranscript ?? undefined };
+        const input = pending ?? { requestId: crypto.randomUUID(), text: draft };
         setRequest(input);
         setMessages([]);
         await sendMessage({ text: input.text }, { body: input });
@@ -124,7 +124,6 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
 
   return (
     <section aria-label={ended ? "Saved transcript" : "Conversation"} className="practice-conversation">
-      {ended && <h2>Saved transcript</h2>}
       {!turns.length && !waiting && <p className="empty">Start with a short message in German. You can speak or type.</p>}
       <ol className="transcript" aria-label="Messages" ref={transcript}
         onScroll={({ currentTarget: list }) => {
@@ -132,7 +131,7 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
         }}>
         {turns.map(turn => (
           <Message key={turn.index} speaker={turn.speaker}
-            text={turn.speaker === "learner" ? turn.submittedText ?? turn.rawTranscript : turn.text}>
+            text={turn.text}>
             {turn.speaker === "partner" && <>
               {(turn.check.needsRetry ?? !turn.check.passed) && <small>This reply may be above the lesson’s level.</small>}
               <ButtonGroup label="Reply actions">
@@ -146,6 +145,7 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
         {waiting && savedReply && !turns.some(turn => turn.index === savedReply.index) && <Message speaker="partner" text={savedReply.text} />}
         {waiting && !savedReply && busy && !error && <Message speaker="partner" text={partnerDraft} drafting />}
       </ol>
+      {ended && <p className="practice-finished" role="status">All goals reached · <Link href={`/session/${id}/report`}>View report →</Link></p>}
       {!ended && (
         <form className="practice-form" onSubmit={event => { event.preventDefault(); void act("turns"); }}>
           <button type="button" className="end-session" disabled={busy || listening} onClick={() => void act("end")}>End session</button>
@@ -153,10 +153,10 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
             <button type="submit">Retry reply</button>
           ) : (
             <Composer value={waiting ? "" : listening ? voicePreview : draft} listening={listening} disabled={busy}
-              onChange={value => { setDraft(value); if (!value) setRawTranscript(null); }}>
+              onChange={value => { setDraft(value); if (!value) setDictated(false); }}>
               <VoiceInput disabled={busy || (!listening && Boolean(draft.trim()))} onTranscript={text => {
                 setDraft(text);
-                setRawTranscript(text);
+                setDictated(true);
                 setVoicePreview("");
               }} onPreview={setVoicePreview} onBusy={setListening} />
             </Composer>

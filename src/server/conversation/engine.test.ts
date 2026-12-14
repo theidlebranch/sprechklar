@@ -161,3 +161,12 @@ test("uses the chosen task and only the current chapter hint in the prompt", () 
   expect(prompt).toContain("frage einmal");
   expect(prompt).not.toContain(lesson.lesson.grammarNote);
 });
+
+test("only a curated scenario focus enters the existing prompt", () => {
+  const input = { ...curriculum, unitId: "a1-u09-food", scenarioId: "order-coffee", id: "test", now: new Date() };
+  expect(buildSession({ ...input, focus: "Wo ist" })).toBeNull();
+  const focused = buildSession({ ...input, focus: "Ich möchte" })!;
+  expect(focused.targetWords).toEqual(["Ich möchte"]);
+  expect(buildPrompt(focused)).toContain("„Ich möchte“");
+  expect(buildPrompt(buildSession(input)!)).not.toContain("Sage den Ausdruck nicht vor");
+});

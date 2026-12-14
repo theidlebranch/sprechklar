@@ -1,20 +1,23 @@
-import { lessonEssentials } from "../../lib/essentials";
-import { BookOpen, Lightbulb, Target } from "lucide-react";
+import { essentials, lessonEssentials } from "../../lib/essentials";
+import { Circle, CircleCheck, BookOpen, Lightbulb, Target } from "lucide-react";
 import type { ReactNode } from "react";
-import type { SessionSpec } from "../../lib/schemas/session";
+import type { SessionSpec, Turn } from "../../lib/schemas/session";
 import { PageContainer } from "../layout/page-container";
 import styles from "./practice-room.module.css";
 
 type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
   "level" | "title" | "scenarioTitle" | "task" | "goal" | "partnerRole" | "learnerRole" | "grammarNote">;
 
-export function PracticeRoom({ unit, lesson, children, preview }: {
+export function PracticeRoom({ plan, turns = [], focus, unit, lesson, children, preview }: {
+  plan?: SessionSpec["plan"];
+  turns?: Turn[];
+  focus?: string;
   unit: string;
   lesson: Brief;
   children: ReactNode;
   preview?: boolean;
 }) {
-  const starters = lessonEssentials(unit);
+  const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
     <PageContainer className={styles.room}>
       <div className={styles.heading}>
@@ -23,8 +26,9 @@ export function PracticeRoom({ unit, lesson, children, preview }: {
       </div>
       <aside className={styles.guidance} aria-label="Practice guide">
         <h2><Target size={18} aria-hidden /> Your task</h2>
-        <p>{lesson.task ?? lesson.goal}</p>
+        {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         <p className={styles.roles}>You are {lesson.learnerRole}. Your partner is {lesson.partnerRole}.</p>
+        {focus && <p>Optional focus · <strong lang="de">{focus}</strong></p>}
         {lesson.grammarNote && (
           <details>
             <summary><Lightbulb size={16} aria-hidden />Grammar hint</summary>
@@ -43,5 +47,34 @@ export function PracticeRoom({ unit, lesson, children, preview }: {
       </aside>
       {children}
     </PageContainer>
+  );
+}
+
+export function GoalList({ plan, turns, report }: {
+  plan: NonNullable<SessionSpec["plan"]>; turns: Turn[]; report?: boolean;
+}) {
+  const checks = turns.flatMap(turn => turn.speaker === "partner" ? [turn.check] : []);
+  const achieved = new Set(checks.flatMap(check => check.achieved ?? []));
+  const corrections = checks.flatMap(check => check.goalCorrections ?? []);
+  return (
+    <div aria-live={report ? undefined : "polite"}>
+      <p className={styles.round}>Round {plan.attempt} · {achieved.size} of {plan.goals.length} goals{report && " reached"}</p>
+      <ul className={styles.goals}>
+        {plan.goals.map((goal, i) => {
+          const done = achieved.has(i);
+          const correction = corrections.find(item => item.goal === i);
+          const Icon = done ? CircleCheck : Circle;
+          const status = correction ? "Reached with a correction" : done ? "Reached" : "Open";
+          return <li key={goal} data-done={done} data-corrected={!!correction}>
+            <Icon size={16} role="img" aria-label={status} />
+            <span>{goal}
+              {correction && <span className={styles.correction}>
+                With a correction
+              </span>}
+            </span>
+          </li>;
+        })}
+      </ul>
+    </div>
   );
 }

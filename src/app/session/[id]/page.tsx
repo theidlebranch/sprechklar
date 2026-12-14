@@ -13,10 +13,12 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   if (!practice) notFound();
   const { spec, ended, turns, pending } = practice;
 
-  if (ended) redirect(`/session/${id}/report`);
+  const last = turns.at(-1);
+  const closed = last?.speaker === "partner" && last.check.closed;
+  if (ended && !closed) redirect(`/session/${id}/report`);
 
   return (
-    <PracticeRoom unit={spec.unit} lesson={spec.lesson}>
+    <PracticeRoom plan={spec.plan} turns={turns} focus={spec.targetWords[0]} unit={spec.unit} lesson={spec.lesson}>
       <TextPractice id={id} ended={ended} turns={turns} savedPending={pending} />
     </PracticeRoom>
   );

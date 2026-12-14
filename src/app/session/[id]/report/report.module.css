@@ -19,8 +19,8 @@
 .stats div { display: flex; flex-direction: column-reverse; gap: .25rem; justify-content: end }
 .stats dt { font-size: .85rem; color: var(--muted) }
 .stats dd { font: 500 1.85rem/1.1 var(--serif); letter-spacing: -.035em; font-variant-numeric: tabular-nums }
-.context, .messages details { margin-top: .65rem; font-size: .86rem; color: var(--muted) }
-.context p, .messages details p { margin-top: .5rem }
+.context { margin-top: .65rem; font-size: .86rem; color: var(--muted) }
+.context p { margin-top: .5rem }
 .feedback, .conversation { margin-top: 2.2rem }
 .feedback > h2, .conversation > h2 { margin-bottom: 1rem; scroll-margin-top: 1.5rem; font-size: 1.8rem }
 .feedback > div { margin-block: .85rem }
@@ -36,17 +36,21 @@
 .quote { text-decoration-color: var(--muted); text-decoration-thickness: 1px; font-size: .97rem }
 .quote svg { vertical-align: text-bottom; color: var(--muted) }
 .quote:hover { color: var(--accent) }
-.corrections h3 { margin: 1.6rem 0 .8rem }
-.corrections ol { background: var(--surface); border-radius: 1rem; border: 1px solid var(--line) }
-.corrections li { padding: clamp(1rem, 3vw, 1.5rem) }
-.corrections li + li { border-top: 1px solid var(--line) }
-.corrections dl > div { display: grid; grid-template-columns: 6rem 1fr; gap: .3rem; align-items: baseline; margin-bottom: .55rem }
-.corrections dt, .corrections p { font-size: .9rem; color: var(--muted) }
-.corrections dd[lang] { font-weight: 550; font-size: 1.1rem }
-.corrections p { margin-top: .8rem }
+.jump { display: inline-flex; gap: .4rem; align-items: center; font-size: .9rem; color: var(--accent) }
+.messages mark {
+  color: inherit;
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+  text-decoration: underline var(--accent);
+  text-underline-offset: .18em;
+}
+.correction { border-top: 1px solid color-mix(in srgb, var(--sage) 25%, transparent); margin-top: .75rem; padding-top: .65rem }
+.correction strong { font-size: .8rem; color: var(--sage) }
+.correction p { font-size: .9rem; line-height: 1.5; margin-top: .22rem; color: var(--muted) }
+.correction p[lang] { font-size: 1.03rem; font-weight: 550; color: var(--ink) }
+.correction span { font-weight: 400; color: var(--muted) }
 .conversation { padding-top: 1.8rem; border-top: 1px solid var(--line) }
 .messages { display: grid; gap: 1.1rem }
-.messages li { width: fit-content; max-width: 88%; scroll-margin-top: 2rem; padding: .8rem 1rem; background: var(--surface); border-radius: 1.1rem 1.1rem 1.1rem .25rem }
+.messages li { overflow-wrap: anywhere; min-width: 0; width: fit-content; max-width: 88%; scroll-margin-top: 2rem; padding: .8rem 1rem; background: var(--surface); border-radius: 1.1rem 1.1rem 1.1rem .25rem }
 .messages li:target { outline: 2px solid var(--accent); outline-offset: 3px }
 .messages li > strong { color: var(--accent); font-size: .82rem }
 .messages li[data-speaker=learner] { justify-self: end; background: color-mix(in srgb, var(--sage) 10%, var(--paper)); border-radius: 1.1rem 1.1rem .25rem 1.1rem }
@@ -58,6 +62,5 @@
   .intro, .links a { font-size: .8rem }
   .stats { grid-template-columns: repeat(2, 1fr); padding: 1rem }
   .stats dd { font-size: 1.6rem }
-  .corrections dl > div { grid-template-columns: 1fr; gap: .1rem }
   .messages li { max-width: 95% }
 }

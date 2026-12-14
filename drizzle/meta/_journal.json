@@ -29,6 +29,13 @@
       "when": 1797075000068,
       "tag": "0003_session_analytics",
       "breakpoints": true
+    },
+    {
+      "idx": 4,
+      "version": "7",
+      "when": 1797259626660,
+      "tag": "0004_submitted_messages",
+      "breakpoints": true
     }
   ]
 }

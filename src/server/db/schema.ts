@@ -25,7 +25,6 @@ export const turns = pgTable("turns", {
   text: text("text"),
   requestId: uuid("request_id"),
   processingUntil: timestamp("processing_until", { withTimezone: true, mode: "date" }),
-  rawTranscript: text("raw_transcript"),
   check: jsonb("check").$type<ReturnType<typeof CheckResult.parse>>(),
   latencyMs: jsonb("latency_ms").$type<ReturnType<typeof LatencyMs.parse>>(),
 }, (table) => [

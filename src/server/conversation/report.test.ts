@@ -2,8 +2,8 @@ import { expect, test } from "vitest";
 import { parseAnalysis, reportMetrics } from "./report";
 
 const turns = [
-  { index: 0, speaker: "learner", rawTranscript: "Ich gehe. Ich heiße Susi.", text: null },
-  { index: 1, speaker: "partner", rawTranscript: null, text: "Guten Tag!" },
+  { index: 0, speaker: "learner", text: "Ich gehe. Ich heiße Susi." },
+  { index: 1, speaker: "partner", text: "Guten Tag!" },
 ] as const;
 
 test("counts only learner text", () => {
@@ -20,7 +20,7 @@ test("rejects malformed analysis and discards invented or misattributed evidence
 });
 
 test("uses sent wording and punctuation for counts and every feedback quote", () => {
-  const edited = [{ ...turns[0], rawTranscript: "guten tag ich reise anna", text: "Guten Tag! Ich heiße Anna. Und du?" }];
+  const edited = [{ ...turns[0], text: "Guten Tag! Ich heiße Anna. Und du?" }];
   expect(reportMetrics(edited)).toMatchObject({ learnerTurns: 1, sentences: 3, distinctWords: 7 });
   const sent = { turnIndex: 0, said: "Ich heiße Anna.", explanation: "Clear introduction." };
   const recognition = { ...sent, said: "ich reise anna" };
