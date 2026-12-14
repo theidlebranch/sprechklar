@@ -170,3 +170,22 @@ test("only a curated scenario focus enters the existing prompt", () => {
   expect(buildPrompt(focused)).toContain("„Ich möchte“");
   expect(buildPrompt(buildSession(input)!)).not.toContain("Sage den Ausdruck nicht vor");
 });
+
+test("freezes an available grammar rule without overriding the lesson constraints", () => {
+  const input = {
+    ...curriculum, unitId: "a1-u15-city", scenarioId: "moving", id: "city", now: new Date(),
+  };
+  const ordinary = buildSession(input)!;
+  const focused = buildSession({ ...input, grammarId: "A1-07" })!;
+  expect(focused.grammarId).toBe("A1-07");
+  expect(focused.lesson.grammarNote).toContain("accusative");
+  expect(focused.limits).toEqual(ordinary.limits);
+  expect(focused.lesson.exclusions).toEqual(ordinary.lesson.exclusions);
+  expect(buildPrompt(focused)).toContain("Sage die Lösung nicht vor");
+  expect(buildPrompt(ordinary)).not.toContain("Sage die Lösung nicht vor");
+  for (const grammarId of ["A1-12", "A1-01", "B1-01", "A1-99"]) {
+    expect(buildSession({ ...input, grammarId })).toBeNull();
+  }
+  const units = curriculum.units.map(u => u.id === input.unitId ? { ...u, level: "A2" as const } : u);
+  expect(buildSession({ ...input, units, grammarId: "A1-07" })).toBeNull();
+});

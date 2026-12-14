@@ -1,10 +1,20 @@
 import { z } from "zod";
+import { tokens } from "../../lib/essentials";
+import { grammarTopics } from "../../lib/grammar";
+import { GrammarId } from "../../lib/schemas/session";
 
 export const REPORT_OUTPUT_TOKENS = 1800;
 const Evidence = z.object({ turnIndex: z.int().nonnegative(), said: z.string().trim().min(1).max(500) });
 const Finding = Evidence.extend({ explanation: z.string().trim().min(1).max(500) });
 const Correction = Finding.extend({ better: z.string().trim().min(1).max(500) });
-const Payload = z.object({ mistakes: z.array(z.unknown()).max(32), strength: z.unknown(), focus: z.unknown() });
+export const GrammarObservation = Evidence.extend({
+  id: GrammarId, outcome: z.enum(["corrected", "independent", "prompted"]),
+});
+export type GrammarObservation = z.infer<typeof GrammarObservation>;
+const Payload = z.object({
+  mistakes: z.array(z.unknown()).max(32), strength: z.unknown(), focus: z.unknown(),
+  grammar: z.array(z.unknown()).max(32).optional(),
+});
 
 type ReportTurn = { index: number; speaker: "learner" | "partner"; text: string | null };
 
@@ -12,7 +22,24 @@ export function reportTranscript(turns: ReportTurn[]) {
   return turns.map(({ index, speaker, text }) => ({ index, speaker, text }));
 }
 
-export function parseAnalysis(reply: string | null, turns: ReportTurn[]) {
+export function reportTopics(level: string) {
+  return grammarTopics.flatMap(({ id, level: topicLevel, practice }) =>
+    practice && topicLevel === level ? [{ id, point: practice.point, rule: practice.rule }] : []);
+}
+
+// A real quote alone isn't enough. Check the narrow patterns currently taught
+// in the pilot before crediting the model's interpretation of a learner turn.
+function supportsPoint(id: string, text: string) {
+  const phrase = tokens(text).join(" ");
+  switch (id) {
+    case "A1-07": return /\b(es gibt|gibt es) .*\b(einen|den|keinen) \p{L}+/u.test(phrase);
+    case "A1-12": return /\b(kann|kannst|können|könnt) (.* )?(\p{L}+(en|eln|ern)|sein|tun)$/u.test(phrase);
+    case "A1-13": return /\b(fahre|fährst|fährt|fahren|fahrt) .*\bab$|\bkomm(e|st|t|en) .*\ban$/u.test(phrase);
+    default: return false;
+  }
+}
+
+export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?: string) {
   if (!reply) return null;
   let json: unknown;
   try { json = JSON.parse(reply); } catch { return null; }
@@ -23,8 +50,32 @@ export function parseAnalysis(reply: string | null, turns: ReportTurn[]) {
     const result = schema.safeParse(value);
     return result.success && learner.get(result.data.turnIndex)?.includes(result.data.said) ? result.data : null;
   }
+  const mistakes = parsed.data.mistakes.flatMap((item) => evidence(Correction, item) ?? []).slice(0, 8);
+  const grammar = new Map<string, GrammarObservation>();
+  const eligible = level && reportTopics(level);
+  const priority = { corrected: 0, prompted: 1, independent: 2 };
+  for (const raw of parsed.data.grammar ?? []) {
+    const item = evidence(GrammarObservation, raw);
+    if (!item || !eligible || !eligible.some(topic => topic.id === item.id)) continue;
+    const { turnIndex, said, id } = item;
+    const related = mistakes.filter(m => m.turnIndex === turnIndex && (m.said.includes(said) || said.includes(m.said)));
+    if (item.outcome === "corrected") {
+      const correction = related.find(m => m.said === said && tokens(m.better).join(" ") !== tokens(said).join(" "));
+      const revised = correction && learner.get(turnIndex)?.replace(said, () => correction.better);
+      if (!revised || !supportsPoint(id, revised)) continue;
+    } else {
+      const quote = tokens(said);
+      if (related.length || !supportsPoint(id, said)) continue;
+      const prior = turns.find(t => t.index === turnIndex - 1 && t.speaker === "partner");
+      if (prior?.text && ` ${tokens(prior.text).join(" ")} `.includes(` ${quote.join(" ")} `)) item.outcome = "prompted";
+      if (item.outcome === "prompted" && !prior?.text) continue;
+    }
+    const previous = grammar.get(id);
+    if (!previous || priority[item.outcome] > priority[previous.outcome]) grammar.set(id, item);
+  }
   return {
-    mistakes: parsed.data.mistakes.flatMap((item) => evidence(Correction, item) ?? []).slice(0, 8),
+    mistakes,
+    ...(parsed.data.grammar && { grammar: Array.from(grammar.values()) }),
     strength: evidence(Finding, parsed.data.strength),
     focus: evidence(Finding, parsed.data.focus),
   };

@@ -1,6 +1,8 @@
 import { z } from "zod";
+import { GrammarId } from "./session";
 
 export const StartPractice = z.object({
+  grammarId: GrammarId.optional(),
   focus: z.string().min(1).max(100).optional(),
   unitId: z.string().min(1).max(100),
   scenarioId: z.string().min(1).max(100),

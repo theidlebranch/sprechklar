@@ -11,11 +11,14 @@ export const MistakeCategory = z.enum([
 ]);
 export type MistakeCategory = z.infer<typeof MistakeCategory>;
 
+export const GrammarId = z.string().regex(/^(?:A1|A2|B1)-\d{2}$/, "Expected a grammar topic ID such as A1-07.");
+
 export const SessionSpec = z.object({
   sessionId: z.string().min(1),
   createdAt: IsoTimestamp,
   unit: z.string().min(1),
   scenario: z.string().min(1),
+  grammarId: GrammarId.optional(),
   mode: z.enum(["speaking", "writing"]),
   /** Optional target words for the selected practice. */
   targetWords: z.array(z.string().min(1)).max(10),

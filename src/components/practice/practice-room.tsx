@@ -1,3 +1,4 @@
+import { grammarTopic } from "../../lib/grammar";
 import { essentials, lessonEssentials } from "../../lib/essentials";
 import { Circle, CircleCheck, BookOpen, Lightbulb, Target } from "lucide-react";
 import type { ReactNode } from "react";
@@ -8,7 +9,8 @@ import styles from "./practice-room.module.css";
 type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
   "level" | "title" | "scenarioTitle" | "task" | "goal" | "partnerRole" | "learnerRole" | "grammarNote">;
 
-export function PracticeRoom({ plan, turns = [], focus, unit, lesson, children, preview }: {
+export function PracticeRoom({ grammarId, plan, turns = [], focus, unit, lesson, children, preview }: {
+  grammarId?: string;
   plan?: SessionSpec["plan"];
   turns?: Turn[];
   focus?: string;
@@ -17,6 +19,7 @@ export function PracticeRoom({ plan, turns = [], focus, unit, lesson, children, 
   children: ReactNode;
   preview?: boolean;
 }) {
+  const grammar = grammarTopic(grammarId)?.practice;
   const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
     <PageContainer className={styles.room}>
@@ -29,7 +32,13 @@ export function PracticeRoom({ plan, turns = [], focus, unit, lesson, children, 
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         <p className={styles.roles}>You are {lesson.learnerRole}. Your partner is {lesson.partnerRole}.</p>
         {focus && <p>Optional focus · <strong lang="de">{focus}</strong></p>}
-        {lesson.grammarNote && (
+        {grammar ? (
+          <details>
+            <summary><Lightbulb size={16} aria-hidden />Focus · {grammar.point}</summary>
+            <p>{grammar.rule}</p>
+            {grammar.examples.map(example => <p key={example} lang="de">{example}</p>)}
+          </details>
+        ) : lesson.grammarNote && (
           <details>
             <summary><Lightbulb size={16} aria-hidden />Grammar hint</summary>
             <p>{lesson.grammarNote}</p>

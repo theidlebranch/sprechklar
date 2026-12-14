@@ -37,7 +37,7 @@ export async function learnerActivity(db: Database, learner: string) {
     const spec = SessionSpec.parse(row.spec);
     const end = new Date(row.end);
     return [{
-      id: row.id, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
+      id: row.id, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
       title: spec.lesson?.scenarioTitle ?? spec.scenario, hasReport: !row.deleted && !!spec.lesson,
       minutes: Math.max(0, end.getTime() - Date.parse(row.start)) / 60_000,
       ...usage(lines),

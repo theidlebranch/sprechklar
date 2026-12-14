@@ -18,7 +18,7 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
   if (ended && !closed) redirect(`/session/${id}/report`);
 
   return (
-    <PracticeRoom plan={spec.plan} turns={turns} focus={spec.targetWords[0]} unit={spec.unit} lesson={spec.lesson}>
+    <PracticeRoom grammarId={spec.grammarId} plan={spec.plan} turns={turns} focus={spec.targetWords[0]} unit={spec.unit} lesson={spec.lesson}>
       <TextPractice id={id} ended={ended} turns={turns} savedPending={pending} />
     </PracticeRoom>
   );

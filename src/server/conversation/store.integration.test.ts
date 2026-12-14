@@ -39,6 +39,23 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     }
   });
 
+  test("a grammar session saves its selected point and uses one ordinary report call", async () => {
+    const grammarId = "A1-07";
+    sessionId = await startPractice(learnerId, { unitId: "a1-u15-city", scenarioId: "moving", grammarId });
+    const said = "Gibt es hier einen Park?";
+    const grammar = [{ id: grammarId, turnIndex: 0, said, outcome: "independent" }];
+    generate.mockResolvedValueOnce(replyJSON("Ja!"));
+    await submitTurn(learnerId, sessionId, { requestId: randomUUID(), text: said });
+    await endPractice(learnerId, sessionId);
+    generate.mockResolvedValueOnce(JSON.stringify({ mistakes: [], strength: null, focus: null, grammar }));
+    await analyzePractice(learnerId, sessionId, false);
+    await analyzePractice(learnerId, sessionId, false);
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(generate.mock.calls[1]?.[0][1].content).toContain('"grammarId":"A1-07"');
+    expect((await loadReport(learnerId, sessionId))?.analysis?.grammar).toEqual(grammar);
+    expect(await listCompletedPractice(learnerId)).toContainEqual(expect.objectContaining({ id: sessionId, grammarId }));
+  });
+
   test("a third visit builds on retained evidence from this learner and scenario", async () => {
     const learner = randomUUID();
     const connection = connectDatabase(process.env.DATABASE_URL);

@@ -7,12 +7,20 @@ import { LessonArt } from "./art/lesson-art";
 import Link from "next/link";
 import { getActivity } from "../server/activity";
 import { todaySummary } from "./today";
+import { grammarTopic, grammarTopics } from "../lib/grammar";
+import { GrammarCatalogue } from "./grammar-catalogue";
+import grammarStyles from "./grammar-catalogue.module.css";
 import styles from "./today.module.css";
 
 export const dynamic = "force-dynamic";
 
-export default async function Today() {
-  const [units, activity] = await Promise.all([loadCurriculum(), getActivity()]);
+export default async function Today({ searchParams }: {
+  searchParams: Promise<Record<string, string | string[] | undefined>>;
+}) {
+  const [units, activity, query] = await Promise.all([loadCurriculum(), getActivity(), searchParams]);
+  const grammar = query.tab === "grammar";
+  const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);
+  const level = topic?.level ?? (query.level === "A2" || query.level === "B1" ? query.level : "A1");
   const summary = todaySummary(activity ?? {
     sessions: [], today: new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()),
   }, units);
@@ -62,7 +70,7 @@ export default async function Today() {
                 suggestion={summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason }} />
             ) : (
               <div className={styles.actions}>
-                <Link href="#lessons">Choose another lesson</Link>
+                <Link href="/#lessons">Choose another lesson</Link>
                 <Link href="/preview/practice">Preview a conversation</Link>
               </div>
             )}
@@ -70,10 +78,25 @@ export default async function Today() {
           <LessonArt unit={featured.id} />
         </section>
       )}
-      <LevelBrowser levels={Array.from(byLevel, ([level, lessons]) => ({
-        level,
-        content: <LessonGroup lessons={lessons} />,
-      }))} />
+      <nav id="lessons" className={grammarStyles.tabs} aria-label="Explore practice">
+        <Link href="/#lessons" aria-current={!grammar ? "page" : undefined}>Lessons</Link>
+        <Link href="/?tab=grammar&level=A1#lessons" aria-current={grammar ? "page" : undefined}>Grammar</Link>
+      </nav>
+      {grammar ? (
+        <GrammarCatalogue key={topic?.id ?? level} level={level} selected={topic?.id}
+          topics={grammarTopics.filter(item => item.level === level).map(item => ({
+            ...item,
+            count: activity?.sessions.filter(session => session.grammarId === item.id).length,
+            choices: units.filter(unit => unit.level === level).flatMap(unit => unit.scenarios
+              .filter(scenario => item.practice?.scenarios.includes(scenario.id))
+              .map(({ id, title }) => ({ unitId: unit.id, id, title }))),
+          }))} />
+      ) : (
+        <LevelBrowser levels={Array.from(byLevel, ([level, lessons]) => ({
+          level,
+          content: <LessonGroup lessons={lessons} />,
+        }))} />
+      )}
     </PageContainer>
   );
 }

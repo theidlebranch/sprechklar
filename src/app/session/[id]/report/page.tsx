@@ -1,3 +1,4 @@
+import { grammarTopic } from "../../../../lib/grammar";
 import { GoalList } from "../../../../components/practice/practice-room";
 import { usage } from "../../../../lib/essentials";
 import Link from "next/link";
@@ -35,6 +36,8 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!report) notFound();
   const { lesson, createdAt, plan } = practice.spec;
   const { analysis, metrics, endedAt } = report;
+  const topic = grammarTopic(practice.spec.grammarId);
+  const observation = analysis?.grammar?.find(item => item.id === topic?.id);
   const corrections = transcriptCorrections(practice.turns, analysis?.mistakes ?? []);
   const firstCorrection = corrections.keys().next().value;
   const { expressions, words } = usage(practice.turns.flatMap(turn =>
@@ -71,6 +74,18 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       <section className={s.feedback} aria-labelledby="feedback">
         <h2 id="feedback">Feedback</h2>
         <ReportStatus id={id} status={report.status} />
+        {topic?.practice && (
+          <div className={s.context}>
+            <h3>Grammar · {topic.practice.point}</h3>
+            {observation ? <>
+              <p>{observation.outcome === "independent" ? "You used this without an immediate cue."
+                : observation.outcome === "prompted" ? "You used this after your partner."
+                : "See the suggested correction in your message."}</p>
+              <Quote item={observation} />
+            </> : analysis && <p>No clear example this time. You can try it again in another conversation.</p>}
+            <Link href={`/?tab=grammar&level=${topic.level}&topic=${topic.id}#lessons`}>Practise again →</Link>
+          </div>
+        )}
         {analysis?.strength && (
           <div className={s.strength}>
             <h3><Sprout size={19} aria-hidden />What went well</h3>

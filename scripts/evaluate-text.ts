@@ -26,7 +26,19 @@ const generate = process.argv.includes("--active")
   });
 if (!generate) throw new Error("Set MODEL_BASE_URL and MODEL_NAME to run the evaluation.");
 
-const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = [
+const pilot = process.argv.includes("--grammar");
+const grammarIds = new Map([
+  ["moving", "A1-07"], ["guide", "A1-07"], ["music", "A1-12"],
+  ["studio", "A1-12"], ["station", "A1-13"], ["call", "A1-13"],
+]);
+const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = pilot ? [
+  ["a1-u15-city", "moving", "Hallo, ich bin neu hier.", "Gibt es hier einen Park?"],
+  ["a1-u15-city", "guide", "Willkommen in Giesing!", "Es gibt einen Supermarkt."],
+  ["a1-u07-hobbies", "music", "Du spielst sehr gut!", "Ich kann Gitarre spielen."],
+  ["a1-u07-hobbies", "studio", "Danke!", "Kannst du mir helfen?"],
+  ["a1-u10-travel", "station", "Eine Fahrkarte nach Bonn, bitte.", "Wann fährt der Zug ab?"],
+  ["a1-u10-travel", "call", "Hallo, ich bin im Zug.", "Ich komme um sechs an."],
+] : [
   ["a1-u01-introductions", "new-colleague", "Hallo! Ich heiße Anna.", "Ich komme aus Berlin."],
   ["a1-u01-introductions", "language-course", "Guten Tag. Ich bin Paul.", "Ich wohne in Wien."],
   ["a1-u09-food", "order-coffee", "Ich möchte einen Kaffee, bitte.", "Mit Milch, bitte.", "Ach, Moment. Heute lieber Wasser, bitte."],
@@ -41,7 +53,7 @@ const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = [
 const curriculum = await readCurriculum();
 let passed = 0;
 for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
-  const spec = buildSession({ ...curriculum, unitId, scenarioId, id: scenarioId, now: new Date() });
+  const spec = buildSession({ ...curriculum, unitId, scenarioId, grammarId: pilot ? grammarIds.get(scenarioId) : undefined, id: scenarioId, now: new Date() });
   if (!spec) throw new Error(`Invalid fixture: ${scenarioId}`);
   const history: Message[] = [];
   let sessionPassed = true;
@@ -66,7 +78,7 @@ for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
   if (sessionPassed) passed++;
 }
 console.log(`${passed}/${fixtures.length} sessions stayed within the automated overshoot thresholds.`);
-if (passed < 9) process.exitCode = 1;
+if (passed < (pilot ? fixtures.length : 9)) process.exitCode = 1;
 
 const ordered = timings.toSorted((left, right) => left - right);
 if (ordered.length) {

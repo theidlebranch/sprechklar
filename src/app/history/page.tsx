@@ -1,3 +1,4 @@
+import { grammarTopic } from "../../lib/grammar";
 import Link from "next/link";
 import { ArrowUpRight, MessageCircle, Clock3 } from "lucide-react";
 import { PageContainer } from "../../components/layout/page-container";
@@ -30,13 +31,14 @@ export default async function HistoryPage() {
               <section key={day} className={s.day}>
                 <h2>{day}</h2>
                 <ul className={`history ${s.list}`}>
-                  {sessions.map(({ id, startedAt, endedAt, lesson, metrics }) => (
+                  {sessions.map(({ id, startedAt, endedAt, lesson, grammarId, metrics }) => (
                     <li key={id}>
                       <Link href={`/session/${id}/report`}>
                         <time dateTime={endedAt}>{sessionTime(endedAt)}</time>
                         <span className={s.name}>
                           <strong>{lesson.scenarioTitle}</strong>
                           <span>{lesson.level} · {lesson.title}</span>
+                          {grammarId && <span>Grammar · {grammarTopic(grammarId)?.title ?? grammarId}</span>}
                         </span>
                         <span className={s.detail}>
                           {!metrics || metrics.learnerTurns > 0 ? <>

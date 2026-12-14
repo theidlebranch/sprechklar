@@ -1,6 +1,7 @@
 import { generateReply } from "./coached-reply";
 import { coachingPrompt, type Coaching } from "./goals";
 import { opportunities } from "../../lib/guidance";
+import { grammarTopic } from "../../lib/grammar";
 import { z } from "zod";
 import { SessionSpec } from "../../lib/schemas/session";
 import type { CheckResult } from "../../lib/schemas/session";
@@ -21,13 +22,14 @@ function words(text: string) {
 }
 
 export function buildSession({
-  units, commonWords, unitId, scenarioId, id, now, focus, plan,
+  units, commonWords, unitId, scenarioId, id, now, focus, grammarId, plan,
 }: {
   units: CurriculumUnit[];
   commonWords: string[];
   unitId: string;
   scenarioId: string;
   focus?: string;
+  grammarId?: string;
   plan?: LessonSession["plan"];
   id: string;
   now: Date;
@@ -35,6 +37,8 @@ export function buildSession({
   const unit = units.find(({ id }) => id === unitId);
   const scenario = unit?.scenarios.find(({ id }) => id === scenarioId);
   if (!unit || !scenario) return null;
+  const topic = grammarTopic(grammarId);
+  if (grammarId !== undefined && (topic?.level !== unit.level || !topic.practice?.scenarios.includes(scenarioId))) return null;
   if (focus !== undefined && !opportunities.some(([id, label]) => id === scenarioId && label === focus)) return null;
   const earlier = units.slice(0, units.indexOf(unit));
   return LessonSession.parse({
@@ -42,6 +46,7 @@ export function buildSession({
     createdAt: now.toISOString(),
     unit: unit.id,
     scenario: scenario.id,
+    grammarId,
     mode: "writing",
     plan,
     targetWords: focus ? [focus] : [],
@@ -57,7 +62,7 @@ export function buildSession({
       register: scenario.register,
       partnerExample: scenario.partnerExample,
       task: scenario.task,
-      grammarNote: unit.chapter ? unit.grammar[0] : undefined,
+      grammarNote: topic?.practice?.rule ?? (unit.chapter ? unit.grammar[0] : undefined),
       grammar: [...new Set([...unit.grammar, ...earlier.filter(u => !u.chapter).flatMap(u => u.grammar)])],
       exclusions: unit.notYet,
       knownWords: [...new Set(words([...commonWords, ...earlier.flatMap(({ practiceForms }) => practiceForms), ...unit.practiceForms, partnerName].join(" ")))],
@@ -74,9 +79,10 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
   return [
     describeSituation(spec),
     `Lernziel im Hintergrund: ${lesson.goal}.`,
-    ...(lesson.task ? [
-      `Aufgabe für dein Gegenüber: ${lesson.task}`,
+    ...(lesson.task ? [`Aufgabe für dein Gegenüber: ${lesson.task}`] : []),
+    ...(lesson.task || spec.grammarId ? [
       `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
+      ...(spec.grammarId ? ["Schaffe beim Gespräch eine natürliche Gelegenheit für diese Form. Sage die Lösung nicht vor. Erwähne keine Grammatik und verlange keine Wiederholung."] : []),
       ...(spec.plan ? [] : ["Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik."]),
     ] : []),
     ...spec.targetWords.map(label => `Wenn es passt, gib deinem Gegenüber Gelegenheit, „${label}“ zu sagen. Sage den Ausdruck nicht vor und bestehe nicht darauf.`),

@@ -15,7 +15,7 @@ import { PracticeRequestError, postPractice } from "./practice-request";
 type Props = { counts: Record<string, number> | null; lesson: Pick<CurriculumUnit, "id" | "chapter" | "title" | "canDo" | "scenarios"> };
 const StartedPractice = z.object({ id: z.uuid() });
 
-function useStartPractice(unitId: string, scenarioId: string, focus?: string) {
+export function useStartPractice(unitId: string, scenarioId: string, focus?: string, grammarId?: string) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +29,7 @@ function useStartPractice(unitId: string, scenarioId: string, focus?: string) {
     setError("");
     setModelIssue(false);
     try {
-      const session = await postPractice("/api/sessions", { unitId, scenarioId, focus }, StartedPractice);
+      const session = await postPractice("/api/sessions", { unitId, scenarioId, focus, grammarId }, StartedPractice);
       router.push(`/session/${session.id}`);
     } catch (failure) {
       setModelIssue(failure instanceof PracticeRequestError && failure.code.startsWith("MODEL_"));
@@ -79,9 +79,9 @@ type LessonLevel = { level: CurriculumUnit["level"]; content: ReactNode };
 export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
   const [selected, setSelected] = useState(levels[0]?.level);
   return (
-    <section className={styles.catalogue} aria-labelledby="lessons">
+    <section aria-labelledby="lesson-heading">
       <div className={styles.heading}>
-        <h2 id="lessons">Explore lessons</h2>
+        <h2 id="lesson-heading">Explore lessons</h2>
         <div className={styles.levels} role="group" aria-label="Lesson level">
           {levels.map(({ level }) => (
             <Button key={level} type="button" aria-pressed={selected === level} onClick={() => setSelected(level)}>
