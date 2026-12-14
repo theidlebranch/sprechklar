@@ -43,7 +43,7 @@ pnpm test
 pnpm build
 ```
 
-For database tests, set `DATABASE_URL` to an isolated PostgreSQL database, then run `pnpm db:migrate` and `RUN_DATABASE_TESTS=1 pnpm test`. For browser tests, set `E2E_DATABASE_URL` to an isolated test database and run `pnpm test:e2e` with Google Chrome installed. Playwright applies migrations, starts Next.js on port 3314 and uses a controlled local model on port 55440. Test sessions remain in the test database.
+For database tests, set `DATABASE_URL` to an isolated PostgreSQL database, then run `pnpm db:migrate` and `RUN_DATABASE_TESTS=1 pnpm test`. For browser tests, set `E2E_DATABASE_URL` to a fresh isolated test database (the guidance fixture needs no earlier completions today) and run `pnpm test:e2e` with Google Chrome installed. Playwright applies migrations, starts Next.js on port 3314 and uses a controlled local model on port 55440. Test sessions remain in the test database.
 
 To build or run Next.js directly, set `DATABASE_URL` in the shell or `.env.local`. The Compose database has no port published to the host, so for a host process use a Postgres instance it can reach.
 

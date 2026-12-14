@@ -4,9 +4,17 @@ The progress page answers three questions. How much German did I practise? What 
 
 ## Current counting rules
 
-Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart tracks cumulative distinct word forms first seen by each week’s end. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.
+Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart shows daily cumulative distinct word forms over the last 7 (default), 14 or 21 days, including today. The prior day supplies the baseline. Each point shows the total and gain for its day. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.
 
 The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. The active recall and opportunity scoring below remains future work.
+
+### Essentials guidance
+
+Progress shows a curated example, last Berlin date and the number of conversations with at least one use without an immediate cue. A partner phrase in the immediately preceding turn counts as a cue. A saved correction counts when its quote matches the submitted turn, includes the phrase and the revision removes it. A later uncued use can still count in that session. For mixed evidence we show uncued use first, then an unchanged echo, then a revised use. This estimates familiarity only. Hints outside the transcript, missing analysis and corrections to fragments limit what can be inferred.
+
+Before the first completion of the day, Today looks for a matching scenario at the last practised level. It prioritises expressions last echoed or revised, then expressions last seen outside the rolling seven days. Within each group it favours fewer uncued conversations, then older dates, then catalogue order. An unseen expression never triggers a recommendation. With no match the daily rotation remains. After completion the existing lesson continues.
+
+The learner can practise freely (default) or select one of up to three expressions for the scenario. The session freezes that selection and asks the partner to create a natural opening in the existing turn request. Only curated text enters the prompt. No review dates are assigned. Deleting a transcript removes its evidence on the next read.
 
 ## What to measure
 
@@ -46,7 +54,7 @@ Put a small **Try next** card on Progress and surface the latest recommendation 
 
 | Report action | Immediate effect | Optional follow-up |
 | --- | --- | --- |
-| **I didn’t say that** on a transcript turn | Mark the recognition as disputed. Set aside corrections, word matches and recommendations that depend on the turn. Keep timing and turn counts. Exclude its words and sentences from trusted transcript-derived counts until resolved. | Offer **Edit what I said**. Store the edited text separately from the original recogniser output. Recompute the affected text metrics from the learner’s version and offer **Recheck this turn** for feedback. With audio kept ephemeral, there is no original recording to retranscribe after the session. |
+| **I didn’t say that** on a transcript turn | Mark the recognition as disputed. Set aside corrections, word matches and recommendations that depend on the turn. Keep timing and turn counts. Exclude its words and sentences from trusted transcript-derived counts until resolved. | Offer **Edit what I said**. Keep only the revised learner wording. Recompute the affected text metrics from the learner’s version and offer **Recheck this turn** for feedback. With audio kept ephemeral, there is no original recording to retranscribe after the session. |
 | **This correction is wrong** on a correction | Dismiss that finding, leave the transcript intact and remove the finding from progress and Anki-export suggestions. Re-evaluate only usage classifications that depended on it. | Offer **Recheck correction**. Send the relevant turn and enough surrounding context to the configured model. Show the result as a new suggestion for the learner to accept or dismiss. |
 
 A dispute immediately affects future practice without making a model request. A recheck runs only when the learner asks for it. A full-report retry must respect saved disputes, dismissals and transcript edits. Use the current report revision when writing results so an older job cannot overwrite newer feedback or a deletion.

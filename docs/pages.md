@@ -4,9 +4,11 @@ Today, Session, Report, Progress and provider setup are the MVP. Additional page
 
 ## Current interface (step 4.6)
 
-Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
+Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
 
-The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep feedback and transcript together, including original recognition for edited speech.
+New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The partner closes the conversation once all goals are checked. The learner can read the farewell and open the report or end a session early. The report retains the round and goal results. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
+
+The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep the two feedback highlights and show corrections under the submitted message. Highlight the quoted wording, show the suggested German and explain the change when analysis is available. Merge overlapping live suggestions with report corrections.
 
 The route descriptions below also cover planned features such as Anki and timer mode.
 
@@ -34,7 +36,7 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Session report `/session/[id]/report`
 
-- Shows: the transcript with mistakes highlighted, a mistake list (said, better, category, short explanation), target words used independently, repeated after a cue, used with a correction or unused, counts by mistake category, per-stage delay summary (median STT, model, TTS), and a "Send to Anki" button for mistakes.
+- Shows: the transcript with inline corrections (highlighted wording, suggestion and explanation), target words used independently, repeated after a cue, used with a correction or unused, counts by mistake category, per-stage delay summary (median STT, model, TTS), and a "Send to Anki" button for mistakes.
 - Reads: turns, mistakes, cached cards.
 - Actions: mark a transcript turn **I didn’t say that**, edit what was said, dismiss an individual correction, or request a recheck. Offer **Delete transcript, keep activity** and **Delete session**. Keep explicit selection for Anki exports. A **Try next** card opens an editable draft with the suggested focus. See `progress.md`.
 - States: analysis running → progress text, report appears when ready; analysis failed → show the transcript and a "Retry analysis" button; Anki unreachable → "Send to Anki" is disabled and mistakes stay queued.
@@ -99,5 +101,5 @@ transcripts, newest first. Each session opens its saved report.
 
 During practice, click the microphone to start or stop on-device dictation.
 Words appear live in the message editor. After stopping, the learner can edit
-the final text before sending. Keep any original recognition separate from the text sent.
+the final text before sending. Only the submitted text leaves the editor for practice and storage.
 Typing remains available between recordings.

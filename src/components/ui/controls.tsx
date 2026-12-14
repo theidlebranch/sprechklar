@@ -36,7 +36,7 @@ export function IconButton({ label, disabled, onClick, ...props }: ComponentProp
 
 type SelectProps = {
   label: string;
-  options: { value: string; label: string }[];
+  options: { value: string; label: string; badge?: ReactNode }[];
   value: string;
   disabled?: boolean;
   onChange: (value: string) => void;
@@ -47,19 +47,22 @@ const subscribe = () => () => {};
 export function Select({ label, options, value, disabled, onChange }: SelectProps) {
   // Chrome rewrites the SDK's hidden form textarea styles before hydration.
   const hydrated = useSyncExternalStore(subscribe, () => true, () => false);
+  const selected = options.find(item => item.value === value);
   if (!hydrated) return (
     <button className="select-trigger" type="button" disabled aria-label={label}>
-      <span>{options.find(item => item.value === value)?.label}</span><ChevronDown size={14} aria-hidden />
+      <span>{selected?.label}</span>{selected?.badge}<ChevronDown size={14} aria-hidden />
     </button>
   );
   return (
     <Root items={options} value={value} disabled={disabled}
       onValueChange={(next) => { if (next !== null) onChange(next); }}>
       <SelectTrigger aria-label={label} className="select-trigger">
-        <SelectValue /><ChevronDown size={14} aria-hidden />
+        <SelectValue />{selected?.badge}<ChevronDown size={14} aria-hidden />
       </SelectTrigger>
       <SelectContent className="options">
-        {options.map((item) => <SelectItem key={item.value} value={item.value}>{item.label}</SelectItem>)}
+        {options.map((item) => <SelectItem key={item.value} value={item.value}>
+          {item.badge ? <span className="option-with-badge">{item.label}{item.badge}</span> : item.label}
+        </SelectItem>)}
       </SelectContent>
     </Root>
   );

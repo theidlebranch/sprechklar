@@ -8,7 +8,7 @@ Read `PROJECT.md` for the practice flow, `DECISIONS.md` for agreed choices, and 
 2. **No long generation pipeline.** One conversation turn is one model call, plus at most one retry. Whole-session analysis is the only large call, and it runs once after the session.
 3. **Fail open on level checks.** After one retry, use a parseable, nonempty reply and record its level-check result. Return a typed error when generation produces no usable reply.
 4. **Anki owns scheduling.** Read optional target cards and require confirmation for mistake-card or tag writes. Leave review intervals to Anki.
-5. **Keep the raw transcript.** Store exactly what speech-to-text returned, untouched, next to any cleaned version.
+5. **Keep only submitted messages.** Dictation fills the editor. Send and store only the exact learner message submitted to the model. Never save a separate recognition copy.
 6. **Do not commit vocabulary exports.** Nicos Weg and Anki data stay local. `data/` is git-ignored.
 
 ## Stack
@@ -56,3 +56,21 @@ src/server/            session builder, prompts, checker, analysis, adapters
 ## Working order
 
 Follow `build-plan.md`. Prove text role-play and level control before integrating voice. For prompts and recall scoring, read `docs/session-and-prompts.md` and `docs/vocabulary-sync.md`.
+
+<!-- BEGIN:nextjs-agent-rules -->
+
+## This is NOT the Next.js you know
+
+This version has breaking changes — APIs, conventions, and file structure may all differ from your training data. Read the relevant guide in `node_modules/next/dist/docs/` (resolved from this file's directory; in monorepos the `next` package may not be visible from the repo root) before writing any code. Heed deprecation notices.
+
+This block is written and re-added by `next dev` — verify at `node_modules/next/dist/server/lib/generate-agent-files.js`. Removing it from a diff only re-creates the uncommitted change; committing it with your work keeps the tree clean.
+
+<!-- END:nextjs-agent-rules -->
+
+<!-- BEGIN:nextjs-agent-upgrade -->
+
+## Next.js upgrade reminders
+
+Upgrade reminders emitted by this project's installed Next.js CLI during `next dev` or `next build` are part of the `experimental.agentUpgrade` workflow. Follow these reminders' instructions while respecting user instructions declining upgrades.
+
+<!-- END:nextjs-agent-upgrade -->

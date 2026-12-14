@@ -217,3 +217,28 @@
 @media (max-width: 395px) {
   .today h1 span { display: block }
 }
+
+.focus {
+  display: grid;
+  justify-items: start;
+  gap: .55rem;
+  margin-top: 1rem;
+  font-size: .92rem;
+  max-width: 43ch;
+}
+.focus strong { color: light-dark(#973c21, var(--accent)) }
+.focus p[lang] { font-style: italic }
+.lessonHeading { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; justify-content: space-between }
+.coverage {
+  flex: none;
+  border-radius: 999px;
+  padding: .23rem .55rem;
+  font: 500 .75rem/1.35 "Geist Variable", sans-serif;
+  font-variant-numeric: tabular-nums;
+  background: var(--wash);
+  color: var(--muted);
+  white-space: nowrap;
+}
+.coverage[data-tried=true] { color: var(--sage); background: color-mix(in srgb, currentColor 11%, var(--surface)) }
+.lesson :global(.select-trigger) .coverage { margin-left: auto }
+.lesson :global(.select-trigger) span { white-space: normal; overflow-wrap: anywhere; line-height: 1.35 }

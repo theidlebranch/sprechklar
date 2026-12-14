@@ -81,7 +81,7 @@ Five record types carry the whole app. Everything else is a view over them.
 | Vocabulary item | A word, its gloss, level, theme, review state | Nicos Weg word list, linked to your Anki or Mochi card |
 | Learner state | Level, mode, weak grammar, recent mistakes | Updated after every session |
 | Session spec | The plan for one conversation | Built by code before the session starts |
-| Session log | Every turn, the raw transcript, checks and mistakes | Written during the session |
+| Session log | Submitted messages, replies, checks and mistakes | Written during the session |
 
 **Curriculum unit**
 
@@ -157,7 +157,7 @@ Five record types carry the whole app. Everything else is a view over them.
 ]
 ```
 
-The raw transcript is stored exactly as the speech service returned it. The mistake list is produced after the session by a separate analysis call, never during the conversation.
+Only the message submitted after any edits is stored. The mistake list is produced after the session by a separate analysis call, never during the conversation.
 
 ## Pages
 

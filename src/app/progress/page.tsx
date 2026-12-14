@@ -37,11 +37,11 @@ export default async function Progress() {
         <summary><CircleHelp size={16} aria-hidden /> How we count your practice</summary>
         <p>We count finished conversations with at least one message from you. Elapsed minutes include thinking, listening and waiting for replies. Dates follow Berlin time.</p>
         <p>We count distinct word forms from your submitted messages in saved transcripts, including typed edits. We ignore case and punctuation. For example, <i lang="de">gehe</i> and <i lang="de">ging</i> count separately.</p>
-        <p>Essentials are a fixed set of {essentials.length} phrases for everyday tasks, like ordering with <i lang="de">Ich möchte …</i>. They stay the same across levels and decks. An expression matches when all its words appear in order, together in one sentence. We count each expression once per conversation, even if you repeat it. Prompted and corrected uses count too. Frequency alone cannot tell us whether you recalled a phrase independently.</p>
+        <p>Essentials are a fixed set of {essentials.length} phrases for everyday tasks, like ordering with <i lang="de">Ich möchte …</i>. They stay the same across levels and decks. An expression matches when all its words appear in order, together in one sentence. We count each expression once per conversation, even if you repeat it. Prompted and corrected uses count too. “Without a cue” means you used the phrase at least once without your partner saying it immediately before you and without a saved correction changing it. This can suggest independent recall, but we can’t tell if you looked at a hint or whether every use was correct.</p>
         <p><Link href="/glossary#word-forms">Read the practice glossary →</Link></p>
       </details>
       <div className={styles.panels}>
-        <Growth weekly={summary.weekly} />
+        <Growth daily={summary.daily} />
         <Essentials groups={summary.groups} />
         <Activity days={summary.days} />
       </div>

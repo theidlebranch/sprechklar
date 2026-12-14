@@ -8,7 +8,7 @@ Target design. The existing schemas predate open-practice context and provider s
 | Vocabulary card | Anki (source of truth), cached copy in Postgres | Anki | Due words, known words, word level and theme |
 | Learner profile | Postgres (one row per learner) | Author via settings and progress | Level, unit progress, preferences |
 | Session spec | Postgres | Session builder | The level contract for one session |
-| Turn | Postgres | Conversation loop | What was said, raw transcript, checks, delays |
+| Turn | Postgres | Conversation loop | Submitted or partner text, checks, delays |
 | Mistake | Postgres | Hints and post-session analysis | Mistake log, Anki mistake cards, next session spec |
 
 ## Curriculum unit
@@ -106,7 +106,7 @@ Rules:
     "sessionId": "s_0142",
     "index": 4,
     "speaker": "learner",
-    "rawTranscript": "ich möchte eine wasser bitte",
+    "text": "ich möchte eine wasser bitte",
     "latencyMs": { "stt": 450, "llm": 700, "tts": 300 }
   }
 ]
@@ -137,7 +137,7 @@ Rules:
 - **Session context.** Store the selected level, whether the learner started from a suggestion, lesson, topic or persona, and the resolved topic, roles and constraints. Unit and scenario IDs are optional. Keep the resolved persona description and constraints stable for the whole session.
 - **Targets and evidence.** Store the selected expression, forms and source identity when available. Per target, record the learner turn, matched form or phrase, any nearby partner cue, and evidence-backed usage class. Use an explicit no-use result for targets with no evidence.
 - **Provider configuration.** Keep it separate from the learner profile and scoped to the deployment. Store adapter IDs, compatible URLs, selected model or voice and encrypted references or ciphertext for credentials. Keep Test status separate from the secret. Persona and CEFR profile data can start as reviewed configuration.
-- **Session analytics.** Store one versioned analytics record per session in `session_analytics`, with a unique foreign key to `sessions.id`. Keep numeric aggregates apart from raw turns, optional learner edits and text-backed findings. Keep any token sets used for range-wide word counts in deletable transcript-derived storage. Store dispute state and report revision so retries can respect feedback and transcript deletion. See `progress.md`.
+- **Session analytics.** Store one versioned analytics record per session in `session_analytics`, with a unique foreign key to `sessions.id`. Keep numeric aggregates apart from submitted turns and text-backed findings. Keep any token sets used for range-wide word counts in deletable transcript-derived storage. Store dispute state and report revision so retries can respect feedback and transcript deletion. See `progress.md`.
 - **History ownership.** Associate persistent sessions with a stable learner identity even in the private MVP. The same personal database can serve local and hosted instances. Defer cross-database merge and deletion semantics.
 
 The legacy examples above show the existing scaffold shape. Update the Zod definitions before implementing the new fields.
@@ -150,7 +150,7 @@ The legacy examples above show the existing scaffold shape. Update the Zod defin
 | `sessions` | `id`, `learner_id`, `spec_json`, `started_at`, `ended_at`, `transcript_deleted_at` |
 | `session_analytics` | `session_id` (unique foreign key to `sessions.id`, cascade on session deletion), version and numeric metrics |
 | `session_analysis` | `session_id` (foreign key), revision, status, text-backed findings and evidence references |
-| `turns` | `session_id`, `idx`, `speaker`, `text`, `raw_transcript`, optional learner-edited text, transcript dispute status, `check_json`, `latency_json` |
+| `turns` | `session_id`, `idx`, `speaker`, `text` (submitted learner message or partner reply), transcript dispute status, `check_json`, `latency_json` |
 | `mistakes` | `id`, `session_id`, `turn_idx`, `said`, `better`, `category`, `explanation`, `lemma`, `origin`, `anki_note_id` |
 | `cards_cache` | `external_id`, `json`, `fetched_at` |
 

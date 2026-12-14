@@ -41,3 +41,14 @@ describe("Today", () => {
 it("offers two starter expressions from the current collection for each lesson", () => {
   for (const unit of units) expect(lessonEssentials(unit.id)).toHaveLength(2);
 });
+
+it("revisits saved expressions after seven days and prioritises cues without changing level or completion", () => {
+  const older = { ...order, day: "2026-03-23", evidence: [{ label: "Ich möchte", kind: "uncued" as const }] };
+  const cue = { ...older, day: "2026-03-29", evidence: [{ label: "Wo ist", kind: "echo" as const }] };
+  const recent = { ...older, day: cue.day };
+  expect(todaySummary({ today, sessions: [older] }, units).next?.id).toBe("order-coffee");
+  expect(todaySummary({ today, sessions: [recent, older] }, units).suggestion).toBeUndefined();
+  expect(todaySummary({ today, sessions: [cue, older] }, units).next?.id).toBe("map");
+  expect(todaySummary({ today, sessions: [{ ...cue, unit: "a2-u06-shopping" }] }, units).suggestion).toBeUndefined();
+  expect(todaySummary({ today, sessions: [order, cue] }, units).suggestion).toBeUndefined();
+});

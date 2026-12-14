@@ -17,29 +17,29 @@ describe("Real progress", () => {
     expect(summary.groups.map(group => group.items.map(item => item.label))).toEqual([
       ["danke"], ["hallo"], ["ich möchte"], ["wie bitte"],
     ]);
-    expect(summary.weekly[0]?.count).toBe(2);
-    expect(summary.weekly.at(-1)?.count).toBe(4);
+    expect(summary.daily[0]?.count).toBe(2);
+    expect(summary.daily.at(-1)?.count).toBe(4);
     expect(formatMinutes(summary.minutes)).toBe("<1");
   });
 
   it("dates reuse to the second distinct conversation even when sessions arrive out of order", () => {
-    const { weekly } = progressSummary(today, [
+    const { daily } = progressSummary(today, [
       { ...base, id: "4", words: ["ich", "ich", "ging"] },
       { ...base, id: "1", day: "2026-03-16", words: ["ich", "ich", "gehe"] },
       { ...base, id: "3", day: "2026-03-23", words: ["ich", "bitte"] },
       { ...base, id: "2", day: "2026-03-23", words: ["bitte"] },
     ], essentials);
-    expect(weekly.slice(-3).map(point => point.reused)).toEqual([0, 2, 2]);
-    expect(growthSeries(weekly, 4, "reused")).toMatchObject({ total: 2, gained: 2 });
-    expect(growthSeries(weekly, 4)).toMatchObject({ total: 4, gained: 4 });
+    expect([daily.at(-15), daily.at(-8), daily.at(-1)].map(point => point?.reused)).toEqual([0, 2, 2]);
+    expect(growthSeries(daily, 21, "reused")).toMatchObject({ total: 2, gained: 2 });
+    expect(growthSeries(daily, 21)).toMatchObject({ total: 4, gained: 4 });
   });
 
   it("retains reused forms from before the selected period without claiming new growth", () => {
-    const { weekly } = progressSummary(today, [
+    const { daily } = progressSummary(today, [
       { ...base, day: "2025-02-01" },
       { ...base, id: "2", day: "2025-02-02" },
     ], essentials);
-    expect(growthSeries(weekly, 4, "reused")).toMatchObject({ total: 2, gained: 0 });
+    expect(growthSeries(daily, 21, "reused")).toMatchObject({ total: 2, gained: 0 });
   });
 
   it("spans DST with Monday-first calendar columns, no future dates and report availability", () => {
@@ -50,13 +50,24 @@ describe("Real progress", () => {
     expect(days.at(-2)?.sessions).toEqual([{ id: "1", title: "Coffee", minutes: 0.3, hasReport: false }]);
   });
 
-  it.each(ranges)("renders empty and flat %i week growth without dividing by zero", weeks => {
+  it.each(ranges)("renders empty and flat %i day growth without dividing by zero", period => {
     for (const sessions of [[], [{ ...base, day: "2025-03-29" }]]) {
-      const { weekly } = progressSummary(today, sessions, essentials);
-      const { points, gained } = growthSeries(weekly, weeks);
+      const { daily } = progressSummary(today, sessions, essentials);
+      const { points, gained } = growthSeries(daily, period);
       expect(gained).toBe(0);
-      expect(points).toHaveLength(weeks + 1);
+      expect(points).toHaveLength(period);
       expect(points.every(point => point.y >= 0 && point.y <= 100)).toBe(true);
     }
   });
+});
+
+it("shows seven daily changes and excludes the baseline from the gain", () => {
+  const { daily } = progressSummary(today, [
+    { ...base, day: "2026-03-23", words: ["ich"] },
+    { ...base, day: "2026-03-24", words: ["ich", "gehe"] },
+    base,
+  ], essentials);
+  const series = growthSeries(daily, 7);
+  expect(series.points.map(p => p.added)).toEqual([1, 0, 0, 0, 0, 0, 1]);
+  expect(series.gained).toBe(2);
 });

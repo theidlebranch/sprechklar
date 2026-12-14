@@ -17,7 +17,12 @@ export default async function Today() {
     sessions: [], today: new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()),
   }, units);
   const { featured, finished, next: scenario } = summary;
-  const byLevel = Map.groupBy(units, unit => unit.level);
+  const byLevel = Map.groupBy(units.map(unit => ({
+    ...unit,
+    counts: activity && Object.fromEntries(unit.scenarios.map(scenario => [
+      scenario.id, activity.sessions.filter(s => s.unit === unit.id && s.scenario === scenario.id).length,
+    ])),
+  })), unit => unit.level);
 
   return (
     <PageContainer className={styles.today}>
@@ -52,7 +57,10 @@ export default async function Today() {
             <h2 id="suggestion">{scenario?.title ?? featured.title}</h2>
             <p className={styles.task}>{scenario ? scenario.task ?? featured.canDo
               : "You finished every scenario in this lesson. Pick a different situation below or come back tomorrow."}</p>
-            {scenario ? <FeaturedActions unitId={featured.id} scenarioId={scenario.id} /> : (
+            {scenario ? (
+              <FeaturedActions key={scenario.id} unitId={featured.id} scenarioId={scenario.id}
+                suggestion={summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason }} />
+            ) : (
               <div className={styles.actions}>
                 <Link href="#lessons">Choose another lesson</Link>
                 <Link href="/preview/practice">Preview a conversation</Link>
@@ -70,7 +78,9 @@ export default async function Today() {
   );
 }
 
-function LessonGroup({ lessons }: { lessons: CurriculumUnit[] }) {
+type Lesson = CurriculumUnit & { counts: Record<string, number> | null };
+
+function LessonGroup({ lessons }: { lessons: Lesson[] }) {
   return Array.from(Map.groupBy(lessons, lesson => lesson.section), ([title, group], index) =>
     title ? (
       <details className={`chapter-group ${styles.group}`} key={title} open={index === 0}>
@@ -85,11 +95,11 @@ function LessonGroup({ lessons }: { lessons: CurriculumUnit[] }) {
   );
 }
 
-function LessonList({ lessons }: { lessons: CurriculumUnit[] }) {
+function LessonList({ lessons }: { lessons: Lesson[] }) {
   return (
     <ul className={styles.list}>
-      {lessons.map(({ id, chapter, title, canDo, scenarios }) => (
-        <LessonPicker key={id} lesson={{ id, chapter, title, canDo, scenarios }} />
+      {lessons.map(({ id, chapter, title, canDo, scenarios, counts }) => (
+        <LessonPicker key={id} counts={counts} lesson={{ id, chapter, title, canDo, scenarios }} />
       ))}
     </ul>
   );

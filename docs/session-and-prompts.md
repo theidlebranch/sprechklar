@@ -32,6 +32,14 @@ The current text-practice prompt is built from the frozen lesson and scenario. U
 
 Use familiar German and aim for short sentences at the chosen level. Lesson grammar and exclusions remain in the prompt. React to unexpected but plausible requests without repeatedly asking another question. Keep corrections, explanations and role labels out of the partner’s dialogue. The prompt does not require a fixed number of sentences or include the full checker vocabulary.
 
+### Repeat practice and live goals
+
+New lesson sessions freeze the attempt number, task checklist and references to up to two retained prior sessions for this learner and scenario. Each completed session with learner input counts once. The second and third visits add different small tasks. The checklist cycles every three rounds and partner approaches rotate every four. Prior achieved goals, a grounded strength and one corrected example per retained session guide new opportunities. Recheck ownership and deletion before each use. Never carry prior ticks into a new round.
+
+For these sessions the existing turn request asks for JSON containing a German `reply` and an `achieved` array of zero-based goal numbers and exact learner quotes. Credit understandable communication in context, including elliptical answers. Each achievement may include a corrected German phrase in `better` when the quoted words contain a mistake. Errors outside that phrase do not affect its status. The server also recognises common short farewells and reciprocal “Und dir?” after a well-being question. Both green and orange checks count toward closure. The selected reply stores corrections alongside its goal indices. The next visit can use a checkpoint correction when no report correction is available. Code verifies each quote against the latest submitted text, ignores duplicate and unknown goals, and stores the accepted indices in the chosen partner turn’s check. On subsequent turns the server wraps previous partner lines in the same JSON shape with an empty achieved array. The system prompt carries the saved goal state. Only dialogue streams to the learner. Invalid JSON and level violations share the same single retry. Older sessions without a plan keep their plain-text contract.
+
+On the last goal the partner should say goodbye without another question. A short farewell is available if the model asks another question or omits the goodbye. Save the turn, completion and queued metrics in one transaction. Run the existing report analysis after the response. Manual early finish remains available.
+
 Per-turn messages include the system prompt and recent dialogue. A retry preserves the roles and dialogue and asks for a shorter, more familiar German reply.
 
 ## 4. Reply check and optional simplification

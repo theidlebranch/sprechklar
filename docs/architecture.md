@@ -63,8 +63,8 @@ Browser speech runs in the browser, so its adapter lives in client code and talk
 
 ## Turn flow (speaking)
 
-1. Browser captures the learner's speech, gets a raw transcript and timings, and posts it to `POST /api/sessions/:id/turns`.
-2. Server stores the learner turn (raw transcript, delays so far).
+1. The browser uses dictation to fill the editor. On submission it posts only the final wording and request ID to `POST /api/sessions/:id/turns`.
+2. Server stores the learner turn with the exact submitted text.
 3. Server loads the saved session limits, builds the prompt and calls the model.
 4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn.
 5. Server stores the partner turn and returns text plus an optional hint for the learner's previous line.

@@ -1,0 +1,40 @@
+import { expect, test } from "@playwright/test";
+import { Client } from "pg";
+import { z } from "zod";
+
+test("a saved repetition suggests a task with a removable focus", async ({ page }) => {
+  const response = await page.request.post("/api/sessions", {
+    data: { unitId: "a1-u09-food", scenarioId: "order-coffee" },
+  });
+  const { id } = z.object({ id: z.uuid() }).parse(await response.json());
+  const db = new Client({ connectionString: process.env.E2E_DATABASE_URL });
+  await db.connect();
+  try {
+    await db.query(`insert into turns(session_id, idx, speaker, text) values
+      ($1, 0, 'partner', 'Ich möchte Tee.'),
+      ($1, 1, 'learner', 'Ich möchte Kaffee.')`, [id]);
+    await db.query(`update sessions set started_at = now() - interval '37 hours',
+      ended_at = now() - interval '36 hours' where id = $1`, [id]);
+    await page.goto("/");
+    await expect(page.getByText(/You used it right after your partner/)).toBeVisible();
+    await page.setViewportSize({ width: 360, height: 740 });
+    await page.emulateMedia({ colorScheme: "dark" });
+    const picker = page.getByLabel("Optional expression");
+    await expect(picker).toContainText("Practise freely");
+    for (const name of ["Ich esse gern", "Practise freely", "Ich möchte"]) {
+      await picker.click();
+      await page.getByRole("option", { name: new RegExp(name) }).click();
+      await expect(picker).toContainText(name);
+    }
+    await expect(page.getByText("Ich möchte einen Kaffee.")).toBeVisible();
+    expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+    await page.getByRole("button", { name: "Start conversation" }).click();
+    await expect(page.getByText(/Optional focus/)).toBeVisible();
+    await page.goto("/progress");
+    await page.locator("summary").filter({ hasText: "1 conversation" }).click();
+    await expect(page.getByText(/0 without a cue.*after your partner/)).toBeVisible();
+  } finally {
+    await db.query("delete from sessions where id = $1", [id]);
+    await db.end();
+  }
+});

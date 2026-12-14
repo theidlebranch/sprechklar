@@ -1,3 +1,4 @@
+import { familiarity, opportunities, type Evidence } from "../../lib/guidance";
 type Session = {
   id: string;
   title: string;
@@ -5,11 +6,12 @@ type Session = {
   minutes: number;
   hasReport: boolean;
   words: readonly string[];
+  evidence?: Evidence[];
   expressions: readonly string[];
 };
 type Expression = { label: string; meaning: string };
 
-export const ranges = [4, 12, 26] as const;
+export const ranges = [7, 14, 21] as const;
 const calendarWeeks = 40;
 const weekLength = 7;
 
@@ -43,7 +45,11 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
     sessionsByDate.set(session.day, list);
   }
 
-  const expressions = essentials.map(({ label, meaning }) => ({ label, meaning, count: uses.get(label) ?? 0 }));
+  const history = familiarity(sessions);
+  const expressions = essentials.map(({ label, meaning }) => ({
+    label, meaning, count: uses.get(label) ?? 0, last: history.get(label),
+    example: opportunities.find(item => item[1] === label)?.[2],
+  }));
   const groups = ["3+ conversations", "2 conversations", "1 conversation", "Not yet used"].map((title, i) => ({
     title, items: expressions.filter(item => Math.min(item.count, 3) === 3 - i),
   }));
@@ -66,9 +72,9 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
   const secondDates = [...secondUse.values()];
   let reused = 0;
   let count = 0;
-  const maxWeeks = Math.max(...ranges);
-  const weekly = Array.from({ length: maxWeeks + 1 }, (_, i) => {
-    const date = offsetDate(today, (i - maxWeeks) * weekLength);
+  const maxDays = Math.max(...ranges);
+  const daily = Array.from({ length: maxDays + 1 }, (_, i) => {
+    const date = offsetDate(today, i - maxDays);
     const key = date.toISOString().slice(0, 10);
     while (count < firstDates.length && firstDates[count]! <= key) count++;
     while (reused < secondDates.length && secondDates[reused]! <= key) reused++;
@@ -76,19 +82,22 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
   });
 
   return {
-    minutes, days, weekly, groups, words: firstUse.size,
+    minutes, days, daily, groups, words: firstUse.size,
     used: expressions.filter(item => item.count > 0).length,
   };
 }
 
 export type Summary = ReturnType<typeof progressSummary>;
 
-export function growthSeries(weekly: Summary["weekly"], weeks: typeof ranges[number], metric: "count" | "reused" = "count") {
-  const points = weekly.slice(-weeks - 1).map(point => ({ date: point.date, count: point[metric] }));
-  const first = points[0]!.count;
+export function growthSeries(daily: Summary["daily"], period: typeof ranges[number], metric: "count" | "reused" = "count") {
+  const window = daily.slice(-period - 1);
+  const points = window.slice(1).map((point, i) => ({
+    date: point.date, count: point[metric], added: point[metric] - window[i]![metric],
+  }));
+  const first = window[0]![metric];
   const total = points.at(-1)!.count;
-  return { total, gained: total - first, points: points.map(({ date, count }, i) => ({
-    date, count, x: (i / weeks) * 100, y: 92 - 84 * count / Math.max(1, total),
+  return { total, gained: total - first, points: points.map(({ date, count, added }, i) => ({
+    date, count, added, x: (i / (period - 1)) * 100, y: 92 - 84 * (count - first) / Math.max(1, total - first),
   })) };
 }
 

@@ -7,12 +7,12 @@ import { Button } from "../../components/ui/controls";
 import { growthSeries, ranges, formatMinutes, type Summary } from "./progress";
 import s from "./progress.module.css";
 
-export function Growth({ weekly }: Pick<Summary, "weekly">) {
-  const [weeks, setWeeks] = useState<typeof ranges[number]>(12);
+export function Growth({ daily }: Pick<Summary, "daily">) {
+  const [period, setPeriod] = useState<typeof ranges[number]>(7);
   const [mode, setMode] = useState<"count" | "reused">("count");
   const [index, setIndex] = useState<number | null>(null);
-  const { points, gained, total } = growthSeries(weekly, weeks, mode);
-  const current = points[index ?? weeks]!;
+  const { points, gained, total } = growthSeries(daily, period, mode);
+  const current = points[index ?? period - 1]!;
   const path = points.map(p => p.x + "," + p.y).join(" ");
   return (
     <section aria-labelledby="growth">
@@ -20,8 +20,8 @@ export function Growth({ weekly }: Pick<Summary, "weekly">) {
         <h2 id="growth">Vocabulary growth</h2>
         <div className={s.ranges} role="group" aria-label="Chart period">
           {ranges.map(n => (
-            <Button key={n} aria-label={n + " weeks"} aria-pressed={weeks === n}
-              onClick={() => { setWeeks(n); setIndex(null); }}>{n}W</Button>
+            <Button key={n} aria-label={n + " days"} aria-pressed={period === n}
+              onClick={() => { setPeriod(n); setIndex(null); }}>{n}D</Button>
           ))}
         </div>
       </div>
@@ -31,7 +31,7 @@ export function Growth({ weekly }: Pick<Summary, "weekly">) {
       </div>
       <div aria-live="polite">
         <p className={s.total}><span>{total}</span> {mode === "count" ? "distinct word forms" : "reused word forms"}</p>
-        <p className={s.gain}>{gained > 0 && <ArrowUpRight size={16} aria-hidden />}{gained} {mode === "count" ? "new" : "first reused"} in the last {weeks} weeks</p>
+        <p className={s.gain}>{gained > 0 && <ArrowUpRight size={16} aria-hidden />}{gained} {mode === "count" ? "new" : "first reused"} in the last {period} days</p>
         <p className={s.caption}>{mode === "count" ?
           <>Each spelling counts once. <i lang="de">Gehe</i> and <i lang="de">ging</i> are two forms of <i lang="de">gehen</i>.</> :
           "A form counts here once you use it in a second conversation. Reuse alone doesn’t prove mastery."}</p>
@@ -51,21 +51,21 @@ export function Growth({ weekly }: Pick<Summary, "weekly">) {
         <span className={s.dot} style={{ left: current.x + "%", top: current.y + "%" }} />
         {index !== null && <span className={s.tooltip} aria-hidden
           style={{ left: `clamp(4rem, ${current.x}%, 100% - 4rem)`, top: current.y + "%" }}>
-          {current.date} · {current.count}
+          {current.date} · {current.count} (+{current.added})
         </span>}
-        <input type="range" min={0} max={weeks} value={index ?? weeks} aria-label="Explore weekly growth"
-          aria-valuetext={current.date + ", " + current.count + (mode === "count" ? " word forms" : " reused word forms")}
+        <input type="range" min={0} max={period - 1} value={index ?? period - 1} aria-label="Explore daily growth"
+          aria-valuetext={current.date + ", " + current.count + (mode === "count" ? " word forms" : " reused word forms") + ", gained " + current.added}
           onChange={event => setIndex(event.target.valueAsNumber)}
           onPointerMove={event => {
             const { left, width } = event.currentTarget.getBoundingClientRect();
-            setIndex(Math.max(0, Math.min(weeks, Math.round((event.clientX - left) / width * weeks))));
+            setIndex(Math.max(0, Math.min(period - 1, Math.round((event.clientX - left) / width * (period - 1)))));
           }}
-          onFocus={() => setIndex(weeks)} onBlur={() => setIndex(null)}
+          onFocus={() => setIndex(period - 1)} onBlur={() => setIndex(null)}
           onPointerLeave={event => { if (!event.currentTarget.matches(":focus-visible")) setIndex(null); }}
         />
       </div>
       <div aria-hidden className={s.ticks}>
-        {[0, 0.25, 0.5, 0.75, 1].map(f => <span key={f}>{points[Math.round(f * weeks)]!.date}</span>)}
+        {[0, 0.25, 0.5, 0.75, 1].map(f => <span key={f}>{points[Math.round(f * (period - 1))]!.date}</span>)}
       </div>
     </section>
   );
@@ -89,7 +89,12 @@ export function Essentials({ groups }: Pick<Summary, "groups">) {
                   <li key={item.label}>
                     <span lang="de">{item.label}</span>
                     <small>{item.meaning}</small>
-                    {item.count > 0 && <small>{item.count} {item.count === 1 ? "conversation" : "conversations"}</small>}
+                    <small lang="de">{item.example}</small>
+                    {item.count > 0 && <small>{item.count} {item.count === 1 ? "conversation" : "conversations"}
+                      {item.last && <> · {item.last.uncued} without a cue · Last used {item.last.day}
+                        {item.last.kind === "echo" ? " after your partner" : item.last.kind === "corrected" ? " with a correction" : ""}
+                      </>}
+                    </small>}
                   </li>
                 ))}
               </ul>

@@ -46,6 +46,7 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
 .select-trigger { flex: 1; min-width: 0; justify-content: space-between; text-align: left; font-weight: 400 }
 .select-trigger span { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
 .select-trigger svg { flex: none }
+.option-with-badge { display: flex; align-items: center; justify-content: space-between; gap: .6rem; width: 100% }
 .options, .tooltip { background: var(--surface); padding: .25rem; border: 1px solid var(--line); border-radius: var(--radius); z-index: 5; font-size: .9rem }
 .options { width: var(--anchor-width); max-height: var(--available-height); overflow-y: auto; box-shadow: 0 .4rem 1.25rem #21170314 }
 [role=option] { padding: .5rem; border-radius: .4rem }

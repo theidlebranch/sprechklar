@@ -57,7 +57,7 @@ The author's own Nicos Weg vocabulary is already in Anki decks. Nothing from Nic
 
 ## Word detection after a session
 
-For each target word, check the learner's raw transcripts:
+For each target word, check the learner's submitted messages:
 
 1. Match reviewed inflections as whole tokens and phrases using normalised learner turns. Support common German phrase patterns such as a conjugated verb and its object. A single shared word is insufficient evidence for a multiword expression.
 2. Record **used independently** when a valid form or phrase appears without an immediate cue supplying it. Record **repeated after a prompt** when the partner supplied the same expression immediately before the learner repeated it. A semantic hint alone still allows independent recall.
