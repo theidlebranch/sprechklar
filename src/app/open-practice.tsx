@@ -1,0 +1,129 @@
+"use client";
+
+import { ArrowRight, Bookmark, ChevronDown, MessageCirclePlus } from "lucide-react";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
+import { useRef, useState, useTransition } from "react";
+import { z } from "zod";
+import { Button, Input, Select, StatusMessage } from "../components/ui/controls";
+import { grammarTopic, grammarTopics } from "../lib/grammar";
+import { OpenSetup, roles } from "../lib/schemas/open-practice";
+import { postPractice, PracticeRequestError } from "./practice-request";
+import styles from "./open-practice.module.css";
+
+const started = z.object({ id: z.uuid() });
+const updated = z.object({ ok: z.literal(true) });
+const levels = ["A1", "A2", "B1"] as const;
+type Action = "start" | "save" | "remove";
+
+export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
+  const router = useRouter();
+  const [level, setLevel] = useState<OpenSetup["level"]>("A1");
+  const [role, setRole] = useState("Conversation partner");
+  const [topic, setTopic] = useState("");
+  const [grammarId, setGrammarId] = useState("");
+  const [pending, setPending] = useState<Action>();
+  const [refreshing, refresh] = useTransition();
+  const submitting = useRef(false);
+  const [status, setStatus] = useState("");
+  const [error, setError] = useState<{ message: string; settings?: boolean }>();
+  const busy = refreshing || !!pending;
+  const suggested = OpenSetup.parse({ level, role }).topic;
+  const grammar = grammarTopics.flatMap(item => item.level === level && item.practice
+    ? [{ value: item.id, label: item.practice.point }] : []);
+
+  async function submit(action: Action, existing?: OpenSetup) {
+    if (submitting.current || busy) return;
+    setError(undefined);
+    setStatus("");
+    const parsed = OpenSetup.safeParse(existing ?? { level, role, topic, grammarId: grammarId || undefined });
+    if (!parsed.success) {
+      setError({ message: parsed.error.issues[0]?.message ?? "Check your conversation settings." });
+      return;
+    }
+    submitting.current = true;
+    setPending(action);
+    try {
+      if (action === "start") {
+        const session = await postPractice("/api/sessions", { open: parsed.data }, started);
+        router.push(`/session/${session.id}`);
+        return;
+      }
+      await postPractice("/api/conversations", { action, setup: parsed.data }, updated);
+      setStatus(action === "save" ? "Setup saved to My conversations." : "Setup removed. Your history is unchanged.");
+      refresh(() => router.refresh());
+    } catch (failure) {
+      setError({
+        message: failure instanceof Error ? failure.message : "Something went wrong. Please try again.",
+        settings: failure instanceof PracticeRequestError && failure.code.startsWith("MODEL_"),
+      });
+    }
+    submitting.current = false;
+    setPending(undefined);
+  }
+
+  return (
+    <div className={styles.openPractice}>
+      <details className={styles.create}>
+        <summary><MessageCirclePlus size={18} aria-hidden />Create a conversation<ChevronDown size={17} aria-hidden /></summary>
+        <p>Pick a level and start with a suggested topic, or make it your own.</p>
+        <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); void submit("start"); }}>
+          <div className={styles.fields}>
+            <div>Level
+              <Select label="Conversation level" disabled={busy} value={level}
+                options={levels.map(value => ({ value, label: value }))}
+                onChange={value => {
+                  const next = levels.find(item => item === value);
+                  if (next && level !== next) {
+                    setLevel(next);
+                    setGrammarId("");
+                  }
+                }} />
+            </div>
+            <label>Topic (optional)
+              <Input value={topic} disabled={busy} onChange={event => setTopic(event.target.value)}
+                placeholder={suggested} />
+            </label>
+            <div>Conversation partner
+              <Select label="Conversation partner" value={role} onChange={setRole} disabled={busy}
+                options={roles.map(value => ({ value, label: value }))} />
+            </div>
+            {!!grammar.length && (
+              <div>Grammar (optional)
+                <Select label="Optional grammar topic" value={grammarId} onChange={setGrammarId} disabled={busy}
+                  options={[{ value: "", label: "No grammar focus" }, ...grammar]} />
+              </div>
+            )}
+          </div>
+          <div className={styles.actions}>
+            <Button type="submit" disabled={busy}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
+            <Button type="button" disabled={busy} onClick={() => void submit("save")}>
+              <Bookmark size={15} aria-hidden />Save setup
+            </Button>
+          </div>
+        </form>
+      </details>
+      <p className={styles.status} role="status">{pending === "start" ? "Starting conversation…" : status}</p>
+      {error && <StatusMessage>{error.message}{error.settings && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
+      {!!saved.length && (
+        <section className={styles.saved} aria-labelledby="my-conversations">
+          <h2 id="my-conversations">My conversations</h2>
+          <ul>
+            {saved.map(setup => (
+              <li key={JSON.stringify(setup)}>
+                <div>
+                  <h3>{setup.topic || "Suggested topic"}</h3>
+                  <small>{[setup.level, setup.role, grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
+                </div>
+                <div className={styles.actions}>
+                  <Button type="button" disabled={busy} onClick={() => void submit("start", setup)}>Practise again</Button>
+                  <Button type="button" disabled={busy} onClick={() => void submit("remove", setup)}>Remove setup</Button>
+                </div>
+              </li>
+            ))}
+          </ul>
+        </section>
+      )}
+    </div>
+  );
+}

@@ -37,3 +37,11 @@ The local configured model passed the automated overshoot threshold in all ten o
 ## A1 expansion
 
 Each of the 21 A1 topics now has two compatible choices. Several topics reuse the same situation with different goals, so these 42 pairings are not 42 distinct scenarios. Every pairing is checked for scenario identity, level, retained lesson constraints and the selected rule in the conversation prompt. Every reviewed example must pass the evidence check. The model still decides whether the learner attempted the point. Pattern checks only filter those claims and can miss alternative wording. Only the six pilot situations have a dedicated real-model run.
+
+## Open conversations
+
+**Create a conversation** on Today works with just a level. The optional everyday role supplies an example topic when the field is empty. A learner-written topic is limited to 120 characters. A compatible grammar point is optional. Saving explicitly adds a reusable setup to **My conversations** without starting practice. Starting without saving is also supported. Removing the setup leaves all sessions intact.
+
+POST /api/sessions accepts either the existing lesson selection or an open object containing level, optional topic, role and grammarId. POST /api/conversations accepts a save or remove action and setup. Saved setups are private profile data. The server freezes level limits, cumulative vocabulary and goals before the first turn. A custom topic is quoted as data, never added to the known vocabulary or used as a model instruction. Repeated starts with the same level, topic, role and grammar point share a stable scenario identity. Run `pnpm evaluate:text --open` to test level-only, everyday role and custom-topic starts on the local model.
+
+Open fixture review on 15 December 2026 reached 3/3 after shortening partner turns. The level-only A1 partner made weekend plans, the A2 waiter handled outdoor seating and a salad request, and the B1 coworker discussed a hybrid schedule. Seven local requests for six turns, median 7,228 ms and p90 11,012 ms. The initial B1 run exceeded the vocabulary allowance. Hosted comparison and independent review remain open.

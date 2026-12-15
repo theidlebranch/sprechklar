@@ -1,3 +1,4 @@
+import { OpenPractice } from "./open-practice";
 import { followUp } from "../lib/follow-up";
 import { draftHref } from "./follow-up";
 import { PracticeDraft } from "./practice-draft";
@@ -88,6 +89,7 @@ export default async function Today({ searchParams }: {
       {!draft && next && <Link className={personal.continue} href={draftHref(next)}>
         Continue practising · {next.title} <span> · {next.choices[0]?.title} →</span>
       </Link>}
+      {!draft && <OpenPractice saved={activity?.saved ?? []} />}
       <nav id="lessons" className={grammarStyles.tabs} aria-label="Explore practice">
         <Link href="/#lessons" aria-current={!grammar ? "page" : undefined}>Lessons</Link>
         <Link href="/?tab=grammar&level=A1#lessons" aria-current={grammar ? "page" : undefined}>Grammar</Link>

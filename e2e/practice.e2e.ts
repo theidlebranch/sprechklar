@@ -58,7 +58,7 @@ test.afterAll(() => { release?.(); model.closeAllConnections(); model.close(); }
 test("keyboard selection, incremental retry, saved transcript and history", async ({ page }) => {
   attempt = 0;
   await page.goto("/");
-  const scenario = page.locator(".select-trigger").first();
+  const scenario = page.getByRole("region", { name: "Explore lessons" }).locator(".select-trigger").first();
   await scenario.click();
   await expect(page.getByRole("option", { name: /Meeting a new colleague/ })).toBeVisible();
   await page.keyboard.press("Escape");
