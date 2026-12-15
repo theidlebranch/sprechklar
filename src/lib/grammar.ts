@@ -1,3 +1,4 @@
+import type { CurriculumUnit } from "./schemas/unit";
 import { z } from "zod";
 import topics from "./grammar-topics.json";
 
@@ -19,6 +20,7 @@ const Topic = z.strictObject({
     rule: text,
     examples: z.array(text).min(2),
     scenarios: z.array(text).min(1),
+    situations: z.array(text.max(120)).optional(),
   }).optional(),
 }).refine(topic => topic.id.startsWith(topic.level), {
   message: "Grammar topic ID must match its level",
@@ -34,4 +36,23 @@ export const grammarTopics = z.array(Topic).refine(
 
 export function grammarTopic(id: string | undefined): GrammarTopic | undefined {
   return grammarTopics.find(topic => topic.id === id);
+}
+
+// Open topics share the same picker as lessons but never enter the daily rotation.
+export const openSituations = grammarTopics.flatMap(({ id, level, practice }) =>
+  practice?.situations?.map((title, index) => {
+    const scenarioId = practice.scenarios[index];
+    if (!scenarioId || practice.situations?.length !== practice.scenarios.length) {
+      throw new Error(`Invalid conversation mapping for ${id}`);
+    }
+    return { grammarId: id, level, unitId: "open-" + level.toLowerCase(), scenarioId, title };
+  }) ?? []);
+
+export function practiceChoices(units: CurriculumUnit[]) {
+  return [
+    ...units.flatMap(unit => unit.scenarios.map(scenario => ({
+      unitId: unit.id, level: unit.level, scenarioId: scenario.id, title: scenario.title,
+    }))),
+    ...openSituations,
+  ];
 }

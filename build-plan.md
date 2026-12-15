@@ -16,7 +16,16 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] 19–21 · Connections, comparisons and word building.
 - [x] 2A · Open A1–B1 topics, saved setups and everyday roles. Local model 3/3 open fixtures. 105 tests, 20 Chrome tests and production build passed.
 - [ ] 2B · Complete 24 A2 topics in batches of six.
-- [ ] 2C · Complete 27 B1 topics in batches 01–06, 07–12, 13–17, 18–22 and 23–27.
+  - [x] A2 01–06 · Reasons and clauses
+  - [ ] A2 07–12 · Past tense and verb patterns
+  - [ ] A2 13–18 · Position, cases and pronouns
+  - [ ] A2 19–24 · Descriptions, advice and time
+- [ ] 2C · Complete 27 B1 topics.
+  - [ ] B1 01–06 · Connections and questions
+  - [ ] B1 07–12 · Infinitives and tenses
+  - [ ] B1 13–17 · Passive, hypotheses and relative clauses
+  - [ ] B1 18–22 · Possession and descriptions
+  - [ ] B1 23–27 · Pronouns, degree and word formation
 - [ ] 3 · Qualify richer recall, feedback controls, speech, Anki and hosting.
 
 ## Current implementation order

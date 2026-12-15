@@ -1,3 +1,4 @@
+import { grammarPatterns } from "./grammar-patterns";
 import { z } from "zod";
 import { tokens } from "../../lib/essentials";
 import { grammarTopics } from "../../lib/grammar";
@@ -53,7 +54,7 @@ function supportsPoint(id: string, text: string) {
     case "A1-19": return /\bdenn \p{L}+ \p{L}+/u.test(phrase);
     case "A1-20": return /\bist (?!der |die |das |ein |eine |mein |meine )(?:sehr |zu |nicht |ganz |wirklich )?(stabil|bequem|gut|schön|teuer|billig|günstig|groß|klein|neu|alt|praktisch|hoch|breit|weich|hart|modern|toll|leicht|schwer|lang|kurz|weiß|schwarz|blau|rot|grün|braun)\b/u.test(phrase);
     case "A1-21": return /\b(büronummer|telefonnummer|hausnummer|zimmernummer|fahrkarte|fahrkarten|bahnhof|zugfahrt|fahrplan|arbeitsplatz)\b/u.test(phrase);
-    default: return false;
+    default: return grammarPatterns.get(id)?.test(phrase) ?? false;
   }
 }
 

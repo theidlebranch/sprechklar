@@ -69,3 +69,10 @@ test("history outside the ten latest comparable sessions remains available for r
   expect(result.next).toBeUndefined();
   expect(result.sequences[0]?.entries[0]?.id).toBe("older");
 });
+
+test("a chosen open topic continues in its other situation at the same level", () => {
+  const prior = session("open", { unit: "open-a2", level: "A2", scenario: "a2-01-1", grammarId: "A2-01" });
+  const result = followUp([prior], units);
+  expect(result.next?.choices.map(c => c.scenarioId)).toEqual(["a2-01-2", "a2-01-1"]);
+  expect(result.next?.example).toContain("weil");
+});

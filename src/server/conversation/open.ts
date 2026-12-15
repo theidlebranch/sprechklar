@@ -1,6 +1,6 @@
 import { createHash } from "node:crypto";
-import { grammarTopic } from "../../lib/grammar";
-import type { OpenSetup } from "../../lib/schemas/open-practice";
+import { grammarTopic, openSituations } from "../../lib/grammar";
+import { OpenSetup } from "../../lib/schemas/open-practice";
 import type { CurriculumUnit } from "../../lib/schemas/unit";
 import { LessonSession } from "./engine";
 
@@ -40,7 +40,7 @@ export function buildOpenSession({ units, commonWords, id, now, open: input }: {
   now: Date;
   open: OpenSetup;
 }): LessonSession | null {
-  const parsed = LessonSession.shape.open.unwrap().safeParse(input);
+  const parsed = OpenSetup.safeParse(input);
   if (!parsed.success) return null;
   const open = parsed.data;
   const { level, role, topic, grammarId } = open;
@@ -82,4 +82,15 @@ export function buildOpenSession({ units, commonWords, id, now, open: input }: {
       knownWords: [...knownWords],
     },
   });
+}
+
+export function buildGuidedSession(base: Omit<Parameters<typeof buildOpenSession>[0], "open">,
+  input: { unitId: string; scenarioId: string; grammarId?: string; focus?: string }) {
+  const match = openSituations.find(item => item.unitId === input.unitId && item.scenarioId === input.scenarioId);
+  if (!match || input.focus || (input.grammarId && input.grammarId !== match.grammarId)) return null;
+  const open = OpenSetup.parse({ level: match.level, topic: match.title, grammarId: input.grammarId });
+  const session = buildOpenSession({ ...base, open });
+  if (!session) return null;
+  session.scenario = input.scenarioId;
+  return session;
 }

@@ -469,7 +469,23 @@
     "group": "Sentence structure",
     "objective": "Verb at the end after weil, position 2 after denn",
     "example": "Ich bleibe hier, weil ich krank bin.",
-    "drill": "Justify your choices"
+    "drill": "Justify your choices",
+    "practice": {
+      "point": "Giving a reason with weil",
+      "rule": "After weil, put the conjugated verb at the end of the reason.",
+      "examples": [
+        "Ich bleibe zu Hause, weil ich müde bin.",
+        "Wir nehmen den Bus, weil es regnet."
+      ],
+      "situations": [
+        "Explaining why you are skipping a party",
+        "Choosing how to get to the station"
+      ],
+      "scenarios": [
+        "a2-01-1",
+        "a2-01-2"
+      ]
+    }
   },
   {
     "id": "A2-02",
@@ -479,7 +495,23 @@
     "group": "Sentence structure",
     "objective": "Report opinions and facts, verb at the end",
     "example": "Ich glaube, dass er kommt.",
-    "drill": "Discuss a film or app"
+    "drill": "Discuss a film or app",
+    "practice": {
+      "point": "Sharing an opinion with dass",
+      "rule": "Start with ich glaube or ich finde. In the clause after dass, put the conjugated verb last.",
+      "examples": [
+        "Ich finde, dass der Film zu lang ist.",
+        "Ich glaube, dass die App gut funktioniert."
+      ],
+      "situations": [
+        "Discussing a film you saw together",
+        "Recommending a language app"
+      ],
+      "scenarios": [
+        "a2-02-1",
+        "a2-02-2"
+      ]
+    }
   },
   {
     "id": "A2-03",
@@ -489,7 +521,23 @@
     "group": "Sentence structure",
     "objective": "Conditions and purpose",
     "example": "Ich spare, damit ich reisen kann.",
-    "drill": "Explain your goals"
+    "drill": "Explain your goals",
+    "practice": {
+      "point": "Explaining a goal with damit",
+      "rule": "Use damit to say what you want to achieve. Put the conjugated verb at the end of that clause.",
+      "examples": [
+        "Ich spare, damit ich reisen kann.",
+        "Wir üben, damit wir besser sprechen können."
+      ],
+      "situations": [
+        "Saving up for a trip",
+        "Making a plan to practise German"
+      ],
+      "scenarios": [
+        "a2-03-1",
+        "a2-03-2"
+      ]
+    }
   },
   {
     "id": "A2-04",
@@ -499,7 +547,23 @@
     "group": "Sentence structure",
     "objective": "Know which connector takes the verb right after it",
     "example": "Es regnet, trotzdem gehe ich.",
-    "drill": "Argue about weekend plans"
+    "drill": "Argue about weekend plans",
+    "practice": {
+      "point": "Explaining a result with deshalb",
+      "rule": "Start the second statement with deshalb. Put the conjugated verb right after it, followed by the subject.",
+      "examples": [
+        "Es regnet. Deshalb bleibe ich zu Hause.",
+        "Der Zug fällt aus. Deshalb nehmen wir den Bus."
+      ],
+      "situations": [
+        "Changing plans on a rainy weekend",
+        "Finding another way home after a train cancellation"
+      ],
+      "scenarios": [
+        "a2-04-1",
+        "a2-04-2"
+      ]
+    }
   },
   {
     "id": "A2-05",
@@ -509,7 +573,23 @@
     "group": "Sentence structure",
     "objective": "Embed a question, verb at the end",
     "example": "Wissen Sie, wo die Bank ist?",
-    "drill": "Ask politely at an office"
+    "drill": "Ask politely at an office",
+    "practice": {
+      "point": "Asking politely where something is",
+      "rule": "After Wissen Sie, introduce the place question with wo. Put ist or sind at the end.",
+      "examples": [
+        "Wissen Sie, wo die Kasse ist?",
+        "Weißt du, wo die Toiletten sind?"
+      ],
+      "situations": [
+        "Finding the checkout in a large shop",
+        "Asking a friend for directions at a festival"
+      ],
+      "scenarios": [
+        "a2-05-1",
+        "a2-05-2"
+      ]
+    }
   },
   {
     "id": "A2-06",
@@ -519,7 +599,23 @@
     "group": "Sentence structure",
     "objective": "Nominative, accusative, dative relative pronouns",
     "example": "Der Mann, dem ich helfe, ist nett.",
-    "drill": "Guess-the-person game"
+    "drill": "Guess-the-person game",
+    "practice": {
+      "point": "Describing a person with a relative clause",
+      "rule": "After a masculine noun, use der when that person performs the action in the relative clause. Put the verb last.",
+      "examples": [
+        "Das ist der Mann, der hier arbeitet.",
+        "Ich kenne einen Nachbarn, der Gitarre spielt."
+      ],
+      "situations": [
+        "Identifying a colleague in a group photo",
+        "Introducing a neighbour with an interesting hobby"
+      ],
+      "scenarios": [
+        "a2-06-1",
+        "a2-06-2"
+      ]
+    }
   },
   {
     "id": "A2-07",

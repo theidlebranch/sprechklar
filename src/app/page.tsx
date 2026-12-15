@@ -12,7 +12,7 @@ import { LessonArt } from "./art/lesson-art";
 import Link from "next/link";
 import { getActivity } from "../server/activity";
 import { todaySummary } from "./today";
-import { grammarTopic, grammarTopics } from "../lib/grammar";
+import { grammarTopic, grammarTopics, practiceChoices } from "../lib/grammar";
 import { GrammarCatalogue } from "./grammar-catalogue";
 import grammarStyles from "./grammar-catalogue.module.css";
 import styles from "./today.module.css";
@@ -23,6 +23,7 @@ export default async function Today({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [units, activity, query] = await Promise.all([loadCurriculum(), getActivity(), searchParams]);
+  const situations = practiceChoices(units);
   const grammar = query.tab === "grammar";
   const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);
   const level = topic?.level ?? (query.level === "A2" || query.level === "B1" ? query.level : "A1");
@@ -99,9 +100,8 @@ export default async function Today({ searchParams }: {
           topics={grammarTopics.filter(item => item.level === level).map(item => ({
             ...item, suggested: item.id === next?.grammarId,
             count: activity?.sessions.filter(session => session.grammarId === item.id).length,
-            choices: units.filter(unit => unit.level === level).flatMap(unit => unit.scenarios
-              .filter(scenario => item.practice?.scenarios.includes(scenario.id))
-              .map(({ id, title }) => ({ unitId: unit.id, id, title }))),
+            choices: situations.filter(choice => choice.level === level && item.practice?.scenarios.includes(choice.scenarioId))
+              .map(({ scenarioId: id, title, unitId }) => ({ id, title, unitId })),
           }))} />
       ) : (
         <LevelBrowser levels={Array.from(byLevel, ([level, lessons]) => ({

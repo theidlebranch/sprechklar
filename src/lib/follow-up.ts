@@ -1,4 +1,4 @@
-import { grammarTopics } from "./grammar";
+import { grammarTopics, practiceChoices } from "./grammar";
 import { opportunities, type Evidence } from "./guidance";
 import type { CurriculumUnit } from "./schemas/unit";
 
@@ -109,7 +109,8 @@ function priority(recent: Observation[], grammar: boolean, transfer: boolean) {
 
 // The activity feed is already newest first, including conversations on the same day.
 export function followUp(sessions: Practice[], units: CurriculumUnit[], dismissed: string[] = []) {
-  const levels = new Map(units.map(unit => [unit.id, unit.level]));
+  const situations = practiceChoices(units);
+  const levels = new Map(situations.map(item => [item.unitId, item.level]));
   for (const session of sessions) if (session.level) levels.set(session.unit, session.level);
   const seen = new Set<string>();
   const retained = sessions.filter(session => {
@@ -125,12 +126,10 @@ export function followUp(sessions: Practice[], units: CurriculumUnit[], dismisse
     if (!latest || (history.length < recurring && !latest.selected)) return [];
     const recent = history.filter(item => comparable.includes(item.session));
     const previous = recent[0]?.session ?? latest.session;
-    const pool = units.filter(unit => unit.level === levels.get(previous.unit));
+    const pool = situations.filter(item => item.level === levels.get(previous.unit));
     const tried = new Set(history.map(item => item.session.scenario));
     const preference = (id: string) => id === previous.scenario ? 2 : Number(tried.has(id));
-    const choices = pool.flatMap(unit => unit.scenarios.flatMap(scenario =>
-      scenarios.includes(scenario.id) ? [{ unitId: unit.id, scenarioId: scenario.id, title: scenario.title }] : []
-    )).sort((a, b) => preference(a.scenarioId) - preference(b.scenarioId));
+    const choices = pool.filter(item => scenarios.includes(item.scenarioId)).sort((a, b) => preference(a.scenarioId) - preference(b.scenarioId));
     const first = choices[0];
     const transfer = !!first && !tried.has(first.scenarioId);
     const { rank, reason } = priority(recent, !!grammarId, transfer);

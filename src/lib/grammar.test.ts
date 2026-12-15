@@ -1,5 +1,6 @@
 import { expect, test } from "vitest";
 import { buildSession, buildPrompt } from "../server/conversation/engine";
+import { buildGuidedSession } from "../server/conversation/open";
 import { practicePlan } from "../server/conversation/goals";
 import { readCurriculum } from "../server/curriculum";
 import { grammarTopic, grammarTopics } from "./grammar";
@@ -25,6 +26,17 @@ test("every reviewed point starts in a compatible situation with the original le
     expect(practice.scenarios.length).toBeGreaterThanOrEqual(2);
     expect(new Set(practice.scenarios).size).toBe(practice.scenarios.length);
     for (const scenarioId of practice.scenarios) {
+      if (practice.situations) {
+        const input = { unitId: "open-" + level.toLowerCase(), scenarioId, grammarId: id };
+        const base = { ...curriculum, now: new Date(), id: "open-test" };
+        const spec = buildGuidedSession(base, input)!;
+        expect(spec.lesson.level).toBe(level);
+        expect(spec.open?.topic).toBe(practice.situations[practice.scenarios.indexOf(scenarioId)]);
+        expect(buildPrompt(spec)).toContain(practice.rule);
+        expect(buildGuidedSession(base, { ...input, grammarId: "A1-01" })).toBeNull();
+        expect(buildGuidedSession(base, { ...input, grammarId: undefined })?.grammarId).toBeUndefined();
+        continue;
+      }
       const matches = curriculum.units.filter(unit => unit.scenarios.some(item => item.id === scenarioId));
       expect(matches.map(unit => unit.level), scenarioId).toEqual([level]);
       const unit = matches[0]!;

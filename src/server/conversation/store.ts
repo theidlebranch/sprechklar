@@ -1,4 +1,4 @@
-import { buildOpenSession } from "./open";
+import { buildGuidedSession, buildOpenSession } from "./open";
 import { followUp } from "../../lib/follow-up";
 import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
@@ -109,7 +109,9 @@ export function initialProfile(level: LearnerProfile["level"]) {
 export async function startPractice(learnerId: string, input: z.infer<typeof StartPractice>) {
   const curriculum = await readCurriculum();
   const base = { ...curriculum, id: randomUUID(), now: new Date() };
-  const spec = "open" in input ? buildOpenSession({ ...base, open: input.open }) : buildSession({ ...base, ...input });
+  const spec = "open" in input ? buildOpenSession({ ...base, open: input.open })
+    : input.unitId.startsWith("open-") ? buildGuidedSession(base, input)
+    : buildSession({ ...base, ...input });
   if (!spec) throw new PracticeError(404, "LESSON_NOT_FOUND", "open" in input || input.grammarId
     ? "Choose an available grammar topic and one of its listed scenarios."
     : "Choose a lesson and one of its listed scenarios.");
