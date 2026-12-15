@@ -46,6 +46,10 @@ function supportsPoint(id: string, text: string) {
     case "A1-12": return /\b(kann|kannst|können|könnt) (.* )?(\p{L}+(en|eln|ern)|sein|tun)$/u.test(phrase);
     case "A1-13": return /\b(fahre|fährst|fährt|fahren|fahrt) .*\bab$|\bkomm(e|st|t|en) .*\ban$/u.test(phrase);
     case "A1-14": return /^(bitte )?(bring|ruf|mach|hilf|gib|nimm|räum|räume|hol|stell|leg|putz|wasch|trag|öffne|schließ) \p{L}+/u.test(phrase);
+    case "A1-15": return /\bhabe (.* )?(ge\p{L}+(t|en)|eingekauft|aufgeräumt|besucht|erzählt|erkannt|telefoniert|studiert|frühstückt)$/u.test(phrase);
+    case "A1-16": return /\bich möchte (?!nicht\b)\p{L}+/u.test(phrase);
+    case "A1-17": return /\b(am (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|um (halb |viertel (vor|nach) )?(eins?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig))\b/u.test(phrase);
+    case "A1-18": return /\b(zwischen|neben|vor) (dem|der|einem|einer) \p{L}+/u.test(phrase);
     default: return false;
   }
 }

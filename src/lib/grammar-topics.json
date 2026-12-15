@@ -315,7 +315,19 @@
     "group": "Verbs and tenses",
     "objective": "Use the Perfekt of common verbs as well as war and hatte",
     "example": "Ich habe schon gegessen. Ich war nicht da.",
-    "drill": "Tell what you did yesterday"
+    "drill": "Tell what you did yesterday",
+    "practice": {
+      "point": "Talking about yesterday with habe",
+      "rule": "Use habe for completed activities such as cooking or shopping. Put the past participle at the end of the statement.",
+      "examples": [
+        "Gestern habe ich gekocht.",
+        "Am Samstag habe ich eingekauft."
+      ],
+      "scenarios": [
+        "yesterday",
+        "weekend-plans"
+      ]
+    }
   },
   {
     "id": "A1-16",
@@ -325,7 +337,19 @@
     "group": "Verbs and tenses",
     "objective": "Ich möchte, ich würde gern, ich hätte gern (as fixed phrases)",
     "example": "Ich hätte gern ein Brötchen.",
-    "drill": "Order at a bakery"
+    "drill": "Order at a bakery",
+    "practice": {
+      "point": "Ordering politely with ich möchte",
+      "rule": "Use ich möchte followed by the food or drink you want. You can add bitte to the request.",
+      "examples": [
+        "Ich möchte einen Kaffee, bitte.",
+        "Ich möchte ein Glas Wasser."
+      ],
+      "scenarios": [
+        "order-coffee",
+        "breakfast"
+      ]
+    }
   },
   {
     "id": "A1-17",
@@ -335,7 +359,19 @@
     "group": "Prepositions and adverbs",
     "objective": "am, im, um, ab, nach, vor, von … bis, für, über",
     "example": "um halb sieben, im Sommer",
-    "drill": "Make an appointment"
+    "drill": "Make an appointment",
+    "practice": {
+      "point": "Agreeing on a day and time with am and um",
+      "rule": "Use am before the day of the week and um before a clock time.",
+      "examples": [
+        "Geht es am Freitag um sechs?",
+        "Wir treffen uns am Montag um zehn."
+      ],
+      "scenarios": [
+        "repair",
+        "cover"
+      ]
+    }
   },
   {
     "id": "A1-18",
@@ -345,7 +381,19 @@
     "group": "Prepositions and adverbs",
     "objective": "Use an, auf, aus, bei, in, nach, von, zu, unter, mit, ohne and für",
     "example": "Ich gehe zur Schule.",
-    "drill": "Ask for and give directions"
+    "drill": "Ask for and give directions",
+    "practice": {
+      "point": "Describing a location with a dative article",
+      "rule": "When you say where something is, use the dative after zwischen, neben or vor. Here die becomes der and das becomes dem.",
+      "examples": [
+        "Es liegt zwischen der Bank und der Kirche.",
+        "Ich bin vor dem Hotel."
+      ],
+      "scenarios": [
+        "hotel",
+        "map"
+      ]
+    }
   },
   {
     "id": "A1-19",
