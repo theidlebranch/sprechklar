@@ -42,4 +42,9 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["B1-15", /^(?:hätte|wäre|hätten|wären) (?:ich|wir) (?:doch )?nur (?:\p{L}+ ){0,6}(?:ge\p{L}+(?:t|en)|\p{L}+ge\p{L}+(?:t|en)|verstanden|versucht|bestellt|besucht|bezahlt)$/u],
   ["B1-16", /(?:^| )(?:die \p{L}+ in der|(?:der|das|den) \p{L}+ in dem) (?:ich|du|er|sie|wir|man) \p{L}+/u],
   ["B1-17", /(?:^| )worauf (?:freust du dich|freuen (?:sie sich|wir uns)|freut (?:ihr euch|er sich|sie sich))(?: |$)/u],
+  ["B1-18", /(?:^| )\p{L}+ meines (?:autos|handys|hauses|fahrrads|fahrrades|computers|laptops|wagens|bruders|vaters|freundes|sohnes|zimmers|geräts|gerätes)(?: |$)/u],
+  ["B1-19", /(?:^| )wegen des (?:\p{L}+en )?\p{L}+s(?: |$)/u],
+  ["B1-20", /(?:^| )mit (?:dem|der) (?:sehr )?\p{L}+en \p{L}+/u],
+  ["B1-21", /(?:^| )(?:der|die|das|den|ein|eine|einen|mein|meine) (?:repariert|beschädigt|zerbrochen|geöffnet|geschlossen|gekauft|verloren|gestohlen|geliefert|gepackt|gereinigt)(?:e|en|er|es) \p{L}+/u],
+  ["B1-22", /(?:^| )(?:lasse|lässt|lassen|lasst) (?:\p{L}+ ){1,7}(?:reparieren|streichen|reinigen|waschen|schneiden|prüfen|bauen|liefern|abholen|wechseln|erneuern|renovieren|montieren|machen)$/u],
 ]);

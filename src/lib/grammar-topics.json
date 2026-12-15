@@ -1539,7 +1539,23 @@
     "group": "Nouns, pronouns and cases",
     "objective": "With definite, indefinite and possessive articles",
     "example": "die Farbe meines Autos",
-    "drill": "Describe an accident for insurance"
+    "drill": "Describe an accident for insurance",
+    "practice": {
+      "point": "Describing ownership with meines",
+      "rule": "Use meines with a masculine or neuter noun in the genitive to mean ‘of my’. Most such nouns add -s or -es.",
+      "examples": [
+        "Die Farbe meines Autos ist blau.",
+        "Der Bildschirm meines Handys ist kaputt."
+      ],
+      "situations": [
+        "Identifying your car after an accident",
+        "Describing a broken phone at a repair shop"
+      ],
+      "scenarios": [
+        "b1-18-1",
+        "b1-18-2"
+      ]
+    }
   },
   {
     "id": "B1-19",
@@ -1549,7 +1565,23 @@
     "group": "Prepositions and adverbs",
     "objective": "Prepositions that take the genitive in standard German",
     "example": "Trotz des Regens gehen wir.",
-    "drill": "Make formal excuses"
+    "drill": "Make formal excuses",
+    "practice": {
+      "point": "Giving a reason with wegen and the genitive",
+      "rule": "In standard German, use wegen with the genitive to give a reason. With a masculine or neuter noun, use des and usually add -s or -es.",
+      "examples": [
+        "Wegen des Regens bleiben wir zu Hause.",
+        "Der Termin fällt wegen des Streiks aus."
+      ],
+      "situations": [
+        "Cancelling a picnic because of the weather",
+        "Rescheduling an appointment during a strike"
+      ],
+      "scenarios": [
+        "b1-19-1",
+        "b1-19-2"
+      ]
+    }
   },
   {
     "id": "B1-20",
@@ -1559,7 +1591,23 @@
     "group": "Describing and forming words",
     "objective": "Add dative (and genitive)",
     "example": "mit dem neuen Vermieter",
-    "drill": "Complain about a holiday flat"
+    "drill": "Complain about a holiday flat",
+    "practice": {
+      "point": "Describing things after mit dem or mit der",
+      "rule": "Mit takes the dative. After dem or der in the dative, add -en to the adjective before the noun.",
+      "examples": [
+        "Ich habe mit dem neuen Vermieter gesprochen.",
+        "Wir haben Probleme mit der alten Heizung."
+      ],
+      "situations": [
+        "Explaining who manages your holiday flat",
+        "Reporting problems with the heating"
+      ],
+      "scenarios": [
+        "b1-20-1",
+        "b1-20-2"
+      ]
+    }
   },
   {
     "id": "B1-21",
@@ -1570,7 +1618,23 @@
     "objective": "Use Partizip II and Partizip I before nouns",
     "example": "das reparierte Auto, ein lachendes Kind",
     "drill": "Describe a damaged item or a photo",
-    "sourceNote": "DW · Partizip I"
+    "sourceNote": "DW · Partizip I",
+    "practice": {
+      "point": "Describing an item with a past participle",
+      "rule": "Use a past participle before a noun to describe the result of an action. Give it the same ending as an adjective.",
+      "examples": [
+        "Das reparierte Fahrrad fährt wieder gut.",
+        "Die beschädigte Tasche gehört mir."
+      ],
+      "situations": [
+        "Collecting a bicycle after a repair",
+        "Reporting damaged luggage at the airport"
+      ],
+      "scenarios": [
+        "b1-21-1",
+        "b1-21-2"
+      ]
+    }
   },
   {
     "id": "B1-22",
@@ -1580,7 +1644,23 @@
     "group": "Verbs and tenses",
     "objective": "Have something done, or allow",
     "example": "Ich lasse mein Rad reparieren.",
-    "drill": "Arrange services"
+    "drill": "Arrange services",
+    "practice": {
+      "point": "Arranging a service with lassen",
+      "rule": "Use lassen with an infinitive to say that someone else does a job for you. Put the infinitive at the end without zu.",
+      "examples": [
+        "Ich lasse mein Rad reparieren.",
+        "Wir lassen die Wohnung streichen."
+      ],
+      "situations": [
+        "Arranging a bike repair",
+        "Getting a flat ready for new tenants"
+      ],
+      "scenarios": [
+        "b1-22-1",
+        "b1-22-2"
+      ]
+    }
   },
   {
     "id": "B1-23",
