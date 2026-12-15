@@ -11,7 +11,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
 - [ ] 1D · Expand to all 21 A1 topics.
   - [x] 01–04 · Present tense, word order, questions and negation.
   - [x] 05–09 · Nouns and cases, including pilot 07.
-  - [ ] 10–14 · Pronouns and verbs, including pilots 12 and 13.
+  - [x] 10–14 · Pronouns and verbs, including pilots 12 and 13.
   - [ ] 15–18 · Past events, polite phrases, time and place.
   - [ ] 19–21 · Connections, comparisons and word building.
 - [ ] 2A · Evaluate open A1–B1 topics, saved setups and roles.

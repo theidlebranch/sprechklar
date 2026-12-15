@@ -205,7 +205,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Personal pronouns (nom., acc., some dat.), man, etwas, nichts, alles, welch-",
     "example": "Hast du welche?",
-    "drill": "Retell something without repeating the nouns"
+    "drill": "Retell something without repeating the nouns",
+    "practice": {
+      "point": "Referring back to furniture with er or es",
+      "rule": "When the item is the subject, replace der Tisch with er and das Sofa with es.",
+      "examples": [
+        "Er ist stabil.",
+        "Es ist bequem."
+      ],
+      "scenarios": [
+        "showroom",
+        "sale"
+      ]
+    }
   },
   {
     "id": "A1-11",
@@ -215,7 +227,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "mein, dein, sein, ihr, unser, euer, Ihr",
     "example": "Das ist unsere Lehrerin.",
-    "drill": "Introduce your family"
+    "drill": "Introduce your family",
+    "practice": {
+      "point": "Introducing your family with mein and meine",
+      "rule": "For a subject, use mein with masculine or neuter nouns and meine with feminine or plural nouns.",
+      "examples": [
+        "Mein Bruder spricht Deutsch.",
+        "Meine Eltern sprechen Arabisch."
+      ],
+      "scenarios": [
+        "photo",
+        "translation"
+      ]
+    }
   },
   {
     "id": "A1-12",
@@ -269,7 +293,19 @@
     "group": "Verbs and tenses",
     "objective": "du, ihr and Sie forms",
     "example": "Mach bitte das Fenster zu!",
-    "drill": "Give instructions to one person, then a group"
+    "drill": "Give instructions to one person, then a group",
+    "practice": {
+      "point": "Asking someone you know to do a chore",
+      "rule": "For a direct request to one person you call du, start with the command and leave out du. Add bitte to soften the request.",
+      "examples": [
+        "Bring ihn bitte runter!",
+        "Ruf mich bitte an!"
+      ],
+      "scenarios": [
+        "cleanup",
+        "diary"
+      ]
+    }
   },
   {
     "id": "A1-15",

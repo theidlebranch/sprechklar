@@ -41,8 +41,11 @@ function supportsPoint(id: string, text: string) {
     case "A1-07": return /\b(es gibt|gibt es) .*\b(einen|den|keinen) \p{L}+/u.test(phrase);
     case "A1-08": return /\b(mir (.* )?helfen|helf(en|t)? (sie )?mir|hilf(st)? (du )?mir)\b/u.test(phrase);
     case "A1-09": return /(?:^| )\p{L}{2,}s (bruder|schwester|mutter|vater|eltern|tochter|sohn|onkel|tante|oma|opa|kind|kinder|familie)\b/u.test(phrase);
+    case "A1-10": return /^(er|es) (ist|kostet|hat|passt|sieht|gefällt) \p{L}+/u.test(phrase);
+    case "A1-11": return /\b(mein|meine) (bruder|schwester|eltern|mutter|vater|sohn|tochter|kind|kinder|tante|onkel|oma|opa|familie|frau|mann|cousin|cousine)\b/u.test(phrase);
     case "A1-12": return /\b(kann|kannst|können|könnt) (.* )?(\p{L}+(en|eln|ern)|sein|tun)$/u.test(phrase);
     case "A1-13": return /\b(fahre|fährst|fährt|fahren|fahrt) .*\bab$|\bkomm(e|st|t|en) .*\ban$/u.test(phrase);
+    case "A1-14": return /^(bitte )?(bring|ruf|mach|hilf|gib|nimm|räum|räume|hol|stell|leg|putz|wasch|trag|öffne|schließ) \p{L}+/u.test(phrase);
     default: return false;
   }
 }
