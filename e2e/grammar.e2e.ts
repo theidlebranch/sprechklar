@@ -1,6 +1,6 @@
 import { expect, test } from "@playwright/test";
 
-test("grammar search distinguishes available conversations from upcoming topics", async ({ page }) => {
+test("grammar search filters the available conversations by level", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
@@ -21,7 +21,7 @@ test("grammar search distinguishes available conversations from upcoming topics"
   await expect(catalogue.getByText(/of 24 topics practised/)).toBeVisible();
   await search.fill("A2-20");
   await expect(catalogue.getByText("Adjektivendungen")).toBeVisible();
-  await expect(catalogue.getByRole("button", { name: "Start" })).toHaveCount(0);
+  await expect(catalogue.getByRole("button", { name: "Start" })).toHaveCount(1);
   await catalogue.getByRole("link", { name: "B1", exact: true }).click();
   await expect(catalogue.getByText(/of 27 topics practised/)).toBeVisible();
   await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(360);
@@ -44,4 +44,16 @@ test("bookmark a topic, check its examples and start the chosen conversation", a
   await catalogue.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "A local recommendation" })).toBeVisible();
   await expect(page.getByText("Focus · Asking what’s nearby with es gibt")).toBeVisible();
+});
+
+test("A2 adjective endings use an open topic without the shopping lesson exclusions", async ({ page }) => {
+  await page.goto("/?tab=grammar&level=A2#lessons");
+  const catalogue = page.getByRole("region", { name: "Explore grammar" });
+  await expect(catalogue.getByRole("button", { name: "Start", exact: true })).toHaveCount(24);
+  await catalogue.getByRole("searchbox").fill("A2-20");
+  await catalogue.getByRole("combobox").click();
+  await page.getByRole("option", { name: "Picking a winter coat" }).click();
+  await catalogue.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("heading", { name: "Picking a winter coat" })).toBeVisible();
+  await expect(page.getByText("Focus · Describing clothes after einen")).toBeVisible();
 });

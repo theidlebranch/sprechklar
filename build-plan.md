@@ -15,7 +15,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] 15–18 · Past events, polite phrases, time and place.
   - [x] 19–21 · Connections, comparisons and word building.
 - [x] 2A · Open A1–B1 topics, saved setups and everyday roles. Local model 3/3 open fixtures. 105 tests, 20 Chrome tests and production build passed.
-- [ ] 2B · Complete 24 A2 topics in batches of six.
+- [x] 2B · All 24 A2 topics, 48 open situations. Browser check starts adjective endings without the shopping lesson exclusions.
   - [x] A2 01–06 · Reasons and clauses
   - [x] A2 07–12 · Past tense and verb patterns
   - [x] A2 13–18 · Position, cases and pronouns
