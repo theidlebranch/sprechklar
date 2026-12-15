@@ -2,7 +2,7 @@
   {
     "id": "A1-01",
     "level": "A1",
-    "title": "Präsens",
+    "title": "Present tense",
     "german": "Präsens",
     "group": "Verbs and tenses",
     "objective": "Conjugate regular and common irregular verbs, including sein and haben",
@@ -333,7 +333,8 @@
     "group": "Verbs and tenses",
     "objective": "Recognise and use common regular, irregular and mixed forms",
     "example": "Er kam und sagte nichts.",
-    "drill": "Retell a short story"
+    "drill": "Retell a short story",
+    "sourceNote": "DW"
   },
   {
     "id": "A2-10",
@@ -353,7 +354,8 @@
     "group": "Verbs and tenses",
     "objective": "Learn verb, preposition and case together",
     "example": "Ich warte auf den Bus.",
-    "drill": "Small talk about plans and worries"
+    "drill": "Small talk about plans and worries",
+    "sourceNote": "DW"
   },
   {
     "id": "A2-12",
@@ -363,7 +365,8 @@
     "group": "Prepositions and adverbs",
     "objective": "darauf, dafür, worauf, wofür",
     "example": "Worauf freust du dich?",
-    "drill": "Chain follow-up questions"
+    "drill": "Chain follow-up questions",
+    "sourceNote": "DW"
   },
   {
     "id": "A2-13",
@@ -643,7 +646,8 @@
     "group": "Sentence structure",
     "objective": "With prepositions, with was, genitive dessen/deren",
     "example": "Das ist die Firma, bei der ich arbeite.",
-    "drill": "Define things and describe your job"
+    "drill": "Define things and describe your job",
+    "sourceNote": "DW · dessen/deren"
   },
   {
     "id": "B1-17",
@@ -693,7 +697,8 @@
     "group": "Describing and forming words",
     "objective": "Use Partizip II and Partizip I before nouns",
     "example": "das reparierte Auto, ein lachendes Kind",
-    "drill": "Describe a damaged item or a photo"
+    "drill": "Describe a damaged item or a photo",
+    "sourceNote": "DW · Partizip I"
   },
   {
     "id": "B1-22",
@@ -753,6 +758,7 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Extra -n on some masculine nouns",
     "example": "Ich frage den Kollegen.",
-    "drill": "Talk about people at work"
+    "drill": "Talk about people at work",
+    "sourceNote": "extra"
   }
 ]

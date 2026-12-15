@@ -11,6 +11,7 @@ const Topic = z.strictObject({
   objective: text,
   example: text,
   drill: text,
+  sourceNote: text.optional(),
   // Only reviewed mappings can start a conversation. A topic can cover more
   // than the specific point that its current scenarios let the learner use.
   practice: z.strictObject({

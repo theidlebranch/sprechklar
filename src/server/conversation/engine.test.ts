@@ -56,6 +56,12 @@ test("gives the model a matched register and a role example without a fixed sent
   expect(prompt).not.toContain("one or two short sentences");
 });
 
+test("retries mixed-script leakage within the existing generation budget", async () => {
+  const generate = vi.fn().mockResolvedValueOnce("Bitte注意!").mockResolvedValueOnce("Hallo!");
+  const answer = await converse(lesson, [{ role: "user", content: "Hallo." }], generate);
+  expect(answer).toMatchObject({ text: "Hallo!", check: { passed: true, regenerations: 1 } });
+});
+
 test("shows minor overshoots without a retry and records question count", async () => {
   const generate = vi.fn().mockResolvedValue("Hallo! Woher kommst du? Wie heißt du?");
   const answer = await converse(lesson, [{ role: "user", content: "Hallo." }], generate);
@@ -178,6 +184,7 @@ test("freezes an available grammar rule without overriding the lesson constraint
   const ordinary = buildSession(input)!;
   const focused = buildSession({ ...input, grammarId: "A1-07" })!;
   expect(focused.grammarId).toBe("A1-07");
+  expect(buildPrompt(focused)).toContain("höchstens eine Frage");
   expect(focused.lesson.grammarNote).toContain("accusative");
   expect(focused.limits).toEqual(ordinary.limits);
   expect(focused.lesson.exclusions).toEqual(ordinary.lesson.exclusions);
@@ -188,4 +195,14 @@ test("freezes an available grammar rule without overriding the lesson constraint
   }
   const units = curriculum.units.map(u => u.id === input.unitId ? { ...u, level: "A2" as const } : u);
   expect(buildSession({ ...input, units, grammarId: "A1-07" })).toBeNull();
+});
+
+test("the train partner gives a short opening without completing the learner's separable verb", () => {
+  for (const scenarioId of ["call", "station"]) {
+    const spec = buildSession({ ...curriculum, unitId: "a1-u10-travel", scenarioId, grammarId: "A1-13", id: "train", now: new Date() })!;
+    const example = spec.lesson.partnerExample!;
+    expect(buildPrompt(spec)).toContain(example);
+    expect(example).not.toMatch(/fährt .*ab|komm.* an\b/iu);
+    expect(checkReply(example, spec, 0).needsRetry).toBe(false);
+  }
 });

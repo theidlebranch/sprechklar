@@ -82,7 +82,7 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
     ...(lesson.task ? [`Aufgabe für dein Gegenüber: ${lesson.task}`] : []),
     ...(lesson.task || spec.grammarId ? [
       `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
-      ...(spec.grammarId ? ["Schaffe beim Gespräch eine natürliche Gelegenheit für diese Form. Sage die Lösung nicht vor. Erwähne keine Grammatik und verlange keine Wiederholung."] : []),
+      ...(spec.grammarId ? ["Antworte in ein bis zwei kurzen Sätzen mit einfachen Wörtern. Stelle höchstens eine Frage. Bleibe in deiner Rolle und übernimm keine Aufgabe deines Gegenübers. Schaffe beim Gespräch eine natürliche Gelegenheit für diese Form. Sage die Lösung nicht vor. Erwähne keine Grammatik und verlange keine Wiederholung."] : []),
       ...(spec.plan ? [] : ["Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik."]),
     ] : []),
     ...spec.targetWords.map(label => `Wenn es passt, gib deinem Gegenüber Gelegenheit, „${label}“ zu sagen. Sage den Ausdruck nicht vor und bestehe nicht darauf.`),
@@ -106,9 +106,12 @@ function evaluateReply(text: string, spec: LessonSession, learnerNames: string[]
   const usable = tokens.length > 0
     && tokens.filter((word) => englishWords.has(word) && !known.has(word)).length < 2;
   const { maxSentenceWords, unknownWordBudget } = spec.limits;
-  const overshoot = Math.max(0, longestSentence - (2 * maxSentenceWords - 1))
+  // A stray non-Latin word can slip past a vocabulary budget. Retry once
+  // but preserve a usable answer when the second attempt also fails.
+  const mixedScript = /(?=\p{L})\P{Script=Latin}/u.test(text.normalize("NFC"));
+  const overshoot = Number(mixedScript) + Math.max(0, longestSentence - (2 * maxSentenceWords - 1))
     + Math.max(0, unknownWords.length - (unknownWordBudget + 2));
-  const passed = usable
+  const passed = usable && !mixedScript
     && longestSentence <= maxSentenceWords
     && unknownWords.length <= unknownWordBudget
     && questionCount <= 1;

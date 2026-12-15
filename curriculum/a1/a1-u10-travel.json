@@ -24,6 +24,7 @@
       "partnerRole": "a station agent announcing a change of platform and time",
       "learnerRole": "a passenger buying a ticket",
       "register": "Sie",
+      "partnerExample": "Ihr Zug ist jetzt auf Gleis vier. Abfahrt ist um acht Uhr.",
       "task": "Ask about a ticket and repeat the new platform and departure time using fährt … ab."
     },
     {
@@ -32,6 +33,7 @@
       "partnerRole": "a friend collecting you at the station",
       "learnerRole": "a traveller calling home",
       "register": "du",
+      "partnerExample": "Wann und wo soll ich dich abholen?",
       "task": "Relay the announcement “Ankunft 18 Uhr, Gleis 4” with komme … an. Check the pickup and end the call politely."
     }
   ],

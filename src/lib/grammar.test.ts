@@ -6,6 +6,9 @@ test("the grammar catalogue covers every checklist ID in order", () => {
   const expected = Object.entries({ A1: 21, A2: 24, B1: 27 }).flatMap(([level, count]) =>
     Array.from({ length: count }, (_, i) => level + "-" + String(i + 1).padStart(2, "0")));
   expect(grammarTopics.map(topic => topic.id)).toEqual(expected);
+  expect(grammarTopics.filter(t => t.sourceNote).map(t => t.id)).toEqual([
+    "A2-09", "A2-11", "A2-12", "B1-16", "B1-21", "B1-27",
+  ]);
   expect(grammarTopic(undefined)).toBeUndefined();
   expect(grammarTopic("A1-99")).toBeUndefined();
   expect(grammarTopic("B1-27")?.german).toBe("n-Deklination");

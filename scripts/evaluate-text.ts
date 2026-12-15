@@ -1,3 +1,4 @@
+import { practicePlan } from "../src/server/conversation/goals";
 import { readCurriculum } from "../src/server/curriculum";
 import { buildSession, converse } from "../src/server/conversation/engine";
 import type { Message } from "../src/server/conversation/engine";
@@ -55,6 +56,8 @@ let passed = 0;
 for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
   const spec = buildSession({ ...curriculum, unitId, scenarioId, grammarId: pilot ? grammarIds.get(scenarioId) : undefined, id: scenarioId, now: new Date() });
   if (!spec) throw new Error(`Invalid fixture: ${scenarioId}`);
+  if (pilot) spec.plan = { ...practicePlan(scenarioId, 1), previous: [] };
+  const done = new Set<number>();
   const history: Message[] = [];
   let sessionPassed = true;
   for (const content of learnerLines) {
@@ -64,13 +67,14 @@ for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
     const answer = await converse(spec, history, (messages) => {
       requests++;
       return generate(messages);
-    });
+    }, undefined, { done: [...done], previous: [] });
     timings.push(Date.now() - started);
     if (!answer) {
       console.log(`[${spec.lesson.level} / ${scenarioId}] No usable reply.`);
       sessionPassed = false;
       break;
     }
+    for (const goal of answer.check.achieved ?? []) done.add(goal);
     history.push({ role: "assistant", content: answer.text });
     console.log(`[${spec.lesson.level} / ${scenarioId}] ${answer.text}`, answer.check);
     sessionPassed &&= !(answer.check.needsRetry ?? !answer.check.passed);
