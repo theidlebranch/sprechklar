@@ -1,3 +1,4 @@
+import { OpenSetup } from "./open-practice";
 import { z } from "zod";
 import { Level } from "./common";
 
@@ -21,6 +22,7 @@ export type Settings = z.infer<typeof Settings>;
 export const LearnerProfile = z.object({
   level: Level,
   unitProgress: z.record(z.string(), UnitStatus),
+  savedConversations: z.array(OpenSetup).optional(),
   dismissedPractice: z.array(z.string()).optional(),
   interests: z.array(z.string()),
   settings: Settings,

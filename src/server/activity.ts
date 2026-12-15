@@ -1,14 +1,13 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { GrammarObservation } from "./conversation/report";
 import { LearnerProfile } from "../lib/schemas/profile";
-import { profiles } from "./db/schema";
 import { z } from "zod";
 import { expressionEvidence } from "../lib/guidance";
 import { usage } from "../lib/essentials";
 import { SessionSpec } from "../lib/schemas/session";
 import { resolveLearnerId } from "./access";
 import { usingDatabase, type Database } from "./db/client";
-import { sessions, sessionAnalytics, turns } from "./db/schema";
+import { profiles, sessions, sessionAnalytics, turns } from "./db/schema";
 
 const days = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" });
 const messages = z.array(z.object({
@@ -45,7 +44,7 @@ export async function learnerActivity(db: Database, learner: string) {
       focus: spec.targetWords[0],
       grammar: analysis?.grammar?.filter(g => dialogue.some(t =>
         t.speaker === "learner" && t.index === g.turnIndex && t.text.includes(g.said))),
-      id: row.id, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
+      id: row.id, level: spec.lesson?.level, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
       title: spec.lesson?.scenarioTitle ?? spec.scenario, hasReport: !row.deleted && !!spec.lesson,
       minutes: Math.max(0, end.getTime() - Date.parse(row.start)) / 60_000,
       ...usage(lines),
@@ -59,8 +58,9 @@ export async function getActivity() {
   try {
     return await usingDatabase(async db => {
       const [row] = await db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner));
-      const dismissed = LearnerProfile.pick({ dismissedPractice: true }).parse(row?.profile ?? {}).dismissedPractice ?? [];
-      return { sessions: await learnerActivity(db, learner), dismissed, today: days.format(new Date()) };
+      const { dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
+        .pick({ dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
+      return { sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
     });
   } catch {
     return null;

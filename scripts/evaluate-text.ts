@@ -1,3 +1,5 @@
+import { OpenSetup } from "../src/lib/schemas/open-practice";
+import { buildOpenSession } from "../src/server/conversation/open";
 import { practicePlan } from "../src/server/conversation/goals";
 import { readCurriculum } from "../src/server/curriculum";
 import { buildSession, converse } from "../src/server/conversation/engine";
@@ -27,12 +29,17 @@ const generate = process.argv.includes("--active")
   });
 if (!generate) throw new Error("Set MODEL_BASE_URL and MODEL_NAME to run the evaluation.");
 
+const open = process.argv.includes("--open");
 const pilot = process.argv.includes("--grammar");
 const grammarIds = new Map([
   ["moving", "A1-07"], ["guide", "A1-07"], ["music", "A1-12"],
   ["studio", "A1-12"], ["station", "A1-13"], ["call", "A1-13"],
 ]);
-const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = pilot ? [
+const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = open ? [
+  ["A1", "Conversation partner", "Hallo! Was machst du am Samstag?", "Ich gehe in den Park."],
+  ["A2", "Waiter", "Guten Tag, kann ich draußen sitzen?", "Ich möchte einen Salat, weil ich wenig Zeit habe."],
+  ["B1", "Coworker", "Wollen wir öfter von zu Hause arbeiten?", "Ich würde gern zwei Tage im Büro bleiben. Was meinst du?"],
+] : pilot ? [
   ["a1-u15-city", "moving", "Hallo, ich bin neu hier.", "Gibt es hier einen Park?"],
   ["a1-u15-city", "guide", "Willkommen in Giesing!", "Es gibt einen Supermarkt."],
   ["a1-u07-hobbies", "music", "Du spielst sehr gut!", "Ich kann Gitarre spielen."],
@@ -54,7 +61,10 @@ const fixtures: ReadonlyArray<readonly [string, string, ...string[]]> = pilot ? 
 const curriculum = await readCurriculum();
 let passed = 0;
 for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
-  const spec = buildSession({ ...curriculum, unitId, scenarioId, grammarId: pilot ? grammarIds.get(scenarioId) : undefined, id: scenarioId, now: new Date() });
+  const base = { ...curriculum, id: scenarioId, now: new Date() };
+  const spec = open ? buildOpenSession({ ...base, open: OpenSetup.parse({
+    level: unitId, role: scenarioId, topic: unitId === "B1" ? "Working from home" : undefined,
+  }) }) : buildSession({ ...base, unitId, scenarioId, grammarId: pilot ? grammarIds.get(scenarioId) : undefined });
   if (!spec) throw new Error(`Invalid fixture: ${scenarioId}`);
   if (pilot) spec.plan = { ...practicePlan(scenarioId, 1), previous: [] };
   const done = new Set<number>();
@@ -82,7 +92,7 @@ for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
   if (sessionPassed) passed++;
 }
 console.log(`${passed}/${fixtures.length} sessions stayed within the automated overshoot thresholds.`);
-if (passed < (pilot ? fixtures.length : 9)) process.exitCode = 1;
+if (passed < (pilot || open ? fixtures.length : 9)) process.exitCode = 1;
 
 const ordered = timings.toSorted((left, right) => left - right);
 if (ordered.length) {

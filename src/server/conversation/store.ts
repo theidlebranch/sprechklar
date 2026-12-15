@@ -1,3 +1,4 @@
+import { buildOpenSession } from "./open";
 import { followUp } from "../../lib/follow-up";
 import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
@@ -47,7 +48,7 @@ function displayTurn(turn: TurnRow) {
 
 const pastAttempts = 2;
 
-async function previousPlan(db: Transaction, learner: string, unit: string, scenario: string) {
+async function previousPlan(db: Transaction, learner: string, unit: string, scenario: string, goals?: string[]) {
   const prior = await db.select({ id: sessions.id, deleted: sessions.transcriptDeletedAt })
     .from(sessions).leftJoin(sessionAnalytics, eq(sessionAnalytics.sessionId, sessions.id))
     .where(and(eq(sessions.learnerId, learner), isNotNull(sessions.endedAt),
@@ -57,7 +58,7 @@ async function previousPlan(db: Transaction, learner: string, unit: string, scen
       ))`))
     .orderBy(desc(sessions.endedAt), desc(sessions.id));
   return {
-    ...practicePlan(scenario, prior.length + 1),
+    ...(goals ? { goals, attempt: prior.length + 1 } : practicePlan(scenario, prior.length + 1)),
     previous: prior.filter(row => !row.deleted).slice(0, pastAttempts).map(row => row.id),
   };
 }
@@ -93,13 +94,26 @@ function completedGoals(rows: TurnRow[]) {
     ? CheckResult.parse(row.check).achieved ?? [] : []))];
 }
 
+export function initialProfile(level: LearnerProfile["level"]) {
+  return LearnerProfile.parse({
+    level,
+    unitProgress: {},
+    interests: [],
+    settings: {
+      stretch: false, timerSeconds: null, liveHints: false, feedbackLanguage: "en",
+      stt: "browser", tts: "browser", ankiDeck: "German", mistakeDeck: "German Trainer Mistakes",
+    },
+  });
+}
+
 export async function startPractice(learnerId: string, input: z.infer<typeof StartPractice>) {
   const curriculum = await readCurriculum();
-  const spec = buildSession({ ...curriculum, ...input, id: randomUUID(), now: new Date() });
-  if (!spec) throw new PracticeError(404, "LESSON_NOT_FOUND", input.grammarId
+  const base = { ...curriculum, id: randomUUID(), now: new Date() };
+  const spec = "open" in input ? buildOpenSession({ ...base, open: input.open }) : buildSession({ ...base, ...input });
+  if (!spec) throw new PracticeError(404, "LESSON_NOT_FOUND", "open" in input || input.grammarId
     ? "Choose an available grammar topic and one of its listed scenarios."
     : "Choose a lesson and one of its listed scenarios.");
-  if (input.followUpKey) {
+  if ("followUpKey" in input && input.followUpKey) {
     const history = await usingDatabase(db => learnerActivity(db, learnerId));
     const sequence = followUp(history, curriculum.units).sequences.find(s => s.key === input.followUpKey);
     if (!sequence || (sequence.grammarId && sequence.grammarId !== spec.grammarId) ||
@@ -109,18 +123,10 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
     }
     spec.followUp = { key: sequence.key, sources: sequence.entries.slice(0, 2).map(entry => entry.id) };
   }
-  const profile = LearnerProfile.parse({
-    level: spec.lesson.level,
-    unitProgress: {},
-    interests: [],
-    settings: {
-      stretch: false, timerSeconds: null, liveHints: false, feedbackLanguage: "en",
-      stt: "browser", tts: "browser", ankiDeck: "German", mistakeDeck: "German Trainer Mistakes",
-    },
-  });
+  const profile = initialProfile(spec.lesson.level);
   await usingDatabase((db) => db.transaction(async (tx) => {
     await activeModel(tx);
-    const plan = await previousPlan(tx, learnerId, spec.unit, spec.scenario);
+    const plan = await previousPlan(tx, learnerId, spec.unit, spec.scenario, spec.open ? spec.plan?.goals : undefined);
     await tx.insert(profiles).values({ id: learnerId, profile }).onConflictDoNothing();
     await tx.insert(sessions).values({
       id: spec.sessionId, learnerId, spec: LessonSession.parse({ ...spec, plan }), startedAt: spec.createdAt,

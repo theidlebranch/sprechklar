@@ -6,6 +6,7 @@ type Outcome = "independent" | "prompted" | "corrected";
 
 export type Practice = {
   id: string;
+  level?: CurriculumUnit["level"];
   day: string;
   unit: string;
   scenario: string;
@@ -109,6 +110,7 @@ function priority(recent: Observation[], grammar: boolean, transfer: boolean) {
 // The activity feed is already newest first, including conversations on the same day.
 export function followUp(sessions: Practice[], units: CurriculumUnit[], dismissed: string[] = []) {
   const levels = new Map(units.map(unit => [unit.id, unit.level]));
+  for (const session of sessions) if (session.level) levels.set(session.unit, session.level);
   const seen = new Set<string>();
   const retained = sessions.filter(session => {
     if (!session.hasReport || seen.has(session.id)) return false;

@@ -1,3 +1,4 @@
+import { OpenSetup } from "./open-practice";
 import { z } from "zod";
 import { IsoTimestamp, Level, Limits } from "./common";
 
@@ -18,6 +19,7 @@ export const SessionSpec = z.object({
   createdAt: IsoTimestamp,
   unit: z.string().min(1),
   scenario: z.string().min(1),
+  open: OpenSetup.optional(),
   followUp: z.object({ key: z.string(), sources: z.array(z.string()) }).optional(),
   grammarId: GrammarId.optional(),
   mode: z.enum(["speaking", "writing"]),
