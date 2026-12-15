@@ -1,3 +1,7 @@
+import { followUp } from "../lib/follow-up";
+import { draftHref } from "./follow-up";
+import { PracticeDraft } from "./practice-draft";
+import personal from "./follow-up.module.css";
 import { ArrowUpRight, CircleCheck, ChevronDown, Sunrise } from "lucide-react";
 import { PageContainer } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
@@ -21,6 +25,8 @@ export default async function Today({ searchParams }: {
   const grammar = query.tab === "grammar";
   const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);
   const level = topic?.level ?? (query.level === "A2" || query.level === "B1" ? query.level : "A1");
+  const { next, sequences } = followUp(activity?.sessions ?? [], units, activity?.dismissed);
+  const draft = sequences.find(item => item.key === query.practise);
   const summary = todaySummary(activity ?? {
     sessions: [], today: new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()),
   }, units);
@@ -54,7 +60,8 @@ export default async function Today({ searchParams }: {
           {finished.hasReport && <Link href={`/session/${finished.id}/report`}>View report</Link>}
         </p>
       )}
-      {featured && (
+      {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}
+      {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : featured && (
         <section className={styles.feature} aria-labelledby="suggestion">
           <div>
             <p className={styles.eyebrow}>
@@ -78,6 +85,9 @@ export default async function Today({ searchParams }: {
           <LessonArt unit={featured.id} />
         </section>
       )}
+      {!draft && next && <Link className={personal.continue} href={draftHref(next)}>
+        Continue practising · {next.title} <span> · {next.choices[0]?.title} →</span>
+      </Link>}
       <nav id="lessons" className={grammarStyles.tabs} aria-label="Explore practice">
         <Link href="/#lessons" aria-current={!grammar ? "page" : undefined}>Lessons</Link>
         <Link href="/?tab=grammar&level=A1#lessons" aria-current={grammar ? "page" : undefined}>Grammar</Link>
@@ -85,7 +95,7 @@ export default async function Today({ searchParams }: {
       {grammar ? (
         <GrammarCatalogue key={topic?.id ?? level} level={level} selected={topic?.id}
           topics={grammarTopics.filter(item => item.level === level).map(item => ({
-            ...item,
+            ...item, suggested: item.id === next?.grammarId,
             count: activity?.sessions.filter(session => session.grammarId === item.id).length,
             choices: units.filter(unit => unit.level === level).flatMap(unit => unit.scenarios
               .filter(scenario => item.practice?.scenarios.includes(scenario.id))

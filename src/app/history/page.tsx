@@ -31,13 +31,14 @@ export default async function HistoryPage() {
               <section key={day} className={s.day}>
                 <h2>{day}</h2>
                 <ul className={`history ${s.list}`}>
-                  {sessions.map(({ id, startedAt, endedAt, lesson, grammarId, metrics }) => (
+                  {sessions.map(({ id, startedAt, endedAt, lesson, grammarId, focus, metrics }) => (
                     <li key={id}>
                       <Link href={`/session/${id}/report`}>
                         <time dateTime={endedAt}>{sessionTime(endedAt)}</time>
                         <span className={s.name}>
                           <strong>{lesson.scenarioTitle}</strong>
                           <span>{lesson.level} · {lesson.title}</span>
+                          {focus && <span>Expression · <i lang="de">{focus}</i></span>}
                           {grammarId && <span>Grammar · {grammarTopic(grammarId)?.title ?? grammarId}</span>}
                         </span>
                         <span className={s.detail}>

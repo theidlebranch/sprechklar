@@ -1,3 +1,6 @@
+import { PracticeHistory } from "../follow-up";
+import { followUp } from "../../lib/follow-up";
+import { loadCurriculum } from "../../server/curriculum";
 import Link from "next/link";
 import { CircleHelp } from "lucide-react";
 import { PageContainer } from "../../components/layout/page-container";
@@ -40,6 +43,7 @@ export default async function Progress() {
         <p>Essentials are a fixed set of {essentials.length} phrases for everyday tasks, like ordering with <i lang="de">Ich möchte …</i>. They stay the same across levels and decks. An expression matches when all its words appear in order, together in one sentence. We count each expression once per conversation, even if you repeat it. Prompted and corrected uses count too. “Without a cue” means you used the phrase at least once without your partner saying it immediately before you and without a saved correction changing it. This can suggest independent recall, but we can’t tell if you looked at a hint or whether every use was correct.</p>
         <p><Link href="/glossary#word-forms">Read the practice glossary →</Link></p>
       </details>
+      <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
       <div className={styles.panels}>
         <Growth daily={summary.daily} />
         <Essentials groups={summary.groups} />

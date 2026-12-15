@@ -15,7 +15,7 @@ import { PracticeRequestError, postPractice } from "./practice-request";
 type Props = { counts: Record<string, number> | null; lesson: Pick<CurriculumUnit, "id" | "chapter" | "title" | "canDo" | "scenarios"> };
 const StartedPractice = z.object({ id: z.uuid() });
 
-export function useStartPractice(unitId: string, scenarioId: string, focus?: string, grammarId?: string) {
+export function useStartPractice(unitId: string, scenarioId: string, focus?: string, grammarId?: string, followUpKey?: string) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
@@ -29,7 +29,7 @@ export function useStartPractice(unitId: string, scenarioId: string, focus?: str
     setError("");
     setModelIssue(false);
     try {
-      const session = await postPractice("/api/sessions", { unitId, scenarioId, focus, grammarId }, StartedPractice);
+      const session = await postPractice("/api/sessions", { unitId, scenarioId, focus, grammarId, followUpKey }, StartedPractice);
       router.push(`/session/${session.id}`);
     } catch (failure) {
       setModelIssue(failure instanceof PracticeRequestError && failure.code.startsWith("MODEL_"));

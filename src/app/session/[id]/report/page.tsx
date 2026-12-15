@@ -1,3 +1,7 @@
+import { getActivity } from "../../../../server/activity";
+import { loadCurriculum } from "../../../../server/curriculum";
+import { followUp } from "../../../../lib/follow-up";
+import { TryNext } from "../../../follow-up";
 import { grammarTopic } from "../../../../lib/grammar";
 import { GoalList } from "../../../../components/practice/practice-room";
 import { usage } from "../../../../lib/essentials";
@@ -36,6 +40,9 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   if (!report) notFound();
   const { lesson, createdAt, plan } = practice.spec;
   const { analysis, metrics, endedAt } = report;
+  const activity = report.status === "ready" ? await getActivity() : null;
+  const next = activity?.sessions[0]?.id === id
+    ? followUp(activity.sessions, await loadCurriculum(), activity.dismissed).next : undefined;
   const topic = grammarTopic(practice.spec.grammarId);
   const observation = analysis?.grammar?.find(item => item.id === topic?.id);
   const corrections = transcriptCorrections(practice.turns, analysis?.mistakes ?? []);
@@ -107,6 +114,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         ) : analysis && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
       </section>
 
+      {next && <TryNext item={next} />}
       <section className={s.conversation} aria-labelledby="transcript">
         <h2 id="transcript">Transcript</h2>
         {practice.turns.length ? (

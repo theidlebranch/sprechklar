@@ -1,0 +1,14 @@
+section.draft { grid-template-columns: minmax(0, 1fr) minmax(0, 1fr); gap: clamp(1.25rem, 3vw, 2.5rem) }
+.draft h2 { max-width: 14ch; text-wrap: balance }
+.example { margin-top: 1.15rem; color: var(--sage); font: italic 1.4rem/1.3 var(--serif) }
+.form { display: grid; grid-template-columns: minmax(0, 1fr); gap: .85rem; font-size: .88rem }
+.form > div:not(.buttons) { display: grid; gap: .32rem; font-weight: 500; grid-template-columns: minmax(0, 1fr) }
+.form :global(.select-trigger) { background: var(--surface); width: 100% }
+.form :global(.select-trigger) span { white-space: normal; line-height: 1.35 }
+.form a { justify-self: start; color: var(--ink) }
+.buttons { display: flex; flex-wrap: wrap; align-items: center; gap: .45rem; margin-top: .35rem }
+.buttons button[type=button] { border-color: transparent; text-decoration: underline; text-underline-offset: .2em }
+@media (max-width: 750px) {
+  section.draft { display: grid; grid-template-columns: minmax(0, 1fr) }
+  .draft h2 { display: block; min-height: 0; max-width: none }
+}

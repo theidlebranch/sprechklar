@@ -10,7 +10,7 @@ import styles from "./grammar-catalogue.module.css";
 import today from "./today.module.css";
 
 type Choice = { id: string; unitId: string; title: string };
-type Topic = GrammarTopic & { count?: number; choices: Choice[] };
+type Topic = GrammarTopic & { suggested: boolean; count?: number; choices: Choice[] };
 
 function normalise(text: string) {
   return text.normalize("NFC").toLocaleLowerCase("de").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
@@ -84,6 +84,7 @@ function TopicCard({ topic }: { topic: Topic }) {
             <small className={today.coverage} data-tried={count > 0}>{count ? `${count}×` : "New"}</small>
           )}
         </div>
+        {topic.suggested && <small>Suggested for you</small>}
         <p className={styles.german} lang="de">{german}</p>
         <p>{practice?.point ?? topic.objective}</p>
         {practice ? (
