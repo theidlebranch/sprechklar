@@ -7,7 +7,19 @@
     "group": "Verbs and tenses",
     "objective": "Conjugate regular and common irregular verbs, including sein and haben",
     "example": "Ich wohne in München. Er fährt Bus.",
-    "drill": "Describe your day and a friend's day"
+    "drill": "Describe your day and a friend's day",
+    "practice": {
+      "point": "Saying who speaks a language",
+      "rule": "Use spricht for one person and sprechen for several people. With ich, use spreche.",
+      "examples": [
+        "Meine Mutter spricht Deutsch.",
+        "Meine Eltern sprechen Arabisch."
+      ],
+      "scenarios": [
+        "photo",
+        "translation"
+      ]
+    }
   },
   {
     "id": "A1-02",
@@ -17,7 +29,19 @@
     "group": "Sentence structure",
     "objective": "Keep the verb second, also when time comes first",
     "example": "Morgen fahre ich nach Stuttgart.",
-    "drill": "Plan your week, starting each sentence with a time"
+    "drill": "Plan your week, starting each sentence with a time",
+    "practice": {
+      "point": "Starting with a time and keeping the verb second",
+      "rule": "A time phrase can fill the first position in a statement. Put the conjugated verb right after it, then the subject.",
+      "examples": [
+        "Am Samstag treffen wir uns im Park.",
+        "Morgens stehe ich früh auf."
+      ],
+      "scenarios": [
+        "cinema",
+        "typical-day"
+      ]
+    }
   },
   {
     "id": "A1-03",
@@ -27,7 +51,19 @@
     "group": "Sentence structure",
     "objective": "Yes/no questions (verb first) and W-questions: wer, was, wann, wo, woher, wohin, wie",
     "example": "Kommst du mit? Wo ist Peter?",
-    "drill": "Interview a new neighbour"
+    "drill": "Interview a new neighbour",
+    "practice": {
+      "point": "Checking a time with a yes or no question",
+      "rule": "Start a yes or no question with the conjugated verb. Put the subject next.",
+      "examples": [
+        "Haben Sie am Montag Zeit?",
+        "Hast du am Freitag Zeit?"
+      ],
+      "scenarios": [
+        "phone",
+        "cover"
+      ]
+    }
   },
   {
     "id": "A1-04",
@@ -37,7 +73,19 @@
     "group": "Sentence structure",
     "objective": "Use nicht for verbs and adjectives, kein for nouns",
     "example": "Ich habe keine Zeit.",
-    "drill": "Turn down offers and invitations"
+    "drill": "Turn down offers and invitations",
+    "practice": {
+      "point": "Saying what you dislike with nicht gern",
+      "rule": "Use nicht gern together after esse or trinke to say what you dislike eating or drinking.",
+      "examples": [
+        "Ich trinke nicht gern Tee.",
+        "Ich esse nicht gern Reis."
+      ],
+      "scenarios": [
+        "wrong-drink",
+        "dinner"
+      ]
+    }
   },
   {
     "id": "A1-05",

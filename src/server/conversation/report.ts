@@ -32,6 +32,10 @@ export function reportTopics(level: string) {
 function supportsPoint(id: string, text: string) {
   const phrase = tokens(text).join(" ");
   switch (id) {
+    case "A1-01": return /\b(ich spreche|wir sprechen|sie sprechen|spricht|sprechen) \p{L}+/u.test(phrase);
+    case "A1-02": return /^(am \p{L}+|um \p{L}+|morgens|abends|heute|morgen|gestern|danach|dann) (treffen|stehe|gehe|komme|fahre|habe|bin|kann|essen|sehen|machen|gehen|fahren|spielen|trinken|arbeite|beginnt|ist|sind) (ich|wir|der|die|das|es|sie|er|mein|meine)\b/u.test(phrase);
+    case "A1-03": return /^(haben sie|hast du|geht es|passt (dir|ihnen|es)|können (sie|wir)|kannst du|ist (der|das|die)) .+/u.test(phrase);
+    case "A1-04": return /\b(esse|trinke|essen|trinken|isst|trinkst) (.* )?nicht gern(e)?\b/u.test(phrase);
     case "A1-07": return /\b(es gibt|gibt es) .*\b(einen|den|keinen) \p{L}+/u.test(phrase);
     case "A1-12": return /\b(kann|kannst|können|könnt) (.* )?(\p{L}+(en|eln|ern)|sein|tun)$/u.test(phrase);
     case "A1-13": return /\b(fahre|fährst|fährt|fahren|fahrt) .*\bab$|\bkomm(e|st|t|en) .*\ban$/u.test(phrase);

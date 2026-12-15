@@ -1,5 +1,7 @@
 import { expect, test } from "vitest";
-import { loadCurriculum } from "../server/curriculum";
+import { buildSession, buildPrompt } from "../server/conversation/engine";
+import { practicePlan } from "../server/conversation/goals";
+import { readCurriculum } from "../server/curriculum";
 import { grammarTopic, grammarTopics } from "./grammar";
 
 test("the grammar catalogue covers every checklist ID in order", () => {
@@ -14,19 +16,22 @@ test("the grammar catalogue covers every checklist ID in order", () => {
   expect(grammarTopic("B1-27")?.german).toBe("n-Deklination");
 });
 
-test("only the three reviewed topics offer practice in matching scenarios", async () => {
-  const units = await loadCurriculum();
-  const mappings = grammarTopics.flatMap(({ id, level, practice }) => {
-    if (!practice) return [];
-    for (const scenario of practice.scenarios) {
-      const matches = units.filter(unit => unit.scenarios.some(item => item.id === scenario));
-      expect(matches.map(unit => unit.level), scenario).toEqual([level]);
+test("every reviewed point starts in a compatible situation with the original level limits", async () => {
+  const curriculum = await readCurriculum();
+  const ready = grammarTopics.filter(topic => topic.practice);
+  expect(ready.map(topic => topic.id)).toEqual(["A1-01", "A1-02", "A1-03", "A1-04", "A1-07", "A1-12", "A1-13"]);
+  for (const { id, level, practice } of ready) {
+    if (!practice) throw new Error(id);
+    expect(new Set(practice.scenarios).size).toBe(practice.scenarios.length);
+    for (const scenarioId of practice.scenarios) {
+      const matches = curriculum.units.filter(unit => unit.scenarios.some(item => item.id === scenarioId));
+      expect(matches.map(unit => unit.level), scenarioId).toEqual([level]);
+      const unit = matches[0]!;
+      const spec = buildSession({ ...curriculum, grammarId: id, unitId: unit.id, scenarioId,
+        now: new Date(), id: "grammar-test", plan: { ...practicePlan(scenarioId, 1), previous: [] } });
+      expect(spec?.limits).toEqual(unit.limits);
+      expect(spec?.lesson.exclusions).toEqual(unit.notYet);
+      expect(buildPrompt(spec!)).toContain(practice.rule);
     }
-    return [[id, practice.scenarios]];
-  });
-  expect(mappings).toEqual([
-    ["A1-07", ["moving", "guide"]],
-    ["A1-12", ["music", "studio"]],
-    ["A1-13", ["station", "call"]],
-  ]);
+  }
 });
