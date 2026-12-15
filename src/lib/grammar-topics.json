@@ -625,7 +625,23 @@
     "group": "Verbs and tenses",
     "objective": "Choose haben or sein with separable, inseparable and mixed verbs",
     "example": "Ich bin umgezogen und habe viel verkauft.",
-    "drill": "Tell your life story"
+    "drill": "Tell your life story",
+    "practice": {
+      "point": "Talking about travel in the Perfekt with sein",
+      "rule": "When you describe a trip using fahren or fliegen, use a form of sein and put the past participle last.",
+      "examples": [
+        "Ich bin nach Berlin gefahren.",
+        "Wir sind nach Wien geflogen."
+      ],
+      "situations": [
+        "Remembering your first long train trip",
+        "Talking about a holiday abroad"
+      ],
+      "scenarios": [
+        "a2-07-1",
+        "a2-07-2"
+      ]
+    }
   },
   {
     "id": "A2-08",
@@ -635,7 +651,23 @@
     "group": "Verbs and tenses",
     "objective": "konnte, wollte, musste, sollte, durfte",
     "example": "Als Kind durfte ich das nicht.",
-    "drill": "Compare school rules then and now"
+    "drill": "Compare school rules then and now",
+    "practice": {
+      "point": "Remembering rules with musste and durfte",
+      "rule": "Use musste for a past obligation and durfte for past permission. Put the action verb at the end.",
+      "examples": [
+        "Ich musste früh aufstehen.",
+        "Als Kind durfte ich draußen spielen."
+      ],
+      "situations": [
+        "Comparing old school routines",
+        "Remembering what you could do after dinner"
+      ],
+      "scenarios": [
+        "a2-08-1",
+        "a2-08-2"
+      ]
+    }
   },
   {
     "id": "A2-09",
@@ -646,7 +678,23 @@
     "objective": "Recognise and use common regular, irregular and mixed forms",
     "example": "Er kam und sagte nichts.",
     "drill": "Retell a short story",
-    "sourceNote": "DW"
+    "sourceNote": "DW",
+    "practice": {
+      "point": "Retelling an arrival with kam",
+      "rule": "Use kam for one person and kamen for several people when narrating the past of kommen.",
+      "examples": [
+        "Mein Bruder kam zu spät.",
+        "Die Gäste kamen am Abend."
+      ],
+      "situations": [
+        "Telling the story of a missed train",
+        "Remembering a surprise party"
+      ],
+      "scenarios": [
+        "a2-09-1",
+        "a2-09-2"
+      ]
+    }
   },
   {
     "id": "A2-10",
@@ -656,7 +704,23 @@
     "group": "Verbs and tenses",
     "objective": "Reflexive pronouns, also with prepositions",
     "example": "Ich interessiere mich für Musik.",
-    "drill": "Talk about hobbies and stress"
+    "drill": "Talk about hobbies and stress",
+    "practice": {
+      "point": "Sharing interests with sich interessieren für",
+      "rule": "Say ich interessiere mich für or wir interessieren uns für. Add the interest in the accusative.",
+      "examples": [
+        "Ich interessiere mich für Musik.",
+        "Wir interessieren uns für den Tanzkurs."
+      ],
+      "situations": [
+        "Getting to know someone at a concert",
+        "Choosing an evening class together"
+      ],
+      "scenarios": [
+        "a2-10-1",
+        "a2-10-2"
+      ]
+    }
   },
   {
     "id": "A2-11",
@@ -667,7 +731,23 @@
     "objective": "Learn verb, preposition and case together",
     "example": "Ich warte auf den Bus.",
     "drill": "Small talk about plans and worries",
-    "sourceNote": "DW"
+    "sourceNote": "DW",
+    "practice": {
+      "point": "Saying what you are waiting for",
+      "rule": "Use warten auf with the accusative. For a masculine noun, use den or einen.",
+      "examples": [
+        "Ich warte auf den Bus.",
+        "Wir warten auf einen Rückruf."
+      ],
+      "situations": [
+        "Explaining a delay at the bus stop",
+        "Waiting for a call about a job"
+      ],
+      "scenarios": [
+        "a2-11-1",
+        "a2-11-2"
+      ]
+    }
   },
   {
     "id": "A2-12",
@@ -678,7 +758,23 @@
     "objective": "darauf, dafür, worauf, wofür",
     "example": "Worauf freust du dich?",
     "drill": "Chain follow-up questions",
-    "sourceNote": "DW"
+    "sourceNote": "DW",
+    "practice": {
+      "point": "Asking what someone looks forward to with worauf",
+      "rule": "When you ask about a thing or event with sich freuen auf, use worauf at the start of the question.",
+      "examples": [
+        "Worauf freust du dich am meisten?",
+        "Worauf freuen Sie sich im Urlaub?"
+      ],
+      "situations": [
+        "Talking about the coming weekend with a friend",
+        "Asking a colleague about holiday plans"
+      ],
+      "scenarios": [
+        "a2-12-1",
+        "a2-12-2"
+      ]
+    }
   },
   {
     "id": "A2-13",

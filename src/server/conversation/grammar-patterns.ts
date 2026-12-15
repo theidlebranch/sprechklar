@@ -7,4 +7,10 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["A2-04", /(?:^| )deshalb (?:bleibe|bleiben|nehme|nehmen|gehe|gehen|komme|kommen|mache|machen|fahre|fahren|bin|sind|muss|müssen|kann|können|möchte|möchten|habe|haben) (?:ich|wir|er|sie|du)(?: |$)/u],
   ["A2-05", /(?:^| )(?:wissen sie|weißt du|sagen sie mir|sagen) wo (?:[a-zäöüß]+ ){1,5}(?:ist|sind)$/u],
   ["A2-06", /(?:^| )(?:mann|freund|kollege|kollegen|nachbar|nachbarn|lehrer|bruder|vater|junge|arzt|student|trainer) der (?:[a-zäöüß]+ ){1,5}(?:arbeitet|spielt|wohnt|lebt|ist|hat|singt|lernt|studiert|kocht|kommt|trägt|spricht)$/u],
+  ["A2-07", /(?:^| )(?:bin|bist|ist|sind|seid) (?:[a-zäöüß]+ ){0,6}(?:gefahren|geflogen)$/u],
+  ["A2-08", /(?:^| )(?:musste|mussten|musstest|durfte|durften|durftest) (?:[a-zäöüß]+ ){0,6}(?:[a-zäöüß]+(?:en|ern|eln)|sein|tun)$/u],
+  ["A2-09", /(?:^| )(?:ich|er|sie|wir|bruder|schwester|freund|freundin|gäste|eltern|familie|zug|bus|kinder|kollegen|mann|frau|nachbarn) (?:kam|kamen)(?: |$)/u],
+  ["A2-10", /(?:^| )(?:interessiere mich|interessierst dich|interessiert sich|interessieren uns|interessieren sich) (?:sehr |auch |besonders |nicht )?für [a-zäöüß]+(?: |$)/u],
+  ["A2-11", /(?:^| )(?:warte|wartest|wartet|warten) (?:[a-zäöüß]+ ){0,3}auf (?:den|einen|meinen|unseren|deinen) [a-zäöüß]+(?: |$)/u],
+  ["A2-12", /(?:^| )worauf (?:freust du dich|freuen sie sich|freut ihr euch|freuen wir uns)(?: |$)/u],
 ]);

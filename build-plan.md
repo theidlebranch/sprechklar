@@ -17,7 +17,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
 - [x] 2A · Open A1–B1 topics, saved setups and everyday roles. Local model 3/3 open fixtures. 105 tests, 20 Chrome tests and production build passed.
 - [ ] 2B · Complete 24 A2 topics in batches of six.
   - [x] A2 01–06 · Reasons and clauses
-  - [ ] A2 07–12 · Past tense and verb patterns
+  - [x] A2 07–12 · Past tense and verb patterns
   - [ ] A2 13–18 · Position, cases and pronouns
   - [ ] A2 19–24 · Descriptions, advice and time
 - [ ] 2C · Complete 27 B1 topics.
