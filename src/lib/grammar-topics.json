@@ -940,7 +940,23 @@
     "group": "Describing and forming words",
     "objective": "Comparative and superlative, als and wie",
     "example": "Berlin ist größer als Bonn.",
-    "drill": "Compare cities or phones"
+    "drill": "Compare cities or phones",
+    "practice": {
+      "point": "Comparing two things with als",
+      "rule": "Use a comparative followed by als to show a difference between two things.",
+      "examples": [
+        "Berlin ist größer als Bonn.",
+        "Mein Handy ist günstiger als deins."
+      ],
+      "situations": [
+        "Comparing two cities before a move",
+        "Choosing between two phones"
+      ],
+      "scenarios": [
+        "a2-19-1",
+        "a2-19-2"
+      ]
+    }
   },
   {
     "id": "A2-20",
@@ -950,7 +966,23 @@
     "group": "Describing and forming words",
     "objective": "After der and ein, nominative and accusative",
     "example": "Ich suche einen blauen Pullover.",
-    "drill": "Describe clothes and people"
+    "drill": "Describe clothes and people",
+    "practice": {
+      "point": "Describing clothes after einen",
+      "rule": "With a masculine direct object, use einen and add the ending -en to the adjective before the noun.",
+      "examples": [
+        "Ich suche einen blauen Pullover.",
+        "Ich nehme einen warmen Mantel."
+      ],
+      "situations": [
+        "Shopping for a blue jumper",
+        "Picking a winter coat"
+      ],
+      "scenarios": [
+        "a2-20-1",
+        "a2-20-2"
+      ]
+    }
   },
   {
     "id": "A2-21",
@@ -960,7 +992,23 @@
     "group": "Verbs and tenses",
     "objective": "Wishes, advice with sollte, requests with könnte and würde",
     "example": "Du solltest zum Arzt gehen.",
-    "drill": "Give health advice"
+    "drill": "Give health advice",
+    "practice": {
+      "point": "Offering advice with du solltest",
+      "rule": "Use du solltest to suggest an action to a friend. Put the action verb at the end.",
+      "examples": [
+        "Du solltest eine Pause machen.",
+        "Du solltest früher losfahren."
+      ],
+      "situations": [
+        "Helping a friend plan a study break",
+        "Advising someone who often misses the bus"
+      ],
+      "scenarios": [
+        "a2-21-1",
+        "a2-21-2"
+      ]
+    }
   },
   {
     "id": "A2-22",
@@ -970,7 +1018,23 @@
     "group": "Verbs and tenses",
     "objective": "werden + participle",
     "example": "Das Konto wird eröffnet.",
-    "drill": "Explain a process at the bank"
+    "drill": "Explain a process at the bank",
+    "practice": {
+      "point": "Explaining what happens with wird and a participle",
+      "rule": "Use wird with a singular subject to describe a process in the present passive. Place the past participle at the end.",
+      "examples": [
+        "Das Konto wird heute eröffnet.",
+        "Das Paket wird morgen geliefert."
+      ],
+      "situations": [
+        "Explaining how a new bank account is opened",
+        "Tracking a parcel delivery"
+      ],
+      "scenarios": [
+        "a2-22-1",
+        "a2-22-2"
+      ]
+    }
   },
   {
     "id": "A2-23",
@@ -980,7 +1044,23 @@
     "group": "Prepositions and adverbs",
     "objective": "Use seit, vor, ab, für, von … bis, bei, zu, nach, mit and gegen",
     "example": "Ich lerne seit Oktober.",
-    "drill": "Talk through your CV"
+    "drill": "Talk through your CV",
+    "practice": {
+      "point": "Saying how long something has continued with seit",
+      "rule": "Use seit with a starting point or a duration in the dative. Use the present tense if the activity continues now.",
+      "examples": [
+        "Ich arbeite seit einem Jahr hier.",
+        "Ich lerne seit drei Monaten Deutsch."
+      ],
+      "situations": [
+        "Talking about your current job",
+        "Sharing your experience of learning German"
+      ],
+      "scenarios": [
+        "a2-23-1",
+        "a2-23-2"
+      ]
+    }
   },
   {
     "id": "A2-24",
@@ -990,7 +1070,23 @@
     "group": "Prepositions and adverbs",
     "objective": "zuerst, dann, danach, später, schließlich, zuletzt",
     "example": "Zuerst koche ich, danach lerne ich.",
-    "drill": "Explain a recipe or routine"
+    "drill": "Explain a recipe or routine",
+    "practice": {
+      "point": "Ordering steps with zuerst and danach",
+      "rule": "Start with zuerst or danach, then put the conjugated verb before the subject.",
+      "examples": [
+        "Zuerst wasche ich das Gemüse.",
+        "Danach fahren wir zur Arbeit."
+      ],
+      "situations": [
+        "Teaching a friend how to prepare a salad",
+        "Describing your morning routine"
+      ],
+      "scenarios": [
+        "a2-24-1",
+        "a2-24-2"
+      ]
+    }
   },
   {
     "id": "B1-01",

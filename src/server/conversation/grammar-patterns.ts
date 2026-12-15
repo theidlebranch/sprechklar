@@ -19,4 +19,10 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["A2-16", /(?:^| )mit (?:meinem|meiner) [a-zäöüß]+(?: |$)/u],
   ["A2-17", /(?:^| )(?:hast du|haben sie|ich (?:nehme|suche|brauche|möchte|habe|kaufe)|wir (?:nehmen|brauchen|haben)) (?:noch |auch |schon )?einen$/u],
   ["A2-18", /(?:^| )(?:annas|pauls|marias|toms|ottos|lias|emmas|leons|peters|mias|leas|julias|bens|karls|saras|maxims|lenas) (?:wohnung|garten|haus|zimmer|küche|balkon|büro|laden|café)(?: |$)/u],
+  ["A2-19", /(?:^| )(?:größer|kleiner|teurer|billiger|günstiger|besser|schlechter|schöner|schneller|langsamer|ruhiger|lauter|leichter|schwerer|älter|neuer|länger|kürzer) als [a-zäöüß]+(?: |$)/u],
+  ["A2-20", /(?:^| )einen (?:blauen|roten|grünen|weißen|schwarzen|gelben|grauen|warmen|leichten|neuen|schönen|langen|kurzen|kleinen|großen|dicken|dünnen) (?:pullover|mantel|schal|hut|anzug|rock|gürtel|pulli)(?: |$)/u],
+  ["A2-21", /(?:^| )du solltest (?:[a-zäöüß]+ ){0,6}(?:[a-zäöüß]+(?:en|ern|eln)|sein|tun)$/u],
+  ["A2-22", /(?:^| )wird (?:[a-zäöüß]+ ){0,6}(?:eröffnet|geliefert|geprüft|verschickt|geschickt|abgeholt|gebracht|gedruckt|unterschrieben|bezahlt|bearbeitet|geschlossen|bestellt|geöffnet|repariert|zugestellt)$/u],
+  ["A2-23", /(?:^| )seit (?:einem (?:jahr|monat|tag)|einer (?:woche|stunde)|(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|einigen|vielen) (?:jahren|monaten|tagen|wochen|stunden)|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(?: |$)/u],
+  ["A2-24", /(?:^| )(?:zuerst|danach) (?:wasche|schneide|koche|mache|esse|trinke|fahre|gehe|stehe|dusche|frühstücke|putze|arbeite|lerne|fahren|gehen|machen|essen|trinken|kochen|schneiden|waschen|mischen|geben|nehmen|braten|backen) (?:ich|wir)(?: |$)/u],
 ]);

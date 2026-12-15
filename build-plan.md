@@ -19,7 +19,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] A2 01–06 · Reasons and clauses
   - [x] A2 07–12 · Past tense and verb patterns
   - [x] A2 13–18 · Position, cases and pronouns
-  - [ ] A2 19–24 · Descriptions, advice and time
+  - [x] A2 19–24 · Descriptions, advice and time
 - [ ] 2C · Complete 27 B1 topics.
   - [ ] B1 01–06 · Connections and questions
   - [ ] B1 07–12 · Infinitives and tenses
