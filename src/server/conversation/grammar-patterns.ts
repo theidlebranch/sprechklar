@@ -31,4 +31,10 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["B1-04", /(?:^| )entweder (?:\p{L}+ ){1,8}oder \p{L}+/u],
   ["B1-05", /(?:^| )je (?:mehr|weniger|besser|öfter|\p{L}+er) (?:\p{L}+ ){2,7}desto (?:mehr|weniger|besser|öfter|\p{L}+er) \p{L}+ \p{L}+/u],
   ["B1-06", /(?:^| )(?:wissen sie|weißt du|ich weiß nicht|sagen|fragen|wissen) ob (?:\p{L}+ ){1,8}(?:ist|sind|hat|haben|hält|fährt|kommt|gibt|öffnet|schließt|kann|können|darf|muss|geht|passt|klappt)(?: |$)/u],
+  ["B1-07", /(?:^| )versuch(?:e|en|st|t) (?:\p{L}+ ){0,8}(?:zu \p{L}+(?:en|eln|ern)|(?:auf|ab|ein|aus|mit|an|zurück)zu\p{L}+en)(?: |$)/u],
+  ["B1-08", /(?:^| )um (?:\p{L}+ ){0,8}zu (?:\p{L}+(?:en|eln|ern)|sein|tun)(?: |$)/u],
+  ["B1-09", /(?:^| )brauch(?:e|st|t|en) (?:\p{L}+ ){0,5}(?:nicht|nichts) (?:\p{L}+ ){0,4}zu \p{L}+(?:en|eln|ern)(?: |$)/u],
+  ["B1-10", /(?:^| )musste(?:n|st|t)? (?:\p{L}+ ){1,8}(?:\p{L}+(?:en|eln|ern)|sein|tun)$/u],
+  ["B1-11", /(?:^| )(?:hatte|hatten|hattest|war|waren|warst) (?:\p{L}+ ){0,7}(?:abgefahren|angekommen|weggefahren|gegangen|vergessen|verpasst|verloren|eingeschlafen|geschlossen|begonnen|gekauft|gebucht|verlassen|eingepackt|gemacht)(?: |$)/u],
+  ["B1-12", /(?:^| )(?:ich werde|wir werden|werde ich|werden wir) (?:\p{L}+ ){1,8}(?:anrufen|helfen|schreiben|kommen|besuchen|bringen|mitbringen|abholen|machen|bezahlen|schicken|erledigen|kümmern|unterstützen|melden)(?: |$)/u],
 ]);

@@ -22,7 +22,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] A2 19–24 · Descriptions, advice and time
 - [ ] 2C · Complete 27 B1 topics.
   - [x] B1 01–06 · Connections and questions
-  - [ ] B1 07–12 · Infinitives and tenses
+  - [x] B1 07–12 · Infinitives and tenses
   - [ ] B1 13–17 · Passive, hypotheses and relative clauses
   - [ ] B1 18–22 · Possession and descriptions
   - [ ] B1 23–27 · Pronouns, degree and word formation

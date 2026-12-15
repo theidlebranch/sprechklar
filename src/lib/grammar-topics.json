@@ -1252,7 +1252,23 @@
     "group": "Sentence structure",
     "objective": "After verbs, adjectives and nouns",
     "example": "Ich versuche, früher aufzustehen.",
-    "drill": "Talk about resolutions"
+    "drill": "Talk about resolutions",
+    "practice": {
+      "point": "Talking about goals with versuchen and zu",
+      "rule": "Use versuchen with zu and an infinitive to say what you are trying to do. In a separable verb, put zu between the prefix and the verb.",
+      "examples": [
+        "Ich versuche, mehr Wasser zu trinken.",
+        "Wir versuchen, am Wochenende früher aufzustehen."
+      ],
+      "situations": [
+        "Changing a daily habit",
+        "Getting up earlier at weekends"
+      ],
+      "scenarios": [
+        "b1-07-1",
+        "b1-07-2"
+      ]
+    }
   },
   {
     "id": "B1-08",
@@ -1262,7 +1278,23 @@
     "group": "Sentence structure",
     "objective": "Express purpose and alternatives. Choose between um … zu and damit",
     "example": "Er ging, ohne zu fragen.",
-    "drill": "Explain why and how you do things"
+    "drill": "Explain why and how you do things",
+    "practice": {
+      "point": "Explaining a purpose with um … zu",
+      "rule": "Use um … zu when the same person acts and pursues the goal. Put zu and the infinitive at the end.",
+      "examples": [
+        "Ich nehme das Fahrrad, um Zeit zu sparen.",
+        "Wir treffen uns, um Deutsch zu üben."
+      ],
+      "situations": [
+        "Explaining your choice of transport",
+        "Organising a language exchange"
+      ],
+      "scenarios": [
+        "b1-08-1",
+        "b1-08-2"
+      ]
+    }
   },
   {
     "id": "B1-09",
@@ -1272,7 +1304,23 @@
     "group": "Verbs and tenses",
     "objective": "Negative or limited necessity",
     "example": "Du brauchst nicht zu kommen.",
-    "drill": "Reassure a colleague"
+    "drill": "Reassure a colleague",
+    "practice": {
+      "point": "Reassuring someone with brauchen and nicht or nichts",
+      "rule": "Use brauchen with nicht and zu plus an infinitive to say that something is unnecessary. Use nichts when the meaning is ‘nothing’.",
+      "examples": [
+        "Du brauchst heute nicht zu warten.",
+        "Sie brauchen nichts zu bezahlen."
+      ],
+      "situations": [
+        "Letting a friend leave early",
+        "Explaining which services are free"
+      ],
+      "scenarios": [
+        "b1-09-1",
+        "b1-09-2"
+      ]
+    }
   },
   {
     "id": "B1-10",
@@ -1282,7 +1330,23 @@
     "group": "Verbs and tenses",
     "objective": "Use regular, irregular, mixed and modal verbs. Choose between Perfekt and Präteritum",
     "example": "Sie wuchs in Tunis auf.",
-    "drill": "Tell a biography"
+    "drill": "Tell a biography",
+    "practice": {
+      "point": "Describing past obligations with musste",
+      "rule": "Use musste or mussten to talk about a past obligation. Leave the main action in the infinitive at the end.",
+      "examples": [
+        "Als Kind musste ich oft im Garten helfen.",
+        "Wir mussten jeden Morgen früh aufstehen."
+      ],
+      "situations": [
+        "Remembering childhood chores",
+        "Talking about the schedule at your first job"
+      ],
+      "scenarios": [
+        "b1-10-1",
+        "b1-10-2"
+      ]
+    }
   },
   {
     "id": "B1-11",
@@ -1292,7 +1356,23 @@
     "group": "Verbs and tenses",
     "objective": "hatte or war + participle for the earlier past",
     "example": "Der Zug war schon abgefahren.",
-    "drill": "Explain what went wrong"
+    "drill": "Explain what went wrong",
+    "practice": {
+      "point": "Explaining what had already happened",
+      "rule": "Use hatte or war with a past participle for an event that happened before another past event. Choose the same helper as in the Perfekt.",
+      "examples": [
+        "Der Zug war schon abgefahren, deshalb nahmen wir den Bus.",
+        "Ich hatte den Schlüssel vergessen und kam nicht ins Haus."
+      ],
+      "situations": [
+        "Explaining why you missed a connection",
+        "Telling a friend how you got locked out"
+      ],
+      "scenarios": [
+        "b1-11-1",
+        "b1-11-2"
+      ]
+    }
   },
   {
     "id": "B1-12",
@@ -1302,7 +1382,23 @@
     "group": "Verbs and tenses",
     "objective": "werden + infinitive for plans, promises, guesses",
     "example": "Er wird wohl zu Hause sein.",
-    "drill": "Predict life in ten years"
+    "drill": "Predict life in ten years",
+    "practice": {
+      "point": "Making a promise with werden",
+      "rule": "Use a form of werden to make a promise about the future. Put the main verb in the infinitive at the end.",
+      "examples": [
+        "Ich werde dich morgen anrufen.",
+        "Wir werden dir beim Umzug helfen."
+      ],
+      "situations": [
+        "Promising to stay in touch",
+        "Offering help with a move"
+      ],
+      "scenarios": [
+        "b1-12-1",
+        "b1-12-2"
+      ]
+    }
   },
   {
     "id": "B1-13",
