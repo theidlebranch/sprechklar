@@ -37,4 +37,9 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["B1-10", /(?:^| )musste(?:n|st|t)? (?:\p{L}+ ){1,8}(?:\p{L}+(?:en|eln|ern)|sein|tun)$/u],
   ["B1-11", /(?:^| )(?:hatte|hatten|hattest|war|waren|warst) (?:\p{L}+ ){0,7}(?:abgefahren|angekommen|weggefahren|gegangen|vergessen|verpasst|verloren|eingeschlafen|geschlossen|begonnen|gekauft|gebucht|verlassen|eingepackt|gemacht)(?: |$)/u],
   ["B1-12", /(?:^| )(?:ich werde|wir werden|werde ich|werden wir) (?:\p{L}+ ){1,8}(?:anrufen|helfen|schreiben|kommen|besuchen|bringen|mitbringen|abholen|machen|bezahlen|schicken|erledigen|kümmern|unterstützen|melden)(?: |$)/u],
+  ["B1-13", /(?:^| )(?:muss|müssen) (?:\p{L}+ ){0,6}(?:\p{L}+iert|ge\p{L}+(?:t|en)|\p{L}+ge\p{L}+(?:t|en)|ersetzt|erneuert|entfernt|bezahlt|bestellt|entsorgt) werden(?: |$)/u],
+  ["B1-14", /(?:^| )wenn (?:\p{L}+ ){1,7}(?:hätte|hätten|hättest|wäre|wären|wärst) würde(?:n|st|t)? (?:\p{L}+ ){1,7}(?:\p{L}+(?:en|eln|ern)|sein|tun)$/u],
+  ["B1-15", /^(?:hätte|wäre|hätten|wären) (?:ich|wir) (?:doch )?nur (?:\p{L}+ ){0,6}(?:ge\p{L}+(?:t|en)|\p{L}+ge\p{L}+(?:t|en)|verstanden|versucht|bestellt|besucht|bezahlt)$/u],
+  ["B1-16", /(?:^| )(?:die \p{L}+ in der|(?:der|das|den) \p{L}+ in dem) (?:ich|du|er|sie|wir|man) \p{L}+/u],
+  ["B1-17", /(?:^| )worauf (?:freust du dich|freuen (?:sie sich|wir uns)|freut (?:ihr euch|er sich|sie sich))(?: |$)/u],
 ]);

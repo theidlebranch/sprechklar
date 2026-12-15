@@ -1408,7 +1408,23 @@
     "group": "Verbs and tenses",
     "objective": "Present, simple past and with modals",
     "example": "Das muss repariert werden. Das Haus wurde 1990 gebaut.",
-    "drill": "Report a repair or a historical event"
+    "drill": "Report a repair or a historical event",
+    "practice": {
+      "point": "Saying what needs to be done with muss … werden",
+      "rule": "To describe a necessary action without naming who does it, use muss or müssen. Put the past participle just before werden at the end.",
+      "examples": [
+        "Das Fenster muss repariert werden.",
+        "Die alten Möbel müssen abgeholt werden."
+      ],
+      "situations": [
+        "Reporting a damaged window",
+        "Arranging collection of old furniture"
+      ],
+      "scenarios": [
+        "b1-13-1",
+        "b1-13-2"
+      ]
+    }
   },
   {
     "id": "B1-14",
@@ -1418,7 +1434,23 @@
     "group": "Verbs and tenses",
     "objective": "Wishes and unreal conditions",
     "example": "Wenn ich Zeit hätte, würde ich reisen.",
-    "drill": "What would you do if …"
+    "drill": "What would you do if …",
+    "practice": {
+      "point": "Imagining a different present with wenn and würde",
+      "rule": "Use hätte or wäre in a wenn clause to imagine a different situation. Give the result with würde and a final infinitive.",
+      "examples": [
+        "Wenn ich mehr Zeit hätte, würde ich reisen.",
+        "Wenn ich reich wäre, würde ich ein Haus kaufen."
+      ],
+      "situations": [
+        "Imagining an extra day off each week",
+        "Deciding what to do with a lottery win"
+      ],
+      "scenarios": [
+        "b1-14-1",
+        "b1-14-2"
+      ]
+    }
   },
   {
     "id": "B1-15",
@@ -1428,7 +1460,23 @@
     "group": "Verbs and tenses",
     "objective": "Use hätte or wäre with a participle and start wishes with the verb",
     "example": "Hätte ich nur früher angefangen!",
-    "drill": "Talk about regrets"
+    "drill": "Talk about regrets",
+    "practice": {
+      "point": "Expressing regret with hätte ich nur or wäre ich nur",
+      "rule": "Start a wish about the past with hätte or wäre, then add the subject and nur. Finish with the past participle.",
+      "examples": [
+        "Hätte ich nur früher angefangen!",
+        "Wäre ich nur zu Hause geblieben!"
+      ],
+      "situations": [
+        "Looking back on a rushed project",
+        "Regretting a disappointing evening out"
+      ],
+      "scenarios": [
+        "b1-15-1",
+        "b1-15-2"
+      ]
+    }
   },
   {
     "id": "B1-16",
@@ -1439,7 +1487,23 @@
     "objective": "With prepositions, with was, genitive dessen/deren",
     "example": "Das ist die Firma, bei der ich arbeite.",
     "drill": "Define things and describe your job",
-    "sourceNote": "DW · dessen/deren"
+    "sourceNote": "DW · dessen/deren",
+    "practice": {
+      "point": "Describing a place with a preposition and a relative pronoun",
+      "rule": "Put the preposition before the relative pronoun. For a fixed location, use in der with a feminine noun and in dem with a masculine or neuter noun.",
+      "examples": [
+        "Das ist die Firma, in der ich arbeite.",
+        "Hier ist das Haus, in dem wir wohnen."
+      ],
+      "situations": [
+        "Showing a visitor your workplace",
+        "Giving a tour of your old neighbourhood"
+      ],
+      "scenarios": [
+        "b1-16-1",
+        "b1-16-2"
+      ]
+    }
   },
   {
     "id": "B1-17",
@@ -1449,7 +1513,23 @@
     "group": "Verbs and tenses",
     "objective": "Use them in questions, da- words and relative clauses",
     "example": "Ich freue mich darauf, dich zu sehen.",
-    "drill": "Job interview"
+    "drill": "Job interview",
+    "practice": {
+      "point": "Asking about something with worauf",
+      "rule": "Use worauf to ask about a thing with a verb that takes auf. For sich freuen auf, keep the reflexive pronoun.",
+      "examples": [
+        "Worauf freust du dich am meisten?",
+        "Worauf freuen Sie sich bei Ihrer neuen Stelle?"
+      ],
+      "situations": [
+        "Asking about plans for a holiday",
+        "Getting to know a new colleague"
+      ],
+      "scenarios": [
+        "b1-17-1",
+        "b1-17-2"
+      ]
+    }
   },
   {
     "id": "B1-18",
