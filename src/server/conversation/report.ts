@@ -28,7 +28,7 @@ export function reportTopics(level: string) {
 }
 
 // A real quote alone isn't enough. Check the narrow patterns currently taught
-// in the pilot before crediting the model's interpretation of a learner turn.
+// for each topic before crediting the model's interpretation of a learner turn.
 function supportsPoint(id: string, text: string) {
   const phrase = tokens(text).join(" ");
   switch (id) {
@@ -50,6 +50,9 @@ function supportsPoint(id: string, text: string) {
     case "A1-16": return /\bich möchte (?!nicht\b)\p{L}+/u.test(phrase);
     case "A1-17": return /\b(am (montag|dienstag|mittwoch|donnerstag|freitag|samstag|sonntag)|um (halb |viertel (vor|nach) )?(eins?|zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|dreizehn|vierzehn|fünfzehn|sechzehn|siebzehn|achtzehn|neunzehn|zwanzig))\b/u.test(phrase);
     case "A1-18": return /\b(zwischen|neben|vor) (dem|der|einem|einer) \p{L}+/u.test(phrase);
+    case "A1-19": return /\bdenn \p{L}+ \p{L}+/u.test(phrase);
+    case "A1-20": return /\bist (?!der |die |das |ein |eine |mein |meine )(?:sehr |zu |nicht |ganz |wirklich )?(stabil|bequem|gut|schön|teuer|billig|günstig|groß|klein|neu|alt|praktisch|hoch|breit|weich|hart|modern|toll|leicht|schwer|lang|kurz|weiß|schwarz|blau|rot|grün|braun)\b/u.test(phrase);
+    case "A1-21": return /\b(büronummer|telefonnummer|hausnummer|zimmernummer|fahrkarte|fahrkarten|bahnhof|zugfahrt|fahrplan|arbeitsplatz)\b/u.test(phrase);
     default: return false;
   }
 }

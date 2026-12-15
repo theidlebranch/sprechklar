@@ -33,3 +33,7 @@ Starting with the original focus rechecks the learner's sequence and stores its 
 ## Pilot review
 
 The local configured model passed the automated overshoot threshold in all ten ordinary fixtures. After adding shorter train partner examples the coached pilot reached 6/6 across twelve turns with 14 requests, median 6,258 ms and p90 14,514 ms. Earlier runs surfaced mixed-script output and overly complex platform announcements. The checker now retries mixed-script responses under the existing budget. The reviewed final replies stayed in the six roles. Some supplied the target form themselves, used unfamiliar vocabulary such as Bahnsteigwechsel or asked two questions. The overshoot threshold allows minor violations. This was a short text evaluation, not independent human qualification, real speech timing or a hosted benchmark.
+
+## A1 expansion
+
+Each of the 21 A1 topics now has two compatible choices. Several topics reuse the same situation with different goals, so these 42 pairings are not 42 distinct scenarios. Every pairing is checked for scenario identity, level, retained lesson constraints and the selected rule in the conversation prompt. Every reviewed example must pass the evidence check. The model still decides whether the learner attempted the point. Pattern checks only filter those claims and can miss alternative wording. Only the six pilot situations have a dedicated real-model run.

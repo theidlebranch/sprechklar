@@ -7,6 +7,7 @@ test("grammar search distinguishes available conversations from upcoming topics"
   await page.getByRole("link", { name: "Grammar", exact: true }).click();
   const catalogue = page.getByRole("region", { name: "Explore grammar" });
   await expect(catalogue.getByText(/of 21 topics practised/)).toBeVisible();
+  await expect(catalogue.getByRole("button", { name: "Start", exact: true })).toHaveCount(21);
   const search = catalogue.getByRole("searchbox");
   await search.fill("Akkusativ");
   await expect(catalogue.getByRole("link", { name: "Nominative and accusative" })).toBeVisible();

@@ -403,7 +403,19 @@
     "group": "Sentence structure",
     "objective": "Connect ideas with und, oder, aber, denn or dann and try wenn",
     "example": "Ich gehe nicht spazieren, denn es ist zu kalt.",
-    "drill": "Give choices and simple reasons"
+    "drill": "Give choices and simple reasons",
+    "practice": {
+      "point": "Explaining a change of plan with denn",
+      "rule": "Join a suggestion to its reason with denn. After denn, keep the usual statement order with the subject followed by the verb.",
+      "examples": [
+        "Wir bleiben hier, denn es regnet.",
+        "Nimm die Jacke, denn es ist kalt."
+      ],
+      "scenarios": [
+        "rain",
+        "packing"
+      ]
+    }
   },
   {
     "id": "A1-20",
@@ -413,7 +425,19 @@
     "group": "Describing and forming words",
     "objective": "Use adjectives after sein or with verbs and talk about numbers, prices and time",
     "example": "Das ist sehr schön, aber zu teuer.",
-    "drill": "Compare prices while shopping"
+    "drill": "Compare prices while shopping",
+    "practice": {
+      "point": "Describing furniture with ist and an adjective",
+      "rule": "After ist, use the basic form of the adjective. The ending stays the same for every gender.",
+      "examples": [
+        "Der Tisch ist stabil.",
+        "Das Sofa ist bequem."
+      ],
+      "scenarios": [
+        "showroom",
+        "sale"
+      ]
+    }
   },
   {
     "id": "A1-21",
@@ -423,7 +447,19 @@
     "group": "Describing and forming words",
     "objective": "-er, -ung, -in, compounds, un-, -los, -bar",
     "example": "Zahnarzt, arbeitslos",
-    "drill": "Guess and explain new words"
+    "drill": "Guess and explain new words",
+    "practice": {
+      "point": "Combining nouns to name everyday things",
+      "rule": "Combine two nouns into one word. The last noun gives the compound its gender, so die Nummer becomes die Büronummer.",
+      "examples": [
+        "Wie ist die Büronummer?",
+        "Ich möchte eine Fahrkarte."
+      ],
+      "scenarios": [
+        "directory",
+        "station"
+      ]
+    }
   },
   {
     "id": "A2-01",

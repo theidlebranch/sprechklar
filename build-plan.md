@@ -8,12 +8,12 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
 - [x] 1A · Browse the 72-topic checklist on Today.
 - [x] 1B · Three pilot points across six situations. Local model passed 6/6 coached overshoot checks and 10/10 ordinary mixed checks. See pilot review in the grammar notes.
 - [x] 1C · Follow-ups from reports, Today and Progress. Reopening, clearing, starting, dismissing and restoring tested in Chrome. 97 tests including Postgres, 17 browser tests and production build passed.
-- [ ] 1D · Expand to all 21 A1 topics.
+- [x] 1D · All 21 A1 topics have two reviewed scenarios. 42 pairings checked, 97 tests and 17 Chrome tests passed, production build passed.
   - [x] 01–04 · Present tense, word order, questions and negation.
   - [x] 05–09 · Nouns and cases, including pilot 07.
   - [x] 10–14 · Pronouns and verbs, including pilots 12 and 13.
   - [x] 15–18 · Past events, polite phrases, time and place.
-  - [ ] 19–21 · Connections, comparisons and word building.
+  - [x] 19–21 · Connections, comparisons and word building.
 - [ ] 2A · Evaluate open A1–B1 topics, saved setups and roles.
 - [ ] 2B · Complete 24 A2 topics in batches of six.
 - [ ] 2C · Complete 27 B1 topics in batches 01–06, 07–12, 13–17, 18–22 and 23–27.
