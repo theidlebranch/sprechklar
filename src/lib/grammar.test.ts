@@ -20,7 +20,8 @@ test("the grammar catalogue covers every checklist ID in order", () => {
 test("every reviewed point starts in a compatible situation with the original level limits", async () => {
   const curriculum = await readCurriculum();
   const ready = grammarTopics.filter(topic => topic.practice);
-  expect(ready.filter(topic => topic.level === "A1")).toHaveLength(21);
+  expect(ready).toHaveLength(72);
+  expect(ready.flatMap(topic => topic.practice?.scenarios ?? [])).toHaveLength(144);
   for (const { id, level, practice } of ready) {
     if (!practice) throw new Error(id);
     expect(practice.scenarios.length).toBeGreaterThanOrEqual(2);

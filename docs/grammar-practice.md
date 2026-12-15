@@ -49,3 +49,9 @@ Open fixture review on 15 December 2026 reached 3/3 after shortening partner tur
 ## Grammar with open situations
 
 A2 and B1 grammar use short, curated topics with the open level profile. These situations appear in Grammar and follow-up drafts. They do not add lesson chapters or affect daily lesson selection. Each situation has a stable ID. A start with an incompatible practice point is rejected. Clearing the focus keeps the situation available as ordinary open conversation. The selected rule and the scenario's own role feed the existing turn request. Example checks are conservative and use normalized words only after validating the exact original quote.
+
+## Completion checks on 15 December 2026
+
+All 72 IDs have two playable choices and two checked German examples. Unit tests build every pairing and validate example observations. The Postgres integration test follows a completed B1 topic into its second situation and checks the source session link. Chrome covers narrow-screen selection at B1 and an A2 topic excluded by the corresponding lesson.
+
+The local `pnpm evaluate:text --guided` sample passed 2/2 overshoot checks for A2 shopping and B1 heating problems. Four requests for four turns, median 2,859 ms and p90 14,252 ms. The A2 partner used informal address while the learner used Sie. The automated checks do not assess register or prove full command of a grammar topic. Real-model sampling covers a subset of the catalogue.

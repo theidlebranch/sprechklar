@@ -2,7 +2,11 @@
 
 Today, Session, Report, Progress and provider setup are the MVP. Additional pages below describe follow-up views. Today is the home screen. Every page lists its route, what it shows, the data it reads, the actions it offers, and the states it must handle (loading, empty, error).
 
-## Current interface (step 4.6)
+## Current interface
+
+The [Grammar tab](grammar-practice.md) sits alongside Lessons. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics and everyday roles. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
+
+When there is supporting evidence, **Continue practising** below the daily pick opens an editable draft. The latest ready report and Progress offer **Try next**. Progress groups saved examples by focus, and History lists each completed attempt once.
 
 Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
 
@@ -14,7 +18,7 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Today `/`
 
-- Shows: learner-selected A1–C2 level, suggestions for learners without a topic, lesson and scenario picker, free-topic input, persona choices, and optional manual or Anki target words. A learner with only a topic and level can start immediately after provider setup.
+- Shows: learner-selected A1–B1 level, suggestions for learners without a topic, lesson and scenario picker, free-topic input, persona choices, and optional manual or Anki target words. A learner with only a topic and level can start immediately after provider setup.
 - Present conversation partners with a role or name and a short example topic. Offer optional portraits where they aid recognition. Everyday roles can be chosen directly or appear as the partner in a lesson.
 - Reads: learner profile, CEFR profiles, curated content and optional due cards if a deck is connected.
 - Actions: start a session (builds the session spec, then goes to the session page), pull due cards again.

@@ -1,6 +1,6 @@
 # Sprechklar
 
-The local foundation displays the 24 A1 chapters and three A2 lessons and provides Postgres storage for profiles, sessions and turns.
+Practise German with 24 A1 chapters, three A2 lessons or an open A1–B1 conversation. Today’s [Grammar tab](docs/grammar-practice.md) offers 72 topics with two situations each. Save custom setups in My conversations and revisit related reports in Progress. Postgres stores learner profiles, sessions and turns.
 
 ## Run Next.js on the Mac
 

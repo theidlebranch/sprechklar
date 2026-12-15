@@ -246,3 +246,39 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   });
 
 });
+
+describe.skipIf(!withDatabase)("open B1 grammar", () => {
+  test("a guided session keeps its focus through completion and yields a linked follow-up", async () => {
+    const learner = randomUUID();
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
+    vi.stubEnv("MODEL_NAME", "test-model");
+    vi.stubEnv("MODEL_SETTINGS_ID", undefined);
+    try {
+      const grammarId = "B1-20";
+      const selection = { unitId: "open-b1", grammarId };
+      const id = await startPractice(learner, { ...selection, scenarioId: "b1-20-2" });
+      const said = "Wir haben Probleme mit der alten Heizung.";
+      generate.mockResolvedValueOnce(replyJSON("Was ist los?"));
+      await submitTurn(learner, id, { requestId: randomUUID(), text: said });
+      await endPractice(learner, id);
+      generate.mockResolvedValueOnce(JSON.stringify({ strength: null, focus: null, mistakes: [],
+        grammar: [{ id: grammarId, outcome: "independent", turnIndex: 0, said }] }));
+      await analyzePractice(learner, id, false);
+      const activity = await learnerActivity(connection.db, learner);
+      expect(activity[0]?.grammar?.[0]?.outcome).toBe("independent");
+      const second = await startPractice(learner, {
+        ...selection, scenarioId: "b1-20-1", followUpKey: "grammar:B1-20",
+      });
+      const spec = (await loadPractice(learner, second))?.spec;
+      expect(spec?.followUp?.sources).toEqual([id]);
+      expect(spec?.open?.level).toBe("B1");
+      expect(generate).toHaveBeenCalledTimes(2);
+    } finally {
+      generate.mockReset();
+      vi.unstubAllEnvs();
+      await connection.db.delete(sessions).where(eq(sessions.learnerId, learner));
+      await connection.close();
+    }
+  });
+});

@@ -57,3 +57,15 @@ test("A2 adjective endings use an open topic without the shopping lesson exclusi
   await expect(page.getByRole("heading", { name: "Picking a winter coat" })).toBeVisible();
   await expect(page.getByText("Focus · Describing clothes after einen")).toBeVisible();
 });
+
+test("start a B1 situation from a bookmarked topic on a narrow screen", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.goto("/?tab=grammar&level=B1#lessons");
+  const catalogue = page.getByRole("region", { name: "Explore grammar" });
+  await expect(catalogue.getByRole("button", { name: "Start", exact: true })).toHaveCount(27);
+  await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(360);
+  await page.goto("/?tab=grammar&level=B1&topic=B1-20#lessons");
+  await catalogue.getByRole("button", { name: "Start" }).click();
+  await expect(page.getByRole("heading", { name: "Explaining who manages your holiday flat" })).toBeVisible();
+  await expect(page.getByText("Focus · Describing things after mit dem or mit der")).toBeVisible();
+});

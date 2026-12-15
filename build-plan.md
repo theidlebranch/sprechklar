@@ -20,7 +20,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] A2 07–12 · Past tense and verb patterns
   - [x] A2 13–18 · Position, cases and pronouns
   - [x] A2 19–24 · Descriptions, advice and time
-- [ ] 2C · Complete 27 B1 topics.
+- [x] 2C · All 27 B1 topics and 54 open situations. All 144 topic–situation pairings checked. 107 tests including Postgres, 22 Chrome tests, lint, type checking, curriculum validation and production build passed.
   - [x] B1 01–06 · Connections and questions
   - [x] B1 07–12 · Infinitives and tenses
   - [x] B1 13–17 · Passive, hypotheses and relative clauses
@@ -28,7 +28,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] B1 23–27 · Pronouns, degree and word formation
 - [ ] 3 · Qualify richer recall, feedback controls, speech, Anki and hosting.
 
-## Current implementation order
+## Original implementation order
 
 Follow these checkpoints for the speaking coach. The detailed engineering phases below retain their acceptance checks and deployment requirements.
 
@@ -36,7 +36,7 @@ Follow these checkpoints for the speaking coach. The detailed engineering phases
 1. **Vocabulary browser implemented locally.** [Import Nicos Weg](docs/vocabulary-sync.md) from local Anki or shared packages. Local text exports stay outside Git. Remaining work includes private hosted storage and cumulative CEFR profiles for open practice.
 2. **Personal progress implemented.** The charts and daily report links read current learner sessions, including earlier conversations. The first 47 essentials are grouped by observed use. Each lesson offers two optional starters. [Glossary](docs/glossary.md) covers distinct and reused forms. See [Progress](docs/progress.md).
 3. **Essentials.** The 47 expressions now have task examples, last use and evidence of uncued use across conversations. Today explains a matching lesson and offers one optional focus from up to three choices. See [Progress](docs/progress.md). A bounded word network and fuller recall scoring remain open.
-4. **Guidance.** Support open A1–B1 practice, custom topics and roles. Explain one recommended conversation and allow up to three suggested expressions to be changed or cleared. Run the level contract evaluation.
+4. **Guidance.** Open A1–B1 practice, custom topics, everyday roles and one editable focus are available. See the checkpoints above for level evaluations. Multiple targets, character simulations and hosted comparison remain open.
 5. **Communication.** Use the existing analysis call to recognise a completed task, highlight one specific success and offer one next step. Keep optional self-reported confidence separate from observed recall.
 
 Live deck sync, confirmed exports, real speech qualification and deployment checks remain tracked below. Verify redistribution rights before any public catalogue release.
