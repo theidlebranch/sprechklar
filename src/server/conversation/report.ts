@@ -36,7 +36,11 @@ function supportsPoint(id: string, text: string) {
     case "A1-02": return /^(am \p{L}+|um \p{L}+|morgens|abends|heute|morgen|gestern|danach|dann) (treffen|stehe|gehe|komme|fahre|habe|bin|kann|essen|sehen|machen|gehen|fahren|spielen|trinken|arbeite|beginnt|ist|sind) (ich|wir|der|die|das|es|sie|er|mein|meine)\b/u.test(phrase);
     case "A1-03": return /^(haben sie|hast du|geht es|passt (dir|ihnen|es)|können (sie|wir)|kannst du|ist (der|das|die)) .+/u.test(phrase);
     case "A1-04": return /\b(esse|trinke|essen|trinken|isst|trinkst) (.* )?nicht gern(e)?\b/u.test(phrase);
+    case "A1-05": return /\b(der (vater|bruder|sohn|onkel)|die (mutter|schwester|eltern|kinder|brüder|schwestern|tochter|tante|söhne|töchter)|das kind)\b/u.test(phrase);
+    case "A1-06": return /\bdas ist (ein|eine) \p{L}+/u.test(phrase);
     case "A1-07": return /\b(es gibt|gibt es) .*\b(einen|den|keinen) \p{L}+/u.test(phrase);
+    case "A1-08": return /\b(mir (.* )?helfen|helf(en|t)? (sie )?mir|hilf(st)? (du )?mir)\b/u.test(phrase);
+    case "A1-09": return /(?:^| )\p{L}{2,}s (bruder|schwester|mutter|vater|eltern|tochter|sohn|onkel|tante|oma|opa|kind|kinder|familie)\b/u.test(phrase);
     case "A1-12": return /\b(kann|kannst|können|könnt) (.* )?(\p{L}+(en|eln|ern)|sein|tun)$/u.test(phrase);
     case "A1-13": return /\b(fahre|fährst|fährt|fahren|fahrt) .*\bab$|\bkomm(e|st|t|en) .*\ban$/u.test(phrase);
     default: return false;

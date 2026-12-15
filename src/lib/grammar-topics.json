@@ -95,7 +95,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Learn der/die/das and the plural with each noun",
     "example": "der Tisch, die Tische",
-    "drill": "Name and count things in your room"
+    "drill": "Name and count things in your room",
+    "practice": {
+      "point": "Introducing family members in the singular and plural",
+      "rule": "Use der, die or das with a singular subject. Plural subjects with a definite article always take die. Learn the plural form with each noun.",
+      "examples": [
+        "Das ist der Vater.",
+        "Die Kinder sprechen Deutsch."
+      ],
+      "scenarios": [
+        "photo",
+        "translation"
+      ]
+    }
   },
   {
     "id": "A1-06",
@@ -105,7 +117,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Definite, indefinite, no article, and dieser",
     "example": "ein Bett, dieses Bett",
-    "drill": "Shop for furniture"
+    "drill": "Shop for furniture",
+    "practice": {
+      "point": "Naming everyday objects with ein or eine",
+      "rule": "After Das ist, use ein with masculine and neuter nouns and eine with feminine nouns.",
+      "examples": [
+        "Das ist ein Schlüssel.",
+        "Das ist eine Flasche."
+      ],
+      "scenarios": [
+        "counter",
+        "label"
+      ]
+    }
   },
   {
     "id": "A1-07",
@@ -137,7 +161,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Use dative after danken, gehören, helfen, geben and in es geht mir",
     "example": "Kann ich dir helfen?",
-    "drill": "Offer help and say whose things are whose"
+    "drill": "Offer help and say whose things are whose",
+    "practice": {
+      "point": "Asking for help with mir",
+      "rule": "The person who receives help takes the dative after helfen. Use mir when you need help yourself.",
+      "examples": [
+        "Können Sie mir helfen?",
+        "Kannst du mir bitte helfen?"
+      ],
+      "scenarios": [
+        "showroom",
+        "studio"
+      ]
+    }
   },
   {
     "id": "A1-09",
@@ -147,7 +183,19 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Show possession with -s",
     "example": "Karls Freunde kommen.",
-    "drill": "Describe your family's belongings"
+    "drill": "Describe your family's belongings",
+    "practice": {
+      "point": "Explaining family relationships with names",
+      "rule": "For a name like Anna or Tom, add s directly to the name and put it before the family word.",
+      "examples": [
+        "Das ist Annas Bruder.",
+        "Ich bin Toms Schwester."
+      ],
+      "scenarios": [
+        "photo",
+        "translation"
+      ]
+    }
   },
   {
     "id": "A1-10",

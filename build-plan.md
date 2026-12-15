@@ -10,7 +10,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
 - [x] 1C · Follow-ups from reports, Today and Progress. Reopening, clearing, starting, dismissing and restoring tested in Chrome. 97 tests including Postgres, 17 browser tests and production build passed.
 - [ ] 1D · Expand to all 21 A1 topics.
   - [x] 01–04 · Present tense, word order, questions and negation.
-  - [ ] 05–09 · Nouns and cases, including pilot 07.
+  - [x] 05–09 · Nouns and cases, including pilot 07.
   - [ ] 10–14 · Pronouns and verbs, including pilots 12 and 13.
   - [ ] 15–18 · Past events, polite phrases, time and place.
   - [ ] 19–21 · Connections, comparisons and word building.

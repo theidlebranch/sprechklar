@@ -19,7 +19,7 @@ test("the grammar catalogue covers every checklist ID in order", () => {
 test("every reviewed point starts in a compatible situation with the original level limits", async () => {
   const curriculum = await readCurriculum();
   const ready = grammarTopics.filter(topic => topic.practice);
-  expect(ready.map(topic => topic.id)).toEqual(["A1-01", "A1-02", "A1-03", "A1-04", "A1-07", "A1-12", "A1-13"]);
+  expect(ready.map(topic => topic.id)).toEqual(["A1-01", "A1-02", "A1-03", "A1-04", "A1-05", "A1-06", "A1-07", "A1-08", "A1-09", "A1-12", "A1-13"]);
   for (const { id, level, practice } of ready) {
     if (!practice) throw new Error(id);
     expect(new Set(practice.scenarios).size).toBe(practice.scenarios.length);
