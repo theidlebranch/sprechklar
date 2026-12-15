@@ -1,4 +1,7 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { GrammarObservation } from "./conversation/report";
+import { LearnerProfile } from "../lib/schemas/profile";
+import { profiles } from "./db/schema";
 import { z } from "zod";
 import { expressionEvidence } from "../lib/guidance";
 import { usage } from "../lib/essentials";
@@ -12,6 +15,7 @@ const messages = z.array(z.object({
   index: z.int(), speaker: z.enum(["partner", "learner"]), text: z.string(),
 }));
 const findings = z.object({
+  grammar: z.array(GrammarObservation).optional(),
   mistakes: z.array(z.object({ turnIndex: z.int(), said: z.string(), better: z.string() })),
 });
 export async function learnerActivity(db: Database, learner: string) {
@@ -35,13 +39,17 @@ export async function learnerActivity(db: Database, learner: string) {
     const lines = dialogue.filter(turn => turn.speaker === "learner").map(turn => turn.text);
     if (!row.end || (!lines.length && !row.count)) return [];
     const spec = SessionSpec.parse(row.spec);
+    const analysis = row.analysis === null || row.deleted ? null : findings.parse(row.analysis);
     const end = new Date(row.end);
     return [{
+      focus: spec.targetWords[0],
+      grammar: analysis?.grammar?.filter(g => dialogue.some(t =>
+        t.speaker === "learner" && t.index === g.turnIndex && t.text.includes(g.said))),
       id: row.id, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
       title: spec.lesson?.scenarioTitle ?? spec.scenario, hasReport: !row.deleted && !!spec.lesson,
       minutes: Math.max(0, end.getTime() - Date.parse(row.start)) / 60_000,
       ...usage(lines),
-      evidence: expressionEvidence(dialogue, row.analysis === null || row.deleted ? [] : findings.parse(row.analysis).mistakes),
+      evidence: expressionEvidence(dialogue, analysis?.mistakes ?? []),
     }];
   });
 }
@@ -49,7 +57,11 @@ export async function learnerActivity(db: Database, learner: string) {
 export async function getActivity() {
   const learner = await resolveLearnerId();
   try {
-    return { sessions: await usingDatabase(db => learnerActivity(db, learner)), today: days.format(new Date()) };
+    return await usingDatabase(async db => {
+      const [row] = await db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner));
+      const dismissed = LearnerProfile.pick({ dismissedPractice: true }).parse(row?.profile ?? {}).dismissedPractice ?? [];
+      return { sessions: await learnerActivity(db, learner), dismissed, today: days.format(new Date()) };
+    });
   } catch {
     return null;
   }

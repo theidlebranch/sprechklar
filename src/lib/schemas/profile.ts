@@ -21,6 +21,7 @@ export type Settings = z.infer<typeof Settings>;
 export const LearnerProfile = z.object({
   level: Level,
   unitProgress: z.record(z.string(), UnitStatus),
+  dismissedPractice: z.array(z.string()).optional(),
   interests: z.array(z.string()),
   settings: Settings,
 });

@@ -1,0 +1,71 @@
+import { expect, test } from "vitest";
+import { loadCurriculum } from "../server/curriculum";
+import { followUp, type Practice } from "./follow-up";
+
+const units = await loadCurriculum();
+const grammarId = "A1-07";
+const focus = "Ich möchte";
+const correction = { id: grammarId, outcome: "corrected" } as const;
+
+function session(id: string, changes: Partial<Practice> = {}): Practice {
+  return {
+    id, day: "2026-02-02", unit: "a1-u15-city", scenario: "moving",
+    title: "Moving to Giesing", hasReport: true, ...changes,
+  };
+}
+
+test("a single conversation counts once and removed evidence stays out", () => {
+  const first = session("first", {
+    grammar: [correction, correction], evidence: [{ label: focus, kind: "echo" }],
+  });
+  const deleted = { ...first, id: "deleted", hasReport: false };
+  expect(followUp([first, first, deleted], units)).toEqual({ next: undefined, sequences: [] });
+});
+
+test("grammar precedes repeated phrase cues and dismissal preserves the linked reports", () => {
+  const repeated = ["second", "first"].map(id => session(id, {
+    grammar: [correction], evidence: [{ label: focus, kind: "echo" }],
+  }));
+  const { next } = followUp(repeated, units);
+  expect(next?.grammarId).toBe(grammarId);
+  expect(next?.choices.map(choice => choice.scenarioId)).toEqual(["guide", "moving"]);
+  expect(next?.example).toBe("Es gibt einen Supermarkt.");
+  expect(next?.entries.map(item => item.id)).toEqual(["second", "first"]);
+  const dismissed = followUp(repeated, units, ["grammar:A1-07"]);
+  expect(dismissed.next?.focus).toBe(focus);
+  expect(dismissed.sequences).toHaveLength(2);
+});
+
+test("a chosen focus remains visible without evidence and takes priority", () => {
+  const chosen = session("chosen", { focus, unit: "a1-u09-food", scenario: "order-coffee" });
+  const repeated = ["second", "first"].map(id => session(id, { grammar: [correction] }));
+  const result = followUp([chosen, ...repeated], units);
+  expect(result.next?.focus).toBe(focus);
+  expect(result.next?.entries[0]?.status).toBe("No example recorded");
+});
+
+test("two later independent examples retire the focus without erasing its history", () => {
+  const first = session("first", { grammarId, grammar: [correction] });
+  const success = (id: string) => session(id, { grammar: [{ id: grammarId, outcome: "independent" }] });
+  expect(followUp([success("second"), first], units).next?.grammarId).toBe(grammarId);
+  const completed = followUp([success("third"), success("second"), first], units);
+  expect(completed.next).toBeUndefined();
+  expect(completed.sequences[0]?.entries).toHaveLength(3);
+});
+
+test("two uncued conversations can suggest a different same-level situation", () => {
+  const repeated = ["second", "first"].map(id => session(id, {
+    unit: "a1-u09-food", scenario: "order-coffee", evidence: [{ label: focus, kind: "uncued" }],
+  }));
+  expect(followUp(repeated, units).next?.choices.map(c => c.scenarioId)).toEqual(["wrong-drink", "order-coffee"]);
+  const newLevel = session("newest", { unit: "a2-u07-restaurant", scenario: "cafe-order" });
+  expect(followUp([newLevel, ...repeated], units).next).toBeUndefined();
+});
+
+test("history outside the ten latest comparable sessions remains available for review", () => {
+  const older = session("older", { grammarId, grammar: [correction] });
+  const newer = Array.from({ length: 10 }, (_, index) => session(String(index)));
+  const result = followUp([...newer, older], units);
+  expect(result.next).toBeUndefined();
+  expect(result.sequences[0]?.entries[0]?.id).toBe("older");
+});

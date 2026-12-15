@@ -2,6 +2,7 @@ import { z } from "zod";
 import { GrammarId } from "./session";
 
 export const StartPractice = z.object({
+  followUpKey: z.string().min(1).max(120).optional(),
   grammarId: GrammarId.optional(),
   focus: z.string().min(1).max(100).optional(),
   unitId: z.string().min(1).max(100),

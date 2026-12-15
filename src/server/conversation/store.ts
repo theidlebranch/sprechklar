@@ -1,3 +1,5 @@
+import { followUp } from "../../lib/follow-up";
+import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
 import { practicePlan, type Coaching } from "./goals";
 import { and, asc, inArray, sql, desc, eq, isNotNull, isNull } from "drizzle-orm";
@@ -97,6 +99,16 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
   if (!spec) throw new PracticeError(404, "LESSON_NOT_FOUND", input.grammarId
     ? "Choose an available grammar topic and one of its listed scenarios."
     : "Choose a lesson and one of its listed scenarios.");
+  if (input.followUpKey) {
+    const history = await usingDatabase(db => learnerActivity(db, learnerId));
+    const sequence = followUp(history, curriculum.units).sequences.find(s => s.key === input.followUpKey);
+    if (!sequence || (sequence.grammarId && sequence.grammarId !== spec.grammarId) ||
+      (sequence.focus && sequence.focus !== input.focus) ||
+      !sequence.choices.some(c => c.unitId === spec.unit && c.scenarioId === spec.scenario)) {
+      throw new PracticeError(409, "FOCUS_UNAVAILABLE", "This practice has changed. Return to Today for a fresh suggestion.");
+    }
+    spec.followUp = { key: sequence.key, sources: sequence.entries.slice(0, 2).map(entry => entry.id) };
+  }
   const profile = LearnerProfile.parse({
     level: spec.lesson.level,
     unitProgress: {},
@@ -320,7 +332,7 @@ export async function listCompletedPractice(learnerId: string) {
       .orderBy(desc(sessions.endedAt), desc(sessions.id));
     return rows.flatMap(({ id, spec, startedAt, endedAt, metrics }) => {
       const parsed = LessonSession.safeParse(spec);
-      return parsed.success && endedAt ? [{ id, startedAt, endedAt, lesson: parsed.data.lesson, grammarId: parsed.data.grammarId, metrics }] : [];
+      return parsed.success && endedAt ? [{ id, startedAt, endedAt, lesson: parsed.data.lesson, grammarId: parsed.data.grammarId, focus: parsed.data.targetWords[0], metrics }] : [];
     });
   });
 }

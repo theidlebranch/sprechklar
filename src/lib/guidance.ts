@@ -21,6 +21,7 @@ export const opportunities = [
   ["music", "Ich kann", "Ich kann Klavier spielen."],
   ["cinema", "Um wie viel Uhr", "Um wie viel Uhr treffen wir uns?"],
   ["order-coffee", "Ich möchte", "Ich möchte einen Kaffee."],
+  ["wrong-drink", "Ich möchte", "Ich möchte einen Kaffee, bitte."],
   ["order-coffee", "Ich esse gern", "Ich esse gern Kuchen."],
   ["breakfast", "Ich trinke gern", "Ich trinke gern Tee."],
   ["dinner", "Ich mag", "Ich mag Reis."],
