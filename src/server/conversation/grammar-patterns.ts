@@ -25,4 +25,10 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["A2-22", /(?:^| )wird (?:[a-zäöüß]+ ){0,6}(?:eröffnet|geliefert|geprüft|verschickt|geschickt|abgeholt|gebracht|gedruckt|unterschrieben|bezahlt|bearbeitet|geschlossen|bestellt|geöffnet|repariert|zugestellt)$/u],
   ["A2-23", /(?:^| )seit (?:einem (?:jahr|monat|tag)|einer (?:woche|stunde)|(?:zwei|drei|vier|fünf|sechs|sieben|acht|neun|zehn|elf|zwölf|einigen|vielen) (?:jahren|monaten|tagen|wochen|stunden)|januar|februar|märz|april|mai|juni|juli|august|september|oktober|november|dezember)(?: |$)/u],
   ["A2-24", /(?:^| )(?:zuerst|danach) (?:wasche|schneide|koche|mache|esse|trinke|fahre|gehe|stehe|dusche|frühstücke|putze|arbeite|lerne|fahren|gehen|machen|essen|trinken|kochen|schneiden|waschen|mischen|geben|nehmen|braten|backen) (?:ich|wir)(?: |$)/u],
+  ["B1-01", /(?:^| )als (?:ich|er|sie|wir) (?:\p{L}+ ){0,7}(?:ankam|ankamen|war|waren|kam|kamen|sah|sahen|reiste|reisten|umzog|umzogen|begann|begannen|hatte|hatten|ging|gingen|fuhr|fuhren)(?: |$)/u],
+  ["B1-02", /(?:^| )bevor (?:ich|wir|du|er|sie) (?:\p{L}+ ){0,6}(?:losfahren?|losfährst|losfährt|geh(?:e|en|st|t)|fahr(?:e|en)|fähr(?:st|t)|komm(?:e|en|st|t)|abfahr(?:e|en)|anfängt|beginn(?:e|en|t)|ess(?:e|en)|isst)(?: |$)/u],
+  ["B1-03", /(?:^| )indem (?:ich|wir|man|du|er|sie) (?:\p{L}+ ){1,7}(?:ausschalt(?:e|en|et|est)|ausmach(?:e|en|t|st)|koch(?:e|en|t|st)|heiz(?:e|en|t)|spar(?:e|en|t|st)|geh(?:e|en|t|st)|fahr(?:e|en)|fähr(?:st|t)|nutz(?:e|en|t)|kauf(?:e|en|t|st)|benutz(?:e|en|t)|ess(?:e|en)|isst)(?: |$)/u],
+  ["B1-04", /(?:^| )entweder (?:\p{L}+ ){1,8}oder \p{L}+/u],
+  ["B1-05", /(?:^| )je (?:mehr|weniger|besser|öfter|\p{L}+er) (?:\p{L}+ ){2,7}desto (?:mehr|weniger|besser|öfter|\p{L}+er) \p{L}+ \p{L}+/u],
+  ["B1-06", /(?:^| )(?:wissen sie|weißt du|ich weiß nicht|sagen|fragen|wissen) ob (?:\p{L}+ ){1,8}(?:ist|sind|hat|haben|hält|fährt|kommt|gibt|öffnet|schließt|kann|können|darf|muss|geht|passt|klappt)(?: |$)/u],
 ]);

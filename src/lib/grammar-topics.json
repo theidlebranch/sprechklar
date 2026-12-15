@@ -1096,7 +1096,23 @@
     "group": "Sentence structure",
     "objective": "als for one past event, wenn for repeated or present",
     "example": "Als ich ankam, war es dunkel.",
-    "drill": "Tell childhood memories"
+    "drill": "Tell childhood memories",
+    "practice": {
+      "point": "Remembering a single event with als",
+      "rule": "Use als for an event that happened once in the past. Put the conjugated verb at the end of the als clause.",
+      "examples": [
+        "Als ich ankam, war das Haus leer.",
+        "Ich war nervös, als ich zum ersten Mal allein reiste."
+      ],
+      "situations": [
+        "Arriving at a new home",
+        "Remembering your first trip alone"
+      ],
+      "scenarios": [
+        "b1-01-1",
+        "b1-01-2"
+      ]
+    }
   },
   {
     "id": "B1-02",
@@ -1106,7 +1122,23 @@
     "group": "Sentence structure",
     "objective": "bevor, nachdem, während, seitdem",
     "example": "Nachdem ich gegessen hatte, ging ich los.",
-    "drill": "Narrate a trip in order"
+    "drill": "Narrate a trip in order",
+    "practice": {
+      "point": "Putting events in order with bevor",
+      "rule": "Use bevor to introduce the event that happens later. Move the conjugated verb to the end of that clause.",
+      "examples": [
+        "Bevor ich losfahre, prüfe ich den Fahrplan.",
+        "Wir essen noch etwas, bevor wir ins Kino gehen."
+      ],
+      "situations": [
+        "Getting ready for a train journey",
+        "Planning an evening at the cinema"
+      ],
+      "scenarios": [
+        "b1-02-1",
+        "b1-02-2"
+      ]
+    }
   },
   {
     "id": "B1-03",
@@ -1116,7 +1148,23 @@
     "group": "Sentence structure",
     "objective": "Concession, reason, condition, method",
     "example": "Man spart Energie, indem man das Licht ausmacht.",
-    "drill": "Debate saving energy"
+    "drill": "Debate saving energy",
+    "practice": {
+      "point": "Explaining how something works with indem",
+      "rule": "Use indem to explain how you achieve a result. Put the conjugated verb at the end of the indem clause.",
+      "examples": [
+        "Ich spare Strom, indem ich das Licht ausschalte.",
+        "Wir sparen Geld, indem wir öfter zu Hause kochen."
+      ],
+      "situations": [
+        "Cutting electricity use at home",
+        "Sharing ways to spend less on meals"
+      ],
+      "scenarios": [
+        "b1-03-1",
+        "b1-03-2"
+      ]
+    }
   },
   {
     "id": "B1-04",
@@ -1126,7 +1174,23 @@
     "group": "Sentence structure",
     "objective": "entweder … oder, zwar … aber, sowohl … als auch, weder … noch, nicht nur … sondern auch",
     "example": "Er ist zwar klein, aber stark.",
-    "drill": "Weigh two job offers"
+    "drill": "Weigh two job offers",
+    "practice": {
+      "point": "Offering alternatives with entweder … oder",
+      "rule": "Use entweder before the first choice and oder before the second. Both choices can be phrases or whole clauses.",
+      "examples": [
+        "Wir fahren entweder mit dem Bus oder mit dem Zug.",
+        "Entweder kochen wir zusammen oder wir bestellen Pizza."
+      ],
+      "situations": [
+        "Choosing how to travel to a wedding",
+        "Deciding what to do for dinner"
+      ],
+      "scenarios": [
+        "b1-04-1",
+        "b1-04-2"
+      ]
+    }
   },
   {
     "id": "B1-05",
@@ -1136,7 +1200,23 @@
     "group": "Sentence structure",
     "objective": "Two comparatives, correct verb order",
     "example": "Je mehr ich übe, desto besser spreche ich.",
-    "drill": "Talk about habits and results"
+    "drill": "Talk about habits and results",
+    "practice": {
+      "point": "Linking two changes with je … desto",
+      "rule": "Put a comparative after je and another after desto. End the je clause with its verb and place the second verb after the desto phrase.",
+      "examples": [
+        "Je mehr ich übe, desto besser spreche ich.",
+        "Je früher ich aufstehe, desto mehr Zeit habe ich."
+      ],
+      "situations": [
+        "Discussing what helps you learn German",
+        "Comparing morning routines"
+      ],
+      "scenarios": [
+        "b1-05-1",
+        "b1-05-2"
+      ]
+    }
   },
   {
     "id": "B1-06",
@@ -1146,7 +1226,23 @@
     "group": "Sentence structure",
     "objective": "ob for yes/no, W-word otherwise",
     "example": "Ich weiß nicht, ob er kommt.",
-    "drill": "Ask for information on the phone"
+    "drill": "Ask for information on the phone",
+    "practice": {
+      "point": "Asking an indirect yes or no question with ob",
+      "rule": "Introduce an indirect yes or no question with ob. Put the conjugated verb at the end.",
+      "examples": [
+        "Wissen Sie, ob der Laden noch offen ist?",
+        "Kannst du mir sagen, ob der Bus hier hält?"
+      ],
+      "situations": [
+        "Checking a shop’s opening hours",
+        "Finding the right bus stop"
+      ],
+      "scenarios": [
+        "b1-06-1",
+        "b1-06-2"
+      ]
+    }
   },
   {
     "id": "B1-07",
