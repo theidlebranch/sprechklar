@@ -784,7 +784,23 @@
     "group": "Prepositions and adverbs",
     "objective": "Use accusative for a destination and dative for a location",
     "example": "Ich hänge das Bild an die Wand. Es hängt an der Wand.",
-    "drill": "Furnish a new flat"
+    "drill": "Furnish a new flat",
+    "practice": {
+      "point": "Describing a destination or location with an",
+      "rule": "For a destination on a wall, use an die Wand. For a fixed position, use an der Wand.",
+      "examples": [
+        "Ich hänge das Bild an die Wand.",
+        "Der Spiegel hängt an der Wand."
+      ],
+      "situations": [
+        "Deciding where to put a new picture",
+        "Describing the layout of a hallway"
+      ],
+      "scenarios": [
+        "a2-13-1",
+        "a2-13-2"
+      ]
+    }
   },
   {
     "id": "A2-14",
@@ -794,7 +810,23 @@
     "group": "Verbs and tenses",
     "objective": "stellen/stehen, legen/liegen, hängen",
     "example": "Ich lege das Buch auf den Tisch.",
-    "drill": "Tell a helper where to put boxes"
+    "drill": "Tell a helper where to put boxes",
+    "practice": {
+      "point": "Putting something down with legen and locating it with liegen",
+      "rule": "Use legen when you put something down and liegen when you describe where it rests.",
+      "examples": [
+        "Ich lege das Buch auf den Tisch.",
+        "Der Schlüssel liegt auf dem Sofa."
+      ],
+      "situations": [
+        "Helping someone unpack books",
+        "Looking for a missing key"
+      ],
+      "scenarios": [
+        "a2-14-1",
+        "a2-14-2"
+      ]
+    }
   },
   {
     "id": "A2-15",
@@ -804,7 +836,23 @@
     "group": "Verbs and tenses",
     "objective": "Person in dative, thing in accusative",
     "example": "Ich gebe meinem Bruder das Geld.",
-    "drill": "Plan presents for people"
+    "drill": "Plan presents for people",
+    "practice": {
+      "point": "Giving someone a present with schenken",
+      "rule": "After schenken, put the recipient in the dative and the gift in the accusative. With two nouns, name the recipient first.",
+      "examples": [
+        "Ich schenke meinem Bruder einen Ball.",
+        "Wir schenken unserer Mutter ein Buch."
+      ],
+      "situations": [
+        "Picking a birthday present for your brother",
+        "Choosing a family gift for Mother’s Day"
+      ],
+      "scenarios": [
+        "a2-15-1",
+        "a2-15-2"
+      ]
+    }
   },
   {
     "id": "A2-16",
@@ -814,7 +862,23 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Endings in nominative, accusative, dative",
     "example": "Ich spreche mit meiner Chefin.",
-    "drill": "Describe your colleagues"
+    "drill": "Describe your colleagues",
+    "practice": {
+      "point": "Talking about people with mit meinem or mit meiner",
+      "rule": "After mit, use the dative. Say mit meinem for a masculine noun and mit meiner for a feminine noun.",
+      "examples": [
+        "Ich spreche mit meiner Chefin.",
+        "Ich fahre mit meinem Bruder nach Berlin."
+      ],
+      "situations": [
+        "Planning a conversation at work",
+        "Choosing a travel companion"
+      ],
+      "scenarios": [
+        "a2-16-1",
+        "a2-16-2"
+      ]
+    }
   },
   {
     "id": "A2-17",
@@ -824,7 +888,23 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Personal (acc./dat.), man, ein-, jed-, alles, etwas, nichts, der/die/das, dies-",
     "example": "Ich brauche einen Stift. Hast du einen?",
-    "drill": "Shop and choose between items"
+    "drill": "Shop and choose between items",
+    "practice": {
+      "point": "Replacing a masculine object with einen",
+      "rule": "When a masculine object is already clear, use einen in place of einen plus the noun.",
+      "examples": [
+        "Ich brauche einen Stift. Hast du einen?",
+        "Der Pullover ist schön. Ich nehme einen."
+      ],
+      "situations": [
+        "Borrowing a pen at a meeting",
+        "Choosing a jumper in a shop"
+      ],
+      "scenarios": [
+        "a2-17-1",
+        "a2-17-2"
+      ]
+    }
   },
   {
     "id": "A2-18",
@@ -834,7 +914,23 @@
     "group": "Nouns, pronouns and cases",
     "objective": "Possession with -s",
     "example": "Annas Wohnung ist groß.",
-    "drill": "Describe a family tree"
+    "drill": "Describe a family tree",
+    "practice": {
+      "point": "Naming the owner of a place",
+      "rule": "Add s to a name like Anna or Paul and place it before the noun. Leave out the article before the name.",
+      "examples": [
+        "Annas Wohnung ist groß.",
+        "Pauls Garten liegt am Park."
+      ],
+      "situations": [
+        "Describing a friend’s new flat",
+        "Finding a garden for a family picnic"
+      ],
+      "scenarios": [
+        "a2-18-1",
+        "a2-18-2"
+      ]
+    }
   },
   {
     "id": "A2-19",

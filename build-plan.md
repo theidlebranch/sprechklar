@@ -18,7 +18,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
 - [ ] 2B · Complete 24 A2 topics in batches of six.
   - [x] A2 01–06 · Reasons and clauses
   - [x] A2 07–12 · Past tense and verb patterns
-  - [ ] A2 13–18 · Position, cases and pronouns
+  - [x] A2 13–18 · Position, cases and pronouns
   - [ ] A2 19–24 · Descriptions, advice and time
 - [ ] 2C · Complete 27 B1 topics.
   - [ ] B1 01–06 · Connections and questions

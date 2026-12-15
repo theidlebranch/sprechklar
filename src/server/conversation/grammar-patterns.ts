@@ -13,4 +13,10 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["A2-10", /(?:^| )(?:interessiere mich|interessierst dich|interessiert sich|interessieren uns|interessieren sich) (?:sehr |auch |besonders |nicht )?für [a-zäöüß]+(?: |$)/u],
   ["A2-11", /(?:^| )(?:warte|wartest|wartet|warten) (?:[a-zäöüß]+ ){0,3}auf (?:den|einen|meinen|unseren|deinen) [a-zäöüß]+(?: |$)/u],
   ["A2-12", /(?:^| )worauf (?:freust du dich|freuen sie sich|freut ihr euch|freuen wir uns)(?: |$)/u],
+  ["A2-13", /(?:^| )(?:hänge|hängen|hängst|hängt|ist) (?:[a-zäöüß]+ ){0,4}an (?:die|der) wand(?: |$)/u],
+  ["A2-14", /(?:^| )(?:leg(?:e|st|t|en) (?:[a-zäöüß]+ ){1,4}(?:auf|in|neben|unter) (?:den|die|das)|lieg(?:t|en) (?:auf|in|neben|unter) (?:dem|der)) [a-zäöüß]+(?: |$)/u],
+  ["A2-15", /(?:^| )(?:schenke|schenken|schenkt|schenkst) (?:[a-zäöüß]+ ){0,1}(?:meinem|meiner|unserem|unserer|dem|der) [a-zäöüß]+ (?:einen|eine|ein|das|die|den) [a-zäöüß]+(?: |$)/u],
+  ["A2-16", /(?:^| )mit (?:meinem|meiner) [a-zäöüß]+(?: |$)/u],
+  ["A2-17", /(?:^| )(?:hast du|haben sie|ich (?:nehme|suche|brauche|möchte|habe|kaufe)|wir (?:nehmen|brauchen|haben)) (?:noch |auch |schon )?einen$/u],
+  ["A2-18", /(?:^| )(?:annas|pauls|marias|toms|ottos|lias|emmas|leons|peters|mias|leas|julias|bens|karls|saras|maxims|lenas) (?:wohnung|garten|haus|zimmer|küche|balkon|büro|laden|café)(?: |$)/u],
 ]);
