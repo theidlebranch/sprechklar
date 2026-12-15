@@ -47,4 +47,9 @@ export const grammarPatterns = new Map<string, RegExp>([
   ["B1-20", /(?:^| )mit (?:dem|der) (?:sehr )?\p{L}+en \p{L}+/u],
   ["B1-21", /(?:^| )(?:der|die|das|den|ein|eine|einen|mein|meine) (?:repariert|beschädigt|zerbrochen|geöffnet|geschlossen|gekauft|verloren|gestohlen|geliefert|gepackt|gereinigt)(?:e|en|er|es) \p{L}+/u],
   ["B1-22", /(?:^| )(?:lasse|lässt|lassen|lasst) (?:\p{L}+ ){1,7}(?:reparieren|streichen|reinigen|waschen|schneiden|prüfen|bauen|liefern|abholen|wechseln|erneuern|renovieren|montieren|machen)$/u],
+  ["B1-23", /(?:^| )(?:(?:irgend)?jemand|niemand) hat (?:\p{L}+ ){0,7}(?:ge\p{L}+(?:t|en)|angerufen|abgehoben|zurückgerufen|hinterlassen|abgesagt|versucht|bestätigt)(?: |$)/u],
+  ["B1-24", /(?:^| )(?:gebe|gibst|gibt|geben|schicke|schickst|schickt|bringe|bringst|bringt|zeige|zeigst|zeigt|kannst du|können sie|kann ich) es (?:mir|dir|ihm|ihr|uns|euch|ihnen)(?: |$)/u],
+  ["B1-25", /(?:^| )(?:ist|sind|war|waren|finde) (?:(?:mir|uns|ich|es) )?(?:ziemlich|zu) (?:laut|teuer|leise|billig|klein|groß|eng|heiß|kalt|ruhig|hell|dunkel|hoch|niedrig|weit|spät|früh|schön|gemütlich|lang|kurz)(?: |$)/u],
+  ["B1-26", /(?:^| )(?:die|eine|ihre|seine|meine|deine|der|viel|mehr) (?:freiheit|sicherheit|gesundheit|ehrlichkeit|freundlichkeit|pünktlichkeit|zuverlässigkeit|möglichkeit|zufriedenheit|selbstständigkeit|offenheit|sauberkeit|höflichkeit)(?: |$)/u],
+  ["B1-27", /(?:^| )(?:den|einen|meinen|deinen|seinen|ihren|unseren) (?:neuen |alten |netten )?(?:kollegen|kunden|studenten|menschen|nachbarn|patienten|herrn|jungen|journalisten)(?: |$)/u],
 ]);

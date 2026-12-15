@@ -1670,7 +1670,23 @@
     "group": "Nouns, pronouns and cases",
     "objective": "jemand, niemand, irgend- words",
     "example": "Irgendjemand hat angerufen.",
-    "drill": "Report a mystery at the office"
+    "drill": "Report a mystery at the office",
+    "practice": {
+      "point": "Reporting who responded with jemand or niemand",
+      "rule": "Use jemand when you do not know who did something and niemand when no one did it. Both take a singular verb.",
+      "examples": [
+        "Jemand hat vorhin im Büro angerufen.",
+        "Niemand hat auf meine Nachricht geantwortet."
+      ],
+      "situations": [
+        "Finding out who called the office",
+        "Following up on an unanswered invitation"
+      ],
+      "scenarios": [
+        "b1-23-1",
+        "b1-23-2"
+      ]
+    }
   },
   {
     "id": "B1-24",
@@ -1680,7 +1696,23 @@
     "group": "Sentence structure",
     "objective": "Order of dative and accusative objects",
     "example": "Ich gebe es dir.",
-    "drill": "Answer quick requests to hand things over"
+    "drill": "Answer quick requests to hand things over",
+    "practice": {
+      "point": "Passing something along with es before mir or dir",
+      "rule": "When both objects are personal pronouns, the accusative usually comes first. Say es dir for ‘it to you’.",
+      "examples": [
+        "Ich gebe es dir gleich.",
+        "Kannst du es mir schicken?"
+      ],
+      "situations": [
+        "Handing a borrowed book back to a friend",
+        "Asking for a photo by message"
+      ],
+      "scenarios": [
+        "b1-24-1",
+        "b1-24-2"
+      ]
+    }
   },
   {
     "id": "B1-25",
@@ -1690,7 +1722,23 @@
     "group": "Describing and forming words",
     "objective": "ziemlich, sehr, besonders, zu",
     "example": "Das ist ziemlich laut.",
-    "drill": "Discuss a neighbour conflict"
+    "drill": "Discuss a neighbour conflict",
+    "practice": {
+      "point": "Saying how strong something is with ziemlich or zu",
+      "rule": "Put ziemlich before an adjective to mean ‘quite’. Use zu to say that something exceeds a limit.",
+      "examples": [
+        "Die Musik ist ziemlich laut.",
+        "Das Zimmer ist mir zu teuer."
+      ],
+      "situations": [
+        "Discussing noise with a neighbour",
+        "Choosing a room within your budget"
+      ],
+      "scenarios": [
+        "b1-25-1",
+        "b1-25-2"
+      ]
+    }
   },
   {
     "id": "B1-26",
@@ -1700,7 +1748,23 @@
     "group": "Describing and forming words",
     "objective": "Noun and adjective formation: un-, -lich, -reich, -heit, -keit",
     "example": "die Möglichkeit, erfolgreich",
-    "drill": "Explain a word with other words"
+    "drill": "Explain a word with other words",
+    "practice": {
+      "point": "Naming qualities with -heit and -keit",
+      "rule": "Use -heit or -keit to turn many adjectives into nouns. These nouns are feminine, as in die Freiheit and die Freundlichkeit.",
+      "examples": [
+        "Die Freiheit ist mir bei der Arbeit wichtig.",
+        "Ich schätze die Freundlichkeit meiner Nachbarn."
+      ],
+      "situations": [
+        "Choosing what matters in a new job",
+        "Describing a good neighbourhood"
+      ],
+      "scenarios": [
+        "b1-26-1",
+        "b1-26-2"
+      ]
+    }
   },
   {
     "id": "B1-27",
@@ -1711,6 +1775,22 @@
     "objective": "Extra -n on some masculine nouns",
     "example": "Ich frage den Kollegen.",
     "drill": "Talk about people at work",
-    "sourceNote": "extra"
+    "sourceNote": "extra",
+    "practice": {
+      "point": "Talking about people with den Kollegen or den Kunden",
+      "rule": "Some masculine nouns add -n or -en outside the nominative singular. In the accusative, der Kollege becomes den Kollegen and der Kunde becomes den Kunden.",
+      "examples": [
+        "Ich frage den Kollegen nach dem Termin.",
+        "Wir rufen den Kunden morgen an."
+      ],
+      "situations": [
+        "Checking a meeting time with a colleague",
+        "Planning a call to a customer"
+      ],
+      "scenarios": [
+        "b1-27-1",
+        "b1-27-2"
+      ]
+    }
   }
 ]
