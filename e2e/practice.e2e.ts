@@ -169,7 +169,7 @@ test("browses A1 chapters and previews the selected task", async ({ page }) => {
   const groups = page.locator(".chapter-group");
   await expect(groups).toHaveCount(4);
   await expect(groups.locator(".lesson-picker")).toHaveCount(24);
-  await groups.nth(2).locator("summary").click();
+  await groups.nth(2).locator(":scope > summary").click();
   const hotel = groups.nth(2).locator(".lesson-picker").first();
   await expect(hotel).toContainText("zwischen");
   await hotel.locator(".select-trigger").click();
@@ -217,4 +217,30 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await food.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByText("Round 2 · 0 of 3 goals")).toBeVisible();
   await expect(page.getByText("Choose a size")).toBeVisible();
+});
+
+test("manual recall links a custom conversation to its report, progress and an editable retry", async ({ page }) => {
+  attempt = 1;
+  await page.goto("/");
+  await page.getByText("Create a conversation", { exact: true }).click();
+  const form = page.getByRole("form", { name: "Create a conversation" });
+  await form.getByLabel("Topic (optional)").fill("At the bookshop");
+  await form.getByText("Vocabulary (optional)").click();
+  await form.getByLabel("German words or phrases").fill("das Buch\nbezahlen");
+  await form.getByRole("button", { name: "Start conversation" }).click();
+  const field = page.getByRole("textbox", { name: "Your message" });
+  await field.fill("Ich suche zwei Bücher.");
+  await field.press("Enter");
+  await expect(page.locator(".transcript li")).toHaveCount(2);
+  await page.getByText("End session").click();
+  const recall = page.locator("#recall").locator("..");
+  await expect(recall).toContainText("Used independently");
+  await expect(recall).toContainText("Not used");
+  await expect(recall).toContainText("Ich suche zwei Bücher.");
+  await page.goto("/progress");
+  await expect(recall.getByRole("link", { name: /das Buch/ })).toHaveCount(1);
+  await page.getByRole("link", { name: /Practise this/ }).click();
+  await expect(page.locator("#draft").getByLabel("German words or phrases")).toHaveValue("bezahlen");
+  await page.getByRole("button", { name: "Start conversation", exact: true }).click();
+  await expect(page.getByRole("heading", { name: "At the bookshop" })).toBeVisible();
 });

@@ -129,7 +129,7 @@
 
 .group { border-top: 1px solid var(--line) }
 
-.group summary {
+.group > summary {
   display: flex;
   align-items: center;
   gap: 1rem;
@@ -140,11 +140,11 @@
   list-style: none;
 }
 
-.group summary::-webkit-details-marker { display: none }
-.group summary:hover { color: var(--accent) }
-.group summary svg { margin-left: auto; flex: none }
-.group[open] summary svg { transform: rotate(180deg) }
-.group summary span { white-space: nowrap; color: var(--muted); font: .85rem var(--mono) }
+.group > summary::-webkit-details-marker { display: none }
+.group > summary:hover { color: var(--accent) }
+.group > summary svg { margin-left: auto; flex: none }
+.group[open] > summary svg { transform: rotate(180deg) }
+.group > summary span { white-space: nowrap; color: var(--muted); font: .85rem var(--mono) }
 
 .list {
   display: grid;
@@ -189,7 +189,7 @@
 
 @media (max-width: 750px) {
   .list { grid-template-columns: minmax(0, 1fr); gap: .8rem }
-  .group summary { gap: .65rem }
+  .group > summary { gap: .65rem }
   .feature { grid-template-columns: 1fr 36% }
 }
 

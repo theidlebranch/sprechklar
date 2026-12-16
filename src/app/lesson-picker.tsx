@@ -1,5 +1,6 @@
 "use client";
 
+import { useManualTargets } from "./manual-targets";
 import { opportunities } from "../lib/guidance";
 import { Button, InputGroup, Select, StatusMessage } from "../components/ui/controls";
 import Link from "next/link";
@@ -9,27 +10,44 @@ import { useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
 import styles from "./today.module.css";
 import { z } from "zod";
+import type { OpenSetup } from "../lib/schemas/open-practice";
 import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeRequestError, postPractice } from "./practice-request";
 
 type Props = { counts: Record<string, number> | null; lesson: Pick<CurriculumUnit, "id" | "chapter" | "title" | "canDo" | "scenarios"> };
 const StartedPractice = z.object({ id: z.uuid() });
 
-export function useStartPractice(unitId: string, scenarioId: string, focus?: string, grammarId?: string, followUpKey?: string) {
+type StartOptions = {
+  unitId: string;
+  scenarioId: string;
+  open?: OpenSetup;
+  focus?: string;
+  grammarId?: string;
+  followUpKey?: string;
+  manualTarget?: string;
+};
+
+export function useStartPractice({ unitId, scenarioId, open, focus, grammarId, followUpKey, manualTarget }: StartOptions) {
   const router = useRouter();
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
   const [modelIssue, setModelIssue] = useState(false);
   const submitting = useRef(false);
+  const targets = useManualTargets(busy, focus, manualTarget);
+  const retained = !manualTarget || targets.manualTargets?.includes(manualTarget);
 
   async function start() {
-    if (submitting.current) return;
+    if (submitting.current || targets.invalid) return;
     submitting.current = true;
     setBusy(true);
     setError("");
     setModelIssue(false);
     try {
-      const session = await postPractice("/api/sessions", { unitId, scenarioId, focus, grammarId, followUpKey }, StartedPractice);
+      const session = await postPractice("/api/sessions", {
+        ...(open ? { open: { ...open, grammarId } } : { unitId, scenarioId, focus, grammarId }),
+        followUpKey: retained ? followUpKey : undefined,
+        manualTargets: targets.manualTargets,
+      }, StartedPractice);
       router.push(`/session/${session.id}`);
     } catch (failure) {
       setModelIssue(failure instanceof PracticeRequestError && failure.code.startsWith("MODEL_"));
@@ -42,14 +60,14 @@ export function useStartPractice(unitId: string, scenarioId: string, focus?: str
   const message = error && (
     <StatusMessage>{error}{modelIssue && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>
   );
-  return { busy, start, message };
+  return { busy, start, message, targets, retained };
 }
 
 export function FeaturedActions({ unitId, scenarioId, suggestion }: {
   unitId: string; scenarioId: string; suggestion?: { label: string; reason: string };
 }) {
   const [focus, setFocus] = useState("");
-  const { busy, start, message } = useStartPractice(unitId, scenarioId, focus || undefined);
+  const { busy, start, message, targets } = useStartPractice({ unitId, scenarioId, focus: focus || undefined });
   const choices = opportunities.filter(([id]) => id === scenarioId);
   return (
     <>
@@ -63,8 +81,9 @@ export function FeaturedActions({ unitId, scenarioId, suggestion }: {
           {focus && <p lang="de">{choices.find(([, label]) => label === focus)?.[2]}</p>}
         </div>
       )}
+      {targets.field}
       <div className={styles.actions}>
-        <Button type="button" disabled={busy} onClick={start}>
+        <Button type="button" disabled={busy || targets.invalid} onClick={start}>
           {busy ? "Starting…" : "Start conversation"} <ArrowRight size={17} aria-hidden />
         </Button>
         <Link href="/preview/practice">Preview the café demo</Link>
@@ -98,7 +117,7 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
 export function LessonPicker({ lesson, counts }: Props) {
   const tried = lesson.scenarios.filter(s => counts?.[s.id]).length;
   const [scenarioId, setScenarioId] = useState(lesson.scenarios[0]?.id ?? "");
-  const { busy, start, message } = useStartPractice(lesson.id, scenarioId);
+  const { busy, start, message, targets } = useStartPractice({ unitId: lesson.id, scenarioId });
 
   return (
     <li className={`lesson-picker ${styles.lesson}`}>
@@ -117,6 +136,7 @@ export function LessonPicker({ lesson, counts }: Props) {
         <p>{lesson.scenarios.find(s => s.id === scenarioId)?.task ?? lesson.canDo}</p>
       </div>
       <form onSubmit={(event) => { event.preventDefault(); void start(); }}>
+        {targets.field}
         <InputGroup label={lesson.title}>
           <Select label={`Scenario for ${lesson.title}`} value={scenarioId}
             onChange={setScenarioId} disabled={busy}
@@ -126,7 +146,7 @@ export function LessonPicker({ lesson, counts }: Props) {
                 {counts[id] ? `${counts[id]}×` : "New"}
               </small>,
             }))} />
-          <Button type="submit" disabled={busy}>{busy ? "Starting…" : "Start"}</Button>
+          <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start"}</Button>
         </InputGroup>
         {message}
       </form>

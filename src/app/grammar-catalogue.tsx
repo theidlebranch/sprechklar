@@ -103,13 +103,14 @@ function TopicCard({ topic }: { topic: Topic }) {
 function GrammarStart({ topic, initial }: { topic: Topic; initial: Choice }) {
   const [selected, setSelected] = useState(initial.id);
   const choice = topic.choices.find(item => item.id === selected) ?? initial;
-  const { busy, start, message } = useStartPractice(choice.unitId, choice.id, undefined, topic.id);
+  const { busy, start, message, targets } = useStartPractice({ unitId: choice.unitId, scenarioId: choice.id, grammarId: topic.id });
   return (
     <form onSubmit={event => { event.preventDefault(); void start(); }}>
+      {targets.field}
       <InputGroup label={topic.title}>
         <Select label={`Scenario for ${topic.title}`} value={choice.id} disabled={busy} onChange={setSelected}
           options={topic.choices.map(item => ({ value: item.id, label: item.title }))} />
-        <Button type="submit" disabled={busy}>{busy ? "Starting…" : "Start"}</Button>
+        <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start"}</Button>
       </InputGroup>
       {message}
     </form>

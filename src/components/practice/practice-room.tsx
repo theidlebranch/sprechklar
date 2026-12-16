@@ -9,17 +9,19 @@ import styles from "./practice-room.module.css";
 type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
   "level" | "title" | "scenarioTitle" | "task" | "goal" | "partnerRole" | "learnerRole" | "grammarNote">;
 
-export function PracticeRoom({ grammarId, plan, turns = [], focus, unit, lesson, children, preview }: {
+export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [], unit, lesson, children, preview }: {
   grammarId?: string;
   plan?: SessionSpec["plan"];
   turns?: Turn[];
   focus?: string;
+  targets?: string[];
   unit: string;
   lesson: Brief;
   children: ReactNode;
   preview?: boolean;
 }) {
   const grammar = grammarTopic(grammarId)?.practice;
+  const words = targets.filter(label => label !== focus);
   const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
     <PageContainer className={styles.room}>
@@ -32,6 +34,14 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, unit, lesson,
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         <p className={styles.roles}>You are {lesson.learnerRole}. Your partner is {lesson.partnerRole}.</p>
         {focus && <p>Optional focus · <strong lang="de">{focus}</strong></p>}
+        {!!words.length && (
+          <details>
+            <summary><BookOpen size={16} aria-hidden />Vocabulary · {words.length}</summary>
+            <ul className={styles.targets} aria-label="Vocabulary targets">
+              {words.map(word => <li key={word} lang="de">{word}</li>)}
+            </ul>
+          </details>
+        )}
         {grammar ? (
           <details>
             <summary><Lightbulb size={16} aria-hidden />Focus · {grammar.point}</summary>

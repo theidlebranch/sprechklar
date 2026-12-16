@@ -2,6 +2,7 @@ import { getActivity } from "../../../../server/activity";
 import { loadCurriculum } from "../../../../server/curriculum";
 import { followUp } from "../../../../lib/follow-up";
 import { TryNext } from "../../../follow-up";
+import { outcomes } from "../../../progress/recall";
 import { grammarTopic } from "../../../../lib/grammar";
 import { GoalList } from "../../../../components/practice/practice-room";
 import { usage } from "../../../../lib/essentials";
@@ -81,6 +82,33 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       <section className={s.feedback} aria-labelledby="feedback">
         <h2 id="feedback">Feedback</h2>
         <ReportStatus id={id} status={report.status} />
+        {!!metrics.recall?.length && (
+          <div className={s.recall}>
+            <h3 id="recall">Vocabulary recall</h3>
+            {!analysis && <small>These matches are provisional until we can check for corrections.</small>}
+            <ul>
+              {metrics.recall.map(({ id, label, outcome, evidence }) => {
+                const example = evidence.find(item => item.outcome === outcome);
+                return (
+                  <li key={id}>
+                    <div>
+                      <strong lang="de">{label}</strong>
+                      <small data-outcome={outcome}>{outcomes[outcome]}</small>
+                    </div>
+                    {example && <Quote item={example} />}
+                    {example?.cueTurnIndex !== undefined && (
+                      <small><a href={`#turn-${example.cueTurnIndex}`}>See your partner’s cue</a></small>
+                    )}
+                  </li>
+                );
+              })}
+            </ul>
+            <small>
+              We count your strongest match for each target. You may not have had a chance to use every word.{" "}
+              <Link href="/glossary#reuse-and-recall">How recall works</Link>
+            </small>
+          </div>
+        )}
         {topic?.practice && (
           <div className={s.context}>
             <h3>Grammar · {topic.practice.point}</h3>
@@ -111,7 +139,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           <a className={s.jump} href={`#turn-${firstCorrection}`}>
             See corrections in the transcript <ArrowDown size={15} aria-hidden />
           </a>
-        ) : analysis && !analysis.strength && !analysis.focus && <p>No feedback with matching transcript evidence was available.</p>}
+        ) : analysis && !analysis.strength && !analysis.focus && !observation && !metrics.recall?.length && <p>No feedback with matching transcript evidence was available.</p>}
       </section>
 
       {next && <TryNext item={next} />}

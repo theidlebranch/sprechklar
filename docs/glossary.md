@@ -28,6 +28,12 @@ Each form enters this count on the date of the second completed conversation whe
 
 Reuse measures how often a form appears across conversations. You may have repeated your partner’s words or needed a correction. The count alone cannot show whether you remembered the word without help, used it correctly or mastered it.
 
+Recall looks at the words and phrases you chose before starting. “Used independently” means a matching form appeared in your message without your partner supplying it in the previous turn or a saved correction changing it. “Repeated after a prompt” means your partner used it just before you did. A hint about the meaning alone still allows independent use.
+
+“Used with a correction” means a suggested correction changed your attempt. “Not used” means we found no supported attempt. You may have had no opening, or used a form we don’t recognise. We recognise some common forms, such as “Bücher” for “das Buch” and “ich trinke Kaffee” for “Kaffee trinken”.
+
+Each expression counts once per conversation. A later independent use counts even after a cue or correction. If there was no independent use, a repetition counts ahead of a corrected attempt. Matches can change when feedback arrives. We can’t tell whether you looked at a hint.
+
 ## Essentials
 
 Sprechklar’s fixed collection of 47 everyday expressions covers introductions, requests, clarification and other common tasks. We chose short, reusable phrases that help you get things done in many situations. For example, “Ich möchte” works when you order a meal, buy a ticket or make an appointment. This is a handpicked starter list, independent of the Nicos Weg decks and official exam lists.

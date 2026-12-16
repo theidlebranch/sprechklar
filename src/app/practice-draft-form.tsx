@@ -12,7 +12,7 @@ import today from "./today.module.css";
 
 type Situation = Sequence["choices"][number];
 type Props = {
-  suggestion: Pick<Sequence, "key" | "grammarId" | "focus" | "reason">;
+  suggestion: Pick<Sequence, "key" | "grammarId" | "focus" | "manualTarget" | "reason">;
   initial: Situation;
   situations: Situation[];
   level: string;
@@ -21,17 +21,22 @@ type Props = {
 
 export function PracticeDraftForm({ suggestion, initial, situations, level, grammar }: Props) {
   const [situation, setSituation] = useState(initial);
-  const [grammarId, setGrammarId] = useState(suggestion.grammarId ?? "");
+  const initialGrammar = suggestion.grammarId ?? initial.open?.grammarId ?? "";
+  const [grammarId, setGrammarId] = useState(initialGrammar);
   const [focus, setFocus] = useState(suggestion.focus ?? "");
   const topic = grammar.find(item => item.id === grammarId);
   const expressions = opportunities.filter(([id]) => id === situation.scenarioId);
   const example = expressions.find(([, label]) => label === focus)?.[2]
     ?? topic?.examples[topic.scenarios.indexOf(situation.scenarioId)];
-  const retained = suggestion.grammarId ? suggestion.grammarId === grammarId : suggestion.focus === focus;
-  const { busy, start, message } = useStartPractice(
-    situation.unitId, situation.scenarioId, focus || undefined, grammarId || undefined, retained ? suggestion.key : undefined,
-  );
-  const compatible = situations.filter(({ scenarioId }) => {
+  const keepFocus = suggestion.manualTarget
+    ? situation.scenarioId === initial.scenarioId && situation.unitId === initial.unitId
+    : suggestion.grammarId ? suggestion.grammarId === grammarId : suggestion.focus === focus;
+  const { busy, start, message, targets, retained } = useStartPractice({
+    ...situation, focus: focus || undefined, grammarId: grammarId || undefined,
+    followUpKey: keepFocus ? suggestion.key : undefined, manualTarget: suggestion.manualTarget,
+  });
+  const compatible = situations.filter(({ scenarioId, open }) => {
+    if (open) return !focus;
     if (topic) return topic.scenarios.includes(scenarioId);
     return !focus || opportunities.some(([id, label]) => id === scenarioId && label === focus);
   });
@@ -43,7 +48,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
 
   function selectGrammar(id: string) {
     const next = grammar.find(item => item.id === id);
-    if (next && !next.scenarios.includes(situation.scenarioId)) {
+    if (next && !situation.open && !next.scenarios.includes(situation.scenarioId)) {
       const match = situations.find(item => next.scenarios.includes(item.scenarioId));
       if (!match) return;
       selectSituation(match);
@@ -57,7 +62,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
         <p className={today.eyebrow}><Sunrise size={18} aria-hidden />Try next <span>{level}</span></p>
         <h2 id="suggestion">Your next conversation</h2>
         <div aria-live="polite">
-          <p className={today.task}>{retained ? suggestion.reason : "Choose what to practise or start without a focus."}</p>
+          <p className={today.task}>{keepFocus && retained ? suggestion.reason : "Choose what to practise or start without a focus."}</p>
           {example && <p className={styles.example} lang="de">{example}</p>}
         </div>
       </div>
@@ -81,14 +86,16 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
                 ...expressions.map(([, label]) => ({ value: label, label }))]} />
           </div>
         )}
+        {targets.field}
         <div className={styles.buttons}>
-          <Button type="submit" disabled={busy}>{busy ? "Starting…" : "Start conversation"}<ArrowRight size={16} aria-hidden /></Button>
-          {(grammarId || focus) && <Button type="button" disabled={busy}
-            onClick={() => { setGrammarId(""); setFocus(""); }}>Practise freely</Button>}
+          <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start conversation"}<ArrowRight size={16} aria-hidden /></Button>
+          {(grammarId || focus || !!targets.manualTargets?.length || targets.invalid) && <Button type="button" disabled={busy}
+            onClick={() => { setGrammarId(""); setFocus(""); targets.setText(""); }}>Practise freely</Button>}
         </div>
         <Link href="/" onNavigate={() => {
           setSituation(initial);
-          setGrammarId(suggestion.grammarId ?? "");
+          targets.setText(suggestion.manualTarget ?? "");
+          setGrammarId(initialGrammar);
           setFocus(suggestion.focus ?? "");
         }}>Back to today’s suggestion</Link>
         {message}

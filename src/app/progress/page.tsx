@@ -8,6 +8,7 @@ import { essentials } from "../../lib/essentials";
 import { getActivity } from "../../server/activity";
 import { Activity, Essentials, Growth } from "./charts";
 import { formatMinutes, progressSummary } from "./progress";
+import { outcomeOrder, outcomes, recallSummary } from "./recall";
 import styles from "./progress.module.css";
 
 export const metadata = { title: "Progress · Sprechklar" };
@@ -23,6 +24,7 @@ export default async function Progress() {
   );
   const { sessions, today } = activity;
   const summary = progressSummary(today, sessions, essentials);
+  const targets = recallSummary(sessions);
   return (
     <PageContainer className={styles.page}>
       <div className={styles.heading}>
@@ -47,6 +49,32 @@ export default async function Progress() {
       <div className={styles.panels}>
         <Growth daily={summary.daily} />
         <Essentials groups={summary.groups} />
+        {targets.length > 0 && (
+          <section className={styles.recall} aria-labelledby="recall">
+            <h2 id="recall">Vocabulary recall</h2>
+            <p className={styles.caption}>
+              Each target counts once per conversation you chose it for. Results can change as corrections arrive.{" "}
+              <Link href="/glossary#reuse-and-recall">How recall works</Link>
+            </p>
+            <ul>
+              {targets.map(({ id, label, latest, counts }) => (
+                <li key={id}>
+                  <Link href={`/session/${latest}/report#recall`} title="View the latest report for this target">
+                    <span lang="de">{label}</span> →
+                  </Link>
+                  <dl>
+                    {outcomeOrder.map(outcome => counts[outcome] > 0 && (
+                      <div key={outcome} data-outcome={outcome}>
+                        <dt>{outcomes[outcome]}</dt>
+                        <dd>{counts[outcome]}</dd>
+                      </div>
+                    ))}
+                  </dl>
+                </li>
+              ))}
+            </ul>
+          </section>
+        )}
         <Activity days={summary.days} />
       </div>
     </PageContainer>

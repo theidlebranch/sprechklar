@@ -51,6 +51,16 @@
 .list b { margin-left: auto; font-weight: 550 }
 .list svg { color: var(--muted) }
 .activity { grid-column: 1 / -1 }
+.recall { grid-column: 1 / -1 }
+.recall ul { margin-top: .75rem; max-height: 20rem; overflow: auto }
+.recall li, .recall dl, .recall dl div { display: flex; flex-wrap: wrap; align-items: baseline; gap: .45rem 1rem }
+.recall li { padding: .8rem .25rem; justify-content: space-between; border-top: 1px solid var(--line) }
+.recall li a { font-weight: 500; text-decoration-color: var(--line) }
+.recall li a:hover { color: var(--accent) }
+.recall dl { font-size: .86rem; color: var(--muted) }
+.recall dl div { gap: .35rem }
+.recall dd { font-weight: 600 }
+.recall [data-outcome=independent] { color: var(--sage) }
 .activity .row p { font-size: .85rem; color: var(--muted) }
 .calendar { display: flex; gap: .8rem; margin: 1.2rem 0 .6rem }
 .dayLabels { display: flex; flex-direction: column; justify-content: space-between; padding: 1.7rem 0 .65rem }

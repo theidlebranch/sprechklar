@@ -53,9 +53,19 @@ test("A2 adjective endings use an open topic without the shopping lesson exclusi
   await catalogue.getByRole("searchbox").fill("A2-20");
   await catalogue.getByRole("combobox").click();
   await page.getByRole("option", { name: "Picking a winter coat" }).click();
+  await catalogue.getByText("Vocabulary (optional)").click();
+  const field = catalogue.getByLabel("German words or phrases");
+  await field.fill("der Mantel\nwarm\ntragen\nkaufen");
+  await expect(catalogue.getByRole("button", { name: "Start" })).toBeDisabled();
+  await expect(catalogue.getByRole("alert")).toContainText("up to 3");
+  await field.fill("der Mantel\n\nwarm\ntragen");
   await catalogue.getByRole("button", { name: "Start" }).click();
   await expect(page.getByRole("heading", { name: "Picking a winter coat" })).toBeVisible();
   await expect(page.getByText("Focus · Describing clothes after einen")).toBeVisible();
+  await page.reload();
+  await page.getByText("Vocabulary · 3").click();
+  await expect(page.getByRole("list", { name: "Vocabulary targets" }).getByRole("listitem"))
+    .toHaveText(["der Mantel", "warm", "tragen"]);
 });
 
 test("start a B1 situation from a bookmarked topic on a narrow screen", async ({ page }) => {

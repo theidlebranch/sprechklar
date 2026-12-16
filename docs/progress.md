@@ -64,3 +64,7 @@ A dispute immediately affects future practice without making a model request. A 
 - **Practice activity** shows completed sessions, conversation minutes and distinct learner word forms. Show speaking time when measurable. Put estimated sentences and learner turns in session details.
 - **What’s sticking** shows one supported improvement or success, with an example.
 - **What to practise next** shows one evidenced focus and an action to start a suggested session. Show a short “still gathering examples” state until a meaningful pattern exists.
+
+## Manual vocabulary follow-ups
+
+Each selected expression has a history in Progress. A recent miss, repetition or corrected attempt can reopen the original situation or custom topic with one editable target. After one independent use, another attempt has lower priority. Two consecutive independent results in the recent same-level window retire that suggestion. Dismissing a manual suggestion stores a hash of the normalised identity. Changing the situation or clearing the expression drops the source link. The existing curated focus keeps its own sequence.

@@ -9,6 +9,7 @@ import { Button, Input, Select, StatusMessage } from "../components/ui/controls"
 import { grammarTopic, grammarTopics } from "../lib/grammar";
 import { OpenSetup, roles } from "../lib/schemas/open-practice";
 import { postPractice, PracticeRequestError } from "./practice-request";
+import { useManualTargets } from "./manual-targets";
 import styles from "./open-practice.module.css";
 
 const started = z.object({ id: z.uuid() });
@@ -28,11 +29,12 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const [status, setStatus] = useState("");
   const [error, setError] = useState<{ message: string; settings?: boolean }>();
   const busy = refreshing || !!pending;
+  const targets = useManualTargets(busy);
   const suggested = OpenSetup.parse({ level, role }).topic;
   const grammar = grammarTopics.flatMap(item => item.level === level && item.practice
     ? [{ value: item.id, label: item.practice.point }] : []);
 
-  async function submit(action: Action, existing?: OpenSetup) {
+  async function submit(action: Action, existing?: OpenSetup, manualTargets?: string[]) {
     if (submitting.current || busy) return;
     setError(undefined);
     setStatus("");
@@ -45,7 +47,7 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
     setPending(action);
     try {
       if (action === "start") {
-        const session = await postPractice("/api/sessions", { open: parsed.data }, started);
+        const session = await postPractice("/api/sessions", { open: parsed.data, manualTargets }, started);
         router.push(`/session/${session.id}`);
         return;
       }
@@ -67,7 +69,7 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
       <details className={styles.create}>
         <summary><MessageCirclePlus size={18} aria-hidden />Create a conversation<ChevronDown size={17} aria-hidden /></summary>
         <p>Pick a level and start with a suggested topic, or make it your own.</p>
-        <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); void submit("start"); }}>
+        <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); if (!targets.invalid) void submit("start", undefined, targets.manualTargets); }}>
           <div className={styles.fields}>
             <div>Level
               <Select label="Conversation level" disabled={busy} value={level}
@@ -95,8 +97,9 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
               </div>
             )}
           </div>
+          {targets.field}
           <div className={styles.actions}>
-            <Button type="submit" disabled={busy}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
+            <Button type="submit" disabled={busy || targets.invalid}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
             <Button type="button" disabled={busy} onClick={() => void submit("save")}>
               <Bookmark size={15} aria-hidden />Save setup
             </Button>
@@ -110,20 +113,33 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
           <h2 id="my-conversations">My conversations</h2>
           <ul>
             {saved.map(setup => (
-              <li key={JSON.stringify(setup)}>
-                <div>
-                  <h3>{setup.topic || "Suggested topic"}</h3>
-                  <small>{[setup.level, setup.role, grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
-                </div>
-                <div className={styles.actions}>
-                  <Button type="button" disabled={busy} onClick={() => void submit("start", setup)}>Practise again</Button>
-                  <Button type="button" disabled={busy} onClick={() => void submit("remove", setup)}>Remove setup</Button>
-                </div>
-              </li>
+              <SavedSetup key={JSON.stringify(setup)} busy={busy} setup={setup} submit={submit} />
             ))}
           </ul>
         </section>
       )}
     </div>
+  );
+}
+
+function SavedSetup({ setup, busy, submit }: {
+  setup: OpenSetup;
+  busy: boolean;
+  submit: (action: Action, setup: OpenSetup, manualTargets?: string[]) => Promise<void>;
+}) {
+  const targets = useManualTargets(busy);
+  return (
+    <li>
+      <div>
+        <h3>{setup.topic || "Suggested topic"}</h3>
+        <small>{[setup.level, setup.role, grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
+        {targets.field}
+      </div>
+      <div className={styles.actions}>
+        <Button type="button" disabled={busy || targets.invalid}
+          onClick={() => void submit("start", setup, targets.manualTargets)}>Practise again</Button>
+        <Button type="button" disabled={busy} onClick={() => void submit("remove", setup)}>Remove setup</Button>
+      </div>
+    </li>
   );
 }

@@ -26,7 +26,11 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] B1 13–17 · Passive, hypotheses and relative clauses
   - [x] B1 18–22 · Possession and descriptions
   - [x] B1 23–27 · Pronouns, degree and word formation
-- [ ] 3 · Qualify richer recall, feedback controls, speech, Anki and hosting.
+- [x] 3A · Manual vocabulary recall. Verified zero to three targets across lessons, grammar and open practice, frozen forms, four evidence outcomes, retry-safe counts, Progress and editable follow-ups. 136 tests including isolated Postgres, 23 Chrome checks, lint, type checking, curriculum validation and production build passed. Chrome used a test provider. Review natural openings with the real local model when available.
+- [ ] 3B · Feedback controls. Verify transcript removal, disputed turns, dismissals and requested rechecks, including in-flight analysis and recall revisions.
+- [ ] 3C · Speech qualification. Run the recorded error and latency checks in phase 4 and confirm recovery with real microphone input.
+- [ ] 3D · Local Anki. Verify due and cached reads, note identity, confirmed writes and retry safety while leaving scheduling to Anki.
+- [ ] 3E · Private hosting and release. Verify protected persistence, provider comparisons, recovery and the phase 6 release scenarios with approval for external changes.
 
 ## Original implementation order
 
@@ -35,8 +39,8 @@ Follow these checkpoints for the speaking coach. The detailed engineering phases
 0. **Visual direction accepted.** Today offers a daily rotation with 24 reusable lesson illustrations with a rolling seven-day summary and lesson cards. History and reports share the warm themes. See [Interface](docs/interface.md).
 1. **Vocabulary browser implemented locally.** [Import Nicos Weg](docs/vocabulary-sync.md) from local Anki or shared packages. Local text exports stay outside Git. Remaining work includes private hosted storage and cumulative CEFR profiles for open practice.
 2. **Personal progress implemented.** The charts and daily report links read current learner sessions, including earlier conversations. The first 47 essentials are grouped by observed use. Each lesson offers two optional starters. [Glossary](docs/glossary.md) covers distinct and reused forms. See [Progress](docs/progress.md).
-3. **Essentials.** The 47 expressions now have task examples, last use and evidence of uncued use across conversations. Today explains a matching lesson and offers one optional focus from up to three choices. See [Progress](docs/progress.md). A bounded word network and fuller recall scoring remain open.
-4. **Guidance.** Open A1–B1 practice, custom topics, everyday roles and one editable focus are available. See the checkpoints above for level evaluations. Multiple targets, character simulations and hosted comparison remain open.
+3. **Essentials.** The 47 expressions now have task examples, last use and evidence of uncued use across conversations. Today explains a matching lesson and offers one optional focus from up to three choices. See [Progress](docs/progress.md). A bounded word network remains open. See [manual recall](docs/vocabulary-sync.md) for selected expressions.
+4. **Guidance.** Open A1–B1 practice, custom topics, everyday roles and one editable focus are available. See the checkpoints above for level evaluations. Character simulations and hosted comparison remain open.
 5. **Communication.** Use the existing analysis call to recognise a completed task, highlight one specific success and offer one next step. Keep optional self-reported confidence separate from observed recall.
 
 Live deck sync, confirmed exports, real speech qualification and deployment checks remain tracked below. Verify redistribution rights before any public catalogue release.

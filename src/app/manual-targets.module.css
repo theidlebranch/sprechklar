@@ -1,0 +1,6 @@
+.targets { margin-block: .65rem; font-size: .88rem; max-width: 32rem }
+.targets > summary { cursor: pointer; color: var(--sage); font-size: .88rem; font-weight: 500; padding: .2rem 0; display: list-item; list-style: disclosure-closed }
+.targets[open] > summary { list-style: disclosure-open }
+.targets label { display: grid; gap: .35rem; margin-block: .5rem .3rem }
+.targets textarea { width: 100%; padding: .55rem .8rem; font-size: 1rem; line-height: 1.5; resize: vertical; border-radius: var(--radius); border: 1px solid var(--line); background: var(--surface) }
+.targets textarea[aria-invalid=true] { border-color: var(--error) }

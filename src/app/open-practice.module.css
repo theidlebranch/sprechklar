@@ -1,10 +1,10 @@
 .openPractice { margin-top: 1.15rem }
 .create { background: var(--surface); border-radius: 1rem; border: 1px solid var(--line); padding-inline: clamp(1rem, 3vw, 1.45rem) }
-.create summary { display: flex; gap: .65rem; align-items: center; padding-block: 1rem; list-style: none; font-weight: 550 }
-.create summary::-webkit-details-marker { display: none }
-.create summary:hover, .create summary svg:first-child { color: var(--accent) }
-.create summary svg:last-child { margin-left: auto }
-.create[open] summary svg:last-child { transform: rotate(180deg) }
+.create > summary { display: flex; gap: .65rem; align-items: center; padding-block: 1rem; list-style: none; font-weight: 550 }
+.create > summary::-webkit-details-marker { display: none }
+.create > summary:hover, .create > summary svg:first-child { color: var(--accent) }
+.create > summary svg:last-child { margin-left: auto }
+.create[open] > summary svg:last-child { transform: rotate(180deg) }
 .create p, .status { color: var(--muted); font-size: .9rem }
 .fields { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 2fr); gap: 1rem; margin-block: 1rem 1.3rem }
 .fields > * { display: flex; flex-direction: column; gap: .35rem; font-size: .88rem; font-weight: 500; min-width: 0 }

@@ -5,10 +5,10 @@ import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeDraftForm } from "./practice-draft-form";
 
 export function PracticeDraft({ sequence, units }: { sequence: Sequence; units: CurriculumUnit[] }) {
-  const { key, grammarId, focus, reason, choices } = sequence;
+  const { key, grammarId, focus, manualTarget, reason, choices } = sequence;
   const first = choices[0];
   const situations = practiceChoices(units);
-  const level = situations.find(item => item.unitId === first?.unitId)?.level;
+  const level = first?.open?.level ?? situations.find(item => item.unitId === first?.unitId)?.level;
   if (!level || !first) {
     return <p role="status">This practice is no longer available. <Link href="/">Back to today’s suggestion</Link></p>;
   }
@@ -20,5 +20,5 @@ export function PracticeDraft({ sequence, units }: { sequence: Sequence; units: 
     topicLevel === level && practice ? [{ id, ...practice }] : []);
 
   return <PracticeDraftForm key={key} initial={first} situations={[...choices, ...others]}
-    level={level} grammar={grammar} suggestion={{ key, grammarId, focus, reason }} />;
+    level={level} grammar={grammar} suggestion={{ key, grammarId, focus, manualTarget, reason }} />;
 }

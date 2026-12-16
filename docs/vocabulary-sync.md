@@ -2,6 +2,14 @@
 
 Anki is an optional source of target expressions. Any session can use manual targets, Anki targets or zero targets. Anki owns card scheduling. The app writes chosen mistake cards only after confirmation.
 
+## Manual targets
+
+Open **Vocabulary (optional)** before starting. Enter one expression per line, up to three including any chosen Essential. Each line allows up to 100 characters. Leaving the field empty is normal. Saved open setups keep the topic and role. Vocabulary belongs to the individual conversation.
+
+The session freezes each selected label, its normalised token identity and reviewed forms in `recallTargets`. The legacy `targetWords` field identifies the curated focus. The offline lists in `src/lib/recall.ts` cover common examples. Other expressions match literally after normalisation. Verb–object patterns keep the object together and can miss intervening words. A changed article or a supported spelling repair can count as a correction. Unrelated rewrites should leave the target alone.
+
+For finished conversations with learner text and targets, version 2 metrics retain one result per identity. Evidence points to the exact submitted message and, where applicable, the matched form and preceding cue. The ordinary report analysis replaces provisional results with correction-aware results under the same lease. Progress aggregates those results across retained reports. No historical session needs a backfill.
+
 ## Connection
 
 - Add-on: AnkiConnect (code `2055492159`). Anki desktop must be open on the same computer.

@@ -29,6 +29,14 @@
 .strength { background: color-mix(in srgb, var(--sage) 10%, var(--paper)) }
 .focus { background: color-mix(in srgb, var(--accent) 8%, var(--paper)) }
 .feedback h3 { display: flex; gap: .45rem; align-items: center; font-size: 1rem }
+.recall { background: var(--surface); padding: clamp(1rem, 3vw, 1.4rem); border: 1px solid var(--line); border-radius: 1rem }
+.recall h3 { scroll-margin-top: 2rem }
+.recall ul { margin-block: .65rem; border-block: 1px solid var(--line) }
+.recall li { padding-block: .75rem }
+.recall li + li { border-top: 1px solid var(--line) }
+.recall li div { display: flex; flex-wrap: wrap; align-items: baseline; justify-content: space-between; gap: .2rem .8rem }
+.recall [data-outcome=independent] { color: var(--sage); font-weight: 550 }
+.recall .quote { display: inline-block; margin-top: .3rem }
 .strength h3 { color: var(--sage) }
 .focus h3 { color: var(--accent) }
 .feedback p { font-size: 1rem; line-height: 1.65 }
