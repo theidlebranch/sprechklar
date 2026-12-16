@@ -76,3 +76,21 @@ test("a chosen open topic continues in its other situation at the same level", (
   expect(result.next?.choices.map(c => c.scenarioId)).toEqual(["a2-01-2", "a2-01-1"]);
   expect(result.next?.example).toContain("weil");
 });
+
+test("manual recall links the original topic, prioritises a miss and retires after two independent uses", () => {
+  function attempt(id: string, outcome: "independent" | "unused") {
+    return session(id, {
+      level: "A2", unit: "open-a2", scenario: "open-example",
+      open: { level: "A2", role: "Waiter", topic: "Lunch" },
+      recall: [{ label: "bestellen", id: "bestellen", outcome, evidence: [] }],
+    });
+  }
+  const missed = attempt("first", "unused");
+  const suggestion = followUp([missed, missed], units).next!;
+  expect(suggestion.manualTarget).toBe("bestellen");
+  expect(suggestion.key).not.toContain("bestellen");
+  expect(suggestion.choices[0]?.open).toEqual(missed.open);
+  expect(suggestion.entries).toHaveLength(1);
+  expect(followUp([missed], units, [suggestion.key]).next).toBeUndefined();
+  expect(followUp([attempt("third", "independent"), attempt("second", "independent"), missed], units).next).toBeUndefined();
+});

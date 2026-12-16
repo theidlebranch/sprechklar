@@ -1,4 +1,5 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
+import { RecallResultSchema } from "../lib/recall";
 import { GrammarObservation } from "./conversation/report";
 import { LearnerProfile } from "../lib/schemas/profile";
 import { z } from "zod";
@@ -24,6 +25,7 @@ export async function learnerActivity(db: Database, learner: string) {
     id: sessions.id, spec: sessions.spec, start: sessions.startedAt, end: sessions.endedAt,
     deleted: sessions.transcriptDeletedAt, count: sql<number>`coalesce((${sessionAnalytics.metrics}->>'learnerTurns')::int,0)`,
     analysis: sessionAnalytics.analysis,
+    recall: sql<unknown>`${sessionAnalytics.metrics}->'recall'`,
     lines: sql<unknown>`coalesce(json_agg(json_build_object(
       'index', ${turns.index}, 'speaker', ${turns.speaker}, 'text', ${turns.text}
     ) order by ${turns.index}) filter (where ${turns.index} is not null), '[]'::json)`,
@@ -41,7 +43,8 @@ export async function learnerActivity(db: Database, learner: string) {
     const analysis = row.analysis === null || row.deleted ? null : findings.parse(row.analysis);
     const end = new Date(row.end);
     return [{
-      focus: spec.targetWords[0],
+      focus: spec.targetWords[0], open: spec.open,
+      recall: row.deleted || !lines.length ? undefined : z.array(RecallResultSchema).nullish().parse(row.recall) ?? undefined,
       grammar: analysis?.grammar?.filter(g => dialogue.some(t =>
         t.speaker === "learner" && t.index === g.turnIndex && t.text.includes(g.said))),
       id: row.id, level: spec.lesson?.level, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),

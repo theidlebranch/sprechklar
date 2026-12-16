@@ -1,3 +1,4 @@
+import { RecallResultSchema } from "../../lib/recall";
 import { buildGuidedSession, buildOpenSession } from "./open";
 import { followUp } from "../../lib/follow-up";
 import { learnerActivity } from "../activity";
@@ -108,7 +109,7 @@ export function initialProfile(level: LearnerProfile["level"]) {
 
 export async function startPractice(learnerId: string, input: z.infer<typeof StartPractice>) {
   const curriculum = await readCurriculum();
-  const base = { ...curriculum, id: randomUUID(), now: new Date() };
+  const base = { ...curriculum, manualTargets: input.manualTargets, id: randomUUID(), now: new Date() };
   const spec = "open" in input ? buildOpenSession({ ...base, open: input.open })
     : input.unitId.startsWith("open-") ? buildGuidedSession(base, input)
     : buildSession({ ...base, ...input });
@@ -119,8 +120,11 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
     const history = await usingDatabase(db => learnerActivity(db, learnerId));
     const sequence = followUp(history, curriculum.units).sequences.find(s => s.key === input.followUpKey);
     if (!sequence || (sequence.grammarId && sequence.grammarId !== spec.grammarId) ||
-      (sequence.focus && sequence.focus !== input.focus) ||
-      !sequence.choices.some(c => c.unitId === spec.unit && c.scenarioId === spec.scenario)) {
+      (sequence.focus && ("open" in input || sequence.focus !== input.focus)) ||
+      (sequence.manualTarget && !input.manualTargets?.includes(sequence.manualTarget)) ||
+      !sequence.choices.some(c => c.unitId === spec.unit && (c.open
+        ? c.open.topic === spec.open?.topic && c.open.role === spec.open.role
+        : c.scenarioId === spec.scenario))) {
       throw new PracticeError(409, "FOCUS_UNAVAILABLE", "This practice has changed. Return to Today for a fresh suggestion.");
     }
     spec.followUp = { key: sequence.key, sources: sequence.entries.slice(0, 2).map(entry => entry.id) };
@@ -228,7 +232,7 @@ export async function submitTurn(learnerId: string, id: string, input: SubmitTur
       latencyMs: { llm: Date.now() - started },
     });
     await tx.insert(turns).values(partner);
-    if (partner.check.closed) await finish(tx, learnerId, id, await sessionTurns(tx, id));
+    if (partner.check.closed) await finish(tx, learnerId, session, await sessionTurns(tx, id));
     return partner;
   }));
 }
@@ -242,14 +246,15 @@ export async function endPractice(learnerId: string, id: string) {
     if (last?.processingUntil && last.processingUntil.getTime() > Date.now()) {
       throw requestError("TURN_IN_PROGRESS", "Wait for the current reply before ending practice.");
     }
-    await finish(tx, learnerId, id, rows);
+    await finish(tx, learnerId, session, rows);
   }));
 }
 
-async function finish(tx: Transaction, learnerId: string, id: string, rows: TurnRow[]) {
+async function finish(tx: Transaction, learnerId: string, session: typeof sessions.$inferSelect, rows: TurnRow[]) {
+  const { id } = session;
   await tx.update(sessions).set({ endedAt: new Date().toISOString() })
     .where(and(ownedSession(learnerId, id), isNull(sessions.endedAt)));
-  const metrics = reportMetrics(rows);
+  const metrics = reportMetrics(rows, readSpec(session).recallTargets);
   await tx.insert(sessionAnalytics).values({ sessionId: id, metrics, status: metrics.learnerTurns ? "queued" : "empty" });
 }
 
@@ -279,7 +284,7 @@ export async function loadReport(learnerId: string, id: string) {
     const expired = report?.status === "running" && (!report.lease || report.lease.getTime() <= Date.now());
     return {
       endedAt: session.endedAt,
-      metrics,
+      metrics: metrics.recall === undefined ? metrics : { ...metrics, recall: RecallResultSchema.array().parse(metrics.recall) },
       analysis: report?.analysis ?? null,
       status: expired ? "failed" : report?.status ?? (metrics.learnerTurns ? "failed" : "empty"),
     } as const;
@@ -299,8 +304,8 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
     const lease = new Date(Date.now() + LEASE_MS);
     await tx.insert(sessionAnalytics).values({ sessionId: id, metrics, status: "running", lease })
       .onConflictDoUpdate({ target: sessionAnalytics.sessionId, set: { status: "running", lease } });
-    const { lesson, plan, grammarId } = readSpec(session);
-    return { lesson, grammarId, goals: plan?.goals, rows, lease };
+    const { lesson, plan, grammarId, recallTargets } = readSpec(session);
+    return { lesson, grammarId, recallTargets, goals: plan?.goals, rows, lease };
   }));
   if (!claim) return;
 
@@ -326,7 +331,9 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
   await usingDatabase((db) => db.transaction(async (tx) => {
     const session = await lockSession(tx, learnerId, id);
     if (session.transcriptDeletedAt) return;
-    await tx.update(sessionAnalytics).set({ status: analysis ? "ready" : "failed", analysis, lease: null })
+    const metrics = analysis && claim.recallTargets?.length
+      ? reportMetrics(claim.rows, claim.recallTargets, analysis.mistakes) : undefined;
+    await tx.update(sessionAnalytics).set({ metrics, status: analysis ? "ready" : "failed", analysis, lease: null })
       .where(and(eq(sessionAnalytics.sessionId, id), eq(sessionAnalytics.lease, claim.lease)));
   }));
 }

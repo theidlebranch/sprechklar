@@ -1,3 +1,6 @@
+import { createHash } from "node:crypto";
+import type { OpenSetup } from "./schemas/open-practice";
+import type { RecallResult } from "./recall";
 import { grammarTopics, practiceChoices } from "./grammar";
 import { opportunities, type Evidence } from "./guidance";
 import type { CurriculumUnit } from "./schemas/unit";
@@ -16,6 +19,8 @@ export type Practice = {
   focus?: string;
   grammar?: { id: string; outcome: Outcome }[];
   evidence?: Evidence[];
+  recall?: RecallResult[];
+  open?: OpenSetup;
 };
 
 export type Sequence = {
@@ -25,7 +30,8 @@ export type Sequence = {
   example: string;
   grammarId?: string;
   focus?: string;
-  choices: { unitId: string; scenarioId: string; title: string }[];
+  manualTarget?: string;
+  choices: { open?: OpenSetup; unitId: string; scenarioId: string; title: string }[];
   entries: { id: string; day: string; title: string; status: string }[];
 };
 
@@ -107,6 +113,47 @@ function priority(recent: Observation[], grammar: boolean, transfer: boolean) {
   return { reason: "Revisit your earlier conversations." };
 }
 
+const recallReasons = {
+  unused: "You chose this expression but didn’t use it. Look for an opening this time.",
+  corrected: "Your last use had a suggested correction. Try the expression again.",
+  prompted: "Your partner said this first. Try using it on your own.",
+  independent: "You used this without a cue. Try it again in another conversation.",
+};
+
+function manualSequences(retained: Practice[], comparable: Practice[], dismissed: string[]) {
+  const groups = new Map<string, { session: Practice; result: RecallResult }[]>();
+  for (const session of retained) {
+    for (const result of session.recall ?? []) {
+      if (result.label === session.focus) continue; // Already covered by the curated phrase.
+      const group = groups.get(result.id) ?? [];
+      group.push({ session, result });
+      groups.set(result.id, group);
+    }
+  }
+  return Array.from(groups, ([id, history]) => {
+    const recent = history.filter(item => comparable.includes(item.session));
+    const { session, result } = recent[0] ?? history[0]!;
+    const key = "recall:" + createHash("sha256").update(id).digest("hex");
+    const open = session.scenario.startsWith("open-") ? session.open : undefined;
+    const sequence: Sequence = {
+      key, title: result.label, manualTarget: result.label,
+      reason: recallReasons[result.outcome],
+      example: result.evidence.find(e => e.outcome === "independent")?.said ?? "",
+      choices: [{ unitId: session.unit, scenarioId: session.scenario, title: session.title, open }],
+      entries: history.map(({ session: { id, day, title }, result: { outcome } }) => ({
+        id, day, title, status: outcome === "unused" ? "Not used" : statuses[outcome],
+      })),
+    };
+    const mastered = recent.length >= independentGoal &&
+      recent.slice(0, independentGoal).every(item => item.result.outcome === "independent");
+    return {
+      sequence, order: retained.indexOf(session), count: recent.length,
+      rank: !recent.length || mastered || dismissed.includes(key) ? undefined
+        : result.outcome === "independent" ? 3 : 0,
+    };
+  });
+}
+
 // The activity feed is already newest first, including conversations on the same day.
 export function followUp(sessions: Practice[], units: CurriculumUnit[], dismissed: string[] = []) {
   const situations = practiceChoices(units);
@@ -146,7 +193,7 @@ export function followUp(sessions: Practice[], units: CurriculumUnit[], dismisse
       order: retained.indexOf(previous),
       count: recent.length,
     }];
-  }).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.order - b.order || b.count - a.count);
+  }).concat(manualSequences(retained, comparable, dismissed)).sort((a, b) => (a.rank ?? Infinity) - (b.rank ?? Infinity) || a.order - b.order || b.count - a.count);
 
   return {
     next: ranked.find(item => item.rank !== undefined)?.sequence,

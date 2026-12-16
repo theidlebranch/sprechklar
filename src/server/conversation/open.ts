@@ -1,3 +1,4 @@
+import { freezeTargets } from "../../lib/recall";
 import { createHash } from "node:crypto";
 import { grammarTopic, openSituations } from "../../lib/grammar";
 import { OpenSetup } from "../../lib/schemas/open-practice";
@@ -33,11 +34,12 @@ const profiles = {
   },
 } as const;
 
-export function buildOpenSession({ units, commonWords, id, now, open: input }: {
+export function buildOpenSession({ units, commonWords, id, now, manualTargets = [], open: input }: {
   units: CurriculumUnit[];
   commonWords: string[];
   id: string;
   now: Date;
+  manualTargets?: string[];
   open: OpenSetup;
 }): LessonSession | null {
   const parsed = OpenSetup.safeParse(input);
@@ -48,8 +50,10 @@ export function buildOpenSession({ units, commonWords, id, now, open: input }: {
   if (grammarId !== undefined && (grammar?.level !== level || !grammar.practice)) return null;
 
   const profile = profiles[level];
+  const recallTargets = freezeTargets(manualTargets);
   const knownWords = new Set([
     ...commonWords,
+    ...recallTargets.flatMap(t => t.forms.flatMap(form => form.split(" "))),
     ...profile.levels.flatMap(key => profiles[key].forms.split(" ")),
     ...profile.levels.flatMap(key => units.filter(unit => unit.level === key).flatMap(unit => unit.practiceForms)),
   ]);
@@ -65,7 +69,7 @@ export function buildOpenSession({ units, commonWords, id, now, open: input }: {
     grammarId,
     mode: "writing",
     plan: { attempt: 1, goals: profile.goals, previous: [] },
-    targetWords: [],
+    targetWords: [], recallTargets,
     weakGrammar: null,
     limits: profile.limits,
     lesson: {

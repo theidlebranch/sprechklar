@@ -1,3 +1,4 @@
+import { scoreRecall, type RecallTarget } from "../../lib/recall";
 import { grammarPatterns } from "./grammar-patterns";
 import { z } from "zod";
 import { tokens } from "../../lib/essentials";
@@ -100,11 +101,12 @@ export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?:
   };
 }
 
-export function reportMetrics(turns: ReportTurn[]) {
+export function reportMetrics(turns: ReportTurn[], targets: RecallTarget[] = [], mistakes: NonNullable<ReturnType<typeof parseAnalysis>>["mistakes"] = []) {
   const transcripts = reportTranscript(turns).flatMap(({ speaker, text }) => speaker === "learner" && text !== null ? [text] : []);
   const sentences = new Intl.Segmenter("de", { granularity: "sentence" });
   return {
-    version: 1,
+    version: targets.length ? 2 : 1,
+    ...(targets.length && transcripts.length ? { recall: scoreRecall(targets, turns, mistakes) } : {}),
     learnerTurns: transcripts.length,
     sentences: transcripts.reduce((count, line) => count + [...sentences.segment(line)].filter(({ segment }) => /\p{L}/u.test(segment)).length, 0),
     distinctWords: new Set(transcripts.flatMap((line) => line.normalize("NFC").toLocaleLowerCase("de").match(/\p{L}+/gu) ?? [])).size,

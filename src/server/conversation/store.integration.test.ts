@@ -39,6 +39,38 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     }
   });
 
+  test("recall survives failed analysis and is replaced once on retry", async () => {
+    sessionId = await startPractice(learnerId, { ...start, manualTargets: ["der Apfel", "trinken", "das Buch"] });
+    const spec = (await loadPractice(learnerId, sessionId))!.spec;
+    expect(spec.recallTargets?.[0]?.forms).toContain("äpfel");
+    expect(spec.lesson.knownWords).toContain("trinke");
+    const said = "Ich trinke Wasser. Ich kaufe ein Apfel.";
+    generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+    await submitTurn(learnerId, sessionId, { requestId: randomUUID(), text: said });
+    expect(generate.mock.calls[0]?.[0][0].content).toContain("der Apfel");
+    await endPractice(learnerId, sessionId);
+    await endPractice(learnerId, sessionId);
+    generate.mockResolvedValueOnce(null);
+    await analyzePractice(learnerId, sessionId, false);
+    expect((await loadReport(learnerId, sessionId))?.metrics.recall?.[0]?.outcome).toBe("independent");
+    generate.mockResolvedValueOnce(JSON.stringify({
+      mistakes: [{ turnIndex: 0, said: "ein Apfel", better: "einen Apfel", explanation: "Use the accusative." }],
+      strength: null, focus: null,
+    }));
+    await analyzePractice(learnerId, sessionId, true);
+    await analyzePractice(learnerId, sessionId, true);
+    expect(generate).toHaveBeenCalledTimes(3);
+    const saved = (await loadReport(learnerId, sessionId))!.metrics.recall;
+    expect(saved?.map(item => item.outcome)).toEqual(["corrected", "independent", "unused"]);
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      const activity = await learnerActivity(connection.db, learnerId);
+      expect(activity.filter(row => row.id === sessionId).map(row => row.recall)).toEqual([saved]);
+    } finally {
+      await connection.close();
+    }
+  });
+
   test("a grammar session saves its selected point and uses one ordinary report call", async () => {
     const grammarId = "A1-07";
     sessionId = await startPractice(learnerId, { unitId: "a1-u15-city", scenarioId: "moving", grammarId });

@@ -1,3 +1,4 @@
+import { RecallTargetSchema } from "../recall";
 import { OpenSetup } from "./open-practice";
 import { z } from "zod";
 import { IsoTimestamp, Level, Limits } from "./common";
@@ -23,7 +24,8 @@ export const SessionSpec = z.object({
   followUp: z.object({ key: z.string(), sources: z.array(z.string()) }).optional(),
   grammarId: GrammarId.optional(),
   mode: z.enum(["speaking", "writing"]),
-  /** Optional target words for the selected practice. */
+  recallTargets: z.array(RecallTargetSchema).optional(),
+  /** Curated focus retained separately for existing sessions and suggestions. */
   targetWords: z.array(z.string().min(1)).max(10),
   /** One weak grammar point taken from the mistake log, or null. */
   weakGrammar: MistakeCategory.nullable(),
