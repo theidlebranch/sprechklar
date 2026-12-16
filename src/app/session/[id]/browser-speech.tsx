@@ -164,7 +164,11 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
   );
 }
 
+const voiceReadyMs = 1500;
+const speakStartMs = 300;
+
 let playback: { id: string; utterance: SpeechSynthesisUtterance } | null = null;
+let playbackToken = 0;
 const playbackListeners = new Set<() => void>();
 
 function setPlayback(value: typeof playback) {
@@ -177,25 +181,135 @@ function subscribePlayback(listener: () => void) {
   return () => { playbackListeners.delete(listener); };
 }
 
-export function speakGerman(id: string, text: string, onError?: () => void) {
-  if (!("speechSynthesis" in window)) return false;
+function preferredVoice() {
   const voices = window.speechSynthesis.getVoices().filter((voice) => voice.localService && /^de(?:[-_]|$)/i.test(voice.lang));
-  const voice = voices.find(({ name }) => name === "Anna") ?? voices[0];
-  if (!voice) return false;
-  const utterance = new SpeechSynthesisUtterance(text);
-  utterance.voice = voice;
-  utterance.lang = voice.lang;
-  function finish() {
-    if (playback?.utterance === utterance) setPlayback(null);
-  }
-  utterance.onend = finish;
-  utterance.onerror = (event) => {
-    finish();
-    if (event.error !== "interrupted" && event.error !== "canceled") onError?.();
+  return voices.find(({ name }) => name === "Anna") ?? voices[0] ?? null;
+}
+
+function whenGermanVoice() {
+  const ready = preferredVoice();
+  if (ready) return Promise.resolve(ready);
+  const synth = window.speechSynthesis;
+  return new Promise<SpeechSynthesisVoice | null>((resolve) => {
+    let settled = false;
+    const finish = (voice: SpeechSynthesisVoice | null) => {
+      if (settled) return;
+      settled = true;
+      synth.removeEventListener("voiceschanged", onChange);
+      window.clearTimeout(timer);
+      resolve(voice);
+    };
+    const onChange = () => {
+      const voice = preferredVoice();
+      if (voice) finish(voice);
+    };
+    const timer = window.setTimeout(() => finish(preferredVoice()), voiceReadyMs);
+    synth.addEventListener("voiceschanged", onChange);
+    onChange();
+  });
+}
+
+function primeGermanVoices() {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) return;
+  const synth = window.speechSynthesis;
+  const refresh = () => { synth.getVoices(); };
+  if (typeof synth.addEventListener === "function") synth.addEventListener("voiceschanged", refresh);
+  refresh();
+}
+
+primeGermanVoices();
+
+function stopGermanPlayback() {
+  playbackToken += 1;
+  if (typeof window !== "undefined" && "speechSynthesis" in window) window.speechSynthesis.cancel();
+  setPlayback(null);
+}
+
+function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void) {
+  const synth = window.speechSynthesis;
+  const begin = (attempt: number) => {
+    if (token !== playbackToken) return;
+    const utterance = new SpeechSynthesisUtterance(text);
+    utterance.voice = voice;
+    utterance.lang = voice.lang;
+    let started = false;
+    let retried = false;
+    let watch = 0;
+    const current = () => token === playbackToken && playback?.utterance === utterance;
+    const finish = () => {
+      if (watch) window.clearTimeout(watch);
+      if (playback?.utterance === utterance) setPlayback(null);
+    };
+    const retry = () => {
+      if (retried || !current()) return;
+      retried = true;
+      if (attempt > 0) {
+        finish();
+        onError?.();
+        return;
+      }
+      if (watch) window.clearTimeout(watch);
+      synth.cancel();
+      window.setTimeout(() => begin(attempt + 1), 0);
+    };
+    utterance.onstart = () => {
+      started = true;
+      if (watch) window.clearTimeout(watch);
+    };
+    utterance.onend = finish;
+    utterance.onerror = (event) => {
+      if (!current()) return;
+      const dropped = event.error === "interrupted" || event.error === "canceled";
+      if (dropped) {
+        retry();
+        return;
+      }
+      retried = true;
+      finish();
+      onError?.();
+    };
+    setPlayback({ id, utterance });
+    synth.speak(utterance);
+    if (synth.paused) synth.resume();
+    if (started) return;
+    watch = window.setTimeout(() => {
+      if (started || !current()) return;
+      retry();
+    }, speakStartMs);
   };
-  window.speechSynthesis.cancel();
-  setPlayback({ id, utterance });
-  window.speechSynthesis.speak(utterance);
+
+  // Chrome applies cancel() asynchronously and drops a speak() in the same turn.
+  if (synth.speaking || synth.pending) {
+    synth.cancel();
+    window.setTimeout(() => begin(0), 0);
+    return;
+  }
+  begin(0);
+}
+
+export function speakGerman(id: string, text: string, onError?: () => void) {
+  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
+    onError?.();
+    return false;
+  }
+  const token = ++playbackToken;
+  const speak = (voice: SpeechSynthesisVoice) => {
+    if (token !== playbackToken) return;
+    startSpeaking(token, id, text, voice, onError);
+  };
+  const ready = preferredVoice();
+  if (ready) {
+    speak(ready);
+    return true;
+  }
+  void whenGermanVoice().then((voice) => {
+    if (token !== playbackToken) return;
+    if (!voice) {
+      onError?.();
+      return;
+    }
+    speak(voice);
+  });
   return true;
 }
 
@@ -208,13 +322,11 @@ export function PlayGerman({ id, text }: { id: string; text: string }) {
     <div>
       <IconButton label={label} onClick={() => {
         if (playing) {
-          window.speechSynthesis.cancel();
-          setPlayback(null);
+          stopGermanPlayback();
           return;
         }
         setError("");
-        const showError = () => setError("Local German playback is unavailable.");
-        if (!speakGerman(id, text, showError)) showError();
+        speakGerman(id, text, () => setError("Local German playback is unavailable."));
       }}>{playing ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}</IconButton>
       {error && <small role="status" className="practice-error">{error}</small>}
     </div>

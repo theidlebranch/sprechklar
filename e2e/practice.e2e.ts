@@ -141,7 +141,10 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
     Object.defineProperty(window, "speechSynthesis", { value: {
       getVoices: () => [{ localService: true, lang: "de-DE" }],
       cancel() {},
-      speak({ text }: { text: string }) { sessionStorage.setItem("spoken", text); },
+      speak(utterance: { text: string; onstart: (() => void) | null }) {
+        sessionStorage.setItem("spoken", utterance.text);
+        utterance.onstart?.();
+      },
     } });
   });
   await page.goto("/");

@@ -77,10 +77,7 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
         return;
       }
       setSavedReply({ index: Number(message.id), text: reply });
-      if (dictated) {
-        const failed = () => setPlaybackError(true);
-        if (!speakGerman(`${id}:${message.id}`, reply, failed)) failed();
-      }
+      if (dictated) speakGerman(`${id}:${message.id}`, reply, () => setPlaybackError(true));
       setDraft("");
       setDictated(false);
       setVoicePreview("");
