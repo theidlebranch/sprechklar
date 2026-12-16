@@ -1,3 +1,4 @@
+import { speakingPartner } from "../../../lib/cast";
 import { PracticeRoom } from "../../../components/practice/practice-room";
 import { notFound, redirect } from "next/navigation";
 import { resolveLearnerId } from "../../../server/access";
@@ -23,8 +24,9 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
   return (
     <PracticeRoom grammarId={spec.grammarId} plan={spec.plan} turns={turns} focus={spec.targetWords[0]}
-      targets={spec.recallTargets?.map(target => target.label)} unit={spec.unit} lesson={spec.lesson}>
-      <TextPractice id={id} ended={ended} turns={turns} savedPending={pending} />
+      targets={spec.recallTargets?.map(target => target.label)} unit={spec.unit} lesson={spec.lesson} open={Boolean(spec.open)}>
+      <TextPractice id={id} ended={ended} turns={turns} savedPending={pending}
+        partnerName={speakingPartner(spec.lesson, Boolean(spec.open))} />
     </PracticeRoom>
   );
 }

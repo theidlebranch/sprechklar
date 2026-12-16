@@ -4,7 +4,8 @@ import { followUp } from "../../../../lib/follow-up";
 import { TryNext } from "../../../follow-up";
 import { outcomes } from "../../../progress/recall";
 import { grammarTopic } from "../../../../lib/grammar";
-import { GoalList } from "../../../../components/practice/practice-room";
+import { speakingPartner } from "../../../../lib/cast";
+import { CastList, GoalList } from "../../../../components/practice/practice-room";
 import { usage } from "../../../../lib/essentials";
 import Link from "next/link";
 import { notFound, redirect } from "next/navigation";
@@ -65,6 +66,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         <time dateTime={endedAt}>{sessionDate(endedAt)} · {sessionTime(endedAt)}</time>
       </div>
       <h2 className={s.title}>{lesson.scenarioTitle}</h2>
+      <CastList lesson={lesson} open={Boolean(practice.spec.open)} />
       <p className={s.subtitle}>{lesson.level} · {lesson.title}</p>
       <dl className={s.stats}>
         <div><dt>Elapsed time</dt><dd>{sessionDuration(createdAt, endedAt)}</dd></div>
@@ -163,7 +165,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
             <ol className={s.messages}>
               {practice.turns.map(turn => (
                 <li key={turn.index} id={`turn-${turn.index}`} data-speaker={turn.speaker} tabIndex={-1}>
-                  <strong>{turn.speaker === "learner" ? "You" : lesson.partnerRole}</strong>
+                  <strong>{turn.speaker === "learner" ? "You" : speakingPartner(lesson, Boolean(practice.spec.open))}</strong>
                   <p lang="de">{markedParts(turn.text, corrections.get(turn.index) ?? []).map((part, i) =>
                     part.marked ? <mark key={i}>{part.text}</mark> : part.text
                   )}</p>

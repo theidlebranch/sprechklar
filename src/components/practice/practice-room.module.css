@@ -22,6 +22,16 @@
   border-radius: .35rem;
 }
 .heading h1 { font: 500 clamp(1.9rem, 4vw, 2.75rem)/1.15 var(--serif); letter-spacing: -.035em; margin-top: .5rem }
+.cast { display: flex; flex-wrap: wrap; gap: .4rem; margin: .85rem 0 .2rem; padding: 0; list-style: none }
+.cast li {
+  font-size: .82rem;
+  color: var(--ink);
+  background: var(--surface);
+  border: 1px solid var(--line);
+  border-radius: 999px;
+  padding: .22rem .7rem;
+}
+.cast span { color: var(--muted) }
 .room :global(.end-session) {
   position: absolute;
   top: clamp(1.35rem, 4dvh, 3rem);
@@ -62,7 +72,7 @@
 }
 .guidance svg { color: var(--accent) }
 .guidance p { margin-top: .7rem }
-.guidance .roles, .guidance details { font-size: .88rem; color: var(--muted) }
+.guidance details { font-size: .88rem; color: var(--muted) }
 .guidance details { margin-top: 1rem; border-top: 1px solid var(--line); padding-top: 1rem }
 .guidance summary::after { margin-left: auto; content: "+" }
 .guidance details[open] summary::after { content: "−" }
@@ -136,7 +146,6 @@
   .guidance h2, .guidance > p { display: inline }
   .guidance h2 { margin-right: .4rem; color: var(--accent) }
   .guidance h2 svg { display: none }
-  .guidance .roles { display: block; font-size: .8rem; margin-top: .3rem }
   .guidance details { margin-top: .45rem; padding-top: .45rem; font-size: .8rem }
   .guidance small { margin-top: .35rem }
   .room :global(.practice-conversation) { grid-row: 3 }

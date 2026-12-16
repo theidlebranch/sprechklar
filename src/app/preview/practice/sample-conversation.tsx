@@ -59,7 +59,7 @@ function SampleExchange({ text, index }: { text: string; index: number }) {
   return (
     <>
       <Message speaker="learner" text={text} />
-      <Message speaker="partner" text={reply}>
+      <Message speaker="partner" partnerName="Alex" text={reply}>
         <ButtonGroup label="Reply actions">
           <PlayGerman id={`preview:${index}`} text={reply} />
           {simple ? <div><small>Simpler version</small><p lang="de">{simpler}</p></div> :

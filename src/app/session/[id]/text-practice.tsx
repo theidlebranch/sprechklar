@@ -22,12 +22,13 @@ type Props = {
   ended: boolean;
   turns: (Turn & { requestId?: string | null })[];
   savedPending: SubmitTurn | null;
+  partnerName: string;
 };
 
 const EndResponse = z.object({ ended: z.literal(true) });
 const SimplerResponse = z.object({ text: z.string().min(1) });
 
-export function TextPractice({ id, ended, turns, savedPending }: Props) {
+export function TextPractice({ id, ended, turns, savedPending, partnerName }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
   const [dictated, setDictated] = useState(false);
@@ -127,7 +128,7 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
           follow.current = Math.ceil(list.scrollTop + list.clientHeight) >= list.scrollHeight;
         }}>
         {turns.map(turn => (
-          <Message key={turn.index} speaker={turn.speaker}
+          <Message key={turn.index} speaker={turn.speaker} partnerName={partnerName}
             text={turn.text}>
             {turn.speaker === "partner" && <>
               {(turn.check.needsRetry ?? !turn.check.passed) && <small>This reply may be above the lesson’s level.</small>}
@@ -139,8 +140,8 @@ export function TextPractice({ id, ended, turns, savedPending }: Props) {
           </Message>
         ))}
         {pending && !savedPending && <Message speaker="learner" text={pending.text} />}
-        {waiting && savedReply && !turns.some(turn => turn.index === savedReply.index) && <Message speaker="partner" text={savedReply.text} />}
-        {waiting && !savedReply && busy && !error && <Message speaker="partner" text={partnerDraft} drafting />}
+        {waiting && savedReply && !turns.some(turn => turn.index === savedReply.index) && <Message speaker="partner" partnerName={partnerName} text={savedReply.text} />}
+        {waiting && !savedReply && busy && !error && <Message speaker="partner" partnerName={partnerName} text={partnerDraft} drafting />}
       </ol>
       {ended && <p className="practice-finished" role="status">All goals reached · <Link href={`/session/${id}/report`}>View report →</Link></p>}
       {!ended && (
