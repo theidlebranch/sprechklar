@@ -12,7 +12,7 @@ Today, History and Settings share a slim header, centered content and system lig
 
 New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The learner says goodbye to end the conversation. The partner answers until then and returns the goodbye once that goal is reached. The learner can read the farewell and open the report or end a session early. The report retains the round and goal results. Badges under the conversation title name the learner, the person who replies, and anyone else in the room. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
 
-The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep the two feedback highlights and show corrections under the submitted message. Highlight the quoted wording, show the suggested German and explain the change when analysis is available. Merge overlapping live suggestions with report corrections.
+The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. Speak can start again while the draft already has text. Each take is inserted at the cursor, and a selection is replaced. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep the two feedback highlights and show corrections under the submitted message. Highlight the quoted wording, show the suggested German and explain the change when analysis is available. Merge overlapping live suggestions with report corrections.
 
 The route descriptions below also cover planned features such as Anki and timer mode.
 
@@ -104,6 +104,6 @@ History at `/history` lists the learner’s completed sessions with retained
 transcripts, newest first. Each session opens its saved report.
 
 During practice, click the microphone to start or stop on-device dictation.
-Words appear live in the message editor. After stopping, the learner can edit
-the final text before sending. Only the submitted text leaves the editor for practice and storage.
+Words appear live in the message editor, starting at the cursor. After stopping, the learner can edit
+the final text before sending and can record again from a new cursor position. Only the submitted text leaves the editor for practice and storage.
 Typing remains available between recordings.

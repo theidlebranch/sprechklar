@@ -5,6 +5,7 @@ import Link from "next/link";
 import { useEffect, useRef, useState } from "react";
 import { Composer } from "../../../components/practice/composer";
 import { Message } from "../../../components/practice/message";
+import { useDictation } from "../../../components/practice/use-dictation";
 import { Button, ButtonGroup, IconButton } from "../../../components/ui/controls";
 import { PlayGerman, VoiceInput } from "../../session/[id]/browser-speech";
 
@@ -18,8 +19,8 @@ const script = [
 export function SampleConversation() {
   const [lines, setLines] = useState(["Guten Tag! Ich möchte einen Kaffee, bitte.", "Ja, bitte. Mit ein bisschen Milch."]);
   const [draft, setDraft] = useState("");
-  const [listening, setListening] = useState(false);
-  const [interim, setInterim] = useState("");
+  const dictation = useDictation(draft);
+  const listening = dictation.listening;
   const transcript = useRef<HTMLOListElement>(null);
 
   useEffect(() => {
@@ -43,9 +44,12 @@ export function SampleConversation() {
       }}>
         {lines.length === script.length ?
           <Button type="button" onClick={() => setLines([])}>Start preview again</Button> :
-          <Composer value={listening ? interim : draft} onChange={setDraft} listening={listening} disabled={false}>
-            <VoiceInput disabled={!listening && Boolean(draft.trim())} onBusy={setListening} onPreview={setInterim} onTranscript={setDraft} />
+          <Composer value={dictation.value} onChange={setDraft} listening={listening} disabled={false}
+            editorRef={dictation.editor} caret={dictation.caret}>
+            <VoiceInput disabled={false} onBusy={dictation.onBusy} onPreview={dictation.onPreview}
+              onTranscript={text => { const next = dictation.take(text); if (next != null) setDraft(next); }} />
           </Composer>}
+          {dictation.rejected && <p role="status" className="practice-error">{dictation.rejected}</p>}
       </form>
     </section>
   );

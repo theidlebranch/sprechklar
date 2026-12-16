@@ -3,6 +3,7 @@
 import { LoaderCircle, TextCursorInput } from "lucide-react";
 import { Composer } from "../../../components/practice/composer";
 import { Message } from "../../../components/practice/message";
+import { useDictation } from "../../../components/practice/use-dictation";
 import { ButtonGroup, IconButton, StatusMessage } from "../../../components/ui/controls";
 import Link from "next/link";
 
@@ -31,14 +32,14 @@ const SimplerResponse = z.object({ text: z.string().min(1) });
 export function TextPractice({ id, ended, turns, savedPending, partnerName }: Props) {
   const router = useRouter();
   const [draft, setDraft] = useState("");
+  const dictation = useDictation(draft);
   const [dictated, setDictated] = useState(false);
   const [playbackError, setPlaybackError] = useState(false);
   const [partnerDraft, setPartnerDraft] = useState("");
   const [savedReply, setSavedReply] = useState<{ index: number; text: string } | null>(null);
   const follow = useRef(true);
   const transcript = useRef<HTMLOListElement>(null);
-  const [listening, setListening] = useState(false);
-  const [voicePreview, setVoicePreview] = useState("");
+  const listening = dictation.listening;
   const [request, setRequest] = useState<SubmitTurn | null>(null);
   const [error, setError] = useState("");
   const [modelIssue, setModelIssue] = useState(false);
@@ -81,7 +82,6 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
       if (dictated) speakGerman(`${id}:${message.id}`, reply, () => setPlaybackError(true));
       setDraft("");
       setDictated(false);
-      setVoicePreview("");
     },
   });
   const busy = sending || refreshing || status === "submitted" || status === "streaming";
@@ -150,15 +150,18 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
           {waiting && !busy ? (
             <button type="submit">Retry reply</button>
           ) : (
-            <Composer value={waiting ? "" : listening ? voicePreview : draft} listening={listening} disabled={busy}
+            <Composer value={waiting ? "" : dictation.value} listening={listening} disabled={busy}
+              editorRef={dictation.editor} caret={dictation.caret}
               onChange={value => { setDraft(value); if (!value) setDictated(false); }}>
-              <VoiceInput disabled={busy || (!listening && Boolean(draft.trim()))} onTranscript={text => {
-                setDraft(text);
+              <VoiceInput disabled={busy} onTranscript={text => {
+                const next = dictation.take(text);
+                if (next == null) return;
+                setDraft(next);
                 setDictated(true);
-                setVoicePreview("");
-              }} onPreview={setVoicePreview} onBusy={setListening} />
+              }} onPreview={dictation.onPreview} onBusy={dictation.onBusy} />
             </Composer>
           )}
+          {dictation.rejected && <p role="status" className="practice-error">{dictation.rejected}</p>}
           {playbackError && <p role="status" className="practice-error">Local German playback is unavailable.</p>}
           {error && <StatusMessage>{error}{modelIssue && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
         </form>
