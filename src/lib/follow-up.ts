@@ -15,6 +15,7 @@ export type Practice = {
   scenario: string;
   title: string;
   hasReport: boolean;
+  hasTrustedTurns?: boolean;
   grammarId?: string;
   focus?: string;
   grammar?: { id: string; outcome: Outcome }[];
@@ -158,14 +159,14 @@ function manualSequences(retained: Practice[], comparable: Practice[], dismissed
 export function followUp(sessions: Practice[], units: CurriculumUnit[], dismissed: string[] = []) {
   const situations = practiceChoices(units);
   const levels = new Map(situations.map(item => [item.unitId, item.level]));
-  for (const session of sessions) if (session.level) levels.set(session.unit, session.level);
   const seen = new Set<string>();
   const retained = sessions.filter(session => {
-    if (!session.hasReport || seen.has(session.id)) return false;
+    if (!session.hasReport || session.hasTrustedTurns === false || seen.has(session.id)) return false;
     seen.add(session.id);
     return true;
   });
-  const level = sessions.map(session => levels.get(session.unit)).find(Boolean);
+  for (const session of retained) if (session.level) levels.set(session.unit, session.level);
+  const level = retained.map(session => levels.get(session.unit)).find(Boolean);
   const comparable = retained.filter(session => levels.get(session.unit) === level).slice(0, historyWindow);
   const ranked = topics.flatMap(({ key, grammarId, focus, title, scenarios, examples }) => {
     const history = observations(retained, grammarId, focus);

@@ -31,7 +31,9 @@ export async function learnerActivity(db: Database, learner: string) {
     ) order by ${turns.index}) filter (where ${turns.index} is not null), '[]'::json)`,
   }).from(sessions)
     .leftJoin(sessionAnalytics, eq(sessionAnalytics.sessionId, sessions.id))
-    .leftJoin(turns, and(eq(turns.sessionId, sessions.id), isNull(sessions.transcriptDeletedAt)))
+    // Keep the activity row even if every learner turn is disputed. Filter before
+    // aggregating so no disputed wording is used for vocabulary or guidance.
+    .leftJoin(turns, and(eq(turns.sessionId, sessions.id), isNull(sessions.transcriptDeletedAt), eq(turns.disputed, false)))
     .where(and(eq(sessions.learnerId, learner), isNotNull(sessions.endedAt)))
     .groupBy(sessions.id, sessionAnalytics.sessionId)
     .orderBy(desc(sessions.endedAt), desc(sessions.id));
@@ -43,6 +45,8 @@ export async function learnerActivity(db: Database, learner: string) {
     const analysis = row.analysis === null || row.deleted ? null : findings.parse(row.analysis);
     const end = new Date(row.end);
     return [{
+      hasTrustedTurns: lines.length > 0,
+      transcriptDeleted: !!row.deleted && !!spec.lesson,
       focus: spec.targetWords[0], open: spec.open,
       recall: row.deleted || !lines.length ? undefined : z.array(RecallResultSchema).nullish().parse(row.recall) ?? undefined,
       grammar: analysis?.grammar?.filter(g => dialogue.some(t =>

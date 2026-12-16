@@ -22,6 +22,7 @@ export const turns = pgTable("turns", {
   sessionId: text("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
   index: integer("idx").notNull(),
   speaker: turnSpeaker("speaker").notNull(),
+  disputed: boolean("disputed").notNull().default(false),
   text: text("text"),
   requestId: uuid("request_id"),
   processingUntil: timestamp("processing_until", { withTimezone: true, mode: "date" }),
@@ -46,6 +47,8 @@ export const modelSettings = pgTable("model_settings", {
 export const sessionAnalytics = pgTable("session_analytics", {
   sessionId: text("session_id").primaryKey().references(() => sessions.id, { onDelete: "cascade" }),
   metrics: jsonb("metrics").$type<ReturnType<typeof import("../conversation/report").reportMetrics>>().notNull(),
+  revision: integer("revision").notNull().default(0),
+  feedback: jsonb("feedback").$type<import("../../lib/schemas/feedback").Feedback>(),
   analysis: jsonb("analysis").$type<NonNullable<ReturnType<typeof import("../conversation/report").parseAnalysis>>>(),
   status: text("status", { enum: ["queued", "running", "ready", "failed", "empty"] }).notNull(),
   lease: timestamp("lease", { withTimezone: true, mode: "date" }),

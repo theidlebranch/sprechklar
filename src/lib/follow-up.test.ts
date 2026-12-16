@@ -22,6 +22,14 @@ test("a single conversation counts once and removed evidence stays out", () => {
   expect(followUp([first, first, deleted], units)).toEqual({ next: undefined, sequences: [] });
 });
 
+test("activity without trusted turns neither recommends a focus nor displaces earlier evidence", () => {
+  const earlier = session("earlier", { focus, unit: "a1-u09-food", scenario: "order-coffee" });
+  const disputed = session("disputed", { grammarId: "A2-01", unit: "open-a2", level: "A2", hasTrustedTurns: false });
+  const deleted = session("deleted", { unit: "open-b1", level: "B1", hasReport: false });
+  expect(followUp([deleted, disputed], units)).toEqual({ next: undefined, sequences: [] });
+  expect(followUp([deleted, disputed, earlier], units)).toEqual(followUp([earlier], units));
+});
+
 test("grammar precedes repeated phrase cues and dismissal preserves the linked reports", () => {
   const repeated = ["second", "first"].map(id => session(id, {
     grammar: [correction], evidence: [{ label: focus, kind: "echo" }],

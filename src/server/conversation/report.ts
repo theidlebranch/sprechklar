@@ -18,10 +18,10 @@ const Payload = z.object({
   grammar: z.array(z.unknown()).max(32).optional(),
 });
 
-type ReportTurn = { index: number; speaker: "learner" | "partner"; text: string | null };
+type ReportTurn = { disputed?: boolean; index: number; speaker: "learner" | "partner"; text: string | null };
 
 export function reportTranscript(turns: ReportTurn[]) {
-  return turns.map(({ index, speaker, text }) => ({ index, speaker, text }));
+  return turns.filter(turn => !turn.disputed).map(({ index, speaker, text }) => ({ index, speaker, text }));
 }
 
 export function reportTopics(level: string) {
@@ -102,12 +102,16 @@ export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?:
 }
 
 export function reportMetrics(turns: ReportTurn[], targets: RecallTarget[] = [], mistakes: NonNullable<ReturnType<typeof parseAnalysis>>["mistakes"] = []) {
-  const transcripts = reportTranscript(turns).flatMap(({ speaker, text }) => speaker === "learner" && text !== null ? [text] : []);
+  const trusted = reportTranscript(turns);
+  const transcripts = trusted.flatMap(({ speaker, text }) => speaker === "learner" && text !== null ? [text] : []);
   const sentences = new Intl.Segmenter("de", { granularity: "sentence" });
+  // Missing evidence on a disputed turn cannot establish that a target was unused.
+  const recall = scoreRecall(targets, trusted, mistakes)
+    .filter(result => trusted.length === turns.length || result.outcome !== "unused");
   return {
     version: targets.length ? 2 : 1,
-    ...(targets.length && transcripts.length ? { recall: scoreRecall(targets, turns, mistakes) } : {}),
-    learnerTurns: transcripts.length,
+    ...(recall.length && transcripts.length ? { recall } : {}),
+    learnerTurns: turns.filter(turn => turn.speaker === "learner").length,
     sentences: transcripts.reduce((count, line) => count + [...sentences.segment(line)].filter(({ segment }) => /\p{L}/u.test(segment)).length, 0),
     distinctWords: new Set(transcripts.flatMap((line) => line.normalize("NFC").toLocaleLowerCase("de").match(/\p{L}+/gu) ?? [])).size,
   };

@@ -148,8 +148,7 @@ The legacy examples above show the existing scaffold shape. Update the Zod defin
 | --- | --- |
 | `profile` | `id` (always 1), `json` |
 | `sessions` | `id`, `learner_id`, `spec_json`, `started_at`, `ended_at`, `transcript_deleted_at` |
-| `session_analytics` | `session_id` (unique foreign key to `sessions.id`, cascade on session deletion), version and numeric metrics |
-| `session_analysis` | `session_id` (foreign key), revision, status, text-backed findings and evidence references |
+| `session_analytics` | `session_id` (unique foreign key to `sessions.id`, cascade on session deletion), versioned metrics with optional recall, analysis, learner feedback, revision, status and lease. Transcript deletion keeps numeric metrics and clears all text-backed fields. |
 | `turns` | `session_id`, `idx`, `speaker`, `text` (submitted learner message or partner reply), transcript dispute status, `check_json`, `latency_json` |
 | `mistakes` | `id`, `session_id`, `turn_idx`, `said`, `better`, `category`, `explanation`, `lemma`, `origin`, `anki_note_id` |
 | `cards_cache` | `external_id`, `json`, `fetched_at` |

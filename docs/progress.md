@@ -6,7 +6,7 @@ The progress page answers three questions. How much German did I practise? What 
 
 Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart shows daily cumulative distinct word forms over the last 7 (default), 14 or 21 days, including today. The prior day supplies the baseline. Each point shows the total and gain for its day. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.
 
-The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. The active recall and opportunity scoring below remains future work.
+The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. Manual targets use the recall rules below. Opportunity scoring remains future work.
 
 ### Essentials guidance
 
@@ -58,6 +58,14 @@ Put a small **Try next** card on Progress and surface the latest recommendation 
 | **This correction is wrong** on a correction | Dismiss that finding, leave the transcript intact and remove the finding from progress and Anki-export suggestions. Re-evaluate only usage classifications that depended on it. | Offer **Recheck correction**. Send the relevant turn and enough surrounding context to the configured model. Show the result as a new suggestion for the learner to accept or dismiss. |
 
 A dispute immediately affects future practice without making a model request. A recheck runs only when the learner asks for it. A full-report retry must respect saved disputes, dismissals and transcript edits. Use the current report revision when writing results so an older job cannot overwrite newer feedback or a deletion.
+
+### Revision and review rules
+
+Every report action names the revision the learner saw. Saving a decision invalidates a running analysis. If unedited messages still need analysis, the learner can retry it. That retry omits disputed and edited learner messages, respects dismissed corrections and keeps accepted suggestions. A disputed or edited message loses its original goal checks. Dismissing a correction alone preserves the achieved goal. A disputed message cannot establish non-use, so while any dispute remains we show only targets matched in other messages.
+
+A recheck sends the current message, level, preceding partner reply if present and the selected phrase for a correction. One suggestion can await review per report. Its text stays out of metrics, coaching and follow-ups until accepted. Saving revised wording replaces the learner message and clears decisions and findings for that turn. It does not rewrite the partner’s replies.
+
+Deleting a transcript keeps session setup, dates and numeric counts. History still opens that activity and offers full deletion. Apply migration `0005_report_feedback` before using these controls.
 
 ## First progress page
 

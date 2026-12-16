@@ -4,7 +4,8 @@ import { eq } from "drizzle-orm";
 import { afterEach, beforeEach, describe, expect, test, vi } from "vitest";
 import { resolveLearnerId } from "../access";
 import { connectDatabase } from "../db/client";
-import { sessions } from "../db/schema";
+import { changeReport } from "./report-actions";
+import { sessionAnalytics, sessions, turns } from "../db/schema";
 import { analyzePractice, endPractice, listCompletedPractice, loadPractice, loadReport, simplifyPartnerTurn, startPractice, submitTurn } from "./store";
 
 const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
@@ -37,6 +38,152 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       await connection.close();
       sessionId = undefined;
     }
+  });
+
+  const correction = { turnIndex: 0, said: "ein Apfel", better: "einen Apfel" };
+  const finding = { ...correction, explanation: "Use the accusative." };
+  const analysis = JSON.stringify({ mistakes: [finding], focus: finding, strength: null });
+
+  async function finished() {
+    const id = sessionId = await startPractice(learnerId, { ...start, manualTargets: ["der Apfel"] });
+    generate.mockResolvedValueOnce(JSON.stringify({ reply: "Hallo!", achieved: [{ goal: 0, ...correction }] }));
+    await submitTurn(learnerId, id, { requestId: randomUUID(), text: "Ich kaufe ein Apfel." });
+    await endPractice(learnerId, id);
+    return id;
+  }
+
+  function pauseModel() {
+    const started = Promise.withResolvers<void>();
+    const result = Promise.withResolvers<string>();
+    generate.mockImplementationOnce(() => {
+      started.resolve();
+      return result.promise;
+    });
+    return { started: started.promise, release: result.resolve };
+  }
+
+  test("disputes remove evidence and edits replace every stored copy before explicit review", async () => {
+    const id = await finished();
+    generate.mockResolvedValueOnce(analysis);
+    await analyzePractice(learnerId, id, false);
+    expect((await loadReport(learnerId, id))?.metrics.recall?.[0]?.outcome).toBe("corrected");
+    const dispute = { action: "dispute", turnIndex: 0, revision: 1 } as const;
+    await expect(changeReport("another", id, dispute)).rejects.toMatchObject({ status: 404 });
+    await expect(changeReport(learnerId, id, { ...dispute, turnIndex: 1 })).rejects.toMatchObject({ status: 409 });
+    await changeReport(learnerId, id, dispute);
+    await expect(changeReport(learnerId, id, dispute)).rejects.toMatchObject({ status: 409 });
+    const report = await loadReport(learnerId, id);
+    expect(report?.metrics).toEqual({ version: 2, learnerTurns: 1, sentences: 0, distinctWords: 0 });
+    expect(report?.analysis).toMatchObject({ mistakes: [], focus: null });
+    expect(report?.practice.turns[1]).toMatchObject({ check: { achieved: [], goalCorrections: [] } });
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      const feed = await learnerActivity(connection.db, learnerId);
+      expect(feed.find(item => item.id === id)).toMatchObject({
+        hasTrustedTurns: false, words: [], evidence: [], recall: undefined,
+      });
+      await changeReport(learnerId, id, { action: "edit", turnIndex: 0, text: "Ich esse Apfel.", revision: 2 });
+      expect(generate).toHaveBeenCalledTimes(2);
+      const revised = await loadReport(learnerId, id);
+      expect(JSON.stringify(revised)).not.toContain("ein Apfel");
+      expect(revised?.metrics).toMatchObject({ learnerTurns: 1, sentences: 1, distinctWords: 3 });
+      expect(revised?.metrics.recall?.[0]?.outcome).toBe("independent");
+      generate.mockResolvedValueOnce(JSON.stringify({ correction: { ...finding, said: "Apfel" } }));
+      await changeReport(learnerId, id, { action: "recheck", turnIndex: 0, revision: 3 });
+      expect((await loadReport(learnerId, id))?.metrics.recall?.[0]?.outcome).toBe("independent");
+      await changeReport(learnerId, id, { action: "accept", turnIndex: 0, revision: 4 });
+      const updated = (await learnerActivity(connection.db, learnerId)).find(item => item.id === id);
+      expect(updated?.recall?.[0]?.outcome).toBe("corrected");
+      expect(updated?.words).toEqual(["ich", "esse", "apfel"]);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  test("dismissing live feedback invalidates running analysis and survives a full retry", async () => {
+    const id = await finished();
+    const model = pauseModel();
+    const running = analyzePractice(learnerId, id, false);
+    await model.started;
+    await changeReport(learnerId, id, { action: "dismiss", revision: 0, ...correction });
+    model.release(analysis);
+    await running;
+    expect(await loadReport(learnerId, id)).toMatchObject({ status: "failed", analysis: null, revision: 1 });
+    await analyzePractice(learnerId, id, true, 0);
+    expect(generate).toHaveBeenCalledTimes(2);
+    generate.mockResolvedValueOnce(analysis);
+    await analyzePractice(learnerId, id, true, 1);
+    const saved = await loadReport(learnerId, id);
+    expect(saved?.analysis).toMatchObject({ mistakes: [], focus: null });
+    expect(saved?.metrics.recall?.[0]?.outcome).toBe("independent");
+    expect(saved?.practice.turns[1]).toMatchObject({ check: { achieved: [0], goalCorrections: [] } });
+  });
+
+  test("edits win against late analysis and stay out of subsequent whole-report retries", async () => {
+    const id = sessionId = await startPractice(learnerId, { ...start, manualTargets: ["der Apfel", "trinken"] });
+    for (const text of ["Ich kaufe ein Apfel.", "Ich trinke Wasser."]) {
+      generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+      await submitTurn(learnerId, id, { requestId: randomUUID(), text });
+    }
+    await endPractice(learnerId, id);
+    const model = pauseModel();
+    const running = analyzePractice(learnerId, id, false);
+    await model.started;
+    await changeReport(learnerId, id, { action: "edit", text: "Ich esse Obst.", turnIndex: 0, revision: 0 });
+    model.release(analysis);
+    await running;
+    expect(JSON.stringify(await loadReport(learnerId, id))).not.toContain("ein Apfel");
+    generate.mockResolvedValueOnce(analysis);
+    await analyzePractice(learnerId, id, true, 1);
+    const prompt = generate.mock.calls.at(-1)?.[0][1].content;
+    expect(prompt).not.toContain("Ich esse Obst.");
+    expect(prompt).not.toContain("ein Apfel");
+    expect(prompt).toContain("Ich trinke Wasser.");
+    expect((await loadReport(learnerId, id))?.analysis?.mistakes).toEqual([]);
+    await changeReport(learnerId, id, { action: "dispute", turnIndex: 0, revision: 2 });
+    expect((await loadReport(learnerId, id))?.metrics.recall?.map(item => item.label)).toEqual(["trinken"]);
+  });
+
+  test.each(["deleteTranscript", "deleteSession"] as const)("%s wins against running analysis", async action => {
+    const id = await finished();
+    const model = pauseModel();
+    const running = analyzePractice(learnerId, id, false);
+    await model.started;
+    await changeReport(learnerId, id, { action, revision: 0 });
+    model.release(analysis);
+    await running;
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      const { db } = connection;
+      expect(await db.select().from(turns).where(eq(turns.sessionId, id))).toEqual([]);
+      if (action === "deleteTranscript") {
+        await analyzePractice(learnerId, id, true);
+        const [record] = await db.select().from(sessionAnalytics).where(eq(sessionAnalytics.sessionId, id));
+        expect(record).toMatchObject({ analysis: null, feedback: null, lease: null, revision: 1 });
+        expect(record?.metrics).toEqual({ version: 2, learnerTurns: 1, sentences: 1, distinctWords: 4 });
+        expect((await learnerActivity(db, learnerId)).find(row => row.id === id)).toMatchObject({ words: [], transcriptDeleted: true });
+        await changeReport(learnerId, id, { action: "deleteSession", revision: 1 });
+      }
+      expect(await loadReport(learnerId, id)).toBeNull();
+      expect(await db.select().from(sessionAnalytics).where(eq(sessionAnalytics.sessionId, id))).toEqual([]);
+      expect((await learnerActivity(db, learnerId)).some(row => row.id === id)).toBe(false);
+      expect(generate).toHaveBeenCalledTimes(2);
+    } finally {
+      await connection.close();
+    }
+  });
+
+  test.each(["invalid", JSON.stringify({ correction: finding })])("erasure prevents stale recheck publication or retry (%s)", async raw => {
+    const id = await finished();
+    await changeReport(learnerId, id, { action: "dismiss", revision: 0, ...correction });
+    const model = pauseModel();
+    const running = changeReport(learnerId, id, { action: "recheck", revision: 1, ...correction });
+    await model.started;
+    await changeReport(learnerId, id, { action: "deleteTranscript", revision: 1 });
+    model.release(raw);
+    await expect(running).rejects.toMatchObject({ status: 409 });
+    expect(generate).toHaveBeenCalledTimes(2);
+    expect(await loadReport(learnerId, id)).toMatchObject({ deleted: true, revision: 2, feedback: { dismissed: [] } });
   });
 
   test("recall survives failed analysis and is replaced once on retry", async () => {
@@ -116,13 +263,19 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       generate.mockResolvedValueOnce(replyJSON("Hallo!"));
       await submitTurn(learner, third, { requestId: randomUUID(), text: "Hallo!" });
       const prompt = generate.mock.calls.at(-1)?.[0][0].content;
-      expect(prompt).toContain("Wie geht es dir?");
+      expect(prompt).toContain('"correction":"Wie geht es dir?"');
       expect(prompt).toContain("Ich heiße Mia.");
       expect(prompt).toContain("Introduce yourself");
-      await connection.db.update(sessions).set({ transcriptDeletedAt: new Date().toISOString() }).where(eq(sessions.id, first));
+      await changeReport(learner, second, {
+        action: "dismiss", turnIndex: 0, said: "Wie geht es du?", better: "Wie geht es dir?", revision: 1,
+      });
+      await changeReport(learner, first, { action: "dispute", turnIndex: 0, revision: 1 });
       generate.mockResolvedValueOnce(replyJSON("Hallo!"));
       await submitTurn(learner, third, { requestId: randomUUID(), text: "Guten Tag!" });
       expect(generate.mock.calls.at(-1)?.[0][0].content).not.toContain("Ich heiße Mia.");
+      expect(generate.mock.calls.at(-1)?.[0][0].content).not.toContain('"correction":"Wie geht es dir?"');
+      const next = await startPractice(learner, start);
+      expect((await loadPractice(learner, next))?.spec.plan?.previous).toEqual([second]);
     } finally {
       await connection.db.delete(sessions).where(eq(sessions.learnerId, learner));
       await connection.close();
