@@ -23,7 +23,19 @@
       "partnerRole": "a friend checking in",
       "learnerRole": "a friend at home with a cold",
       "register": "du",
-      "task": "Describe where it hurts and ask what to do. Repeat the suggestion using ich soll."
+      "task": "Describe where it hurts and ask what to do. Repeat the suggestion using ich soll.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend at home with a cold",
+          "part": "you"
+        },
+        {
+          "name": "Nina",
+          "role": "a friend checking in",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "tea",
@@ -31,7 +43,19 @@
       "partnerRole": "a flatmate asking about Max",
       "learnerRole": "a friend relaying a note",
       "register": "du",
-      "task": "Describe Max’s cold and pass on the note “Tee trinken, ausruhen” using er soll."
+      "task": "Describe Max’s cold and pass on the note “Tee trinken, ausruhen” using er soll.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend relaying a note",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a flatmate asking about Max",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

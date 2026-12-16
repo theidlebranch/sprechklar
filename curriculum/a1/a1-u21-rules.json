@@ -23,7 +23,19 @@
       "partnerRole": "a friend in a hurry",
       "learnerRole": "a pedestrian at a crossing",
       "register": "du",
-      "task": "Say what you must do at red and may do at green. Give your opinion about the rule."
+      "task": "Say what you must do at red and may do at green. Give your opinion about the rule.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a pedestrian at a crossing",
+          "part": "you"
+        },
+        {
+          "name": "Joris",
+          "role": "a friend in a hurry",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "pool",
@@ -31,7 +43,19 @@
       "partnerRole": "a new swimmer",
       "learnerRole": "a regular at the pool",
       "register": "du",
-      "task": "Explain “Duschen Pflicht, Rennen verboten” with müssen and nicht dürfen. Say what you think."
+      "task": "Explain “Duschen Pflicht, Rennen verboten” with müssen and nicht dürfen. Say what you think.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a regular at the pool",
+          "part": "you"
+        },
+        {
+          "name": "Mila",
+          "role": "a new swimmer",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

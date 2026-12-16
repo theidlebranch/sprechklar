@@ -24,7 +24,19 @@
       "learnerRole": "a neighbour describing their normal day",
       "register": "du",
       "partnerExample": "So früh? Ich stehe erst um acht auf.",
-      "task": "Describe your usual routine and say what you did differently yesterday with habe."
+      "task": "Describe your usual routine and say what you did differently yesterday with habe.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a neighbour describing their normal day",
+          "part": "you"
+        },
+        {
+          "name": "Ines",
+          "role": "a curious neighbour who asks about your day",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "weekend-plans",
@@ -33,7 +45,19 @@
       "learnerRole": "a friend telling simple weekend plans",
       "register": "du",
       "partnerExample": "Klingt gut! Ich gehe am Samstag einkaufen.",
-      "task": "Compare what you usually do on weekends with what you did last Saturday using habe."
+      "task": "Compare what you usually do on weekends with what you did last Saturday using habe.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend telling simple weekend plans",
+          "part": "you"
+        },
+        {
+          "name": "Tom",
+          "role": "a friend who asks what you do on Saturday and Sunday",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "yesterday",
@@ -41,7 +65,19 @@
       "partnerRole": "a flatmate back from a visit",
       "learnerRole": "a flatmate catching up",
       "register": "du",
-      "task": "Describe a normal day from morning to evening. Contrast it with two things you did yesterday using habe."
+      "task": "Describe a normal day from morning to evening. Contrast it with two things you did yesterday using habe.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a flatmate catching up",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a flatmate back from a visit",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

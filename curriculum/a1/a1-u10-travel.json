@@ -25,7 +25,19 @@
       "learnerRole": "a passenger buying a ticket",
       "register": "Sie",
       "partnerExample": "Ihr Zug ist jetzt auf Gleis vier. Abfahrt ist um acht Uhr.",
-      "task": "Ask about a ticket and repeat the new platform and departure time using fährt … ab."
+      "task": "Ask about a ticket and repeat the new platform and departure time using fährt … ab.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a passenger buying a ticket",
+          "part": "you"
+        },
+        {
+          "name": "Frau Albrecht",
+          "role": "a station agent announcing a change of platform and time",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "call",
@@ -34,7 +46,19 @@
       "learnerRole": "a traveller calling home",
       "register": "du",
       "partnerExample": "Wann und wo soll ich dich abholen?",
-      "task": "Relay the announcement “Ankunft 18 Uhr, Gleis 4” with komme … an. Check the pickup and end the call politely."
+      "task": "Relay the announcement “Ankunft 18 Uhr, Gleis 4” with komme … an. Check the pickup and end the call politely.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a traveller calling home",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a friend collecting you at the station",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

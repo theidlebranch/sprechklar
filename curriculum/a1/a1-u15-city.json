@@ -23,7 +23,19 @@
       "partnerRole": "a local resident",
       "learnerRole": "a prospective neighbour",
       "register": "Sie",
-      "task": "Ask about a park and a supermarket with gibt es. Say how you like the area."
+      "task": "Ask about a park and a supermarket with gibt es. Say how you like the area.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a prospective neighbour",
+          "part": "you"
+        },
+        {
+          "name": "Herr Vogel",
+          "role": "a local resident",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "guide",
@@ -31,7 +43,19 @@
       "partnerRole": "a new neighbour looking for a café",
       "learnerRole": "a Giesing resident",
       "register": "du",
-      "task": "Explain what is nearby with es gibt. Recommend a place and say what you like about it."
+      "task": "Explain what is nearby with es gibt. Recommend a place and say what you like about it.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a Giesing resident",
+          "part": "you"
+        },
+        {
+          "name": "Aylin",
+          "role": "a new neighbour looking for a café",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

@@ -23,7 +23,19 @@
       "partnerRole": "a tourist looking for Hotel Maritim",
       "learnerRole": "a local pedestrian",
       "register": "Sie",
-      "task": "Give directions from the station. Locate the hotel between the bank and the church using zwischen."
+      "task": "Give directions from the station. Locate the hotel between the bank and the church using zwischen.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a local pedestrian",
+          "part": "you"
+        },
+        {
+          "name": "Herr Malik",
+          "role": "a tourist looking for Hotel Maritim",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "map",
@@ -31,7 +43,19 @@
       "partnerRole": "a receptionist helping you find the hotel",
       "learnerRole": "a lost hotel guest",
       "register": "Sie",
-      "task": "Say where you are using vor and neben. Ask for directions and confirm the hotel’s location."
+      "task": "Say where you are using vor and neben. Ask for directions and confirm the hotel’s location.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a lost hotel guest",
+          "part": "you"
+        },
+        {
+          "name": "Frau Lindner",
+          "role": "a receptionist helping you find the hotel",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

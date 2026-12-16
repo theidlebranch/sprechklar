@@ -25,7 +25,19 @@
       "learnerRole": "a guest who wants a drink and a snack",
       "register": "Sie",
       "partnerExample": "Gerne. Mit Milch oder ohne?",
-      "task": "Order with möchte and explain what you enjoy eating with coffee."
+      "task": "Order with möchte and explain what you enjoy eating with coffee.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest who wants a drink and a snack",
+          "part": "you"
+        },
+        {
+          "name": "Frau Sommer",
+          "role": "a waiter in a small café",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "wrong-drink",
@@ -34,7 +46,19 @@
       "learnerRole": "a guest who ordered coffee",
       "register": "Sie",
       "partnerExample": "Oh, Entschuldigung! Ich bringe Ihnen einen Kaffee.",
-      "task": "Explain what you dislike and politely ask for the correct drink with möchte."
+      "task": "Explain what you dislike and politely ask for the correct drink with möchte.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest who ordered coffee",
+          "part": "you"
+        },
+        {
+          "name": "Frau Sommer",
+          "role": "a waiter who brought tea instead of coffee",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "dinner",
@@ -42,7 +66,19 @@
       "partnerRole": "a dinner guest",
       "learnerRole": "a host serving soup",
       "register": "du",
-      "task": "Say what you usually eat and what you dislike. Ask what your guest would like and offer seconds."
+      "task": "Say what you usually eat and what you dislike. Ask what your guest would like and offer seconds.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a host serving soup",
+          "part": "you"
+        },
+        {
+          "name": "Emma",
+          "role": "a dinner guest",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "breakfast",
@@ -50,7 +86,19 @@
       "partnerRole": "a friend serving breakfast",
       "learnerRole": "an overnight guest",
       "register": "du",
-      "task": "Describe your breakfast habits, ask for a drink with möchte and compliment the food."
+      "task": "Describe your breakfast habits, ask for a drink with möchte and compliment the food.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an overnight guest",
+          "part": "you"
+        },
+        {
+          "name": "Noah",
+          "role": "a friend serving breakfast",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

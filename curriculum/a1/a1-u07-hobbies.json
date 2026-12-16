@@ -24,7 +24,19 @@
       "partnerRole": "a guitarist",
       "learnerRole": "a new band member",
       "register": "du",
-      "task": "Compliment the guitarist. Say what you can and cannot play, ask for a demonstration and thank them."
+      "task": "Compliment the guitarist. Say what you can and cannot play, ask for a demonstration and thank them.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a new band member",
+          "part": "you"
+        },
+        {
+          "name": "Felix",
+          "role": "a guitarist",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "studio",
@@ -32,7 +44,19 @@
       "partnerRole": "a painter admiring your sketch",
       "learnerRole": "a hobby artist",
       "register": "du",
-      "task": "Thank the painter for a compliment. Describe your skills and ask politely for help using kannst du."
+      "task": "Thank the painter for a compliment. Describe your skills and ask politely for help using kannst du.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a hobby artist",
+          "part": "you"
+        },
+        {
+          "name": "Sara",
+          "role": "a painter admiring your sketch",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

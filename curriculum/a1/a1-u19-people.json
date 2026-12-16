@@ -23,7 +23,19 @@
       "partnerRole": "a classmate with an old photo",
       "learnerRole": "a former pupil",
       "register": "du",
-      "task": "React with surprise, describe a classmate’s looks and character and say who you recognised using erkannt."
+      "task": "React with surprise, describe a classmate’s looks and character and say who you recognised using erkannt.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a former pupil",
+          "part": "you"
+        },
+        {
+          "name": "Helena",
+          "role": "a classmate with an old photo",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "visitor",
@@ -31,7 +43,19 @@
       "partnerRole": "a neighbour surprised by an old friend’s visit",
       "learnerRole": "a neighbour who had a visitor",
       "register": "du",
-      "task": "Say who visited you with besucht. Describe how the person looks and what they told you with erzählt."
+      "task": "Say who visited you with besucht. Describe how the person looks and what they told you with erzählt.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a neighbour who had a visitor",
+          "part": "you"
+        },
+        {
+          "name": "Peter",
+          "role": "a neighbour surprised by an old friend’s visit",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

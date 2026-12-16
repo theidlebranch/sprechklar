@@ -24,7 +24,19 @@
       "partnerRole": "a technician answering the phone",
       "learnerRole": "an office worker with a broken printer",
       "register": "Sie",
-      "task": "Call about the printer. Ask whether two possible appointment times work, then confirm one."
+      "task": "Call about the printer. Ask whether two possible appointment times work, then confirm one.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an office worker with a broken printer",
+          "part": "you"
+        },
+        {
+          "name": "Herr Krüger",
+          "role": "a technician answering the phone",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "email",
@@ -32,7 +44,19 @@
       "partnerRole": "a colleague proposing a meeting by email",
       "learnerRole": "a colleague checking the calendar",
       "register": "du",
-      "task": "Reply with a short email. Ask if a different day works and confirm a time."
+      "task": "Reply with a short email. Ask if a different day works and confirm a time.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a colleague checking the calendar",
+          "part": "you"
+        },
+        {
+          "name": "Paul",
+          "role": "a colleague proposing a meeting by email",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

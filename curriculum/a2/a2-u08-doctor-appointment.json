@@ -10,8 +10,19 @@
     "seit and vor with time (seit zwei Tagen)",
     "polite requests with Könnten Sie... and Ich hätte gern..."
   ],
-  "notYet": ["Passiv", "Genitiv", "Plusquamperfekt", "relative clauses", "Perfekt with sein beyond gehen and kommen"],
-  "vocabThemes": ["body", "health", "appointments", "time"],
+  "notYet": [
+    "Passiv",
+    "Genitiv",
+    "Plusquamperfekt",
+    "relative clauses",
+    "Perfekt with sein beyond gehen and kommen"
+  ],
+  "vocabThemes": [
+    "body",
+    "health",
+    "appointments",
+    "time"
+  ],
   "scenarios": [
     {
       "id": "make-appointment",
@@ -19,7 +30,19 @@
       "partnerRole": "a receptionist at a doctor's office",
       "learnerRole": "a patient who needs an appointment",
       "register": "Sie",
-      "partnerExample": "Am Montag um zehn ist noch ein Termin frei. Passt das für Sie?"
+      "partnerExample": "Am Montag um zehn ist noch ein Termin frei. Passt das für Sie?",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a patient who needs an appointment",
+          "part": "you"
+        },
+        {
+          "name": "Frau Engel",
+          "role": "a receptionist at a doctor's office",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "at-the-doctor",
@@ -27,21 +50,128 @@
       "partnerRole": "a doctor who asks simple questions",
       "learnerRole": "a patient with a headache and a sore throat",
       "register": "Sie",
-      "partnerExample": "Verstehe. Seit wann haben Sie Kopfschmerzen?"
+      "partnerExample": "Verstehe. Seit wann haben Sie Kopfschmerzen?",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a patient with a headache and a sore throat",
+          "part": "you"
+        },
+        {
+          "name": "Dr. Klein",
+          "role": "a doctor who asks simple questions",
+          "part": "partner"
+        }
+      ]
     }
   ],
-  "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
   "practiceForms": [
-    "anrufen", "arm", "arzt", "ausruhen", "bauch", "bein", "bekommen", "beschreiben", "beschwerden", "besser",
-    "brauchen", "dienstag", "donnerstag", "fieber", "frei", "freitag", "gearbeitet", "gegessen", "gehabt", "genommen",
-    "gerade", "gern", "geschlafen", "gestern", "gesund", "getrunken", "grippe", "hals", "helfen", "heute",
-    "huste", "husten", "hätte", "karte", "kommen", "kopf", "krank", "kurz", "könnten", "lange",
-    "leicht", "leichte", "medikament", "messen", "mittwoch", "montag", "morgen", "müde", "müssen", "name",
-    "nehmen", "ohr", "passt", "praxis", "rezept", "rufe", "rufen", "ruhe", "rücken", "samstag",
-    "schlafen", "schlimm", "schlimmer", "schmerz", "schmerzen", "schmerzt", "schnupfen", "schwindlig", "seit", "sollen",
-    "sprechstunde", "stark", "starkes", "tabletten", "tagen", "telefon", "telefonnummer", "temperatur", "termin", "termine",
-    "trinken", "tropfen", "tun", "tut", "uhr", "untersuche", "untersuchen", "vereinbaren", "versicherung", "viel",
-    "vor", "warte", "warten", "weh", "weniger", "woche", "zeit", "zeitpunkt", "ärztin", "übel"
+    "anrufen",
+    "arm",
+    "arzt",
+    "ausruhen",
+    "bauch",
+    "bein",
+    "bekommen",
+    "beschreiben",
+    "beschwerden",
+    "besser",
+    "brauchen",
+    "dienstag",
+    "donnerstag",
+    "fieber",
+    "frei",
+    "freitag",
+    "gearbeitet",
+    "gegessen",
+    "gehabt",
+    "genommen",
+    "gerade",
+    "gern",
+    "geschlafen",
+    "gestern",
+    "gesund",
+    "getrunken",
+    "grippe",
+    "hals",
+    "helfen",
+    "heute",
+    "huste",
+    "husten",
+    "hätte",
+    "karte",
+    "kommen",
+    "kopf",
+    "krank",
+    "kurz",
+    "könnten",
+    "lange",
+    "leicht",
+    "leichte",
+    "medikament",
+    "messen",
+    "mittwoch",
+    "montag",
+    "morgen",
+    "müde",
+    "müssen",
+    "name",
+    "nehmen",
+    "ohr",
+    "passt",
+    "praxis",
+    "rezept",
+    "rufe",
+    "rufen",
+    "ruhe",
+    "rücken",
+    "samstag",
+    "schlafen",
+    "schlimm",
+    "schlimmer",
+    "schmerz",
+    "schmerzen",
+    "schmerzt",
+    "schnupfen",
+    "schwindlig",
+    "seit",
+    "sollen",
+    "sprechstunde",
+    "stark",
+    "starkes",
+    "tabletten",
+    "tagen",
+    "telefon",
+    "telefonnummer",
+    "temperatur",
+    "termin",
+    "termine",
+    "trinken",
+    "tropfen",
+    "tun",
+    "tut",
+    "uhr",
+    "untersuche",
+    "untersuchen",
+    "vereinbaren",
+    "versicherung",
+    "viel",
+    "vor",
+    "warte",
+    "warten",
+    "weh",
+    "weniger",
+    "woche",
+    "zeit",
+    "zeitpunkt",
+    "ärztin",
+    "übel"
   ],
-  "sources": ["CEFR A2 can-do statements (health and appointments)"]
+  "sources": [
+    "CEFR A2 can-do statements (health and appointments)"
+  ]
 }

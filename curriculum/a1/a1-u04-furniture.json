@@ -24,7 +24,19 @@
       "partnerRole": "a furniture salesperson",
       "learnerRole": "a customer furnishing a kitchen",
       "register": "Sie",
-      "task": "Ask for help and the price of a table. Say if it is sturdy enough using er."
+      "task": "Ask for help and the price of a table. Say if it is sturdy enough using er.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a customer furnishing a kitchen",
+          "part": "you"
+        },
+        {
+          "name": "Frau Hoffmann",
+          "role": "a furniture salesperson",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "sale",
@@ -32,7 +44,19 @@
       "partnerRole": "a shopper looking for a sofa",
       "learnerRole": "a furniture seller",
       "register": "Sie",
-      "task": "Offer help, quote a price and explain why the sofa is good using es."
+      "task": "Offer help, quote a price and explain why the sofa is good using es.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a furniture seller",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a shopper looking for a sofa",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

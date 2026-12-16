@@ -24,7 +24,19 @@
       "partnerRole": "a clerk with an unfamiliar object",
       "learnerRole": "a curious customer",
       "register": "Sie",
-      "task": "Ask for the German name and a repetition. Confirm the name with an article and say thanks."
+      "task": "Ask for the German name and a repetition. Confirm the name with an article and say thanks.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a curious customer",
+          "part": "you"
+        },
+        {
+          "name": "Frau Novak",
+          "role": "a clerk with an unfamiliar object",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "label",
@@ -32,7 +44,19 @@
       "partnerRole": "a colleague sorting products",
       "learnerRole": "a shop assistant reading a label",
       "register": "du",
-      "task": "Read the label “Flasche · Glas · blau” aloud in full sentences. Clarify the product name and thank your colleague."
+      "task": "Read the label “Flasche · Glas · blau” aloud in full sentences. Clarify the product name and thank your colleague.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a shop assistant reading a label",
+          "part": "you"
+        },
+        {
+          "name": "Mara",
+          "role": "a colleague sorting products",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

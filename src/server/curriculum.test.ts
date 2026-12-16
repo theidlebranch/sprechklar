@@ -20,6 +20,13 @@ test("loads 24 A1 chapters and the A2 lessons in order with practice goals", asy
     "a2-u08-doctor-appointment",
   ]);
   expect(units.every(({ title, canDo }) => title.length > 0 && canDo.length > 0)).toBe(true);
+  for (const unit of units.filter(({ level }) => level === "A1" || level === "A2")) {
+    for (const scenario of unit.scenarios) {
+      const parts = scenario.cast?.map(member => member.part) ?? [];
+      expect(parts.filter(part => part === "you"), scenario.id).toHaveLength(1);
+      expect(parts.filter(part => part === "partner"), scenario.id).toHaveLength(1);
+    }
+  }
 });
 
 test("rejects a malformed lesson and names its file", async () => {

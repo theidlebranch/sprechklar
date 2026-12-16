@@ -24,7 +24,19 @@
       "partnerRole": "a curious friend",
       "learnerRole": "a friend showing a photo",
       "register": "du",
-      "task": "Introduce one relative and then two. Say what languages each speaks."
+      "task": "Introduce one relative and then two. Say what languages each speaks.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend showing a photo",
+          "part": "you"
+        },
+        {
+          "name": "Lena",
+          "role": "a curious friend",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "translation",
@@ -32,7 +44,19 @@
       "partnerRole": "a neighbour expecting visitors",
       "learnerRole": "a multilingual neighbour",
       "register": "du",
-      "task": "Explain how two people are related to you. Compare the languages you speak with theirs."
+      "task": "Explain how two people are related to you. Compare the languages you speak with theirs.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a multilingual neighbour",
+          "part": "you"
+        },
+        {
+          "name": "Tim",
+          "role": "a neighbour expecting visitors",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

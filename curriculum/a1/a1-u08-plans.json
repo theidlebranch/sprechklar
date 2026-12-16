@@ -24,7 +24,19 @@
       "partnerRole": "a friend with film tickets",
       "learnerRole": "a friend planning an evening out",
       "register": "du",
-      "task": "Respond to the suggestion. Start with a time and propose where to meet."
+      "task": "Respond to the suggestion. Start with a time and propose where to meet.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend planning an evening out",
+          "part": "you"
+        },
+        {
+          "name": "Mia",
+          "role": "a friend with film tickets",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "invite",
@@ -32,7 +44,19 @@
       "partnerRole": "a friend busy on Saturday",
       "learnerRole": "a picnic organiser",
       "register": "du",
-      "task": "Write a short invitation with a time and place. If Saturday fails, suggest Sunday starting with Am Sonntag."
+      "task": "Write a short invitation with a time and place. If Saturday fails, suggest Sunday starting with Am Sonntag.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a picnic organiser",
+          "part": "you"
+        },
+        {
+          "name": "Ben",
+          "role": "a friend busy on Saturday",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

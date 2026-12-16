@@ -23,7 +23,19 @@
       "partnerRole": "a friend planning an audition",
       "learnerRole": "an aspiring singer",
       "register": "du",
-      "task": "Say what you want to become and what you would like to sing. Decide whether to go with a friend or without a band."
+      "task": "Say what you want to become and what you would like to sing. Decide whether to go with a friend or without a band.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an aspiring singer",
+          "part": "you"
+        },
+        {
+          "name": "Rosa",
+          "role": "a friend planning an audition",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "future",
@@ -31,7 +43,19 @@
       "partnerRole": "a classmate comparing career plans",
       "learnerRole": "a school leaver",
       "register": "du",
-      "task": "Ask what your friend will become. Explain your plans with will and möchte, with or without a course."
+      "task": "Ask what your friend will become. Explain your plans with will and möchte, with or without a course.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a school leaver",
+          "part": "you"
+        },
+        {
+          "name": "Elias",
+          "role": "a classmate comparing career plans",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

@@ -23,7 +23,19 @@
       "partnerRole": "a friend who missed the birthday",
       "learnerRole": "a party guest",
       "register": "du",
-      "task": "Tell your friend how you got there and what you did at the party. Use both past auxiliaries."
+      "task": "Tell your friend how you got there and what you did at the party. Use both past auxiliaries.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a party guest",
+          "part": "you"
+        },
+        {
+          "name": "Jana",
+          "role": "a friend who missed the birthday",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "trip",
@@ -31,7 +43,19 @@
       "partnerRole": "a colleague asking about your trip",
       "learnerRole": "a returning traveller",
       "register": "du",
-      "task": "Describe where you went and what you visited. Use bin and habe with participles."
+      "task": "Describe where you went and what you visited. Use bin and habe with participles.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a returning traveller",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a colleague asking about your trip",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

@@ -23,7 +23,19 @@
       "partnerRole": "a friend celebrating a birthday",
       "learnerRole": "a friend planning a treat",
       "register": "du",
-      "task": "Congratulate your friend. Say what you would love to do and invite them with Würdest du …?"
+      "task": "Congratulate your friend. Say what you would love to do and invite them with Würdest du …?",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend planning a treat",
+          "part": "you"
+        },
+        {
+          "name": "Greta",
+          "role": "a friend celebrating a birthday",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "graduation",
@@ -31,7 +43,19 @@
       "partnerRole": "a classmate who passed an exam",
       "learnerRole": "a fellow graduate",
       "register": "du",
-      "task": "Congratulate your classmate. Suggest how you would celebrate together with wir würden and invite them."
+      "task": "Congratulate your classmate. Suggest how you would celebrate together with wir würden and invite them.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a fellow graduate",
+          "part": "you"
+        },
+        {
+          "name": "Sofia",
+          "role": "a classmate who passed an exam",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

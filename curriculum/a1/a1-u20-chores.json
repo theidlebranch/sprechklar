@@ -23,7 +23,19 @@
       "partnerRole": "a flatmate asking what to do with the rubbish",
       "learnerRole": "a flatmate organising a clean-up",
       "register": "du",
-      "task": "Give two polite commands. Replace der Müll and die Tasche with ihn and sie."
+      "task": "Give two polite commands. Replace der Müll and die Tasche with ihn and sie.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a flatmate organising a clean-up",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a flatmate asking what to do with the rubbish",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "diary",
@@ -31,7 +43,19 @@
       "partnerRole": "a sibling remembering chores",
       "learnerRole": "a sibling writing a diary",
       "register": "du",
-      "task": "Ask your sibling to help using an imperative. Write a diary line quoting a request with mich or ihn."
+      "task": "Ask your sibling to help using an imperative. Write a diary line quoting a request with mich or ihn.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a sibling writing a diary",
+          "part": "you"
+        },
+        {
+          "name": "Luca",
+          "role": "a sibling remembering chores",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

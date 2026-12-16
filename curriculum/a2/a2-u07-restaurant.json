@@ -10,8 +10,19 @@
     "Was empfehlen Sie? and Gibt es...?",
     "zusammen oder getrennt"
   ],
-  "notYet": ["Konjunktiv II beyond möchten and hätte", "Passiv", "Genitiv", "relative clauses", "Plusquamperfekt"],
-  "vocabThemes": ["food", "drinks", "prices", "restaurant"],
+  "notYet": [
+    "Konjunktiv II beyond möchten and hätte",
+    "Passiv",
+    "Genitiv",
+    "relative clauses",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "food",
+    "drinks",
+    "prices",
+    "restaurant"
+  ],
   "scenarios": [
     {
       "id": "cafe-order",
@@ -19,7 +30,19 @@
       "partnerRole": "a waiter in a café restaurant",
       "learnerRole": "a guest who wants a meal and a drink",
       "register": "Sie",
-      "partnerExample": "Gerne. Zum Fisch passt ein Salat. Möchten Sie einen dazu?"
+      "partnerExample": "Gerne. Zum Fisch passt ein Salat. Möchten Sie einen dazu?",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest who wants a meal and a drink",
+          "part": "you"
+        },
+        {
+          "name": "Herr Becker",
+          "role": "a waiter in a café restaurant",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "asking-for-the-bill",
@@ -27,7 +50,19 @@
       "partnerRole": "a waiter who brings the bill",
       "learnerRole": "a guest who wants to pay together or separately",
       "register": "Sie",
-      "partnerExample": "Natürlich. Zahlen Sie zusammen oder getrennt?"
+      "partnerExample": "Natürlich. Zahlen Sie zusammen oder getrennt?",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest who wants to pay together or separately",
+          "part": "you"
+        },
+        {
+          "name": "Herr Becker",
+          "role": "a waiter who brings the bill",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "wrong-item",
@@ -35,21 +70,127 @@
       "partnerRole": "a waiter who brought a dish with meat to a vegetarian",
       "learnerRole": "a vegetarian guest who politely complains",
       "register": "Sie",
-      "partnerExample": "Entschuldigung, das war mein Fehler. Ich bringe Ihnen den Salat sofort."
+      "partnerExample": "Entschuldigung, das war mein Fehler. Ich bringe Ihnen den Salat sofort.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a vegetarian guest who politely complains",
+          "part": "you"
+        },
+        {
+          "name": "Herr Becker",
+          "role": "a waiter who brought a dish with meat to a vegetarian",
+          "part": "partner"
+        }
+      ]
     }
   ],
-  "limits": { "maxSentenceWords": 10, "unknownWordBudget": 2 },
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
   "practiceForms": [
-    "allergie", "andere", "anderes", "appetit", "bargeld", "bestelle", "bestellen", "bestellst", "bestellt", "bezahlen",
-    "bier", "bitte", "bringe", "bringen", "danke", "dessert", "empfehle", "empfehlen", "empfehlung", "empfiehlt",
-    "entschuldigen", "esse", "essen", "euro", "falsch", "fertig", "fisch", "fleisch", "frei", "gast",
-    "gebracht", "gemüse", "gericht", "gerichte", "getrennt", "getränk", "getränke", "gleich", "große", "großer",
-    "guten", "gäste", "hauptgericht", "heiß", "huhn", "isst", "kaffee", "kalt", "karte", "kartoffeln",
-    "kellner", "kellnerin", "kleine", "kommen", "kommt", "kosten", "kostet", "könne", "lecker", "mag",
-    "mit", "möchten", "mögen", "nachspeise", "nehme", "nehmen", "nudeln", "ohne", "pizza", "platz",
-    "portion", "rechnung", "reicht", "reis", "reserviert", "richtig", "rind", "saft", "salat", "scharf",
-    "schmeckt", "speisekarte", "stimmt", "suppe", "tee", "tisch", "trinke", "trinken", "trinkgeld", "trinkst",
-    "vegan", "vegetarisch", "vorspeise", "warm", "wasser", "wein", "wünsche", "zahlen", "zusammen"
+    "allergie",
+    "andere",
+    "anderes",
+    "appetit",
+    "bargeld",
+    "bestelle",
+    "bestellen",
+    "bestellst",
+    "bestellt",
+    "bezahlen",
+    "bier",
+    "bitte",
+    "bringe",
+    "bringen",
+    "danke",
+    "dessert",
+    "empfehle",
+    "empfehlen",
+    "empfehlung",
+    "empfiehlt",
+    "entschuldigen",
+    "esse",
+    "essen",
+    "euro",
+    "falsch",
+    "fertig",
+    "fisch",
+    "fleisch",
+    "frei",
+    "gast",
+    "gebracht",
+    "gemüse",
+    "gericht",
+    "gerichte",
+    "getrennt",
+    "getränk",
+    "getränke",
+    "gleich",
+    "große",
+    "großer",
+    "guten",
+    "gäste",
+    "hauptgericht",
+    "heiß",
+    "huhn",
+    "isst",
+    "kaffee",
+    "kalt",
+    "karte",
+    "kartoffeln",
+    "kellner",
+    "kellnerin",
+    "kleine",
+    "kommen",
+    "kommt",
+    "kosten",
+    "kostet",
+    "könne",
+    "lecker",
+    "mag",
+    "mit",
+    "möchten",
+    "mögen",
+    "nachspeise",
+    "nehme",
+    "nehmen",
+    "nudeln",
+    "ohne",
+    "pizza",
+    "platz",
+    "portion",
+    "rechnung",
+    "reicht",
+    "reis",
+    "reserviert",
+    "richtig",
+    "rind",
+    "saft",
+    "salat",
+    "scharf",
+    "schmeckt",
+    "speisekarte",
+    "stimmt",
+    "suppe",
+    "tee",
+    "tisch",
+    "trinke",
+    "trinken",
+    "trinkgeld",
+    "trinkst",
+    "vegan",
+    "vegetarisch",
+    "vorspeise",
+    "warm",
+    "wasser",
+    "wein",
+    "wünsche",
+    "zahlen",
+    "zusammen"
   ],
-  "sources": ["CEFR A2 can-do statements (service encounters)"]
+  "sources": [
+    "CEFR A2 can-do statements (service encounters)"
+  ]
 }

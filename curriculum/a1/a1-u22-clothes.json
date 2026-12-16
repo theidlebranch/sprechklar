@@ -23,7 +23,19 @@
       "partnerRole": "a friend choosing party clothes",
       "learnerRole": "a friend giving feedback",
       "register": "du",
-      "task": "Compare two jackets with viel schöner als. Pick your favourite of three outfits with am schönsten."
+      "task": "Compare two jackets with viel schöner als. Pick your favourite of three outfits with am schönsten.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend giving feedback",
+          "part": "you"
+        },
+        {
+          "name": "Clara",
+          "role": "a friend choosing party clothes",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "forum",
@@ -31,7 +43,19 @@
       "partnerRole": "a forum member asking about an outfit",
       "learnerRole": "a fashion forum contributor",
       "register": "du",
-      "task": "Write a short post comparing the coat and jacket. Emphasise what you like best about the shoes."
+      "task": "Write a short post comparing the coat and jacket. Emphasise what you like best about the shoes.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a fashion forum contributor",
+          "part": "you"
+        },
+        {
+          "name": "Henrik",
+          "role": "a forum member asking about an outfit",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

@@ -20,10 +20,22 @@
     {
       "id": "viewing",
       "title": "Visiting Otto",
-      "partnerRole": "Otto showing you his home",
+      "partnerRole": "a friend showing you his home",
       "learnerRole": "a friend visiting Otto",
       "register": "du",
-      "task": "Describe your balcony and evaluate Otto’s. Use mein and deinen, then replace Balkon with a pronoun."
+      "task": "Describe your balcony and evaluate Otto’s. Use mein and deinen, then replace Balkon with a pronoun.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend visiting Otto",
+          "part": "you"
+        },
+        {
+          "name": "Otto",
+          "role": "a friend showing you his home",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "listing",
@@ -31,7 +43,19 @@
       "partnerRole": "a friend comparing flats",
       "learnerRole": "a flat hunter",
       "register": "du",
-      "task": "Discuss “2 Zimmer, Balkon, 700 €”. Compare your balcony with your friend’s using meiner and deinen."
+      "task": "Discuss “2 Zimmer, Balkon, 700 €”. Compare your balcony with your friend’s using meiner and deinen.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a flat hunter",
+          "part": "you"
+        },
+        {
+          "name": "Dina",
+          "role": "a friend comparing flats",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {

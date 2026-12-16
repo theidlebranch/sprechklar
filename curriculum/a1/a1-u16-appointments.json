@@ -23,7 +23,19 @@
       "partnerRole": "a plumber apologising for a delay",
       "learnerRole": "a tenant needing help",
       "register": "Sie",
-      "task": "Ask for help, acknowledge the apology and move the appointment to a time after work."
+      "task": "Ask for help, acknowledge the apology and move the appointment to a time after work.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a tenant needing help",
+          "part": "you"
+        },
+        {
+          "name": "Herr Koch",
+          "role": "a plumber apologising for a delay",
+          "part": "partner"
+        }
+      ]
     },
     {
       "id": "cover",
@@ -31,7 +43,19 @@
       "partnerRole": "a colleague apologising for a missed meeting",
       "learnerRole": "a coworker offering help",
       "register": "du",
-      "task": "Offer help and agree on a new meeting before lunch. Specify the day and time."
+      "task": "Offer help and agree on a new meeting before lunch. Specify the day and time.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a coworker offering help",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a colleague apologising for a missed meeting",
+          "part": "partner"
+        }
+      ]
     }
   ],
   "limits": {
