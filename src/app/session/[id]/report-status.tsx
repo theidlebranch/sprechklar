@@ -5,7 +5,7 @@ import { useEffect, useState } from "react";
 import { z } from "zod";
 import { postPractice } from "../../practice-request";
 
-export function ReportStatus({ id, status }: { id: string; status: "queued" | "running" | "ready" | "failed" | "empty" }) {
+export function ReportStatus({ id, status, revision }: { id: string; revision: number; status: "queued" | "running" | "ready" | "failed" | "empty" }) {
   const router = useRouter();
   const [submittedAt, setSubmittedAt] = useState<number | null>(null);
   const [error, setError] = useState("");
@@ -22,7 +22,7 @@ export function ReportStatus({ id, status }: { id: string; status: "queued" | "r
     setError("");
     setSubmittedAt(Date.now());
     try {
-      await postPractice(`/api/sessions/${id}/analysis`, {}, z.object({ accepted: z.literal(true) }));
+      await postPractice(`/api/sessions/${id}/analysis`, { revision }, z.object({ accepted: z.literal(true) }));
       router.refresh();
     } catch (failure) {
       setSubmittedAt(null);

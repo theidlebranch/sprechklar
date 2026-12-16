@@ -5,6 +5,7 @@ type Session = {
   day: string;
   minutes: number;
   hasReport: boolean;
+  transcriptDeleted?: boolean;
   words: readonly string[];
   evidence?: Evidence[];
   expressions: readonly string[];
@@ -29,7 +30,7 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
   const firstUse = new Map<string, string>();
   const secondUse = new Map<string, string>();
   const uses = new Map<string, number>();
-  const sessionsByDate = new Map<string, Pick<Session, "id" | "title" | "minutes" | "hasReport">[]>();
+  const sessionsByDate = new Map<string, Pick<Session, "id" | "title" | "minutes" | "hasReport" | "transcriptDeleted">[]>();
   let minutes = 0;
   // Process in date order so each form enters each series on the correct day.
   const chronological = [...sessions].sort((a, b) => a.day.localeCompare(b.day));
@@ -41,7 +42,8 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
     }
     for (const label of new Set(session.expressions)) uses.set(label, (uses.get(label) ?? 0) + 1);
     const list = sessionsByDate.get(session.day) ?? [];
-    list.push({ id: session.id, title: session.title, hasReport: session.hasReport, minutes: session.minutes });
+    const { id, title, hasReport, minutes: elapsed, transcriptDeleted } = session;
+    list.push({ id, title, hasReport, minutes: elapsed, transcriptDeleted });
     sessionsByDate.set(session.day, list);
   }
 

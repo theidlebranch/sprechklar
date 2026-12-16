@@ -155,8 +155,8 @@ export function Activity({ days }: Pick<Summary, "days">) {
         <ul className={s.sessions} aria-label="Sessions on selected date">
           {selected.sessions.map(session => (
             <li key={session.id}>
-              {session.hasReport ?
-                <Link href={`/session/${session.id}/report`}>{session.title} →</Link> :
+              {session.hasReport || session.transcriptDeleted ?
+                <Link href={`/session/${session.id}/report`}>{session.title}{session.transcriptDeleted && " · Transcript deleted"} →</Link> :
                 <span>{session.title} · Report unavailable</span>}
               <small>{formatMinutes(session.minutes)} min</small>
             </li>

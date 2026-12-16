@@ -7,11 +7,13 @@ import { analyzePractice, loadReport } from "../../../../../server/conversation/
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
   return practiceResponse(async () => {
-    await parseRequest(request, z.strictObject({}));
+    const { revision } = await parseRequest(request, z.strictObject({ revision: z.int().nonnegative() }));
     const { id } = await params;
     const learner = await resolveLearnerId();
-    if (!await loadReport(learner, id)) throw new PracticeError(404, "REPORT_NOT_FOUND", "This report was not found.");
-    after(() => analyzePractice(learner, id, true).catch(() => undefined));
+    const report = await loadReport(learner, id);
+    if (!report || report.deleted) throw new PracticeError(404, "REPORT_NOT_FOUND", "This report was not found.");
+    if (report.revision !== revision) throw new PracticeError(409, "REPORT_CHANGED", "Refresh the report and try again.");
+    after(() => analyzePractice(learner, id, true, revision).catch(() => undefined));
     return Response.json({ accepted: true });
   });
 }

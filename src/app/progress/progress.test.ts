@@ -6,6 +6,15 @@ const essentials = ["ich möchte", "hallo", "danke", "wie bitte"].map(label => (
 const base = { id: "1", title: "Coffee", day: today, minutes: 0.3, hasReport: true, words: ["ich", "möchte"], expressions: ["ich möchte", "hallo", "danke"] };
 
 describe("Real progress", () => {
+  it("keeps a deleted transcript on the calendar without adding words, reuse or expressions", () => {
+    const deleted = { ...base, id: "removed", hasReport: false, transcriptDeleted: true, words: [], expressions: [] };
+    const summary = progressSummary(today, [base, deleted], essentials);
+    expect(summary.minutes).toBe(0.6);
+    expect(summary.days.at(-1)?.sessions[1]).toMatchObject({ id: "removed", transcriptDeleted: true, hasReport: false });
+    expect(summary.daily.at(-1)).toMatchObject({ count: 2, reused: 0 });
+    expect(summary.groups[2]?.items).toHaveLength(3);
+  });
+
   it("counts unique forms and groups repeated expressions by conversation", () => {
     const summary = progressSummary(today, [
       base,

@@ -39,7 +39,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
         {source && !deck ? <p>This deck hasn’t been imported yet. You can still explore Essentials and My words.</p>
           : deck === "invalid" ? <p role="alert">The {source} deck could not be read. Check the imported file.</p>
           : <>
-            <p>{deck ? (source === "B1" ? "German definitions" : "English translations") + " · " + (deck.source.startsWith("Local") ? "Local Anki deck" : "AnkiWeb") : level === "My words" ? "Distinct word forms from your submitted messages. Different forms count separately." :
+            <p>{deck ? (source === "B1" ? "German definitions" : "English translations") + " · " + (deck.source.startsWith("Local") ? "Local Anki deck" : "AnkiWeb") : level === "My words" ? "Distinct word forms from your saved messages, excluding disputed turns. Different forms count separately." :
               <>Sprechklar’s own selection of {items.length} phrases for everyday situations, separate from the Nicos Weg decks.{" "}
                 <Link href="/glossary#essentials">How we chose them</Link></>}</p>
             <Browser key={level} collection={level} items={items} tracking={!!activity} />

@@ -15,7 +15,11 @@ export default async function SessionPage({ params }: { params: Promise<{ id: st
 
   const last = turns.at(-1);
   const closed = last?.speaker === "partner" && last.check.closed;
-  if (ended && !closed) redirect(`/session/${id}/report`);
+  if (ended) {
+    // An edit or dispute can withdraw goal evidence after the farewell.
+    const achieved = new Set(turns.flatMap(turn => turn.speaker === "partner" ? turn.check.achieved ?? [] : []));
+    if (!closed || spec.plan?.goals.some((_, i) => !achieved.has(i))) redirect(`/session/${id}/report`);
+  }
 
   return (
     <PracticeRoom grammarId={spec.grammarId} plan={spec.plan} turns={turns} focus={spec.targetWords[0]}

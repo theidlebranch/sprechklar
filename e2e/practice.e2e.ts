@@ -4,6 +4,7 @@ import { z } from "zod";
 
 let attempt = 0;
 let interrupt = false;
+let rechecks = 0;
 let release: () => void;
 const model = createServer(async (req, res) => {
   let body = "";
@@ -12,7 +13,15 @@ const model = createServer(async (req, res) => {
     stream: z.boolean(), messages: z.array(z.object({ role: z.string(), content: z.string() })),
   }).parse(JSON.parse(body));
   if (!stream) {
-    const mistakes = messages.at(-1)?.content.includes("Ich möchtet Tee.") ? [{
+    const input = messages.at(-1)?.content;
+    const verb = { turnIndex: 0, said: "gehen", better: "gehe", explanation: "Use gehe with ich." };
+    if (messages[0]?.content.startsWith("Recheck one German learner message")) {
+      rechecks++;
+      const content = JSON.stringify({ correction: verb });
+      res.end(JSON.stringify({ choices: [{ message: { content } }] }));
+      return;
+    }
+    const mistakes = input?.includes("Ich gehen.") ? [verb] : input?.includes("Ich möchtet Tee.") ? [{
       turnIndex: 0, said: "Ich möchtet Tee.", better: "Ich möchte Tee.", explanation: "Use möchte with ich.",
     }] : [];
     const content = JSON.stringify({ mistakes, strength: null, focus: null });
@@ -196,6 +205,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(2);
   await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(1);
   await expect(field).toHaveCount(0);
+  const conversation = page.url();
   await page.getByRole("link", { name: /View report/ }).click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
   await page.getByText("Practice goal and words you used").click();
@@ -207,6 +217,13 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByText("Preparing feedback…")).toHaveCount(0);
   await expect(page.locator("#turn-0")).toContainText("Use möchte with ich.");
   await expect(page.getByText("Try instead", { exact: true })).toHaveCount(1);
+  await page.getByRole("button", { name: "This correction is wrong" }).click();
+  await expect(page.locator("#turn-0 mark")).toHaveCount(0);
+  await expect(page.getByText("With a correction")).toHaveCount(0);
+  await page.locator("#turn-0").getByRole("button", { name: "I didn’t say that" }).click();
+  await expect(page.getByText("Round 1 · 1 of 2 goals reached")).toHaveCount(1);
+  await page.goto(conversation);
+  await expect(page).toHaveURL(/\/report$/);
   await page.goto("/");
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await expect(food).toContainText("1 of 4 practised");
@@ -243,4 +260,72 @@ test("manual recall links a custom conversation to its report, progress and an e
   await expect(page.locator("#draft").getByLabel("German words or phrases")).toHaveValue("bezahlen");
   await page.getByRole("button", { name: "Start conversation", exact: true }).click();
   await expect(page.getByRole("heading", { name: "At the bookshop" })).toBeVisible();
+});
+
+test("reviews targeted feedback, replaces disputed text and erases the transcript before deleting activity", async ({ page }) => {
+  attempt = 1;
+  rechecks = 0;
+  await page.setViewportSize({ width: 360, height: 740 });
+  await page.emulateMedia({ colorScheme: "dark" });
+  await page.goto("/");
+  await page.getByText("Create a conversation", { exact: true }).click();
+  const form = page.getByRole("form", { name: "Create a conversation" });
+  await form.getByLabel("Topic (optional)").fill("A walk in the park");
+  await form.getByText("Vocabulary (optional)").click();
+  await form.getByLabel("German words or phrases").fill("gehen");
+  await form.getByRole("button", { name: "Start conversation" }).click();
+  const field = page.getByLabel("Your message");
+  await field.fill("Ich gehen.");
+  await field.press("Enter");
+  await expect(page.locator(".transcript li")).toHaveCount(2);
+  await page.getByText("End session").click();
+  const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  const turn = page.locator("#turn-0");
+  const recall = page.locator("#recall").locator("..");
+  await expect(recall).toContainText("Used with a correction");
+  const report = new URL(page.url()).pathname;
+  await click("This correction is wrong");
+  await expect(recall).toContainText("Used independently");
+  await expect(turn.locator("mark")).toHaveCount(0);
+  expect(rechecks).toBe(0);
+  await click("Recheck correction");
+  await expect(turn).toContainText("Review this suggestion");
+  await expect(recall).toContainText("Used independently");
+  await page.reload();
+  await turn.getByRole("button", { name: "Dismiss suggestion", exact: true }).click();
+  await expect(turn).toContainText("Correction dismissed");
+  await click("I didn’t say that");
+  await expect(turn).toContainText("Disputed");
+  await expect(page.locator("#recall")).toHaveCount(0);
+  await expect(page.locator("dd")).toHaveText([/.+/, "1", "0", "0"]);
+  await click("Edit what I said");
+  await turn.getByRole("textbox", { name: "What I said" }).fill("Ich gehen heute.");
+  await click("Save wording");
+  await expect(turn).toContainText("Edited by you");
+  await expect(page.locator("dd")).toHaveText([/.+/, "1", "1", "3"]);
+  await expect(recall).toContainText("Used independently");
+  expect(rechecks).toBe(1);
+  await click("Recheck this turn");
+  await expect(turn).toContainText("Review this suggestion");
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await click("Accept suggestion");
+  await expect(recall).toContainText("Used with a correction");
+  await expect(turn.locator("mark")).toHaveText("gehen");
+  await click("Delete transcript, keep activity");
+  await click("Cancel");
+  await click("Delete transcript, keep activity");
+  await click("Confirm transcript deletion");
+  await expect(page.getByRole("heading", { name: "Transcript deleted" })).toBeVisible();
+  await expect(page.locator("dd")).toHaveText([/.+/, "1", "1", "3"]);
+  await expect(page.locator("#transcript")).toHaveCount(0);
+  await expect(page.getByText("Retry analysis")).toHaveCount(0);
+  await page.goto("/history");
+  const entry = page.locator(`a[href="${report}"]`);
+  await expect(entry).toContainText("Transcript deleted");
+  await entry.click();
+  await click("Delete session");
+  await click("Confirm session deletion");
+  await expect(page).toHaveURL(/\/history$/);
+  await expect(entry).toHaveCount(0);
+  expect(rechecks).toBe(2);
 });

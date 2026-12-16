@@ -59,7 +59,9 @@ export default async function Today({ searchParams }: {
         <p className={styles.completed}>
           <CircleCheck size={18} aria-hidden />
           You finished {finished.title} today.
-          {finished.hasReport && <Link href={`/session/${finished.id}/report`}>View report</Link>}
+          {(finished.hasReport || finished.transcriptDeleted) && (
+            <Link href={`/session/${finished.id}/report`}>{finished.transcriptDeleted ? "View activity" : "View report"}</Link>
+          )}
         </p>
       )}
       {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}

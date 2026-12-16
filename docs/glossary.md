@@ -46,4 +46,6 @@ The number of different expressions from this collection that appeared in your s
 
 ## Retained transcripts
 
-Word forms and expressions come from saved learner messages. If a transcript is removed while preserving activity, its words and expressions drop out of these calculations. Its numeric activity can remain.
+Word forms, expressions and recall come from saved learner messages. If you dispute a message, we set it aside until you edit it. While any message is disputed, we skip “Not used” for targets we can’t match in the rest of that conversation. Edits replace the earlier wording. Dismissing a correction removes its effect on recall. A recheck suggestion counts only after you accept it.
+
+Deleting a transcript removes its words, expressions and feedback from Progress. The conversation and its elapsed minutes still count. Deleting the session removes that activity too.

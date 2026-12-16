@@ -38,6 +38,7 @@ export default async function Progress() {
         <div><dt>Distinct word forms</dt><dd>{summary.words}</dd></div>
         <div><dt>Essentials used</dt><dd>{summary.used} <small>of {essentials.length}</small></dd></div>
       </dl>
+      <p className={styles.caption}>Word forms, Essentials and recall use saved transcripts only. We leave out disputed messages until you edit them.</p>
       <details className={styles.explain}>
         <summary><CircleHelp size={16} aria-hidden /> How we count your practice</summary>
         <p>We count finished conversations with at least one message from you. Elapsed minutes include thinking, listening and waiting for replies. Dates follow Berlin time.</p>
@@ -53,7 +54,7 @@ export default async function Progress() {
           <section className={styles.recall} aria-labelledby="recall">
             <h2 id="recall">Vocabulary recall</h2>
             <p className={styles.caption}>
-              Each target counts once per conversation you chose it for. Results can change as corrections arrive.{" "}
+              Each target counts at most once per conversation. We skip “Not used” if any message in that conversation is disputed.{" "}
               <Link href="/glossary#reuse-and-recall">How recall works</Link>
             </p>
             <ul>

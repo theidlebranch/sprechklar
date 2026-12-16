@@ -26,20 +26,21 @@ export default async function HistoryPage() {
           </section>
         ) : (
           <>
-            <p>Open a conversation to revisit your feedback and transcript.</p>
+            <p>Open a session to see your activity and any saved feedback.</p>
             {Array.from(Map.groupBy(completed, row => sessionDate(row.endedAt)), ([day, sessions]) => (
               <section key={day} className={s.day}>
                 <h2>{day}</h2>
                 <ul className={`history ${s.list}`}>
-                  {sessions.map(({ id, startedAt, endedAt, lesson, grammarId, focus, metrics }) => (
+                  {sessions.map(({ id, startedAt, endedAt, lesson, grammarId, focus, metrics, deleted }) => (
                     <li key={id}>
                       <Link href={`/session/${id}/report`}>
                         <time dateTime={endedAt}>{sessionTime(endedAt)}</time>
                         <span className={s.name}>
                           <strong>{lesson.scenarioTitle}</strong>
                           <span>{lesson.level} · {lesson.title}</span>
-                          {focus && <span>Expression · <i lang="de">{focus}</i></span>}
-                          {grammarId && <span>Grammar · {grammarTopic(grammarId)?.title ?? grammarId}</span>}
+                          {deleted && <span>Transcript deleted · Activity only</span>}
+                          {!deleted && focus && <span>Expression · <i lang="de">{focus}</i></span>}
+                          {!deleted && grammarId && <span>Grammar · {grammarTopic(grammarId)?.title ?? grammarId}</span>}
                         </span>
                         <span className={s.detail}>
                           {!metrics || metrics.learnerTurns > 0 ? <>

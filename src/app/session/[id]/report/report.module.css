@@ -64,7 +64,7 @@
 .messages li[data-speaker=learner] { justify-self: end; background: color-mix(in srgb, var(--sage) 10%, var(--paper)); border-radius: 1.1rem 1.1rem .25rem 1.1rem }
 .messages li[data-speaker=learner] > strong { color: var(--sage) }
 .messages li > p { white-space: pre-wrap; font-size: 1.05rem; line-height: 1.6; margin-top: .2rem }
-.messages button { margin-left: -.45rem }
+.messages li[data-speaker=partner] button { margin-left: -.45rem }
 .conversation .links { margin-top: 2.25rem }
 @media (max-width: 640px) {
   .intro, .links a { font-size: .8rem }
@@ -72,3 +72,22 @@
   .stats dd { font-size: 1.6rem }
   .messages li { max-width: 95% }
 }
+
+.controls, .editor, .review, .recheck, .manage, .notice { display: grid; gap: .5rem; min-width: 0 }
+.controls { margin-top: .5rem; font-size: .88rem }
+.controls button { font-size: .82rem; padding: .4rem .55rem; min-height: 2.25rem }
+.controls button[type=button] { border-color: transparent; color: var(--sage); background-color: transparent }
+.controls button[type=button]:hover { background-color: var(--surface) }
+.controls :global(.actions), .controls .correction button { margin-left: -.55rem }
+.controls .correction { margin-top: 0 }
+.controls .correction button { color: var(--muted) }
+.editor, .review, .recheck { padding-block: .75rem; border-block: 1px solid var(--line) }
+.editor textarea { display: block; width: 100%; min-width: 0; resize: vertical; font-size: 1rem; margin-top: .3rem; padding: .65rem; border-radius: var(--radius); background: var(--surface); border: 1px solid var(--line) }
+.review { background: var(--surface); border-radius: var(--radius); padding-inline: .75rem }
+.review strong, .manage button:last-child { color: var(--accent) }
+.review [lang] { font-size: 1rem }
+.recheck { justify-items: start; border-bottom: 0; padding-bottom: 0 }
+.recheck button { margin-left: -.55rem }
+.recheck q { display: block }
+.notice, .manage { margin-top: 2rem; padding-top: 1.5rem; border-top: 1px solid var(--line) }
+.notice p, .manage p:not([role=alert]) { color: var(--muted); font-size: .92rem }

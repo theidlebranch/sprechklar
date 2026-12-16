@@ -27,7 +27,7 @@ Use [Grammar practice](docs/grammar-practice.md) for topic coverage and the lear
   - [x] B1 18–22 · Possession and descriptions
   - [x] B1 23–27 · Pronouns, degree and word formation
 - [x] 3A · Manual vocabulary recall. Verified zero to three targets across lessons, grammar and open practice, frozen forms, four evidence outcomes, retry-safe counts, Progress and editable follow-ups. 136 tests including isolated Postgres, 23 Chrome checks, lint, type checking, curriculum validation and production build passed. Chrome used a test provider. Review natural openings with the real local model when available.
-- [ ] 3B · Feedback controls. Verify transcript removal, disputed turns, dismissals and requested rechecks, including in-flight analysis and recall revisions.
+- [x] 3B · Feedback controls and transcript management. Verified both deletion modes, disputed and revised messages, correction dismissal, targeted rechecks with review, and revision protection during retries and in-flight analysis. Recall, Progress, coaching and follow-ups use retained evidence. 160 tests including isolated Postgres, 24 Chrome checks with a test provider, type checking, lint, curriculum validation and production build passed. Apply migration `0005_report_feedback` before use. See [Progress](docs/progress.md#revision-and-review-rules).
 - [ ] 3C · Speech qualification. Run the recorded error and latency checks in phase 4 and confirm recovery with real microphone input.
 - [ ] 3D · Local Anki. Verify due and cached reads, note identity, confirmed writes and retry safety while leaving scheduling to Anki.
 - [ ] 3E · Private hosting and release. Verify protected persistence, provider comparisons, recovery and the phase 6 release scenarios with approval for external changes.
