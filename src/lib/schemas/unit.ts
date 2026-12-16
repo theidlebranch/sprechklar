@@ -1,6 +1,14 @@
 import { z } from "zod";
 import { Level, Limits } from "./common";
 
+export const CastMember = z.object({
+  name: z.string().min(1),
+  role: z.string().min(1),
+  /** you: the learner. partner: the person who replies. present: in the room, and silent. */
+  part: z.enum(["you", "partner", "present"]),
+});
+export type CastMember = z.infer<typeof CastMember>;
+
 export const Scenario = z.object({
   /** Short slug, unique inside the unit. */
   id: z.string().regex(/^[a-z0-9-]+$/),
@@ -12,7 +20,13 @@ export const Scenario = z.object({
   register: z.enum(["du", "Sie"]).optional(),
   task: z.string().min(1).optional(),
   partnerExample: z.string().min(1).optional(),
-});
+  cast: z.array(CastMember).min(2).optional(),
+}).refine(scenario => {
+  const cast = scenario.cast;
+  if (!cast) return true;
+  const count = (part: CastMember["part"]) => cast.filter(member => member.part === part).length;
+  return count("you") === 1 && count("partner") === 1 && new Set(cast.map(member => member.name)).size === cast.length;
+}, "A cast needs one learner, one speaking partner, and unique names.");
 export type Scenario = z.infer<typeof Scenario>;
 
 export const CurriculumUnit = z.object({

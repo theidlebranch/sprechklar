@@ -52,8 +52,21 @@ test("keeps umlauts and ß and accepts a reply at the word limit", () => {
 test("gives the model a matched register and a role example without a fixed sentence count", () => {
   const prompt = buildPrompt(lesson);
   expect(prompt).toContain("mit „du“ an");
+  expect(prompt).toContain("Du heißt Alex");
+  expect(prompt).toContain("Lea ist dabei");
+  expect(lesson.lesson.knownWords).toContain("lea");
   expect(prompt).toContain(lesson.lesson.partnerExample);
   expect(prompt).not.toContain("one or two short sentences");
+});
+
+test("names the speaking partner in a formal introduction", () => {
+  const reception = buildSession({ ...curriculum, unitId: "a1-u01-introductions", scenarioId: "reception", id: "fixture", now: new Date() })!;
+  const directory = buildSession({ ...curriculum, unitId: "a1-u02-profile", scenarioId: "directory", id: "fixture", now: new Date() })!;
+  expect(buildPrompt(reception)).toContain("Du heißt Frau Berg");
+  expect(buildPrompt(reception)).toContain("Jonas ist dabei");
+  expect(reception.lesson.knownWords).toEqual(expect.arrayContaining(["berg", "jonas"]));
+  expect(buildPrompt(directory)).toContain("Du heißt Frau Keller");
+  expect(directory.lesson.knownWords).toContain("keller");
 });
 
 test("retries mixed-script leakage within the existing generation budget", async () => {

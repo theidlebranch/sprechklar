@@ -25,11 +25,16 @@
     {
       "id": "new-colleague",
       "title": "Meeting a new colleague",
-      "partnerRole": "a friendly new colleague at a software company",
+      "partnerRole": "a colleague who already works here",
       "learnerRole": "a new team member on the first day",
       "register": "du",
       "partnerExample": "Hallo, ich bin Alex. Wie geht es dir?",
-      "task": "Introduce yourself and a teammate. Ask how your colleague is, answer and say goodbye using du."
+      "task": "Introduce yourself and Lea to Alex. Ask how Alex is, answer, and say goodbye using du.",
+      "cast": [
+        { "name": "You", "role": "a new team member on the first day", "part": "you" },
+        { "name": "Alex", "role": "a colleague who already works here", "part": "partner" },
+        { "name": "Lea", "role": "a teammate who arrived with you", "part": "present" }
+      ]
     },
     {
       "id": "language-course",
@@ -38,15 +43,24 @@
       "learnerRole": "a student at a German course",
       "register": "du",
       "partnerExample": "Hallo, ich heiße Alex. Ich bin heute auch neu hier.",
-      "task": "Greet a classmate, exchange names and ask how they are using du. Say goodbye."
+      "task": "Greet Alex, exchange names, say where you come from, and ask how they are using du. Say goodbye.",
+      "cast": [
+        { "name": "You", "role": "a student at a German course", "part": "you" },
+        { "name": "Alex", "role": "another student at a German course", "part": "partner" }
+      ]
     },
     {
       "id": "reception",
       "title": "At reception",
       "partnerRole": "a receptionist",
-      "learnerRole": "a visitor with a colleague",
+      "learnerRole": "a visitor",
       "register": "Sie",
-      "task": "Introduce both of you with ich bin and das ist. Ask how the receptionist is and say goodbye politely."
+      "task": "Introduce yourself with ich bin and Jonas with das ist. Ask how Frau Berg is and say goodbye politely.",
+      "cast": [
+        { "name": "You", "role": "a visitor", "part": "you" },
+        { "name": "Frau Berg", "role": "a receptionist", "part": "partner" },
+        { "name": "Jonas", "role": "your colleague", "part": "present" }
+      ]
     }
   ],
   "limits": {

@@ -1,3 +1,4 @@
+import { sceneCast } from "../../lib/cast";
 import { freezeTargets } from "../../lib/recall";
 import { generateReply } from "./coached-reply";
 import { coachingPrompt, type Coaching } from "./goals";
@@ -15,7 +16,6 @@ export type Message = { role: "system" | "user" | "assistant"; content: string }
 export type DraftUpdate = (delta: string | null) => void;
 export type Generate = (messages: Message[], onDelta?: DraftUpdate) => Promise<string | null>;
 
-const partnerName = "Alex";
 const englishWords = new Set(["the", "and", "you", "is", "are", "your", "would", "please", "this", "with", "hello"]);
 
 function words(text: string) {
@@ -44,6 +44,8 @@ export function buildSession({
   if (focus !== undefined && !opportunities.some(([id, label]) => id === scenarioId && label === focus)) return null;
   const earlier = units.slice(0, units.indexOf(unit));
   const recallTargets = freezeTargets(focus ? [focus, ...manualTargets] : manualTargets);
+  const cast = sceneCast(scenario);
+  const names = cast.filter(member => member.part !== "you").map(member => member.name).join(" ");
   return LessonSession.parse({
     recallTargets,
     sessionId: id,
@@ -63,13 +65,14 @@ export function buildSession({
       scenarioTitle: scenario.title,
       partnerRole: scenario.partnerRole,
       learnerRole: scenario.learnerRole,
+      cast,
       register: scenario.register,
       partnerExample: scenario.partnerExample,
       task: scenario.task,
       grammarNote: topic?.practice?.rule ?? (unit.chapter ? unit.grammar[0] : undefined),
       grammar: [...new Set([...unit.grammar, ...earlier.filter(u => !u.chapter).flatMap(u => u.grammar)])],
       exclusions: unit.notYet,
-      knownWords: [...new Set(words([...commonWords, ...earlier.flatMap(({ practiceForms }) => practiceForms), ...unit.practiceForms, ...recallTargets.flatMap(t => t.forms), partnerName].join(" ")))],
+      knownWords: [...new Set(words([...commonWords, ...earlier.flatMap(({ practiceForms }) => practiceForms), ...unit.practiceForms, ...recallTargets.flatMap(t => t.forms), names].join(" ")))],
     },
   });
 }
@@ -82,7 +85,13 @@ function describeSituation({ lesson, open }: LessonSession) {
       JSON.stringify({ topic: open.topic }),
     ].join("\n");
   }
-  return `Du spielst ${lesson.partnerRole}. Dein Gegenüber ist ${lesson.learnerRole}. Situation: ${lesson.scenarioTitle}. Auf Deutsch auf Niveau ${lesson.level} antworten.`;
+  const partner = lesson.cast?.find(member => member.part === "partner");
+  const present = lesson.cast?.filter(member => member.part === "present") ?? [];
+  return [
+    `Du spielst ${partner?.name ?? "Alex"}, ${lesson.partnerRole}. Dein Gegenüber ist ${lesson.learnerRole}.`,
+    ...present.map(member => `${member.name} ist dabei (${member.role}) und spricht nicht. Die lernende Person spricht für ${member.name}.`),
+    `Situation: ${lesson.scenarioTitle}. Auf Deutsch auf Niveau ${lesson.level} antworten.`,
+  ].join(" ");
 }
 
 export function buildPrompt(spec: LessonSession, context: Coaching = { done: [], previous: [] }): string {
@@ -106,7 +115,9 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
     "Sag lieber etwas Passendes oder mach einen nächsten Schritt, statt jedes Mal eine Frage zu stellen. Korrigiere und bewerte die Person nicht. Wenn etwas Unerwartetes passiert, geh darauf ein und bleib in der Situation.",
     `Nutze vertraute Wörter und einfache Sätze. Meist reichen etwa ${limits.maxSentenceWords} Wörter pro Satz. Neue Wörter sind okay, wenn der Satz leicht verständlich bleibt.`,
     `Orientiere dich an diesen Sprachmustern: ${lesson.grammar.join("; ")}. Vermeide: ${lesson.exclusions.join("; ")}.`,
-    `Wenn ein Name in der Situation hilfreich ist, kannst du dich Alex nennen. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat.`,
+    spec.open
+      ? "Wenn ein Name in der Situation hilfreich ist, kannst du dich Alex nennen. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat."
+      : `Du heißt ${lesson.cast?.find(member => member.part === "partner")?.name ?? "Alex"}. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat.`,
     ...(lesson.partnerExample && (!spec.plan || spec.plan.attempt === 1) ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
     ...(spec.open ? ["Beschränke deine Antwort auf zwei kurze Sätze mit alltagsnahen Wörtern. Äußere nur einen Gedanken pro Zug. Lass deinem Gegenüber Zeit zum Sprechen."] : []),
     spec.plan ? coachingPrompt(spec.plan, context) : "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels oder Erklärungen.",
@@ -178,7 +189,7 @@ export async function simplifyReply(spec: LessonSession, original: string, gener
   const targetLength = Math.max(3, Math.floor(words(original).length * 0.75));
   const prompt = [
     `Du vereinfachst eine bereits gesprochene deutsche Antwort für Niveau ${spec.lesson.level}. Du setzt das Gespräch nicht fort.`,
-    spec.open ? describeSituation(spec) : `Rolle der sprechenden Person: ${spec.lesson.partnerRole}. Situation: ${spec.lesson.scenarioTitle}.`,
+    spec.open ? describeSituation(spec) : `Rolle der sprechenden Person: ${spec.lesson.cast?.find(member => member.part === "partner")?.name ?? "Alex"}, ${spec.lesson.partnerRole}. Situation: ${spec.lesson.scenarioTitle}.`,
     spec.lesson.register ? `Benutze „${spec.lesson.register}“.` : "Behalte die Anrede der ursprünglichen Antwort bei.",
     `Schreibe die Antwort neu. Ziele auf höchstens ${targetLength} Wörter insgesamt. Wähle einfachere Wörter, lass Füllwörter weg und behalte die wichtigen Aussagen und Fragen bei.`,
     "Beispiel: „Könnten Sie mir bitte sagen, wann Sie Zeit haben?“ wird „Wann haben Sie Zeit?“",

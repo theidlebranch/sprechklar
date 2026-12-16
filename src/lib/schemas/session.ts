@@ -2,6 +2,7 @@ import { RecallTargetSchema } from "../recall";
 import { OpenSetup } from "./open-practice";
 import { z } from "zod";
 import { IsoTimestamp, Level, Limits } from "./common";
+import { CastMember } from "./unit";
 
 export const MistakeCategory = z.enum([
   "article-gender",
@@ -42,6 +43,7 @@ export const SessionSpec = z.object({
     scenarioTitle: z.string(),
     partnerRole: z.string(),
     learnerRole: z.string(),
+    cast: z.array(CastMember).min(2).optional(),
     register: z.enum(["du", "Sie"]).optional(),
     partnerExample: z.string().optional(),
     task: z.string().min(1).optional(),
