@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { readCurriculum } from "../curriculum";
 import { buildSession, converse, type Message } from "./engine";
-import { practicePlan } from "./goals";
+import { isFarewellGoal, practicePlan } from "./goals";
 
 const curriculum = await readCurriculum();
 const scenarioId = "order-coffee";
@@ -14,6 +14,7 @@ test("all scenarios have distinct tasks across the first three visits", () => {
     const plans = [1, 2, 3].map(n => practicePlan(scenario.id, n));
     expect(new Set(plans.map(p => p.goals.join())).size).toBe(3);
     expect(plans[0]!.goals.length).toBeGreaterThanOrEqual(2);
+    for (const plan of plans) expect(isFarewellGoal(plan.goals.at(-1) ?? "")).toBe(true);
   }
 });
 
@@ -40,13 +41,32 @@ test("only reply prose streams, including with split JSON escapes", async () => 
   expect(answer?.text).toBe("Hallo!");
 });
 
-test("the last goal closes in role even if the model asks another question", async () => {
+test("a finished content goal keeps the partner's answer", async () => {
   const result = await converse(lesson, history, async () => JSON.stringify({
     reply: "Was noch?", achieved: [{ goal: 0, said: "Ich möchte Tee." }],
   }), undefined, { done: [1], previous: [] });
+  expect(result?.check).toMatchObject({ achieved: [0], closed: false });
+  expect(result?.text).toBe("Was noch?");
+});
+
+test("the farewell closes in role even if the model asks another question", async () => {
+  const result = await converse(lesson, [{ role: "user", content: "Tschüss!" }], async () => JSON.stringify({
+    reply: "Was noch?", achieved: [{ goal: 2, said: "Tschüss!" }],
+  }), undefined, { done: [0, 1], previous: [] });
   expect(result?.check.closed).toBe(true);
   expect(result?.text).toMatch(/Tschüss|Auf Wiedersehen/u);
   expect(result?.text).not.toContain("?");
+});
+
+test("goodbye in the same message as another goal stays open", async () => {
+  const result = await converse(lesson, [{ role: "user", content: "Ich möchte Tee. Tschüss!" }], async () => JSON.stringify({
+    reply: "Gerne!", achieved: [
+      { goal: 0, said: "Ich möchte Tee" },
+      { goal: 2, said: "Tschüss!" },
+    ],
+  }), undefined, { done: [1], previous: [] });
+  expect(result?.check).toMatchObject({ achieved: [0], closed: false });
+  expect(result?.text).toBe("Gerne!");
 });
 
 test("the second turn keeps the first partner reply in the coached output format", async () => {
@@ -64,7 +84,7 @@ test("the second turn keeps the first partner reply in the coached output format
   });
   const reply = await converse(lesson, dialogue, generate, undefined, { done: [0], previous: [] });
   expect(reply?.text).toBe("Danke, tschüss!");
-  expect(reply?.check).toMatchObject({ achieved: [1], closed: true });
+  expect(reply?.check).toMatchObject({ achieved: [1], closed: false });
   expect(generate).toHaveBeenCalledTimes(1);
   expect(dialogue[1]?.content).toBe(prior);
 });
@@ -74,7 +94,7 @@ const course = buildSession({ ...curriculum, scenarioId: "language-course", unit
 const noCredit = async () => JSON.stringify({ reply: "Danke!", achieved: [] });
 
 test("a reciprocal question counts in context, despite a typo in a separate sentence", async () => {
-  for (const [prior, expected] of [["Wie geht es dir, Mia?", [2]], ["Woher kommst du?", []]] as const) {
+  for (const [prior, expected] of [["Wie geht es dir, Mia?", [3]], ["Woher kommst du?", []]] as const) {
     const result = await converse(course, [
       { role: "assistant", content: prior },
       { role: "user", content: "Mig geht's gut! Danke, und dir?" },
@@ -85,10 +105,12 @@ test("a reciprocal question counts in context, despite a typo in a separate sent
 });
 
 test("an understandable farewell closes the session with a spelling correction", async () => {
+  const goals = course.plan?.goals ?? [];
+  const farewell = goals.length - 1;
   const result = await converse(course, [{ role: "user", content: "Tschüß!" }], noCredit, undefined,
-    { done: [0, 1, 2, 4], previous: [] });
+    { done: goals.flatMap((_, index) => index === farewell ? [] : [index]), previous: [] });
   expect(result?.check).toMatchObject({
-    achieved: [3], goalCorrections: [{ goal: 3, said: "Tschüß!", better: "Tschüss!" }], closed: true,
+    achieved: [farewell], goalCorrections: [{ goal: farewell, said: "Tschüß!", better: "Tschüss!" }], closed: true,
   });
 });
 
@@ -100,6 +122,6 @@ test("only grounded corrections earn credit and both kinds of success count", as
       { goal: 1, said: "Ich esse gern Kuchen" },
     ] }));
   expect(result?.check).toMatchObject({
-    achieved: [0, 1], goalCorrections: [{ goal: 0, said: "Ich möchtet Tee", better: "Ich möchte Tee" }], closed: true,
+    achieved: [0, 1], goalCorrections: [{ goal: 0, said: "Ich möchtet Tee", better: "Ich möchte Tee" }], closed: false,
   });
 });

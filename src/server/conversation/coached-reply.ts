@@ -1,6 +1,7 @@
 import { tokens } from "../../lib/essentials";
 import { z } from "zod";
 import type { DraftUpdate, Generate, LessonSession, Message } from "./engine";
+import { isFarewellGoal } from "./goals";
 
 const Result = z.object({
   reply: z.string().trim().min(1),
@@ -36,7 +37,7 @@ function draft(update: DraftUpdate) {
 // elliptical question or an older spelling. Restrict credit to the matching task.
 function greetingEvidence(goal: string, text: string, prior: string) {
   const clean = tokens(text).join(" ");
-  if (goal === "Say goodbye" && /^(?:danke )?(?:tschüß|tschüss|bis bald|bis morgen|auf wiedersehen)$/u.test(clean)) {
+  if (isFarewellGoal(goal) && /^(?:danke )?(?:tschüß|tschüss|bis bald|bis morgen|auf wiedersehen|auf wiederhören)$/u.test(clean)) {
     return { said: text, better: clean.endsWith("tschüß") ? text.replace(/ß/iu, "ss") : undefined };
   }
   if (goal !== "Ask how they are using du") return;
@@ -78,13 +79,25 @@ export async function generateReply(spec: LessonSession, messages: Message[], ge
     const { said, better } = evidence;
     if (better && better !== said) goalCorrections.push({ goal, said, better });
   }
+  const farewellIndex = goals.findIndex(label => isFarewellGoal(label));
+  if (farewellIndex >= 0 && achieved.includes(farewellIndex)) {
+    const earlierReady = goals.every((_, i) => i === farewellIndex || done.includes(i));
+    const bundled = achieved.some(goal => goal !== farewellIndex);
+    if (!earlierReady || bundled) {
+      achieved.splice(achieved.indexOf(farewellIndex), 1);
+      for (let i = goalCorrections.length - 1; i >= 0; i -= 1) {
+        if (goalCorrections[i]?.goal === farewellIndex) goalCorrections.splice(i, 1);
+      }
+    }
+  }
   const closed = goals.every((_, i) => done.includes(i) || achieved.includes(i));
+  const closing = farewellIndex >= 0 ? achieved.includes(farewellIndex) : closed;
   let text = result.reply;
-  if (closed && /\p{L}/u.test(text)) {
-    const farewell = spec.lesson.register === "du" ? "Tschüss!" : "Auf Wiedersehen!";
-    if (text.includes("?")) text = farewell;
+  if (closing && /\p{L}/u.test(text)) {
+    const farewellText = spec.lesson.register === "du" ? "Tschüss!" : "Auf Wiedersehen!";
+    if (text.includes("?")) text = farewellText;
     else if (!/(tschüss|auf wiedersehen|bis (bald|dann|morgen|später)|schönen (tag|abend)|mach.s gut|auf wiederhören)/iu.test(text)) {
-      text += " " + farewell;
+      text += " " + farewellText;
     }
   }
   return { text, progress: { achieved, goalCorrections, closed } };

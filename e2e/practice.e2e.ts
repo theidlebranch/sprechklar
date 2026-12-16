@@ -37,6 +37,11 @@ const model = createServer(async (req, res) => {
     return;
   }
   const text = messages.at(-1)?.content;
+  if (text === "Tschüss!") {
+    send(JSON.stringify({ reply: "Tschüss!", achieved: [{ goal: 2, said: "Tschüss!" }] }));
+    res.end("data: [DONE]\n\n");
+    return;
+  }
   if (text === "Ich möchtet Tee." || text === "Ich esse gern Kuchen.") {
     const goal = text === "Ich möchtet Tee." ? 0 : 1;
     send(JSON.stringify({ reply: goal ? "Danke, tschüss!" : "Und zum Essen?", achieved: [{ goal, said: text, better: goal ? undefined : "Ich möchte Tee." }] }));
@@ -195,24 +200,27 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await food.getByRole("button", { name: "Start", exact: true }).click();
   const field = page.getByLabel("Your message");
-  await expect(page.getByText("Round 1 · 0 of 2 goals")).toBeVisible();
+  await expect(page.getByText("Round 1 · 0 of 3 goals")).toBeVisible();
   await field.fill("Ich möchtet Tee.");
   await field.press("Enter");
-  await expect(page.getByText("Round 1 · 1 of 2 goals")).toBeVisible();
+  await expect(page.getByText("Round 1 · 1 of 3 goals")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("img", { name: "Reached with a correction" })).toHaveCount(1);
   await expect(page.getByText("With a correction")).toBeVisible();
   await field.fill("Ich esse gern Kuchen.");
   await field.press("Enter");
-  await expect(page.getByText("Danke, tschüss!")).toBeVisible();
-  await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(2);
-  await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(1);
+  await expect(page.getByText("Round 1 · 2 of 3 goals")).toBeVisible();
+  await expect(field).toBeVisible();
+  await field.fill("Tschüss!");
+  await field.press("Enter");
+  await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(3);
+  await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(2);
   await expect(field).toHaveCount(0);
   const conversation = page.url();
   await page.getByRole("link", { name: /View report/ }).click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
   await page.getByText("Practice goal and words you used").click();
-  await expect(page.getByText("Round 1 · 2 of 2 goals reached")).toBeVisible();
+  await expect(page.getByText("Round 1 · 3 of 3 goals reached")).toBeVisible();
   await expect(page.locator("#turn-0 mark")).toHaveText("Ich möchtet Tee.");
   await expect(page.locator("#turn-0")).toContainText("Ich möchte Tee.");
   await expect(page.locator("#turn-1 mark")).toHaveCount(0);
@@ -224,7 +232,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.locator("#turn-0 mark")).toHaveCount(0);
   await expect(page.getByText("With a correction")).toHaveCount(0);
   await page.locator("#turn-0").getByRole("button", { name: "I didn’t say that" }).click();
-  await expect(page.getByText("Round 1 · 1 of 2 goals reached")).toHaveCount(1);
+  await expect(page.getByText("Round 1 · 2 of 3 goals reached")).toHaveCount(1);
   await page.goto(conversation);
   await expect(page).toHaveURL(/\/report$/);
   await page.goto("/");
@@ -235,7 +243,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByRole("option").filter({ hasText: "New" })).toHaveCount(3);
   await page.keyboard.press("Escape");
   await food.getByRole("button", { name: "Start", exact: true }).click();
-  await expect(page.getByText("Round 2 · 0 of 3 goals")).toBeVisible();
+  await expect(page.getByText("Round 2 · 0 of 4 goals")).toBeVisible();
   await expect(page.getByText("Choose a size")).toBeVisible();
 });
 
