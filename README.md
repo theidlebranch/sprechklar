@@ -2,6 +2,10 @@
 
 Practise German with 24 A1 chapters, three A2 lessons or an open A1–B1 conversation. Today’s [Grammar tab](docs/grammar-practice.md) offers 72 topics with two situations each. Save custom setups in My conversations and revisit related reports in Progress. Postgres stores learner profiles, sessions and turns.
 
+## Google sign-in
+
+Follow the [setup guide](docs/private-beta.md) for the five local variables and the additional Varlock key required on Vercel. Google sign-in is the default. To use the original single profile and local model without login, explicitly set `APP_MODE=local` on your private machine.
+
 ## Run Next.js on the Mac
 
 Start Docker Desktop. For the default local database, put `DATABASE_URL=postgresql://sprechklar:sprechklar@127.0.0.1:54329/sprechklar` in the ignored `.env.local` file. Keep the Compose web service stopped while using port 3000 for Next.js.
@@ -9,10 +13,10 @@ Start Docker Desktop. For the default local database, put `DATABASE_URL=postgres
 ```sh
 docker compose up -d --wait db
 pnpm db:migrate
-pnpm dev --hostname 127.0.0.1
+pnpm dev --hostname localhost
 ```
 
-Restart Next.js after changing the local settings. Check [database health](http://127.0.0.1:3000/api/health) before starting a lesson. Both startup modes share the same Postgres volume.
+Restart Next.js after changing the local settings. Check [database health](http://localhost:3000/api/health) before starting a lesson. Both startup modes share the same Postgres volume.
 
 ## Start with Docker Compose
 
@@ -22,7 +26,7 @@ From the project directory, with Docker Desktop running:
 docker compose up --build --wait
 ```
 
-Open [Today](http://127.0.0.1:3000) when Compose returns. [Database health](http://127.0.0.1:3000/api/health) checks that Postgres is reachable and the initial schema is present. Postgres is reachable from the web service as `db:5432`. Its data lives in the `postgres_data` named volume.
+Open [Today](http://localhost:3000) when Compose returns. [Database health](http://localhost:3000/api/health) checks that Postgres is reachable and the initial schema is present. Postgres is reachable from the web service as `db:5432`. Its data lives in the `postgres_data` named volume.
 
 The Compose web service runs `pnpm run db:migrate` before starting Next.js. To apply migrations explicitly, run `docker compose run --rm web pnpm run db:migrate`. After changing the Drizzle schema, run `pnpm run db:generate` and review the generated files before rebuilding.
 
@@ -51,9 +55,9 @@ To build or run Next.js directly, set `DATABASE_URL` in the shell or `.env.local
 
 ### Conversation model settings
 
-Open [Settings](http://127.0.0.1:3000/settings) to select a conversation model. For OpenRouter, try the suggested DeepSeek V4.1 Flash model, enter your API key, then select **Test connection** and **Save**. Use **Use deployment defaults** to discard the saved override and its key.
+Open [Settings](http://localhost:3000/settings) to select a conversation model. For OpenRouter, try the suggested DeepSeek V4.1 Flash model, enter your API key, then select **Test connection** and **Save**. Use **Use deployment defaults** to discard the saved override and its key.
 
-To enable saving, set a stable `MODEL_SETTINGS_ID` in the Git-ignored project `.env`. Use a unique value for each deployment that shares Postgres. Generate a 32-byte key with `openssl rand -hex 32` and set it as `MODEL_SETTINGS_ENCRYPTION_KEY` in the same file. On Vercel, set it as a sensitive environment variable and enable deployment authentication before exposing the app. Keep the encryption key when moving or restoring the database. If you lose it, replace or remove the saved provider key in Settings.
+In single-profile mode, to enable saving, set a stable `MODEL_SETTINGS_ID` in the Git-ignored project `.env`. Use a unique value for each deployment that shares Postgres. Generate a 32-byte key with `openssl rand -hex 32` and set it as `MODEL_SETTINGS_ENCRYPTION_KEY` in the same file. On Vercel, set it as a sensitive environment variable and enable deployment authentication before exposing the app. Keep the encryption key when moving or restoring the database. If you lose it, replace or remove the saved provider key in Settings.
 
 ### Local Ollama and deployment defaults
 
