@@ -118,3 +118,7 @@
 @media (max-width: 440px) {
   .modes button { font-size: .8rem }
 }
+
+.stats { padding: clamp(1rem, 3vw, 2rem); background: var(--surface); border: 1px solid var(--line); border-radius: 1rem }
+.stats dd, .heading h1 { font-weight: 650 }
+.heading a { color: var(--accent); text-decoration: none }

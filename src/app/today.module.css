@@ -21,8 +21,8 @@
   padding: clamp(1.3rem, 3vw, 2rem) clamp(1.25rem, 4vw, 3rem);
   margin-top: 1.6rem;
   border-radius: 1.4rem;
-  background: light-dark(#f8e6d5, #392922);
-  border: 1px solid light-dark(#efd4bc, #584033);
+  background: var(--surface);
+  border: 1px solid var(--line);
 }
 
 .eyebrow {
@@ -31,7 +31,7 @@
   gap: .5rem;
   font-size: .86rem;
   font-weight: 550;
-  color: light-dark(#973c21, var(--accent));
+  color: var(--accent);
 }
 
 .eyebrow span {
@@ -226,7 +226,7 @@
   font-size: .92rem;
   max-width: 43ch;
 }
-.focus strong { color: light-dark(#973c21, var(--accent)) }
+.focus strong { color: var(--accent) }
 .focus p[lang] { font-style: italic }
 .lessonHeading { display: flex; align-items: center; flex-wrap: wrap; gap: .55rem 1rem; justify-content: space-between }
 .coverage {
@@ -242,3 +242,10 @@
 .coverage[data-tried=true] { color: var(--sage); background: color-mix(in srgb, currentColor 11%, var(--surface)) }
 .lesson :global(.select-trigger) .coverage { margin-left: auto }
 .lesson :global(.select-trigger) span { white-space: normal; overflow-wrap: anywhere; line-height: 1.35 }
+
+.setup { max-width: 39rem; margin-top: 2rem; background: var(--surface); border: 1px solid var(--line); padding: 2rem; border-radius: 1rem }
+.setup p { margin: 1rem 0; color: var(--muted) }
+.setup a { display: inline-block; padding: .75rem 1rem; border-radius: var(--radius); background: var(--accent); color: var(--on-accent); text-decoration: none; font-weight: 600 }
+.art { filter: saturate(.68) }
+.today h1, .feature h2 { font-weight: 650 }
+.today h1 span { color: inherit; font-style: normal }

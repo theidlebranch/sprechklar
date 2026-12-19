@@ -37,3 +37,15 @@
   .inner nav span { display: none }
   .inner nav a { width: 36px; height: 40px }
 }
+
+@media (min-width: 1180px) {
+  .header { position: fixed; inset: 0 auto 0 0; width: 13rem; height: 100dvh; border-right: 1px solid var(--line); background: var(--surface) }
+  .inner { flex-direction: column; width: auto; padding: 2rem .9rem 1rem; align-items: stretch }
+  .brand { margin: 0 auto 1.5rem; font-size: 1.25rem }
+  .inner nav { flex-direction: column; align-items: stretch; margin: 0 }
+  .inner nav svg { display: block }
+  .inner nav a { display: flex; align-items: center; gap: .75rem; padding: .78rem 1rem }
+  .inner nav [aria-current=page] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)) }
+  .tools { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1rem; justify-content: space-around }
+}
+@media (max-width: 410px) { .inner nav span { display: none } }

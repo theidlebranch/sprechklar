@@ -1,16 +1,16 @@
 :root {
   color-scheme: light dark;
-  --paper: light-dark(#f8f6f1, #191917);
-  --surface: light-dark(#fffefa, #232320);
-  --ink: light-dark(#27251f, #f5f1e8);
-  --muted: light-dark(#6d675f, #bbb5ab);
-  --line: light-dark(#e3ded4, #403e37);
-  --wash: light-dark(#ede9e0, #34322d);
-  --accent: light-dark(#ad4227, #f59876);
-  --on-accent: light-dark(#fffefa, #291912);
-  --sage: light-dark(#397054, #92cba7);
+  --paper: light-dark(#f7f9fc, #0f1117);
+  --surface: light-dark(#ffffff, #191d26);
+  --ink: light-dark(#172136, #eff2fa);
+  --muted: light-dark(#536177, #abb6ca);
+  --line: light-dark(#dce2ed, #303744);
+  --wash: light-dark(#e9eff8, #222b3b);
+  --accent: light-dark(#245cba, #91baff);
+  --on-accent: light-dark(#ffffff, #0e2347);
+  --sage: light-dark(#16735e, #68d6bb);
   --error: light-dark(#a33127, #ff9685);
-  --serif: "Source Serif 4 Variable", Georgia, serif;
+  --serif: "Geist Variable", system-ui, sans-serif;
   --mono: "Geist Mono Variable", ui-monospace, monospace;
   --gap: 1rem;
   --radius: .6rem;
@@ -76,4 +76,9 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
 }
 @media (prefers-reduced-motion: no-preference) {
   button, a { transition: color .12s, background-color .12s }
+}
+
+@media (min-width: 1180px) {
+  :root { --header: 0px }
+  body { padding-left: 13rem }
 }
