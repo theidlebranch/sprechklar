@@ -6,7 +6,6 @@ import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
 import { PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
-import styles from "./app-header.module.css";
 
 const links = [
   ["/", "Today", House], ["/lessons", "Browse lessons", BookMarked],
@@ -36,7 +35,7 @@ function Appearance() {
   const label = `Switch to ${value} mode`;
   const Icon = dark ? Sun : Moon;
   return (
-    <Button className={styles.icon} type="button" aria-label={label} title={label} onClick={() => {
+    <Button className="app-header-icon border-0 p-[.6rem]" type="button" aria-label={label} title={label} onClick={() => {
       document.documentElement.dataset.theme = value;
       try {
         localStorage.setItem("sprechklar-theme", value);
@@ -79,17 +78,17 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   if (path === "/signin") return null;
   return (
-    <header className={styles.header} data-collapsed={collapsed}>
+    <header className="app-header h-[var(--header)] [border-bottom:var(--card-border)] bg-surface" data-collapsed={collapsed}>
       {beta && <ActivityTracker />}
-      <div className={styles.inner}>
-        <Link className={styles.brand} href="/" aria-label="Sprechklar">
+      <div className="app-header-inner h-full px-[clamp(.5rem,_2vw,_2rem)] gap-[.35rem] whitespace-nowrap">
+        <Link className="app-header-brand" href="/" aria-label="Sprechklar">
           <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>
             <path fill="currentColor" d="M18 2C8 2 1 8 1 17c0 5 2 9 6 12l-1 5 9-3c11 1 20-5 20-14C35 8 28 2 18 2Z" />
             <path d="M10 15v4m5-9v14m6-12v10m5-7v4" stroke="var(--on-accent)" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
           <span>Sprechklar</span>
         </Link>
-        <button type="button" className={styles.toggle} aria-label={label} aria-expanded={!collapsed}
+        <button type="button" className="app-header-toggle hidden border-0 p-2" aria-label={label} aria-expanded={!collapsed}
           aria-keyshortcuts="Control+b" title={`${label} (Ctrl+B)`} onClick={() => toggle()}>
           <Toggle size={18} aria-hidden />
         </button>
@@ -98,7 +97,7 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
-        <div className={styles.tools}>
+        <div className="app-header-tools ml-auto">
           <Appearance />
           <Link href="/about" aria-label="About" title="About" aria-current={path === "/about" ? "page" : undefined}><Info size={18} aria-hidden /><span>About</span></Link>
           {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}><Users size={18} /><span>Users</span></Link>}

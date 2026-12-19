@@ -2,7 +2,6 @@ import { AudioLines } from "lucide-react";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "../../server/auth";
 import { googleConfigured, hosted } from "../../server/beta";
-import styles from "./signin.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Sign in · Sprechklar" };
@@ -14,9 +13,9 @@ export default async function SignIn({ searchParams }: {
   if (!hosted() || (ready && (await auth())?.user?.id)) redirect("/");
   const { error } = await searchParams;
   return (
-    <main className={styles.page}>
+    <main className="signin-page grid min-h-[100svh] place-items-center p-5">
       <section>
-        <div className={styles.brand}><AudioLines aria-hidden /> Sprechklar</div>
+        <div className="signin-brand flex gap-[.55rem] items-center text-[1.2rem] font-[650] tracking-[-.04em]"><AudioLines aria-hidden /> Sprechklar</div>
         <h1>Practise speaking German.</h1>
         <p>Pick a conversation, speak or type your reply, and get feedback you can revisit.</p>
         <form action={async () => {

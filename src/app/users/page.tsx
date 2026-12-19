@@ -4,7 +4,6 @@ import { hosted } from "../../server/beta";
 import { listAccounts } from "../../server/accounts";
 import { usingDatabase } from "../../server/db/client";
 import { PageContainer } from "../../components/layout/page-container";
-import styles from "./users.module.css";
 
 export const metadata = { title: "Users · Sprechklar" };
 
@@ -16,7 +15,7 @@ export default async function Users() {
   if (!hosted() || !(await auth())?.owner) notFound();
   const users = await usingDatabase(listAccounts).catch(() => null);
   return (
-    <PageContainer className={styles.users}>
+    <PageContainer className="users-users">
       <h1>Users</h1>
       {!users ? <p role="alert">Couldn’t load the user list. Reload to try again.</p> : <>
         <p>{users.length} {users.length === 1 ? "account" : "accounts"} · Most recently active first · Berlin time</p>

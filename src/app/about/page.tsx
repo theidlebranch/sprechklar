@@ -1,13 +1,12 @@
 import Link from "next/link";
 import { PageContainer } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
-import styles from "./about.module.css";
 
 export const metadata = { title: "About · Sprechklar" };
 
 export default function About() {
   return (
-    <PageContainer className={styles.page}>
+    <PageContainer className="about-page">
       <h1>About Sprechklar</h1>
       <p>Practise German at your level, then revisit the words and expressions you used.</p>
       <section>
