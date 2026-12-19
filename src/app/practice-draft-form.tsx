@@ -21,7 +21,7 @@ type Props = {
 
 export function PracticeDraftForm({ suggestion, initial, situations, level, grammar }: Props) {
   const [situation, setSituation] = useState(initial);
-  const initialGrammar = suggestion.grammarId ?? initial.open?.grammarId ?? "";
+  const initialGrammar = suggestion.grammarId ?? initial.open?.grammarId ?? (initial.open?.customGrammar ? "custom" : "");
   const [grammarId, setGrammarId] = useState(initialGrammar);
   const [focus, setFocus] = useState(suggestion.focus ?? "");
   const topic = grammar.find(item => item.id === grammarId);
@@ -32,7 +32,9 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
     ? situation.scenarioId === initial.scenarioId && situation.unitId === initial.unitId
     : suggestion.grammarId ? suggestion.grammarId === grammarId : suggestion.focus === focus;
   const { busy, start, message, targets, retained } = useStartPractice({
-    ...situation, focus: focus || undefined, grammarId: grammarId || undefined,
+    ...situation, focus: focus || undefined,
+    open: situation.open && { ...situation.open, customGrammar: grammarId === "custom" ? situation.open.customGrammar : undefined },
+    grammarId: grammarId === "custom" ? undefined : grammarId || undefined,
     followUpKey: keepFocus ? suggestion.key : undefined, manualTarget: suggestion.manualTarget,
   });
   const compatible = situations.filter(({ scenarioId, open }) => {
@@ -43,6 +45,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
 
   function selectSituation(next: Situation) {
     setSituation(next);
+    if (grammarId === "custom" && !next.open?.customGrammar) setGrammarId("");
     if (!opportunities.some(([id, label]) => id === next.scenarioId && label === focus)) setFocus("");
   }
 
@@ -76,6 +79,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
           <div>Grammar focus
             <Select label="Grammar focus" value={grammarId} disabled={busy} onChange={selectGrammar}
               options={[{ value: "", label: "No grammar focus" },
+                ...(situation.open?.customGrammar ? [{ value: "custom", label: situation.open.customGrammar }] : []),
                 ...grammar.map(item => ({ value: item.id, label: item.point }))]} />
           </div>
         )}

@@ -7,7 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { Button, Input, Select, StatusMessage } from "../components/ui/controls";
 import { grammarTopic, grammarTopics } from "../lib/grammar";
-import { OpenSetup, roles } from "../lib/schemas/open-practice";
+import { OpenSetup, roles, setupTextLimit } from "../lib/schemas/open-practice";
 import { postPractice, PracticeRequestError } from "./practice-request";
 import { useManualTargets } from "./manual-targets";
 import styles from "./open-practice.module.css";
@@ -21,6 +21,8 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const router = useRouter();
   const [level, setLevel] = useState<OpenSetup["level"]>("A1");
   const [role, setRole] = useState("Conversation partner");
+  const [customRole, setCustomRole] = useState("");
+  const [customGrammar, setCustomGrammar] = useState("");
   const [topic, setTopic] = useState("");
   const [grammarId, setGrammarId] = useState("");
   const [pending, setPending] = useState<Action>();
@@ -30,7 +32,8 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const [error, setError] = useState<{ message: string; settings?: boolean }>();
   const busy = refreshing || !!pending;
   const targets = useManualTargets(busy);
-  const suggested = OpenSetup.parse({ level, role }).topic;
+  const partner = role === "custom" ? { customRole } : { role };
+  const suggested = OpenSetup.parse({ level, role: partner.role }).topic;
   const grammar = grammarTopics.flatMap(item => item.level === level && item.practice
     ? [{ value: item.id, label: item.practice.point }] : []);
 
@@ -38,7 +41,10 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
     if (submitting.current || busy) return;
     setError(undefined);
     setStatus("");
-    const parsed = OpenSetup.safeParse(existing ?? { level, role, topic, grammarId: grammarId || undefined });
+    const parsed = OpenSetup.safeParse(existing ?? {
+      level, topic, ...partner,
+      ...(grammarId === "custom" ? { customGrammar } : { grammarId: grammarId || undefined }),
+    });
     if (!parsed.success) {
       setError({ message: parsed.error.issues[0]?.message ?? "Check your conversation settings." });
       return;
@@ -83,17 +89,23 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
                 }} />
             </div>
             <label>Topic (optional)
-              <Input value={topic} disabled={busy} onChange={event => setTopic(event.target.value)}
+              <Input name="topic" autoComplete="off" maxLength={setupTextLimit} value={topic} disabled={busy} onChange={event => setTopic(event.target.value)}
                 placeholder={suggested} />
             </label>
             <div>Conversation partner
               <Select label="Conversation partner" value={role} onChange={setRole} disabled={busy}
-                options={roles.map(value => ({ value, label: value }))} />
+                options={[...roles.map(value => ({ value, label: value })), { value: "custom", label: "Custom" }]} />
+              {role === "custom" && <Input aria-label="Custom conversation partner" name="customRole"
+                required autoComplete="off" maxLength={setupTextLimit} value={customRole} disabled={busy}
+                onChange={event => setCustomRole(event.target.value)} placeholder="A friendly tour guide…" />}
             </div>
             {!!grammar.length && (
               <div>Grammar (optional)
                 <Select label="Optional grammar topic" value={grammarId} onChange={setGrammarId} disabled={busy}
-                  options={[{ value: "", label: "No grammar focus" }, ...grammar]} />
+                  options={[{ value: "", label: "No grammar focus" }, { value: "custom", label: "Custom" }, ...grammar]} />
+                {grammarId === "custom" && <Input aria-label="Custom grammar focus" name="customGrammar"
+                  required autoComplete="off" maxLength={setupTextLimit} value={customGrammar} disabled={busy}
+                  onChange={event => setCustomGrammar(event.target.value)} placeholder="Questions with wo and wohin…" />}
               </div>
             )}
           </div>
@@ -132,7 +144,7 @@ function SavedSetup({ setup, busy, submit }: {
     <li>
       <div>
         <h3>{setup.topic || "Suggested topic"}</h3>
-        <small>{[setup.level, setup.role, grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
+        <small>{[setup.level, setup.customRole ?? setup.role, setup.customGrammar ?? grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
         {targets.field}
       </div>
       <div className={styles.actions}>

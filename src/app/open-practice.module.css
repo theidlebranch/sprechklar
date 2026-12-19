@@ -17,7 +17,7 @@
 .saved { margin-top: 1.45rem }
 .saved h2 { margin-bottom: .35rem }
 .saved li { padding-block: .8rem; border-bottom: 1px solid var(--line); justify-content: space-between }
-.saved li > div:first-child { flex: 1 1 15rem; min-width: 0 }
+.saved li > div:first-child { flex: 1 1 15rem; min-width: 0; overflow-wrap: anywhere }
 .saved button:first-child { color: var(--sage); background: color-mix(in srgb, currentColor 8%, var(--surface)); border-color: transparent }
 .saved button:first-child:hover { background: color-mix(in srgb, currentColor 15%, var(--surface)) }
 @media (max-width: 660px) {
