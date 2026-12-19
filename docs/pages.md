@@ -111,3 +111,9 @@ During practice, click the microphone to start or stop on-device dictation.
 Words appear live in the message editor, starting at the cursor. After stopping, the learner can edit
 the final text before sending and can record again from a new cursor position. Sending saves the submitted text and original final dictation. The composer discloses this before submission. Only submitted wording goes to the model.
 Typing remains available between recordings.
+
+## Shared UI preview
+
+Visit `/preview/ui` to exercise the shared controls in `src/components/ui` without creating a session. The preview uses sample vocabulary and a preview identity. StartSetup accepts a stable learner ID, a unique scenario ID (include the unit if needed), My words labels, eligible grammar choices and an onStart callback. Remember stores the validated setup in this browser under that learner and scenario. Unchecking removes it.
+
+Start sends one SessionSetup object to the callback. Its five-word limit, saveToMyWords and partnerFirst options are for the UI. The current session endpoint accepts three targets and lacks those flags. Keep the preview object separate from live requests until the endpoint supports it.
