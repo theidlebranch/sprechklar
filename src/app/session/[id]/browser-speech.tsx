@@ -2,7 +2,7 @@
 
 import type { Take } from "../../../lib/schemas/speaking";
 import { IconButton } from "../../../components/ui/controls";
-import { Mic, Play, Square } from "lucide-react";
+import { Mic, Play, Square, Turtle } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string; confidence?: number } };
@@ -165,6 +165,7 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
             {phase === "idle" ? <Mic size={18} aria-hidden="true" /> : <Square size={16} aria-hidden="true" />}
             {phase === "idle" ? "Speak" : phase === "finishing" ? "Finishing…" : "Stop"}
           </button>
+          {phase === "listening" && <span role="status" className="listening"><Mic size={15} aria-hidden /> Listening…</span>}
         </>
       ) : (pack === "downloadable" || pack === "downloading") ? (
         <button type="button" className="secondary-button" disabled={disabled} onClick={() => void install()}>Install German speech pack</button>
@@ -235,12 +236,15 @@ function stopGermanPlayback() {
   setPlayback(null);
 }
 
-function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void, onEnded?: () => void) {
+const slowReplayRate = 0.75;
+
+function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void, onEnded?: () => void, slow = false) {
   const synth = window.speechSynthesis;
   const begin = (attempt: number) => {
     if (token !== playbackToken) return;
     const utterance = new SpeechSynthesisUtterance(text);
     utterance.voice = voice;
+    if (slow) utterance.rate = slowReplayRate;
     utterance.lang = voice.lang;
     let started = false;
     let retried = false;
@@ -300,7 +304,7 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
   begin(0);
 }
 
-export function speakGerman(id: string, text: string, onError?: () => void, onEnded?: () => void) {
+export function speakGerman(id: string, text: string, onError?: () => void, onEnded?: () => void, slow = false) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     onError?.();
     return false;
@@ -308,7 +312,7 @@ export function speakGerman(id: string, text: string, onError?: () => void, onEn
   const token = ++playbackToken;
   const speak = (voice: SpeechSynthesisVoice) => {
     if (token !== playbackToken) return;
-    startSpeaking(token, id, text, voice, onError, onEnded);
+    startSpeaking(token, id, text, voice, onError, onEnded, slow);
   };
   const ready = preferredVoice();
   if (ready) {
@@ -328,19 +332,21 @@ export function speakGerman(id: string, text: string, onError?: () => void, onEn
 
 export function PlayGerman({ id, text, onEnded }: { id: string; text: string; onEnded?: () => void }) {
   const [error, setError] = useState("");
-  const playing = useSyncExternalStore(subscribePlayback, () => playback?.id === id, () => false);
-  const label = playing ? "Stop playback" : "Play reply";
-
+  const active = useSyncExternalStore(subscribePlayback, () => playback?.id, () => undefined);
   return (
     <div>
-      <IconButton label={label} onClick={() => {
-        if (playing) {
-          stopGermanPlayback();
-          return;
-        }
-        setError("");
-        speakGerman(id, text, () => setError("Local German playback is unavailable."), onEnded);
-      }}>{playing ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}</IconButton>
+      {[false, true].map(slow => {
+        const key = slow ? id + ":slow" : id;
+        const playing = active === key;
+        const Icon = playing ? Square : slow ? Turtle : Play;
+        return <IconButton key={key} aria-pressed={playing}
+          label={playing ? "Stop playback" : slow ? "Play reply slowly" : "Play reply"}
+          onClick={() => {
+            if (playing) return stopGermanPlayback();
+            setError("");
+            speakGerman(key, text, () => setError("Local German playback is unavailable."), onEnded, slow);
+          }}><Icon size={16} aria-hidden /></IconButton>;
+      })}
       {error && <small role="status" className="practice-error">{error}</small>}
     </div>
   );

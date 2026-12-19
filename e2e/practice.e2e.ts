@@ -170,6 +170,7 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
   const editor = page.getByLabel("Your message");
   await expect(editor).toBeEditable();
   await mic.click();
+  await expect(page.getByText("Listening…")).toBeVisible();
   await page.getByRole("button", { name: "Stop recording" }).click();
   await expect(editor).toHaveValue("guten tack");
   await editor.fill("Guten Tag.");

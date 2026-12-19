@@ -100,3 +100,10 @@ test("only completion of the current utterance starts the response clock", async
   synth.utterances[1]?.onend?.();
   expect(ended).toHaveBeenCalledOnce();
 });
+
+test("slow replay uses the same local voice at a reduced rate", () => {
+  const synth = install({ voices: [anna] });
+  speakGerman("slow", "Hallo", undefined, undefined, true);
+  expect(synth.utterances[0]).toMatchObject({ voice: anna, rate: 0.75 });
+  synth.utterances[0]?.onend?.();
+});
