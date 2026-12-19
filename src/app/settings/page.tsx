@@ -1,3 +1,4 @@
+import Link from "next/link";
 import { hosted } from "../../server/beta";
 import { PageContainer } from "../../components/layout/page-container";
 import { usingDatabase } from "../../server/db/client";
@@ -13,6 +14,7 @@ export default async function SettingsPage() {
   return (
     <PageContainer className="settings-shell">
       <h1>Settings</h1>
+      <Link className="inline-block mt-3" href="/settings/memory">Memory →</Link>
       <section className="settings-card" aria-labelledby="model-heading">
         <h2 id="model-heading">Conversation model</h2>
         {settings

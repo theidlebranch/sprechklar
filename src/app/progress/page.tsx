@@ -1,3 +1,4 @@
+import { LearningPatterns } from "../learning-patterns";
 import { PracticeHistory } from "../follow-up";
 import { followUp } from "../../lib/follow-up";
 import { loadCurriculum } from "../../server/curriculum";
@@ -85,6 +86,7 @@ export default async function Progress() {
             </ul>
           </section>
         )}
+        <LearningPatterns />
         <Activity days={summary.days} />
       </div>
     </PageContainer>

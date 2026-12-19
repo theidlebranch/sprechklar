@@ -78,3 +78,21 @@ Deleting a transcript keeps session setup, dates and numeric counts. History sti
 ## Manual vocabulary follow-ups
 
 Each selected expression has a history in Progress. A recent miss, repetition or corrected attempt can reopen the original situation or custom topic with one editable target. After one independent use, another attempt has lower priority. Two consecutive independent results in the recent same-level window retire that suggestion. Dismissing a manual suggestion stores a hash of the normalised identity. Changing the situation or clearing the expression drops the source link. The existing curated focus keeps its own sequence.
+
+## Learning memory
+
+Apply migration `0009_learning_memory` before deploying. It adds shared categories and lesson-sized patterns, private observations linked to submitted turns, and learner-specific deletion boundaries. Existing reports are left alone. There is no backfill or new model call.
+
+The conversation and transcript show the same background review state. You can open a report during analysis. A failed or expired review can be retried. Missing or invalid memory data leaves the report available with a notice. A stale report revision cannot publish new observations.
+
+Progress groups lesson-sized patterns by category after corrections in two separate conversations. Settings → Memory includes single observations too. Both show up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
+
+- **Observed** means there is evidence but fewer than two conversations with corrections.
+- **Recurring** means corrections occurred in at least two conversations.
+- **Improving** requires two successive independent successes after recurring corrections.
+- **Consistent** requires at least three conversations with corrections followed by five successive independent successes.
+- **Needs attention again** follows another correction after improving or consistent. A new qualifying success streak restores the corresponding state.
+
+These are estimates based on model interpretations of actual quotes. The thresholds live in `learningRules`. The current session level does not limit the learning catalogue.
+
+Dismissing a correction removes its linked observation. Editing or disputing a message removes its observations. Rechecks only contribute after acceptance and with validated lesson information. Transcript or session deletion cascades to source-linked observations. Forgetting a pattern or all memory removes the learner's observations while keeping reports and shared definitions. A timestamp prevents old sessions from repopulating forgotten evidence on retry. The private JSON download contains all retained observations with dates and lesson names.
