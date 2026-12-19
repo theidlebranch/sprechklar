@@ -107,3 +107,5 @@ During practice, click the microphone to start or stop on-device dictation.
 Words appear live in the message editor, starting at the cursor. After stopping, the learner can edit
 the final text before sending and can record again from a new cursor position. Only the submitted text leaves the editor for practice and storage.
 Typing remains available between recordings.
+
+Use **Add words** to open the vocabulary dialog before starting a conversation. Done keeps the entries for that setup. Cancel or Escape restores the previous selection. Starting directly requires no vocabulary step.

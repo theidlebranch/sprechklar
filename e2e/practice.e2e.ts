@@ -256,8 +256,9 @@ test("manual recall links a custom conversation to its report, progress and an e
   await page.getByText("Create a conversation", { exact: true }).click();
   const form = page.getByRole("form", { name: "Create a conversation" });
   await form.getByLabel("Topic (optional)").fill("At the bookshop");
-  await form.getByText("Vocabulary (optional)").click();
+  await form.getByText("Add words").click();
   await form.getByLabel("German words or phrases").fill("das Buch\nbezahlen");
+  await form.getByRole("button", { name: "Done" }).click();
   await form.getByRole("button", { name: "Start conversation" }).click();
   const field = page.getByRole("textbox", { name: "Your message" });
   await field.fill("Ich suche zwei Bücher.");
@@ -284,8 +285,9 @@ test("rechecks corrections without changing messages and erases the transcript b
   await page.getByText("Create a conversation", { exact: true }).click();
   const form = page.getByRole("form", { name: "Create a conversation" });
   await form.getByLabel("Topic (optional)").fill("A walk in the park");
-  await form.getByText("Vocabulary (optional)").click();
+  await form.getByText("Add words").click();
   await form.getByLabel("German words or phrases").fill("gehen");
+  await form.getByRole("button", { name: "Done" }).click();
   await form.getByRole("button", { name: "Start conversation" }).click();
   const field = page.getByLabel("Your message");
   await field.fill("Ich gehen.");
