@@ -5,7 +5,6 @@ import { OpenPractice } from "./open-practice";
 import { followUp } from "../lib/follow-up";
 import { draftHref } from "./follow-up";
 import { PracticeDraft } from "./practice-draft";
-import personal from "./follow-up.module.css";
 import { CircleCheck, ChevronDown, Sunrise } from "lucide-react";
 import { PageContainer } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
@@ -17,7 +16,6 @@ import { getActivity } from "../server/activity";
 import { todaySummary } from "./today";
 import { grammarTopic, grammarTopics, practiceChoices } from "../lib/grammar";
 import { GrammarCatalogue } from "./grammar-catalogue";
-import styles from "./today.module.css";
 
 export type PracticeQuery = Promise<Record<string, string | string[] | undefined>>;
 
@@ -32,9 +30,9 @@ export async function PracticeHome({ view, searchParams }: {
     <Link href="/">Reload Today</Link>
   </PageContainer>;
   if (!configured) {
-    return <PageContainer className={styles.today}>
+    return <PageContainer className="today-page">
       <h1>Welcome to Sprechklar</h1>
-      <section className={styles.setup}>
+      <section className="today-setup max-w-156 mt-8 bg-surface border border-solid border-line p-8 rounded-2xl">
         <h2>Start your first conversation</h2>
         <p>Connect your OpenRouter account, then pick a topic and practise in German. You can type or use your microphone.</p>
         <p>We save your submitted messages and reports. Your browser may process dictation online. Sprechklar doesn’t store audio.</p>
@@ -48,7 +46,7 @@ export async function PracticeHome({ view, searchParams }: {
     const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);
     const level = topic?.level ?? (query.level === "A2" || query.level === "B1" ? query.level : "A1");
     return (
-      <PageContainer className={styles.today}>
+      <PageContainer className="today-page">
         <GrammarCatalogue key={topic?.id ?? level} level={level} selected={topic?.id}
           topics={grammarTopics.filter(item => item.level === level).map(item => ({
             ...item, suggested: item.id === next?.grammarId,
@@ -67,7 +65,7 @@ export async function PracticeHome({ view, searchParams }: {
       ])),
     })), unit => unit.level);
     return (
-      <PageContainer className={styles.today}>
+      <PageContainer className="today-page">
         <LevelBrowser levels={Array.from(byLevel, ([level, lessons]) => ({
           level,
           content: <LessonGroup lessons={lessons} />,
@@ -81,13 +79,13 @@ export async function PracticeHome({ view, searchParams }: {
   }, units);
   const { featured, finished, next: scenario } = summary;
   return (
-    <PageContainer className={styles.today}>
-      <div className={styles.welcome}>
+    <PageContainer className="today-page">
+      <div className="flex items-center flex-wrap justify-between gap-y-3 gap-x-4">
         <h1>{finished ? <span lang="de">Gut gemacht!</span> : <><span lang="de">Hallo!</span> Ready to practise?</>}</h1>
       </div>
       {!activity && <small>Practice history is unavailable. Showing the default suggestion.</small>}
       {finished && (
-        <p className={styles.completed}>
+        <p className="today-completed flex items-center flex-wrap mt-3 text-sage gap-y-[.3rem] gap-x-[.6rem]">
           <CircleCheck size={18} aria-hidden />
           You finished {finished.title} today.
           {(finished.hasReport || finished.transcriptDeleted) && (
@@ -97,21 +95,21 @@ export async function PracticeHome({ view, searchParams }: {
       )}
       {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}
       {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : featured && (
-        <section className={styles.feature} aria-labelledby="suggestion">
+        <section className="today-feature grid grid-cols-[minmax(0,_1fr)_32%] items-center gap-4 p-[clamp(1rem,_2vw,_1.4rem)_clamp(1rem,_3vw,_2rem)] mt-[1.1rem] rounded-2xl bg-surface border border-solid border-line" aria-labelledby="suggestion">
           <div>
-            <p className={styles.eyebrow}>
+            <p className="today-eyebrow flex items-center gap-2 text-secondary font-[550] text-accent">
               <Sunrise size={18} aria-hidden />
               {!scenario ? "Today’s practice complete" : finished ? "Try next" : "Today’s conversation"}
               <span>{featured.level}</span>
             </p>
             <h2 id="suggestion">{scenario?.title ?? featured.title}</h2>
-            <p className={styles.task}>{scenario ? scenario.task ?? featured.canDo
+            <p className="today-task max-w-[62ch] text-balance text-[.97rem] [color:color-mix(in_srgb,_var(--ink)_80%,_var(--muted))]">{scenario ? scenario.task ?? featured.canDo
               : "You finished every scenario in this lesson. Pick a different situation below or come back tomorrow."}</p>
             {scenario ? (
               <FeaturedActions key={scenario.id} unitId={featured.id} scenarioId={scenario.id}
                 suggestion={summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason }} />
             ) : (
-              <div className={styles.actions}>
+              <div className="today-actions flex items-center flex-wrap gap-y-[.9rem] gap-x-[1.25rem] mt-[.9rem]">
                 <Link href="/lessons">Choose another lesson</Link>
                 <Link href="/preview/practice">Preview a conversation</Link>
               </div>
@@ -120,7 +118,7 @@ export async function PracticeHome({ view, searchParams }: {
           <LessonArt unit={featured.id} />
         </section>
       )}
-      {!draft && next && <Link className={personal.continue} href={draftHref(next)}>
+      {!draft && next && <Link className="follow-up-continue inline-block mt-4 no-underline" href={draftHref(next)}>
         Continue practising · {next.title} <span> · {next.choices[0]?.title} →</span>
       </Link>}
       {!draft && <OpenPractice saved={activity?.saved ?? []} />}
@@ -133,7 +131,7 @@ type Lesson = CurriculumUnit & { counts: Record<string, number> | null };
 function LessonGroup({ lessons }: { lessons: Lesson[] }) {
   return Array.from(Map.groupBy(lessons, lesson => lesson.section), ([title, group], index) =>
     title ? (
-      <details className={`chapter-group ${styles.group}`} key={title} open={index === 0}>
+      <details className="chapter-group today-group [border-top:var(--card-border)]" key={title} open={index === 0}>
         <summary>
           <span>{group[0]?.chapter}–{group.at(-1)?.chapter}</span>
           {title}
@@ -147,7 +145,7 @@ function LessonGroup({ lessons }: { lessons: Lesson[] }) {
 
 function LessonList({ lessons }: { lessons: Lesson[] }) {
   return (
-    <ul className={styles.list}>
+    <ul className="today-list grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 pb-6">
       {lessons.map(({ id, chapter, title, canDo, scenarios, counts }) => (
         <LessonPicker key={id} counts={counts} lesson={{ id, chapter, title, canDo, scenarios }} />
       ))}

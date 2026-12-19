@@ -3,7 +3,6 @@
 import { useId, useRef, useState } from "react";
 import { ManualTargets, selectionError, targetLimit, validSelection } from "../lib/schemas/manual-targets";
 import { ListPlus } from "lucide-react";
-import styles from "./manual-targets.module.css";
 
 export function useManualTargets(busy: boolean, focus?: string, initial = "") {
   const [text, setText] = useState(initial);
@@ -17,13 +16,13 @@ export function useManualTargets(busy: boolean, focus?: string, initial = "") {
     : !validSelection({ focus, manualTargets }) ? selectionError : undefined;
 
   const field = (
-    <div className={styles.targets}>
-      <button type="button" className={styles.trigger} disabled={busy} aria-haspopup="dialog"
+    <div className="manual-targets-targets">
+      <button type="button" className="manual-targets-trigger" disabled={busy} aria-haspopup="dialog"
         onClick={() => { previous.current = text; dialog.current?.showModal(); }}>
         <ListPlus size={16} aria-hidden />
         {error ? "Check words" : "Words to practise"}
       </button>
-      {lines.length > 0 && <div className={styles.chips}>
+      {lines.length > 0 && <div className="manual-targets-chips flex gap-[.35rem] flex-wrap mb-[.45rem]">
         {lines.map((word, i) => <button key={i} type="button" disabled={busy}
           aria-label={`Remove ${word}`} onClick={() => setText(lines.filter((_, n) => n !== i).join("\n"))}>
           <span lang="de">{word}</span> ×

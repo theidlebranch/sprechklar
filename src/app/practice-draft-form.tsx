@@ -7,8 +7,6 @@ import { Button, Select } from "../components/ui/controls";
 import type { Sequence } from "../lib/follow-up";
 import { opportunities } from "../lib/guidance";
 import { useStartPractice } from "./lesson-picker";
-import styles from "./practice-draft.module.css";
-import today from "./today.module.css";
 
 type Situation = Sequence["choices"][number];
 type Props = {
@@ -60,16 +58,16 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
   }
 
   return (
-    <section className={`${today.feature} ${styles.draft}`} aria-labelledby="suggestion">
+    <section className="today-feature grid grid-cols-[minmax(0,_1fr)_32%] items-center gap-4 p-[clamp(1rem,_2vw,_1.4rem)_clamp(1rem,_3vw,_2rem)] mt-[1.1rem] rounded-2xl bg-surface border border-solid border-line practice-draft" aria-labelledby="suggestion">
       <div>
-        <p className={today.eyebrow}><Sunrise size={18} aria-hidden />Try next <span>{level}</span></p>
+        <p className="today-eyebrow flex items-center gap-2 text-secondary font-[550] text-accent"><Sunrise size={18} aria-hidden />Try next <span>{level}</span></p>
         <h2 id="suggestion">Your next conversation</h2>
         <div aria-live="polite">
-          <p className={today.task}>{keepFocus && retained ? suggestion.reason : "Choose what to practise or start without a focus."}</p>
-          {example && <p className={styles.example} lang="de">{example}</p>}
+          <p className="today-task max-w-[62ch] text-balance text-[.97rem] [color:color-mix(in_srgb,_var(--ink)_80%,_var(--muted))]">{keepFocus && retained ? suggestion.reason : "Choose what to practise or start without a focus."}</p>
+          {example && <p className="mt-[1.15rem] text-sage [font:italic_1.4rem/1.3_var(--serif)]" lang="de">{example}</p>}
         </div>
       </div>
-      <form className={styles.form} onSubmit={event => { event.preventDefault(); void start(); }}>
+      <form className="practice-draft-form grid grid-cols-[minmax(0,_1fr)] gap-[.85rem] text-secondary" onSubmit={event => { event.preventDefault(); void start(); }}>
         <div>Situation
           <Select label="Situation" value={situation.scenarioId} disabled={busy}
             onChange={id => selectSituation(compatible.find(item => item.scenarioId === id) ?? situation)}
@@ -91,7 +89,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
           </div>
         )}
         {targets.field}
-        <div className={styles.buttons}>
+        <div className="practice-draft-buttons flex flex-wrap items-center gap-[.45rem] mt-[.35rem]">
           <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start conversation"}<ArrowRight size={16} aria-hidden /></Button>
           {(grammarId || focus || !!targets.manualTargets?.length || targets.invalid) && <Button type="button" disabled={busy}
             onClick={() => { setGrammarId(""); setFocus(""); targets.setText(""); }}>Practise freely</Button>}

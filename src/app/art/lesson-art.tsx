@@ -1,6 +1,5 @@
 import { CoffeeAndCake } from "../coffee-and-cake";
 import { Tea } from "../tea";
-import styles from "../today.module.css";
 import { early } from "./early";
 import { late } from "./late";
 
@@ -18,7 +17,7 @@ export function LessonArt({ unit }: { unit: string }) {
   if (key === "a1-u09-food") return <CoffeeAndCake />;
   if (key === "a1-u18-health") return <Tea />;
   return (
-    <svg viewBox="0 0 440 290" aria-hidden="true" className={styles.art} fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg viewBox="0 0 440 290" aria-hidden="true" className="today-art w-full max-h-44 [filter:saturate(.68)]" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <filter id="paper-grain"><feTurbulence type="fractalNoise" baseFrequency=".67" numOctaves="3" /></filter>
       </defs>
@@ -26,7 +25,7 @@ export function LessonArt({ unit }: { unit: string }) {
       <path d="M66 51v24M54 63h24M400 119v13m-6-6h12M367 43v14m-7-7h14" stroke="#dc7c39" strokeWidth="3.5"/>
       <ellipse cx="221" cy="232" rx="182" ry="25" fill="#9b4b2c" opacity=".22"/>
       {scenes[key] ?? scenes["a1-u01-introductions"]}
-      <circle cx="220" cy="144" r="133" filter="url(#paper-grain)" opacity=".15" style={{ mixBlendMode: "soft-light" }}/>
+      <circle cx="220" cy="144" r="133" filter="url(#paper-grain)" opacity=".15" className="mix-blend-soft-light"/>
     </svg>
   );
 }

@@ -1,8 +1,7 @@
-import styles from "./today.module.css";
 
 export function CoffeeAndCake() {
   return (
-    <svg className={styles.art} viewBox="0 0 450 290" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="today-art w-full max-h-44 [filter:saturate(.68)]" viewBox="0 0 450 290" aria-hidden="true" fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <pattern id="cloth" width="32" height="32" patternUnits="userSpaceOnUse" patternTransform="rotate(-16) skewX(26)">
           <path fill="#fdf1da" d="M0 0h32v32H0z" />
@@ -67,7 +66,7 @@ export function CoffeeAndCake() {
       <path d="M320 93q-3-24-24-32" stroke="#493a29" strokeWidth="3" />
       <path d="M248 208h2m9 2h1m-28-4h2m124 3 2-1" stroke="#ab4b2d" strokeWidth="3" />
       <path d="M236 44v18m-9-9h18M52 65v12m-6-6h12m190 11v7m-4-4h8" stroke="#d87c39" strokeWidth="3.5" />
-      <circle cx="247" cy="142" r="115" clipPath="url(#coffee-grain)" filter="url(#grain)" opacity=".18" style={{ mixBlendMode: "soft-light" }} />
+      <circle cx="247" cy="142" r="115" clipPath="url(#coffee-grain)" filter="url(#grain)" opacity=".18" className="mix-blend-soft-light" />
     </svg>
   );
 }

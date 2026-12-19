@@ -8,7 +8,6 @@ import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
 import { ArrowRight } from "lucide-react";
-import styles from "./today.module.css";
 import { z } from "zod";
 import type { OpenSetup } from "../lib/schemas/open-practice";
 import type { CurriculumUnit } from "../lib/schemas/unit";
@@ -72,7 +71,7 @@ export function FeaturedActions({ unitId, scenarioId, suggestion }: {
   return (
     <>
       {suggestion && (
-        <div className={styles.focus}>
+        <div className="today-focus grid [justify-items:start] gap-[.55rem] mt-4 text-[.92rem] max-w-[43ch]">
           <p><strong lang="de">{suggestion.label}</strong> · {suggestion.reason}</p>
           <Select label="Optional expression" value={focus} disabled={busy} onChange={setFocus}
             options={[{ value: "", label: "Practise freely" }, ...choices.map(([, label]) => ({
@@ -81,7 +80,7 @@ export function FeaturedActions({ unitId, scenarioId, suggestion }: {
           {focus && <p lang="de">{choices.find(([, label]) => label === focus)?.[2]}</p>}
         </div>
       )}
-      <div className={styles.actions}>
+      <div className="today-actions flex items-center flex-wrap gap-y-[.9rem] gap-x-[1.25rem] mt-[.9rem]">
         <Button type="button" disabled={busy || targets.invalid} onClick={start}>
           {busy ? "Starting…" : "Start conversation"} <ArrowRight size={17} aria-hidden />
         </Button>
@@ -99,9 +98,9 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
   const [selected, setSelected] = useState(levels[0]?.level);
   return (
     <section aria-labelledby="lesson-heading">
-      <div className={styles.heading}>
+      <div className="today-heading flex items-center justify-between gap-[.65rem] flex-wrap mb-4">
         <h1 id="lesson-heading">Explore lessons</h1>
-        <div className={styles.levels} role="group" aria-label="Lesson level">
+        <div className="today-levels flex p-[.2rem] bg-wash rounded-[.8rem]" role="group" aria-label="Lesson level">
           {levels.map(({ level }) => (
             <Button key={level} type="button" aria-pressed={selected === level} onClick={() => setSelected(level)}>
               {level}
@@ -120,15 +119,15 @@ export function LessonPicker({ lesson, counts }: Props) {
   const { busy, start, message, targets } = useStartPractice({ unitId: lesson.id, scenarioId });
 
   return (
-    <li className={`lesson-picker ${styles.lesson}`}>
-      <div className={styles.description}>
-        <div className={styles.lessonHeading}>
+    <li className="lesson-picker today-lesson flex flex-col justify-between items-stretch gap-[1.1rem] p-[clamp(1.05rem,_2vw,_1.45rem)] rounded-[1.05rem] bg-surface border border-solid border-line">
+      <div className="today-description">
+        <div className="flex items-center flex-wrap gap-y-[.55rem] gap-x-4 justify-between">
           <h3>
             {lesson.chapter && <span aria-hidden>{String(lesson.chapter).padStart(2, "0")}</span>}
             <span>{lesson.title}</span>
           </h3>
           {counts && (
-            <small className={styles.coverage} data-tried={tried > 0}>
+            <small className="today-coverage" data-tried={tried > 0}>
               {tried} of {lesson.scenarios.length} practised
             </small>
           )}
@@ -142,7 +141,7 @@ export function LessonPicker({ lesson, counts }: Props) {
             onChange={setScenarioId} disabled={busy}
             options={lesson.scenarios.map(({ id, title }) => ({
               value: id, label: title,
-              badge: counts && <small className={styles.coverage} data-tried={Boolean(counts[id])}>
+              badge: counts && <small className="today-coverage" data-tried={Boolean(counts[id])}>
                 {counts[id] ? `${counts[id]}×` : "New"}
               </small>,
             }))} />

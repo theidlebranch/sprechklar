@@ -1,8 +1,7 @@
-import styles from "./today.module.css";
 
 export function Tea() {
   return (
-    <svg className={styles.art} viewBox="0 0 450 290" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
+    <svg className="today-art w-full max-h-44 [filter:saturate(.68)]" viewBox="0 0 450 290" aria-hidden fill="none" strokeLinecap="round" strokeLinejoin="round">
       <defs>
         <pattern id="tea-napkin" width="17" height="17" patternUnits="userSpaceOnUse" patternTransform="rotate(18)">
           <path fill="#fff1d2" d="M0 0h17v17H0z" />
@@ -47,7 +46,7 @@ export function Tea() {
       <path d="M252 207q10-6 9 2-2 5-6 8-11-6-3-10" fill="#b4492a" />
       <path d="M310 90c19-20-20-33 10-58m18 73c13-23-8-30 9-45" stroke="#fff8e6" strokeWidth="5" />
       <path d="M87 36v18m-9-9h18M266 46v13m-6-6h12m107 45v16m-8-8h16" stroke="#d97a36" strokeWidth="3.5" />
-      <circle cx="238" cy="145" r="115" filter="url(#tea-grain)" opacity=".15" style={{ mixBlendMode: "soft-light" }} />
+      <circle cx="238" cy="145" r="115" filter="url(#tea-grain)" opacity=".15" className="mix-blend-soft-light" />
     </svg>
   );
 }

@@ -10,7 +10,6 @@ import { grammarTopic, grammarTopics } from "../lib/grammar";
 import { OpenSetup, roles, setupTextLimit } from "../lib/schemas/open-practice";
 import { postPractice, PracticeRequestError } from "./practice-request";
 import { useManualTargets } from "./manual-targets";
-import styles from "./open-practice.module.css";
 
 const started = z.object({ id: z.uuid() });
 const updated = z.object({ ok: z.literal(true) });
@@ -71,12 +70,12 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   }
 
   return (
-    <div className={styles.openPractice}>
-      <details className={styles.create}>
+    <div className="mt-[1.15rem]">
+      <details className="open-practice-create bg-surface rounded-2xl border border-solid border-line px-[clamp(1rem,_3vw,_1.45rem)]">
         <summary><MessageCirclePlus size={18} aria-hidden />Create a conversation<ChevronDown size={17} aria-hidden /></summary>
         <p>Pick a level and start with a suggested topic, or make it your own.</p>
         <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); if (!targets.invalid) void submit("start", undefined, targets.manualTargets); }}>
-          <div className={styles.fields}>
+          <div className="open-practice-fields grid grid-cols-[minmax(0,_1fr)_minmax(0,_2fr)] gap-4 my-[1rem_1.3rem]">
             <div>Level
               <Select label="Conversation level" disabled={busy} value={level}
                 options={levels.map(value => ({ value, label: value }))}
@@ -110,7 +109,7 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
             )}
           </div>
           {targets.field}
-          <div className={styles.actions}>
+          <div className="open-practice-actions">
             <Button type="submit" disabled={busy || targets.invalid}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
             <Button type="button" disabled={busy} onClick={() => void submit("save")}>
               <Bookmark size={15} aria-hidden />Save setup
@@ -118,10 +117,10 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
           </div>
         </form>
       </details>
-      <p className={styles.status} role="status">{pending === "start" ? "Starting conversation…" : status}</p>
+      <p className="open-practice-status" role="status">{pending === "start" ? "Starting conversation…" : status}</p>
       {error && <StatusMessage>{error.message}{error.settings && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
       {!!saved.length && (
-        <section className={styles.saved} aria-labelledby="my-conversations">
+        <section className="open-practice-saved mt-[1.45rem]" aria-labelledby="my-conversations">
           <h2 id="my-conversations">My conversations</h2>
           <ul>
             {saved.map(setup => (
@@ -147,7 +146,7 @@ function SavedSetup({ setup, busy, submit }: {
         <small>{[setup.level, setup.customRole ?? setup.role, setup.customGrammar ?? grammarTopic(setup.grammarId)?.practice?.point].filter(Boolean).join(" · ")}</small>
         {targets.field}
       </div>
-      <div className={styles.actions}>
+      <div className="open-practice-actions">
         <Button type="button" disabled={busy || targets.invalid}
           onClick={() => void submit("start", setup, targets.manualTargets)}>Practise again</Button>
         <Button type="button" disabled={busy} onClick={() => void submit("remove", setup)}>Remove setup</Button>
