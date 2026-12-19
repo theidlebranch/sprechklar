@@ -1,3 +1,4 @@
+import { Telemetry } from "./telemetry";
 import { auth } from "../server/auth";
 import { googleConfigured } from "../server/beta";
 import { hosted } from "../server/beta";
@@ -26,7 +27,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body><AppHeader beta={hosted()} owner={session?.owner === true} />{children}</body>
+      <body><AppHeader beta={hosted()} owner={session?.owner === true} />{children}{process.env.VERCEL === "1" && <Telemetry />}</body>
     </html>
   );
 }

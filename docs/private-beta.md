@@ -57,3 +57,7 @@ Use Settings to remove a key. A lost encryption secret requires affected learner
 The optional `ADMIN_EMAIL_HASH` contains the SHA-256 hex digest of the trimmed lowercase owner email. Set it in Vercel Production and `.env.local`. Generate it with `printf %s 'owner@example.org' | shasum -a 256 | cut -d' ' -f1`. Only a signed-in account with a matching Google-verified email can open /users. Leave it unset to disable the dashboard.
 
 Migration 0007 adds accounts independently of practice profiles. The first sign-in after rollout registers each user. Existing sessions require a fresh sign-in. The dashboard lists email, first sign-in and latest activity in Berlin time. The browser signals trusted clicks, key presses, touch and wheel input without sending event contents. Activity updates are batched within a minute. Idle tabs do not send periodic updates. Refresh to see recent changes.
+
+### Vercel usage and performance
+
+Enable Web Analytics and Speed Insights in the Vercel project and deploy. Both components run only on Vercel. The app removes query strings, anchors and session IDs from event URLs and sends no custom practice events.

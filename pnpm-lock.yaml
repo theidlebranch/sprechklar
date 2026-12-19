@@ -32,6 +32,12 @@ importers:
       '@varlock/nextjs-integration':
         specifier: 2.0.1
         version: 2.0.1(next@16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(varlock@1.26.0)
+      '@vercel/analytics':
+        specifier: ^2.0.1
+        version: 2.0.1(next@16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1)
+      '@vercel/speed-insights':
+        specifier: ^2.1.1
+        version: 2.1.1(next@16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1)
       ai:
         specifier: 6.0.347
         version: 6.0.347(zod@4.6.7)
@@ -1432,9 +1438,64 @@ packages:
       next: '>=14'
       varlock: ^1.25.0
 
+  '@vercel/analytics@2.0.1':
+    resolution: {integrity: sha512-MTQG6V9qQrt1tsDeF+2Uoo5aPjqbVPys1xvnIftXSJYG2SrwXRHnqEvVoYID7BTruDz4lCd2Z7rM1BdkUehk2g==}
+    peerDependencies:
+      '@remix-run/react': ^2
+      '@sveltejs/kit': ^1 || ^2
+      next: '>= 13'
+      nuxt: '>= 3'
+      react: ^18 || ^19 || ^19.0.0-rc
+      svelte: '>= 4'
+      vue: ^3
+      vue-router: ^4
+    peerDependenciesMeta:
+      '@remix-run/react':
+        optional: true
+      '@sveltejs/kit':
+        optional: true
+      next:
+        optional: true
+      nuxt:
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+      vue-router:
+        optional: true
+
   '@vercel/oidc@3.2.0':
     resolution: {integrity: sha512-UycprH3T6n3jH0k44NHMa7pnFHGu/N05MjojYr+Mc6I7obkoLIJujSWwin1pCvdy/eOxrI/l3uDLQsmcrOb4ug==}
     engines: {node: '>= 20'}
+
+  '@vercel/speed-insights@2.1.1':
+    resolution: {integrity: sha512-gaaFVQ4Rv5IfuGU5qpvN1h+A+XvezAJZOMHAziapyWqLPzq3dmS+hUNeuAJcD55zUYAfrJIMTbSh39+xElp0+Q==}
+    peerDependencies:
+      '@sveltejs/kit': ^1 || ^2 || ^3 || ^3.0.0-next.0
+      next: '>= 13'
+      nuxt: '>= 3'
+      react: ^18 || ^19 || ^19.0.0-rc
+      svelte: '>= 4'
+      vue: ^3
+      vue-router: ^4 || ^5
+    peerDependenciesMeta:
+      '@sveltejs/kit':
+        optional: true
+      next:
+        optional: true
+      nuxt:
+        optional: true
+      react:
+        optional: true
+      svelte:
+        optional: true
+      vue:
+        optional: true
+      vue-router:
+        optional: true
 
   '@vitest/mocker@5.1.2':
     resolution: {integrity: sha512-UGc97wUIy0Ji2+9GxzHEJiOhiwkaukgE7VYcUNnjpX3sWnwQ8XogmNXX4WyOukxYgKb8Nh2XFa7KId0ZjpmVhQ==}
@@ -4066,7 +4127,17 @@ snapshots:
       next: 16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
       varlock: 1.26.0
 
+  '@vercel/analytics@2.0.1(next@16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1)':
+    optionalDependencies:
+      next: 16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
+      react: 19.3.1
+
   '@vercel/oidc@3.2.0': {}
+
+  '@vercel/speed-insights@2.1.1(next@16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0))(react@19.3.1)':
+    optionalDependencies:
+      next: 16.5.1(@babel/core@7.29.17)(@opentelemetry/api@1.10.0)(@playwright/test@1.66.0)(@types/node@22.20.7)(react-dom@19.3.1(react@19.3.1))(react@19.3.1)(varlock@1.26.0)
+      react: 19.3.1
 
   '@vitest/mocker@5.1.2(vite@8.4.2(@types/node@22.20.7)(esbuild@0.28.2)(tsx@4.23.15))':
     dependencies:
