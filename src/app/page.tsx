@@ -26,7 +26,13 @@ export default async function Today({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [units, activity, query] = await Promise.all([loadCurriculum(), getActivity(), searchParams]);
-  if (hosted() && !await usingDatabase(readModelSettings).then(s => s.keyConfigured).catch(() => false)) {
+  const configured = hosted() ? await usingDatabase(readModelSettings).then(s => s.keyConfigured).catch(() => null) : true;
+  if (configured === null) return <PageContainer>
+    <h1>Today</h1>
+    <p role="alert">We couldn’t load your saved settings. Try again shortly.</p>
+    <Link href="/">Reload Today</Link>
+  </PageContainer>;
+  if (!configured) {
     return <PageContainer className={styles.today}>
       <h1>Welcome to Sprechklar</h1>
       <section className={styles.setup}>

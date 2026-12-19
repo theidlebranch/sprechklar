@@ -1,6 +1,8 @@
 "use client";
 
 import { Field, FieldLabel, FieldDescription, Input, Select, ButtonGroup } from "../../components/ui/controls";
+import Link from "next/link";
+import { useRouter } from "next/navigation";
 import { useState } from "react";
 import type { FormEvent } from "react";
 import { ModelProvider, ModelReasoning, ModelSettingsResponse } from "../../lib/schemas/model-settings";
@@ -15,6 +17,7 @@ const sourceLabels = {
 };
 
 export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; initialSettings: PublicModelSettings }) {
+  const router = useRouter();
   const [settings, setSettings] = useState(initialSettings);
   const [provider, setProvider] = useState(settings.provider);
   const [model, setModel] = useState(settings.model);
@@ -29,7 +32,8 @@ export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; in
   const [error, setError] = useState("");
   const activeKey = settings.provider === provider && settings.keyConfigured;
   const endpointAvailable = provider === "openrouter" || settings.compatibleAvailable;
-  const canSend = Boolean(endpointAvailable && model.trim() && goalModel.trim());
+  const credentialReady = provider !== "openrouter" || !!key.trim() || activeKey;
+  const canSend = Boolean(credentialReady && endpointAvailable && model.trim() && goalModel.trim());
   const canSave = settings.savingEnabled && canSend && (!key.trim() || settings.encryptionAvailable);
 
   function clearFeedback() {
@@ -62,6 +66,7 @@ export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; in
       } else {
         const updated = result.settings;
         setSettings(updated);
+        router.refresh();
         setProvider(updated.provider);
         setModel(updated.model);
         setReasoning(updated.reasoning);
@@ -107,6 +112,27 @@ export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; in
                 : "Set MODEL_BASE_URL on the server to enable a compatible endpoint."}</p>
           </div>}
           <Field className="settings-field">
+            <FieldLabel>API key</FieldLabel>
+            <Input type="password" value={key} maxLength={4096} autoComplete="new-password"
+              onChange={(event) => {
+                setKey(event.target.value);
+                setRemoveKey(false);
+                clearFeedback();
+              }} />
+            <FieldDescription className="settings-help">
+              {removeKey ? "Key will be removed when you save." : activeKey
+                ? "Key configured. Leave blank to keep it."
+                : provider === "openrouter" ? "Paste your OpenRouter key, then choose Save." : "Optional for endpoints such as local Ollama."}
+            </FieldDescription>
+            {activeKey && !key && (
+              <button type="button" className="simpler-button" onClick={() => { setRemoveKey(!removeKey); clearFeedback(); }}>
+                {removeKey ? "Keep key" : "Remove key"}
+              </button>
+            )}
+          </Field>
+          <details open={!beta}>
+            <summary>Model options</summary>
+          <Field className="settings-field">
             <FieldLabel>Model ID</FieldLabel>
             <Input value={model} required maxLength={200} spellCheck={false}
               onChange={(event) => { setModel(event.target.value); clearFeedback(); }} />
@@ -149,28 +175,10 @@ export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; in
               }} options={Object.entries({ default: "Provider default", none: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High" })
                 .map(([value, label]) => ({ value, label }))} />
           </div>
-          <Field className="settings-field">
-            <FieldLabel>API key</FieldLabel>
-            <Input type="password" value={key} maxLength={4096} autoComplete="new-password"
-              onChange={(event) => {
-                setKey(event.target.value);
-                setRemoveKey(false);
-                clearFeedback();
-              }} />
-            <FieldDescription className="settings-help">
-              {removeKey ? "Key will be removed when you save." : activeKey
-                ? "Key configured. Leave blank to keep it."
-                : provider === "openrouter" ? "Required for OpenRouter." : "Optional for endpoints such as local Ollama."}
-            </FieldDescription>
-            {activeKey && !key && (
-              <button type="button" className="simpler-button" onClick={() => { setRemoveKey(!removeKey); clearFeedback(); }}>
-                {removeKey ? "Keep key" : "Remove key"}
-              </button>
-            )}
-          </Field>
+          </details>
           <ButtonGroup label="Model actions">
             <button type="submit" disabled={!canSave}>{busy === "save" ? "Saving…" : "Save"}</button>
-            <button type="button" className="secondary-button" disabled={!canSend} onClick={() => change("test")}>
+            <button type="button" className="secondary-button" disabled={!canSend || removeKey} onClick={() => change("test")}>
               {busy === "test" ? "Testing…" : "Test connection"}
             </button>
             {settings.revision && (
@@ -184,11 +192,11 @@ export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; in
         {settings.savingEnabled && !settings.encryptionAvailable && (
           <p className="settings-help">Set MODEL_SETTINGS_ENCRYPTION_KEY on the server to save a new API key.</p>
         )}
-        {notice && <p role="status">{notice}</p>}
+        {notice && <p role="status">{notice} {beta && settings.keyConfigured && <Link href="/">Start practising →</Link>}</p>}
         {test && (
           <div className="settings-test" role="status">
             <strong>Connected in {test.latencyMs.toLocaleString()} ms</strong>
-            <p lang="de">{test.reply}</p>
+            <p lang="de">{test.reply}</p>{key && <p>Choose Save to keep this key.</p>}
           </div>
         )}
         {error && <p className="practice-error" role="alert">{error}</p>}
