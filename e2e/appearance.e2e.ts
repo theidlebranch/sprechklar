@@ -20,3 +20,17 @@ test("the browser tab uses the speech bubble", async ({ page }) => {
   await expect(icon).toHaveCount(1);
   expect((await page.request.get("/icon.svg")).headers()["content-type"]).toContain("image/svg+xml");
 });
+
+test("Ctrl+B retains a working icon rail across navigation", async ({ page }) => {
+  await page.goto("/");
+  const nav = page.getByRole("navigation", { name: "Main" });
+  const lessons = nav.getByRole("link", { name: "Browse lessons" });
+  await expect(lessons.locator("span")).toBeVisible();
+  await page.keyboard.press("Control+b");
+  await expect(lessons.locator("span")).toBeHidden();
+  await expect(lessons.locator("svg")).toBeVisible();
+  await lessons.click();
+  await expect(page.getByRole("heading", { name: "Explore lessons" })).toBeVisible();
+  await page.getByRole("button", { name: "Expand sidebar" }).click();
+  await expect(lessons.locator("span")).toBeVisible();
+});

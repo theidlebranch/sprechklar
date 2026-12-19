@@ -78,8 +78,9 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
   button, a { transition: color .12s, background-color .12s }
 }
 
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   :root { --header: 0px; --sidebar: 15rem }
+  body:has(> header[data-collapsed=true]) { --sidebar: 4.5rem }
   body:has(> header) { padding-left: var(--sidebar) }
 }
 .settings-card h2 { margin-bottom: .75rem }

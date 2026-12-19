@@ -5,13 +5,14 @@
 .inner svg { flex: none }
 .inner .brand { font-size: 1.24rem; letter-spacing: -.05em; font-weight: 700; color: var(--ink); gap: .56rem }
 .brand svg { color: var(--accent) }
+.toggle { display: none; border: 0; padding: .5rem }
 .icon { border: 0; padding: .6rem }
 .inner nav { gap: .25rem }
 .tools { margin-left: auto }
 .tools span { display: none }
 .inner a:hover, .icon:hover { color: var(--ink); background: var(--wash) }
 .inner [aria-current=page] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight: 620 }
-@media (min-width: 1180px) {
+@media (min-width: 1024px) {
   .header { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); height: 100dvh; border-right: 1px solid var(--line); border-bottom: none; overflow-y: auto }
   .inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; align-items: start; padding: 1.45rem 1rem 1rem; gap: 2rem 0 }
   .inner .brand { padding: .25rem .4rem; align-self: center }
@@ -20,18 +21,20 @@
   .inner nav a, .tools a { padding: .78rem .9rem }
   .tools { border-top: 1px solid var(--line); padding-top: .9rem; margin: 0; display: flex }
   .tools span { display: inline }
+  .toggle { display: inline-flex; color: var(--muted) }
+  .icon { justify-content: flex-start; padding-inline: .9rem }
+  .header[data-collapsed=true] .inner { display: flex; flex-direction: column; align-items: stretch; padding: 1.45rem .65rem 1rem; gap: .75rem }
+  .header[data-collapsed=true] span, .header[data-collapsed=true] nav::before { display: none }
+  .header[data-collapsed=true] .tools { margin-top: auto }
+  .header[data-collapsed=true] :is(a, button) { justify-content: center; padding-inline: 0 }
 }
-@media (max-width: 970px) {
-  .inner .brand span { display: none }
-  .inner a, .icon { gap: .4rem; padding: .55rem }
-}
-@media (max-width: 780px) {
-  .inner { justify-content: space-evenly; gap: 0 }
+@media (max-width: 1023px) {
+  .inner { justify-content: space-evenly; gap: 0; padding: 0; overflow-x: auto }
   .inner nav span { display: none }
   .tools { margin: 0 }
-}
-@media (max-width: 460px) {
-  .inner .brand { display: none }
-  .inner a, .icon { padding: .4rem; min-width: 11vw; justify-content: center }
   .inner nav { gap: 0 }
+  .inner a, .icon { padding: .4rem; min-width: clamp(1.95rem, 9vw, 3rem); justify-content: center }
+}
+@media (max-width: 700px) {
+  .inner .brand { display: none }
 }

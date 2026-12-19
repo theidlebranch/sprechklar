@@ -2,9 +2,9 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useSyncExternalStore } from "react";
+import { useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
-import { BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+import { PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
 import styles from "./app-header.module.css";
 
@@ -51,9 +51,23 @@ function Appearance() {
 
 export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
   const path = usePathname();
+  const [collapsed, setCollapsed] = useState(false);
+  useEffect(() => {
+    function shortcut(event: KeyboardEvent) {
+      if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+          event.key.toLowerCase() !== "b" || event.defaultPrevented ||
+          !window.matchMedia("(min-width: 1024px)").matches) return;
+      event.preventDefault();
+      if (!event.repeat) setCollapsed(value => !value);
+    }
+    window.addEventListener("keydown", shortcut);
+    return () => window.removeEventListener("keydown", shortcut);
+  }, []);
+  const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
+  const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   if (path === "/signin") return null;
   return (
-    <header className={styles.header}>
+    <header className={styles.header} data-collapsed={collapsed}>
       {beta && <ActivityTracker />}
       <div className={styles.inner}>
         <Link className={styles.brand} href="/" aria-label="Sprechklar">
@@ -63,13 +77,17 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
           </svg>
           <span>Sprechklar</span>
         </Link>
-        <Appearance />
+        <button type="button" className={styles.toggle} aria-label={label} aria-expanded={!collapsed}
+          aria-keyshortcuts="Control+b" title={`${label} (Ctrl+B)`} onClick={() => setCollapsed(value => !value)}>
+          <Toggle size={18} aria-hidden />
+        </button>
         <nav aria-label="Main">
           {links.map(([href, label, Icon]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
         <div className={styles.tools}>
+          <Appearance />
           <Link href="/about" aria-label="About" title="About" aria-current={path === "/about" ? "page" : undefined}><Info size={18} aria-hidden /><span>About</span></Link>
           {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}><Users size={18} /><span>Users</span></Link>}
           <Link href="/settings" aria-label="Settings" title="Settings" aria-current={path === "/settings" ? "page" : undefined}>
