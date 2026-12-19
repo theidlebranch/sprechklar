@@ -32,7 +32,7 @@ test("save, reopen, practise and remove a custom conversation", async ({ page })
   await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(360);
   await page.reload();
   await row.getByRole("button", { name: "Add words" }).click();
-  await page.getByLabel("German words or phrases").fill("spazieren gehen");
+  await page.getByRole("dialog").getByLabel("German words or phrases").fill("spazieren gehen");
   await page.getByRole("button", { name: "Done" }).click();
   await row.getByRole("button", { name: "Practise again" }).click();
   await expect(page.getByRole("heading", { name: topic })).toBeVisible();

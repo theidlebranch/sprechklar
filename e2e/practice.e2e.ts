@@ -237,7 +237,8 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.locator("#turn-0 mark")).toHaveCount(0);
   await expect(page.getByText("With a correction")).toHaveCount(0);
   await page.goto(conversation);
-  await expect(page).toHaveURL(/\/report$/);
+  await expect(page.getByText("Round 1 · 3 of 3 goals")).toBeVisible();
+  await expect(page.getByRole("link", { name: /View report/ })).toHaveAttribute("href", new URL(conversation).pathname + "/report");
   await page.goto("/lessons");
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await expect(food).toContainText("1 of 4 practised");
