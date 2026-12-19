@@ -2,7 +2,7 @@
 
 The learner's December 2026 speaking checklist supplies 72 stable topic IDs. A topic names a broad area, while each available conversation practises a narrower point. Topic numbers are independent of chapter numbers. The checklist's DW and extra labels describe its sources. These levels are learning suggestions, not exam guarantees.
 
-Use **Today → Grammar** or bookmark `/?tab=grammar&level=A1&topic=A1-07#lessons`. Pick one topic, optionally read the rule and two examples, choose a situation and start. Opening a topic saves nothing. A completed focused conversation with a learner message counts once regardless of the outcome. Ordinary practice can contribute evidence without increasing this count.
+Use **Browse grammar** or bookmark `/grammar?level=A1&topic=A1-07`. Pick one topic, optionally read the rule and two examples, choose a situation and start. Opening a topic saves nothing. A completed focused conversation with a learner message counts once regardless of the outcome. Ordinary practice can contribute evidence without increasing this count.
 
 ## Coverage
 

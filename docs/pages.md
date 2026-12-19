@@ -4,11 +4,15 @@ Today, Session, Report, Progress and provider setup are the MVP. Additional page
 
 ## Current interface
 
-The [Grammar tab](grammar-practice.md) sits alongside Lessons. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics and everyday roles. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
+On desktop, Ctrl+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. Main pages use 92% of the space beside the sidebar, with smaller gutters on phones.
+
+[Browse grammar](grammar-practice.md) opens `/grammar`. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics, everyday roles and custom partner or grammar descriptions. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
 
 When there is supporting evidence, **Continue practising** below the daily pick opens an editable draft. The latest ready report links to **Practise this** and Progress offers **Try next**. Progress groups saved examples by focus, and History lists each completed attempt once.
 
-Today, History and Settings share a slim header, centered content and system light and dark themes. Browse grammar at `/grammar` or lessons at `/lessons`. Browse lessons groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
+Use **Add words**to open the vocabulary dialog before starting a conversation. Done keeps the entries for that setup. Cancel or Escape restores the previous selection. Starting directly requires no vocabulary step.
+
+**Browse lessons** opens `/lessons`. The catalogue groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
 
 New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The learner says goodbye to end the conversation. The partner answers until then and returns the goodbye once that goal is reached. The learner can read the farewell and open the report or end a session early. Round and goal results stay in the saved session. Badges under the conversation title name the learner, the person who replies, and anyone else in the room. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
 
@@ -107,7 +111,3 @@ During practice, click the microphone to start or stop on-device dictation.
 Words appear live in the message editor, starting at the cursor. After stopping, the learner can edit
 the final text before sending and can record again from a new cursor position. Only the submitted text leaves the editor for practice and storage.
 Typing remains available between recordings.
-
-Use **Add words** to open the vocabulary dialog before starting a conversation. Done keeps the entries for that setup. Cancel or Escape restores the previous selection. Starting directly requires no vocabulary step.
-
-On desktop, Ctrl+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. Main pages use 92% of the space beside the sidebar, with smaller gutters on phones.
