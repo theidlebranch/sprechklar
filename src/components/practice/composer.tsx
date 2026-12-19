@@ -25,8 +25,10 @@ export function Composer({ value, onChange, listening, disabled, children, edito
   useLayoutEffect(() => {
     const field = editor.current;
     if (!field) return;
+    field.style.overflowY = "hidden";
     field.style.height = "auto";
     field.style.height = field.scrollHeight + "px";
+    if (field.scrollHeight > field.clientHeight) field.style.overflowY = "auto";
     const stopped = wasListening.current && !listening;
     wasListening.current = listening;
     if (listening) {
