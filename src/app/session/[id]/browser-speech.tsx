@@ -1,15 +1,17 @@
 "use client";
 
+import type { Take } from "../../../lib/schemas/speaking";
 import { IconButton } from "../../../components/ui/controls";
 import { Mic, Play, Square } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
-type RecognitionResult = { isFinal: boolean; 0: { transcript: string } };
+type RecognitionResult = { isFinal: boolean; 0: { transcript: string; confidence?: number } };
 type Recognition = {
   lang: string;
   processLocally: boolean;
   continuous: boolean;
   interimResults: boolean;
+  onstart: (() => void) | null;
   onresult: ((event: { results: ArrayLike<RecognitionResult> }) => void) | null;
   onerror: ((event: { error: string }) => void) | null;
   onend: (() => void) | null;
@@ -46,7 +48,7 @@ async function availability() {
 
 export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
   disabled: boolean;
-  onTranscript: (value: string) => void;
+  onTranscript: (value: string, take: Take) => void;
   onPreview: (value: string) => void;
   onBusy: (busy: boolean) => void;
 }) {
@@ -89,8 +91,16 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
     setPhase("listening");
     onBusy(true);
 
+    let started: string | null = null;
+    let confidence: number | null = null;
+    recognition.onstart = () => { started = new Date().toISOString(); };
     recognition.onresult = ({ results }) => {
       const segments = Array.from(results);
+      const scores = segments.flatMap(result => {
+        const score = result[0].confidence;
+        return result.isFinal && score !== undefined && score >= 0 && score <= 1 ? [score] : [];
+      });
+      confidence = scores.length ? scores.reduce((a, b) => a + b) / scores.length : null;
       unfinished = segments.some((result) => !result.isFinal && result[0].transcript.trim());
       transcript = segments.filter((result) => result.isFinal).map((result) => result[0].transcript).join("");
       onPreview(segments.map((result) => result[0].transcript).join(""));
@@ -111,7 +121,7 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
       } else if (transcript.length > 2000) {
         setStatus("That transcript is too long. Try a shorter message.");
       } else {
-        onTranscript(transcript);
+        onTranscript(transcript, { text: transcript, start: started, end: new Date().toISOString(), confidence });
       }
     };
     try {
@@ -225,7 +235,7 @@ function stopGermanPlayback() {
   setPlayback(null);
 }
 
-function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void) {
+function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void, onEnded?: () => void) {
   const synth = window.speechSynthesis;
   const begin = (attempt: number) => {
     if (token !== playbackToken) return;
@@ -256,7 +266,10 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
       started = true;
       if (watch) window.clearTimeout(watch);
     };
-    utterance.onend = finish;
+    utterance.onend = () => {
+      if (current() && !retried) onEnded?.();
+      finish();
+    };
     utterance.onerror = (event) => {
       if (!current()) return;
       const dropped = event.error === "interrupted" || event.error === "canceled";
@@ -287,7 +300,7 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
   begin(0);
 }
 
-export function speakGerman(id: string, text: string, onError?: () => void) {
+export function speakGerman(id: string, text: string, onError?: () => void, onEnded?: () => void) {
   if (typeof window === "undefined" || !("speechSynthesis" in window)) {
     onError?.();
     return false;
@@ -295,7 +308,7 @@ export function speakGerman(id: string, text: string, onError?: () => void) {
   const token = ++playbackToken;
   const speak = (voice: SpeechSynthesisVoice) => {
     if (token !== playbackToken) return;
-    startSpeaking(token, id, text, voice, onError);
+    startSpeaking(token, id, text, voice, onError, onEnded);
   };
   const ready = preferredVoice();
   if (ready) {
@@ -313,7 +326,7 @@ export function speakGerman(id: string, text: string, onError?: () => void) {
   return true;
 }
 
-export function PlayGerman({ id, text }: { id: string; text: string }) {
+export function PlayGerman({ id, text, onEnded }: { id: string; text: string; onEnded?: () => void }) {
   const [error, setError] = useState("");
   const playing = useSyncExternalStore(subscribePlayback, () => playback?.id === id, () => false);
   const label = playing ? "Stop playback" : "Play reply";
@@ -326,7 +339,7 @@ export function PlayGerman({ id, text }: { id: string; text: string }) {
           return;
         }
         setError("");
-        speakGerman(id, text, () => setError("Local German playback is unavailable."));
+        speakGerman(id, text, () => setError("Local German playback is unavailable."), onEnded);
       }}>{playing ? <Square size={16} aria-hidden="true" /> : <Play size={16} aria-hidden="true" />}</IconButton>
       {error && <small role="status" className="practice-error">{error}</small>}
     </div>

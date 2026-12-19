@@ -397,6 +397,40 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     expect(generate).not.toHaveBeenCalled();
   });
 
+  test("stores speech once across retries and isolates recognition from models and reports", async () => {
+    sessionId = await startPractice(learnerId, start);
+    const input = {
+      requestId: randomUUID(), text: "Hello!",
+      speaking: {
+        takes: [{ text: " Hallo!", confidence: 0.8, start: new Date(500).toISOString(), end: new Date(1500).toISOString() }],
+        firstTypedAt: new Date(1600).toISOString(), typingMs: 200, partnerTtsEndedAt: null, hintTierUsed: 0,
+      },
+    };
+    generate.mockRejectedValueOnce(new Error("offline")).mockResolvedValueOnce("Guten Tag!");
+    await expect(submitTurn(learnerId, sessionId, input)).rejects.toThrow();
+    await submitTurn(learnerId, sessionId, { requestId: input.requestId, text: input.text });
+    await endPractice(learnerId, sessionId);
+    generate.mockResolvedValueOnce(JSON.stringify({ mistakes: [], strength: null, focus: null, englishFallbackTurns: [0] }));
+    await analyzePractice(learnerId, sessionId, false);
+    expect(JSON.stringify(generate.mock.calls)).not.toContain(" Hallo!");
+    const report = await loadReport(learnerId, sessionId);
+    expect(JSON.stringify(report)).not.toContain(" Hallo!");
+    const connection = connectDatabase(process.env.DATABASE_URL);
+    try {
+      const rows = await connection.db.select().from(turns).where(eq(turns.sessionId, sessionId));
+      expect(rows).toHaveLength(2);
+      expect(rows.every(row => row.createdAt)).toBe(true);
+      expect(rows.find(row => row.index === 0)).toMatchObject({
+        rawSttText: " Hallo!", sentText: "Hello!", editDistance: 2, inputMode: "mixed", sttConfidence: 0.8,
+        speakingMs: 1000, activeMs: 1200, usedEnglishFallback: true,
+      });
+      const [session] = await connection.db.select().from(sessions).where(eq(sessions.id, sessionId));
+      expect(session?.activeMs).toBe(1200);
+      await changeReport(learnerId, sessionId, { action: "deleteTranscript", revision: report!.revision });
+      expect(await connection.db.select().from(turns).where(eq(turns.sessionId, sessionId))).toEqual([]);
+    } finally { await connection.close(); }
+  });
+
   test("keeps only the submitted message through retries, analysis and activity", async () => {
     sessionId = await startPractice(learnerId, start);
     const input = {

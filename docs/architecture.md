@@ -64,7 +64,7 @@ Browser speech runs in the browser, so its adapter lives in client code and talk
 
 ## Turn flow (speaking)
 
-1. The browser uses dictation to fill the editor. On submission it posts only the final wording and request ID to `POST /api/sessions/:id/turns`.
+1. The browser uses dictation to fill the editor. On submission it posts the final wording, request ID and optional speaking measurements to `POST /api/sessions/:id/turns`.
 2. Server stores the learner turn with the exact submitted text.
 3. Server loads the saved session limits, builds the reply prompt and calls the conversation model. A separate cheap decision model judges the learner turn at the same time.
 4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn. A failed decision call keeps that reply and adds no goals.
@@ -103,3 +103,13 @@ Session routes resolve the learner in server code and scope reads and writes to 
 Local development and production share Neon, the settings namespace and the key used for provider credential encryption. The Users dashboard is server-authorized separately from learner routes. See [account activity](private-beta.md#users-dashboard).
 
 Store transcripts and corrections. Keep audio ephemeral by default. Send audio or text only to the configured provider for its specific task. Future multi-user access requires identity and data ownership checks on every route accessing saved sessions or credentials.
+
+## Speaking measurements
+
+Apply migration `0008_speaking_metrics` before deploying. It leaves historical rows null. The server timestamps both speakers at insertion. A retry reuses the saved learner row. The original `sent_text` survives later transcript corrections to `text`. Transcript deletion removes the turn rows, including raw dictation. Audio is never stored.
+
+The browser sends accepted final recognition takes with the submitted draft. Clearing the editor discards draft measurements. Raw text concatenates takes in capture order without inserting separators or trimming. Edit distance counts Unicode code point insertions, deletions and substitutions, including whitespace. Confidence averages available final results within each take and then averages scored takes. A manual edit and dictation together count as mixed.
+
+Speaking time sums recognition start-to-end intervals, including any silence during recording. Typing time sums gaps between consecutive editor changes up to three seconds, pausing for recording. A single paste contributes zero. Session active time sums submitted turn activity at close and stays null if any learner turn lacks timing. Wall time remains the difference between session start and end. Free chat runs from the first confirmed farewell to close. Immediate closure records zero and no confirmed farewell leaves it null.
+
+Response latency uses the latest completed playback of the preceding partner reply before first input. Unavailable or negative intervals remain null. Hint tier 0 means no help and 1 means a successful simplification of the latest reply. Tiers 2 and 3 are reserved. The existing report call returns learner indices in `englishFallbackTurns`. An empty list marks all reviewed learner turns false. Missing analysis or an omitted field leaves the flag unknown. Models receive only transcript wording.

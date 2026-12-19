@@ -132,6 +132,7 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
     class Recognition {
       processLocally = true;
       static async available() { return "available"; }
+      onstart = () => {};
       onend = () => {};
       onerror: (event: unknown) => void = () => {};
       onresult: (event: unknown) => void = () => {};
@@ -140,7 +141,10 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
           denied = false;
           this.onerror({ error: "not-allowed" });
           this.onend();
-        } else this.onresult({ results: [{ isFinal: true, 0: { transcript: "guten tack" } }] });
+        } else {
+          this.onstart();
+          this.onresult({ results: [{ isFinal: true, 0: { transcript: "guten tack", confidence: 0.73 } }] });
+        }
       }
       stop() { this.onend(); }
       abort() {}
@@ -169,7 +173,12 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
   await page.getByRole("button", { name: "Stop recording" }).click();
   await expect(editor).toHaveValue("guten tack");
   await editor.fill("Guten Tag.");
+  const sent = page.waitForRequest(request => request.url().endsWith("/turns"));
   await page.getByRole("button", { name: "Send message" }).click();
+  expect((await sent).postDataJSON()).toMatchObject({
+    text: "Guten Tag.", speaking: { firstTypedAt: expect.any(String),
+      takes: [{ text: "guten tack", confidence: 0.73, start: expect.any(String), end: expect.any(String) }] },
+  });
   await expect(page.getByText("Retry reply")).toBeVisible();
   await expect(page.getByText("Partial")).toHaveCount(0);
   await page.getByText("Retry reply").click();

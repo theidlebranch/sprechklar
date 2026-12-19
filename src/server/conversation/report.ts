@@ -14,6 +14,7 @@ export const GrammarObservation = Evidence.extend({
 });
 export type GrammarObservation = z.infer<typeof GrammarObservation>;
 const Payload = z.object({
+  englishFallbackTurns: z.array(z.int().nonnegative()).optional(),
   mistakes: z.array(z.unknown()).max(32), strength: z.unknown(), focus: z.unknown(),
   grammar: z.array(z.unknown()).max(32).optional(),
 });
@@ -95,6 +96,7 @@ export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?:
   }
   return {
     mistakes,
+    ...(parsed.data.englishFallbackTurns && { englishFallbackTurns: parsed.data.englishFallbackTurns.filter(i => learner.has(i)) }),
     ...(parsed.data.grammar && { grammar: Array.from(grammar.values()) }),
     strength: evidence(Finding, parsed.data.strength),
     focus: evidence(Finding, parsed.data.focus),

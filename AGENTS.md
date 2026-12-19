@@ -8,7 +8,7 @@ Read `PROJECT.md` for the practice flow, `DECISIONS.md` for agreed choices, and 
 2. **No long generation pipeline.** One conversation turn is one reply call, plus at most one level retry, and one decision call, plus at most one JSON retry. The decision call only marks goals and never replaces the spoken reply. If it fails, keep the reply and record no new goals. Whole-session analysis is the only large call, and it runs once after the session.
 3. **Fail open on level checks.** After one retry, use a parseable, nonempty reply and record its level-check result. Return a typed error when generation produces no usable reply.
 4. **Anki owns scheduling.** Read optional target cards and require confirmation for mistake-card or tag writes. Leave review intervals to Anki.
-5. **Keep only submitted messages.** Dictation fills the editor. Send and store only the exact learner message submitted to the model. Never save a separate recognition copy.
+5. **Keep dictation private.** Save final recognition text only with a submitted turn for speaking metrics. Send only the submitted wording to models. Delete recognition text with the transcript. Never store audio.
 6. **Do not commit vocabulary exports.** Nicos Weg and Anki data stay local. `data/` is git-ignored.
 
 ## Stack

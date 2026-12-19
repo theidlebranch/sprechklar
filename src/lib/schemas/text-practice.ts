@@ -1,3 +1,4 @@
+import { Speaking } from "./speaking";
 import { z } from "zod";
 import { ManualTargets, validSelection, selectionError } from "./manual-targets";
 import { NewSetup } from "./open-practice";
@@ -22,5 +23,6 @@ const MessageText = z.string().max(2_000).refine((value) => value.trim().length 
 export const SubmitTurn = z.object({
   requestId: z.uuid(),
   text: MessageText,
+  speaking: Speaking.optional(),
 });
 export type SubmitTurn = z.infer<typeof SubmitTurn>;

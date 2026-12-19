@@ -109,5 +109,5 @@ transcripts, newest first. Each session opens its saved report.
 
 During practice, click the microphone to start or stop on-device dictation.
 Words appear live in the message editor, starting at the cursor. After stopping, the learner can edit
-the final text before sending and can record again from a new cursor position. Only the submitted text leaves the editor for practice and storage.
+the final text before sending and can record again from a new cursor position. Sending saves the submitted text and original final dictation. The composer discloses this before submission. Only submitted wording goes to the model.
 Typing remains available between recordings.

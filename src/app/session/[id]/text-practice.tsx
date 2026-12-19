@@ -12,10 +12,12 @@ import { useEffect, useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { useChat } from "@ai-sdk/react";
 import type { Turn } from "../../../lib/schemas/session";
+import { Speaking } from "../../../lib/schemas/speaking";
 import type { SubmitTurn } from "../../../lib/schemas/text-practice";
 import { PracticeRequestError, postPractice } from "../../practice-request";
 
 import { PlayGerman, speakGerman, VoiceInput } from "./browser-speech";
+import { Activity } from "./activity";
 import { practiceTransport } from "./practice-transport";
 
 type Props = {
@@ -31,6 +33,7 @@ const SimplerResponse = z.object({ text: z.string().min(1) });
 
 export function TextPractice({ id, ended, turns, savedPending, partnerName }: Props) {
   const router = useRouter();
+  const [activity, setActivity] = useState(() => new Activity());
   const [draft, setDraft] = useState("");
   const dictation = useDictation(draft);
   const [dictated, setDictated] = useState(false);
@@ -79,7 +82,9 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
         return;
       }
       setSavedReply({ index: Number(message.id), text: reply });
-      if (dictated) speakGerman(`${id}:${message.id}`, reply, () => setPlaybackError(true));
+      const next = new Activity();
+      setActivity(next);
+      if (dictated) speakGerman(`${id}:${message.id}`, reply, () => setPlaybackError(true), () => next.heard());
       setDraft("");
       setDictated(false);
     },
@@ -103,7 +108,12 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
         follow.current = true;
         setSavedReply(null);
         setPlaybackError(false);
-        const input = pending ?? { requestId: crypto.randomUUID(), text: draft };
+        const measurement = Speaking.safeParse(activity.data);
+        if (!pending && !measurement.success) {
+          setError("Could not save speaking measurements. Clear the draft and try again with a shorter message.");
+          return;
+        }
+        const input = pending ?? { requestId: crypto.randomUUID(), text: draft, speaking: measurement.data };
         setRequest(input);
         setMessages([]);
         await sendMessage({ text: input.text }, { body: input });
@@ -133,8 +143,8 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
             {turn.speaker === "partner" && <>
               {(turn.check.needsRetry ?? !turn.check.passed) && <small>This reply may be above the lesson’s level.</small>}
               <ButtonGroup label="Reply actions">
-                <PlayGerman id={`${id}:${turn.index}`} text={turn.text} />
-                <SimplerReply sessionId={id} index={turn.index} />
+                <PlayGerman id={`${id}:${turn.index}`} text={turn.text} onEnded={turn === turns.at(-1) ? () => activity.heard() : undefined} />
+                <SimplerReply sessionId={id} index={turn.index} onUsed={turn === turns.at(-1) ? () => activity.simplified() : undefined} />
               </ButtonGroup>
             </>}
           </Message>
@@ -152,15 +162,27 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
           ) : (
             <Composer value={waiting ? "" : dictation.value} listening={listening} disabled={busy}
               editorRef={dictation.editor} caret={dictation.caret}
-              onChange={value => { setDraft(value); if (!value) setDictated(false); }}>
-              <VoiceInput disabled={busy} onTranscript={text => {
+              onChange={value => {
+                setDraft(value);
+                if (value) activity.typed(Date.now());
+                else {
+                  setDictated(false);
+                  const fresh = new Activity();
+                  fresh.data.hintTierUsed = activity.data.hintTierUsed;
+                  fresh.data.partnerTtsEndedAt = activity.data.partnerTtsEndedAt;
+                  setActivity(fresh);
+                }
+              }}>
+              <VoiceInput disabled={busy} onTranscript={(text, take) => {
                 const next = dictation.take(text);
                 if (next == null) return;
+                activity.data.takes.push(take);
                 setDraft(next);
                 setDictated(true);
-              }} onPreview={dictation.onPreview} onBusy={dictation.onBusy} />
+              }} onPreview={dictation.onPreview} onBusy={value => { activity.pause(); dictation.onBusy(value); }} />
             </Composer>
           )}
+          {dictated && <small>Sending saves the original dictation and your edited message. Audio is never stored.</small>}
           {dictation.rejected && <p role="status" className="practice-error">{dictation.rejected}</p>}
           {playbackError && <p role="status" className="practice-error">Local German playback is unavailable.</p>}
           {error && <StatusMessage>{error}{modelIssue && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
@@ -170,7 +192,7 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
   );
 }
 
-export function SimplerReply({ sessionId, index }: { sessionId: string; index: number }) {
+export function SimplerReply({ sessionId, index, onUsed }: { sessionId: string; index: number; onUsed?: () => void }) {
   const [text, setText] = useState("");
   const [error, setError] = useState("");
   const [modelIssue, setModelIssue] = useState(false);
@@ -185,6 +207,7 @@ export function SimplerReply({ sessionId, index }: { sessionId: string; index: n
     setModelIssue(false);
     try {
       const result = await postPractice(`/api/sessions/${sessionId}/turns/${index}/simplify`, {}, SimplerResponse);
+      onUsed?.();
       setText(result.text);
     } catch (failure) {
       setModelIssue(failure instanceof PracticeRequestError && failure.code.startsWith("MODEL_"));

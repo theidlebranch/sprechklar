@@ -17,6 +17,7 @@ function install(options: { voices: Voice[]; speaking?: boolean; pending?: boole
   const listeners = new Set<() => void>();
   let voices = options.voices;
   const calls: string[] = [];
+  const utterances: FakeUtterance[] = [];
   const synth = {
     speaking: options.speaking ?? false,
     pending: options.pending ?? false,
@@ -30,6 +31,7 @@ function install(options: { voices: Voice[]; speaking?: boolean; pending?: boole
       this.pending = false;
     },
     speak(utterance: FakeUtterance) {
+      utterances.push(utterance);
       calls.push("speak");
       this.speaking = true;
       utterance.onstart?.();
@@ -53,7 +55,7 @@ function install(options: { voices: Voice[]; speaking?: boolean; pending?: boole
     constructor(public text: string) {}
   });
   return {
-    calls,
+    calls, utterances,
     setVoices(next: Voice[]) {
       voices = next;
       listeners.forEach((listener) => listener());
@@ -85,4 +87,16 @@ test("cancels active speech, then speaks on a later turn", async () => {
   expect(synth.calls).toEqual(["cancel"]);
   await new Promise((resolve) => setTimeout(resolve, 0));
   expect(synth.calls).toEqual(["cancel", "speak"]);
+});
+
+test("only completion of the current utterance starts the response clock", async () => {
+  const synth = install({ voices: [anna] });
+  const ended = vi.fn();
+  speakGerman("first", "Hallo", undefined, ended);
+  speakGerman("second", "Guten Tag", undefined, ended);
+  await new Promise(resolve => setTimeout(resolve, 0));
+  synth.utterances[0]?.onend?.();
+  expect(ended).not.toHaveBeenCalled();
+  synth.utterances[1]?.onend?.();
+  expect(ended).toHaveBeenCalledOnce();
 });

@@ -1,4 +1,4 @@
-import { boolean, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { boolean, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { LearnerProfile } from "../../lib/schemas/profile";
 import type { CheckResult, LatencyMs, SessionSpec } from "../../lib/schemas/session";
 
@@ -12,6 +12,8 @@ export const sessions = pgTable("sessions", {
   learnerId: text("learner_id").notNull().references(() => profiles.id),
   spec: jsonb("spec").$type<SessionSpec>().notNull(),
   startedAt: timestamp("started_at", { withTimezone: true, mode: "string" }).notNull(),
+  activeMs: integer("active_ms"),
+  freeChatMs: integer("free_chat_ms"),
   endedAt: timestamp("ended_at", { withTimezone: true, mode: "string" }),
   transcriptDeletedAt: timestamp("transcript_deleted_at", { withTimezone: true, mode: "string" }),
 }, (table) => [index("sessions_learner_started_idx").on(table.learnerId, table.startedAt)]);
@@ -22,6 +24,20 @@ export const turns = pgTable("turns", {
   sessionId: text("session_id").notNull().references(() => sessions.id, { onDelete: "cascade" }),
   index: integer("idx").notNull(),
   speaker: turnSpeaker("speaker").notNull(),
+  createdAt: timestamp("created_at", { withTimezone: true, mode: "string" }),
+  inputMode: text("input_mode"),
+  rawSttText: text("raw_stt_text"),
+  sentText: text("sent_text"),
+  editDistance: integer("edit_distance"),
+  sttConfidence: doublePrecision("stt_confidence"),
+  speechStartedAt: timestamp("speech_started_at", { withTimezone: true, mode: "string" }),
+  speechEndedAt: timestamp("speech_ended_at", { withTimezone: true, mode: "string" }),
+  speakingMs: integer("speaking_ms"),
+  partnerTtsEndedAt: timestamp("partner_tts_ended_at", { withTimezone: true, mode: "string" }),
+  responseLatencyMs: integer("response_latency_ms"),
+  hintTierUsed: integer("hint_tier_used"),
+  usedEnglishFallback: boolean("used_english_fallback"),
+  activeMs: integer("active_ms"),
   disputed: boolean("disputed").notNull().default(false),
   text: text("text"),
   requestId: uuid("request_id"),
