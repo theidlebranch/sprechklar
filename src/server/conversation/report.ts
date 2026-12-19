@@ -5,10 +5,10 @@ import { tokens } from "../../lib/essentials";
 import { grammarTopics } from "../../lib/grammar";
 import { GrammarId } from "../../lib/schemas/session";
 
-export const REPORT_OUTPUT_TOKENS = 1800;
+export const REPORT_OUTPUT_TOKENS = 3200;
 const Evidence = z.object({ turnIndex: z.int().nonnegative(), said: z.string().trim().min(1).max(500) });
 const Finding = Evidence.extend({ explanation: z.string().trim().min(1).max(500) });
-const Correction = Finding.extend({ better: z.string().trim().min(1).max(500) });
+const Correction = Finding.extend({ writingOnly: z.boolean().optional(), better: z.string().trim().min(1).max(500) });
 export const GrammarObservation = Evidence.extend({
   id: GrammarId, outcome: z.enum(["corrected", "independent", "prompted"]),
 });
@@ -60,7 +60,16 @@ function supportsPoint(id: string, text: string) {
   }
 }
 
-export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?: string) {
+type Analysis = {
+  mistakes: z.infer<typeof Correction>[];
+  grammar?: GrammarObservation[];
+  englishFallbackTurns?: number[];
+  strength: z.infer<typeof Finding> | null;
+  focus: z.infer<typeof Finding> | null;
+  memoryIncomplete?: boolean;
+};
+
+export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?: string): Analysis | null {
   if (!reply) return null;
   let json: unknown;
   try { json = JSON.parse(reply); } catch { return null; }

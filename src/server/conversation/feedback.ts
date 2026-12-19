@@ -30,6 +30,7 @@ function withoutEvidence(
   removeChange: (item: Change) => boolean = remove,
 ): Analysis {
   return {
+    ...(analysis.memoryIncomplete && { memoryIncomplete: true }),
     mistakes: analysis.mistakes.filter(item => !removeChange(item)),
     strength: analysis.strength && !remove(analysis.strength) ? analysis.strength : null,
     focus: analysis.focus && !remove(analysis.focus) ? analysis.focus : null,
@@ -114,6 +115,7 @@ function prompt(context: string, retry: boolean): Message[] {
       "Check only the indicated phrase if supplied. Use the partner's previous reply only as context.",
       'Return only JSON {"correction":null} if the wording is acceptable or uncertain.',
       'Otherwise return {"correction":{"turnIndex":number,"said":"exact learner quote","better":"German replacement","explanation":"short English explanation"}}.',
+      "For writing polish add writingOnly:true. Otherwise include lesson:{category,pattern} inside correction using generic English grammar lesson titles such as Grammatical cases / Dative prepositions.",
       "Identify one clear error, copying the learner turnIndex and quoting only the words that need changing.",
       ...(retry ? ["Correct the format and quote only the requested learner text."] : []),
     ].join(" ") },

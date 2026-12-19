@@ -7,7 +7,10 @@ const phrase = z.string().min(1);
 const identity = { said: phrase, better: phrase };
 const Dismissal = z.object({ turnIndex, ...identity });
 const detail = phrase.trim().min(1).max(500);
-export const Correction = z.object({ turnIndex, said: detail, better: detail, explanation: detail });
+export const Correction = z.object({ turnIndex, said: detail, better: detail, explanation: detail,
+  writingOnly: z.boolean().optional(),
+  lesson: z.object({category: detail, pattern: detail}).optional(),
+});
 export type Correction = z.infer<typeof Correction>;
 
 export const Feedback = z.object({
