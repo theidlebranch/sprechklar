@@ -2,6 +2,8 @@ import { expect, test } from "@playwright/test";
 import { createServer } from "node:http";
 import { z } from "zod";
 
+let review: ReturnType<typeof Promise.withResolvers<void>> | undefined;
+let failReview = false;
 let attempt = 0;
 let interrupt = false;
 let rechecks = 0;
@@ -33,7 +35,14 @@ const model = createServer(async (req, res) => {
     const mistakes = input?.includes("Ich gehen.") ? [verb] : input?.includes("Ich möchtet Tee.") ? [{
       turnIndex: 0, said: "Ich möchtet Tee.", better: "Ich möchte Tee.", explanation: "Use möchte with ich.",
     }] : [];
-    const content = JSON.stringify({ mistakes, strength: null, focus: null });
+    if (failReview) {
+      failReview = false;
+      res.end(JSON.stringify({ choices: [{ message: { content: "invalid" } }] }));
+      return;
+    }
+    await review?.promise;
+    const learning = mistakes.map(({turnIndex,said})=>({turnIndex,said,category:"Verb conjugation", pattern:"Present tense", outcome:"mistake"}));
+    const content = JSON.stringify({ mistakes, learning, strength: null, focus: null });
     res.end(JSON.stringify({ choices: [{ message: { content } }] }));
     return;
   }
@@ -235,12 +244,14 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await field.press("Enter");
   await expect(page.getByText("Attempt 1 · 2 of 3 goals")).toBeVisible();
   await expect(field).toBeVisible();
+  review = Promise.withResolvers<void>();
   await field.fill("Tschüss!");
   await field.press("Enter");
   await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(3);
   await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(2);
   await expect(field).toHaveCount(0);
   await expect(page.getByText("Session complete")).toBeVisible();
+  await expect(page.getByText("Preparing your report…")).toBeVisible();
   const conversation = page.url();
   await page.getByRole("link", { name: /View report/ }).click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
@@ -249,7 +260,9 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.locator("#turn-0")).toContainText("Ich möchte Tee.");
   await expect(page.locator("#turn-1 mark")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Corrections" })).toHaveCount(0);
-  await expect(page.getByText("Checking corrections…")).toHaveCount(0);
+  await expect(page.getByText("Reviewing conversation…")).toBeVisible();
+  review?.resolve();
+  await expect(page.getByText("Review complete")).toBeVisible({timeout:10000});
   await expect(page.locator("#turn-0")).toContainText("Use möchte with ich.");
   await expect(page.getByText("Try instead", { exact: true })).toHaveCount(1);
   await page.getByRole("button", { name: "This correction is wrong" }).click();
@@ -267,6 +280,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await page.keyboard.press("Escape");
   await food.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByText("Attempt 2 · 0 of 4 goals")).toBeVisible();
+  await page.getByRole("button", { name: "Show all 4 goals" }).click();
   await expect(page.getByText("Choose a size")).toBeVisible();
 });
 
@@ -315,11 +329,21 @@ test("rechecks corrections without changing messages and erases the transcript b
   await field.fill("Ich gehen.");
   await field.press("Enter");
   await expect(page.locator(".transcript li")).toHaveCount(2);
+  failReview = true;
   await page.getByText("End session").click();
   const click = (name: string) => page.getByRole("button", { name, exact: true }).click();
+  await expect(page.getByText("Review failed")).toBeVisible({timeout:10000});
+  await click("Retry");
   const turn = page.locator("#turn-0");
   await expect(turn.locator("mark")).toHaveText("gehen");
   const report = new URL(page.url()).pathname;
+  await page.goto("/settings/memory");
+  await page.getByText("Present tense", {exact:true}).click();
+  await expect(page.getByRole("link",{name:"Export learning memory"})).toBeVisible();
+  await page.getByText("Forget this pattern").click();
+  await page.getByText("Confirm deletion").click();
+  await expect(page.getByText("Present tense",{exact:true})).toHaveCount(0);
+  await page.goto(report);
   await click("This correction is wrong");
   await expect(turn.locator("mark")).toHaveCount(0);
   expect(rechecks).toBe(0);
