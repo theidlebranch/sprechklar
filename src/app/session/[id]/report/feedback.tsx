@@ -36,7 +36,7 @@ type TurnProps = Report & {
   dismissed: Feedback["dismissed"];
   suggestion: Feedback["suggestion"];
   checked: boolean;
-  corrections: { said: string; better: string; explanation?: string }[];
+  corrections: { said: string; better: string; explanation?: string; writingOnly?: boolean }[];
 };
 
 export function TurnFeedback({
@@ -48,9 +48,10 @@ export function TurnFeedback({
   if (!corrections.length && !disputed && !edited && !dismissed.length && !reviewing && !checked && !busy && !error) return null;
   return (
     <fieldset className="report-controls grid gap-2 min-w-0 mt-2 text-secondary" disabled={busy} aria-label="Message feedback">
-      {corrections.map(({ said, better, explanation }, i) => (
+      {corrections.map(({ said, better, explanation, writingOnly }, i) => (
         <div className="report-correction [border-top:1px_solid_color-mix(in_srgb,_var(--sage)_25%,_transparent)] mt-3 pt-[.65rem]" key={i}>
           <strong>Try instead</strong>
+          {writingOnly && <small>Writing only</small>}
           <p lang="de">{corrections.length > 1 && <span>{said} → </span>}{better}</p>
           {explanation && <p>{explanation}</p>}
           <Button type="button" onClick={() => submit({ ...target, action: "dismiss", said, better })}>

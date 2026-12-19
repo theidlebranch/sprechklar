@@ -3,7 +3,8 @@ import { speakingPartner } from "../../../lib/cast";
 import { PracticeRoom } from "../../../components/practice/practice-room";
 import { notFound, redirect } from "next/navigation";
 import { resolveLearnerId } from "../../../server/access";
-import { loadPractice } from "../../../server/conversation/store";
+import { ReportStatus } from "./report-status";
+import { loadReport, loadPractice } from "../../../server/conversation/store";
 import { TextPractice } from "./text-practice";
 
 export const dynamic = "force-dynamic";
@@ -30,10 +31,12 @@ export default async function SessionPage({ params }: Props) {
     if (!closed || spec.plan?.goals.some((_, i) => !achieved.has(i))) redirect(`/session/${id}/report`);
   }
 
+  const report = ended ? await loadReport(await resolveLearnerId(), id) : null;
   return (
     <PracticeRoom grammarId={spec.grammarId} plan={spec.plan} turns={turns} focus={spec.targetWords[0]}
       targets={spec.recallTargets} unit={spec.unit} lesson={spec.lesson} open={Boolean(spec.open)}>
       <TextPractice id={id} ended={ended} turns={turns} savedPending={pending}
+        review={report && <ReportStatus id={id} conversation status={report.status} revision={report.revision} />}
         partnerName={speakingPartner(spec.lesson, Boolean(spec.open))} />
     </PracticeRoom>
   );

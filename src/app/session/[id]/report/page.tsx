@@ -64,10 +64,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
           {next && <Link href={draftHref(next)}>Practise this →</Link>}
         </div>
         <section className="report-conversation mt-[1.4rem]" aria-labelledby="transcript">
-          <h2 id="transcript">Transcript</h2>
-          {trusted.some(turn => !feedback.edited.includes(turn.index)) && (
-            <ReportStatus key={revision} id={id} revision={revision} status={report.status} />
-          )}
+          <div className="flex items-center flex-wrap gap-x-4 gap-y-1">
+            <h2 id="transcript">Transcript</h2>
+            <ReportStatus id={id} revision={revision} status={report.status} />
+          </div>
+          {analysis?.memoryIncomplete && <p className="text-muted text-sm">Some learning patterns could not be saved.</p>}
           {practice.turns.length ? (
             <ol className="report-messages grid gap-[.8rem]">
               {practice.turns.map(turn => (

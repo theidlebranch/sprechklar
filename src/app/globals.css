@@ -654,7 +654,7 @@
   .report-options a { @apply ml-auto text-accent; }
   .report-context summary:hover { @apply text-accent; }
   .report-context p { @apply mt-2 wrap-anywhere; }
-  .report-conversation > h2 { @apply mb-[.85rem] [scroll-margin-top:1rem] text-[1.55rem]; }
+  .report-conversation #transcript { @apply mb-[.85rem] [scroll-margin-top:1rem] text-[1.55rem]; }
   .report-conversation > div { @apply mb-[.65rem]; }
   .report-messages mark { @apply text-inherit [background:color-mix(in_srgb,_var(--accent)_12%,_transparent)] [text-decoration:underline_var(--accent)] [text-underline-offset:.18em]; }
   .report-correction strong { @apply text-secondary text-sage; }

@@ -1,6 +1,6 @@
 import type { Turn } from "../../../../lib/schemas/session";
 
-type Suggestion = { said: string; better: string; explanation?: string };
+type Suggestion = { said: string; better: string; explanation?: string; writingOnly?: boolean };
 
 export function transcriptCorrections(turns: Turn[], mistakes: (Suggestion & { turnIndex: number })[]) {
   const byTurn = new Map<number, Suggestion[]>();

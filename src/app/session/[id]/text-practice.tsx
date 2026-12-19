@@ -23,6 +23,7 @@ import { practiceTransport } from "./practice-transport";
 type Props = {
   id: string;
   ended: boolean;
+  review?: React.ReactNode;
   turns: (Turn & { requestId?: string | null })[];
   savedPending: SubmitTurn | null;
   partnerName: string;
@@ -31,7 +32,7 @@ type Props = {
 const EndResponse = z.object({ ended: z.literal(true) });
 const SimplerResponse = z.object({ text: z.string().min(1) });
 
-export function TextPractice({ id, ended, turns, savedPending, partnerName }: Props) {
+export function TextPractice({ id, review, ended, turns, savedPending, partnerName }: Props) {
   const router = useRouter();
   const [activity, setActivity] = useState(() => new Activity());
   const [draft, setDraft] = useState("");
@@ -153,7 +154,7 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
         {waiting && savedReply && !turns.some(turn => turn.index === savedReply.index) && <Message speaker="partner" partnerName={partnerName} text={savedReply.text} />}
         {waiting && !savedReply && busy && !error && <Message speaker="partner" partnerName={partnerName} text={partnerDraft} drafting />}
       </ol>
-      {ended && <div className="practice-finished" role="status"><strong>Session complete</strong> <Link href={`/session/${id}/report`}>View report →</Link></div>}
+      {ended && <div className="practice-finished"><strong>Session complete</strong>{review} <Link href={`/session/${id}/report`}>View report →</Link></div>}
       {!ended && (
         <form className="practice-form" onSubmit={event => { event.preventDefault(); void act("turns"); }}>
           <button type="button" className="end-session" disabled={busy || listening} onClick={() => void act("end")}>End session</button>
