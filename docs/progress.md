@@ -2,6 +2,8 @@
 
 The progress page answers three questions. How much German did I practise? What is starting to stick? What should I try in my next conversation?
 
+Progress gives short definitions for distinct word forms and Essentials used on hover and keyboard focus. About (`/about`) groups the full counting rules by activity, vocabulary and recall. The [glossary](glossary.md) remains a reference for contributors. Links to the former glossary redirect to About.
+
 ## Current counting rules
 
 Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart shows daily cumulative distinct word forms over the last 7 (default), 14 or 21 days, including today. The prior day supplies the baseline. Each point shows the total and gain for its day. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.

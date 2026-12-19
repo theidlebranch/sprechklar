@@ -35,11 +35,11 @@ function Entries({ entries }: Pick<Sequence, "entries">) {
 export function PracticeHistory({ next, sequences, dismissed }: {
   next?: Sequence; sequences: Sequence[]; dismissed: string[];
 }) {
+  if (!next && !sequences.length) return null;
   return (
     <section id="practice" className={s.history}>
       <h2>What you’re practising</h2>
-      {next ? <TryNext item={next} progress /> :
-        <p>Still gathering examples for your next suggestion. <Link href="/?tab=grammar#lessons">Choose a grammar topic</Link></p>}
+      {next && <TryNext item={next} progress />}
       {sequences.map(item =>
         <details key={item.key} open={item.key === next?.key}>
           <summary>{item.title} · {item.entries.length} {item.entries.length === 1 ? "conversation" : "conversations"}</summary>

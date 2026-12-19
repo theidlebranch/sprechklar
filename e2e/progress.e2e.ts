@@ -4,8 +4,16 @@ test("personal progress supports keyboard exploration and a narrow screen", asyn
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/progress");
   await expect(page.getByText("Distinct word forms", { exact: true })).toBeVisible();
-  await page.getByText("How we count your practice").click();
-  await expect(page.getByText(/Prompted and corrected/)).toBeVisible();
+  await expect(page.getByText("How we count your practice")).toHaveCount(0);
+  await expect(page.getByRole("link", { name: "Choose a grammar topic" })).toHaveCount(0);
+  const forms = page.getByRole("button", { name: "About Distinct word forms" });
+  await forms.hover();
+  await expect(page.getByRole("tooltip")).toContainText("Each spelling");
+  await forms.focus();
+  await forms.press("Tab");
+  await expect(page.getByRole("tooltip")).toContainText("Essentials collection");
+  await page.keyboard.press("Escape");
+  await expect(page.getByRole("tooltip")).toHaveCount(0);
   await page.getByRole("button", { name: "14 days" }).click();
   const chart = page.getByRole("slider");
   await expect(chart).toHaveAttribute("max", "13");

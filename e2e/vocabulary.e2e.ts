@@ -16,7 +16,7 @@ test("vocabulary search and collections are usable without private exports", asy
 test("Essentials paginates, resets on search and keeps the search private", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/vocabulary");
-  await expect(page.getByRole("link", { name: "How we chose them" })).toHaveAttribute("href", "/glossary#essentials");
+  await expect(page.getByRole("link", { name: "How we chose them" })).toHaveAttribute("href", "/about#essentials");
   await expect(page.locator("summary")).toHaveCount(20);
   await page.getByRole("button", { name: "Page 2", exact: true }).click();
   await expect(page.getByRole("status")).toContainText("21–40 of");
@@ -35,11 +35,18 @@ test("Essentials paginates, resets on search and keeps the search private", asyn
   expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
-test("glossary explains the source and links back to the collection", async ({ page }) => {
+test("About explains the source and links back to the collection", async ({ page }) => {
   await page.goto("/vocabulary");
   await page.getByRole("link", { name: "How we chose them" }).click();
-  await expect(page.locator("#essentials")).toContainText("handpicked starter list");
+  await expect(page.locator("#essentials")).toContainText("short phrases");
   await expect(page.locator("#word-forms")).toContainText("ging");
   await page.getByRole("link", { name: "Explore Essentials" }).click();
   await expect(page.getByRole("heading", { name: "Everyday expressions" })).toBeVisible();
+});
+
+test("old glossary links lead to the practice guide", async ({ page }) => {
+  await page.goto("/glossary");
+  await expect(page).toHaveURL(/\/about$/);
+  await expect(page.getByRole("heading", { name: "How we count your practice" })).toBeVisible();
+  await expect(page.getByText(/Prompted and corrected/)).toBeVisible();
 });

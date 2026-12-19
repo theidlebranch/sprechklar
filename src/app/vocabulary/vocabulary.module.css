@@ -1,27 +1,26 @@
-.page { max-width: 54rem }
 .page p { color: var(--muted); margin-top: .55rem }
 .tabs, .tools, .heading, .labels, .tools label, .list summary { display: flex; align-items: center; gap: .75rem }
-.tabs { margin: 2rem 0 1.65rem; border-bottom: 1px solid var(--line); gap: clamp(.85rem, 3vw, 2rem) }
+.tabs { margin: 1rem 0 1.25rem; border-bottom: 1px solid var(--line); gap: clamp(.85rem, 3vw, 2rem) }
 .tabs a { padding-block: .7rem; font-weight: 500; text-decoration: none; color: var(--muted); border-bottom: 2px solid transparent }
 .tabs a[aria-current], .tabs a:hover { color: var(--accent); border-color: currentColor }
 .heading, .tools, .labels { justify-content: space-between; flex-wrap: wrap }
 .heading a, .list a { font-size: .88rem; color: var(--accent) }
-.tools { margin: 1.45rem 0 1rem }
+.tools { margin: 1rem 0 .5rem }
 .tools label { position: relative; flex: 1 1 16rem }
 .tools label svg { position: absolute; left: .85rem; color: var(--muted) }
 .tools input { width: 100%; padding-left: 2.4rem; background: var(--surface) }
 .tools button[aria-pressed=true] { color: var(--on-accent); background: var(--accent) }
-.labels, .note { font-size: .85rem; color: var(--muted); padding-block: .5rem }
+.labels { font-size: .85rem; color: var(--muted); padding-block: .5rem }
 .list { border: 1px solid var(--line); border-radius: 1rem; background: var(--surface); margin-bottom: 1rem }
 .list:empty { display: none }
 .list > li + li { border-top: 1px solid var(--line) }
 .list details { padding-inline: 1.25rem }
 .list details[open] { padding-bottom: 1rem }
-.list summary { padding-block: .95rem; list-style: none }
+.list summary { padding-block: .7rem; list-style: none }
 .list summary::-webkit-details-marker { display:none }
 .list summary span { flex: 1; min-width: 0 }
-.list strong { font-size: 1.05rem; font-weight: 550 }
-.list small { display: block; margin-top: .15rem; font-size: .94rem }
+.list strong { font-size: 1rem; font-weight: 550 }
+.list small { display: block; margin-top: .15rem; font-size: .875rem }
 .list b { font: 500 .9rem var(--mono); color: var(--sage) }
 .list svg { flex: none; color: var(--muted) }
 .list details[open] summary svg { transform: rotate(180deg) }
@@ -35,7 +34,6 @@
   .tools label { flex-basis: 100% }
   .topic { flex: 1 }
 }
-.page .note { max-width: 70ch; padding: 0 }
 .page p a { color: var(--accent) }
 .labels { scroll-margin-top: 1rem }
 .matches { background: var(--paper); border-radius: .75rem; padding: .3rem 1rem; font-size: .88rem }

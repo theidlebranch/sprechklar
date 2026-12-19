@@ -25,7 +25,6 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
   return (
     <PageContainer className={s.page}>
       <h1>Vocabulary</h1>
-      <p>Explore everyday German and revisit words from your conversations.</p>
       <nav className={s.tabs} aria-label="Vocabulary collections">
         {collections.options.filter(item => !hosted() || !(item in decks)).map(item => (
           <Link key={item} href={{ pathname: "/vocabulary", query: { deck: item } }}
@@ -36,16 +35,13 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
       <section>
         <div className={s.heading}>
           <h2>{source ? "Nicos Weg · " + source : level === "My words" ? "Words you’ve used" : "Everyday expressions"}</h2>
+          {level === "Essentials" && <Link href="/about#essentials">How we chose them</Link>}
+          {level === "My words" && <Link href="/about#word-forms">How words count</Link>}
           {source && <a href={"https://ankiweb.net/shared/info/" + decks[source]}>{deck && deck !== "invalid" && deck.source.startsWith("Local") ? "Alternative deck" : "View on AnkiWeb"} ↗</a>}
         </div>
         {source && !deck ? <p>This deck hasn’t been imported yet. You can still explore Essentials and My words.</p>
           : deck === "invalid" ? <p role="alert">The {source} deck could not be read. Check the imported file.</p>
-          : <>
-            <p>{deck ? (source === "B1" ? "German definitions" : "English translations") + " · " + (deck.source.startsWith("Local") ? "Local Anki deck" : "AnkiWeb") : level === "My words" ? "Distinct word forms from your saved messages, excluding disputed turns. Different forms count separately." :
-              <>Sprechklar’s own selection of {items.length} phrases for everyday situations.{" "}
-                <Link href="/glossary#essentials">How we chose them</Link></>}</p>
-            <Browser key={level} collection={level} items={items} tracking={!!activity} />
-          </>}
+          : <Browser key={level} collection={level} items={items} tracking={!!activity} />}
       </section>
     </PageContainer>
   );

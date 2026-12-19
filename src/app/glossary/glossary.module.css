@@ -1,6 +1,0 @@
-.page { max-width: 43rem }
-.page h1 { margin: 1.25rem 0 2rem }
-.page section { border-top: 1px solid var(--line); padding: 1.5rem 0; scroll-margin-top: 1rem }
-.page section:target h2 { color: var(--accent) }
-.page p { margin-top: .65rem; line-height: 1.7; font-size: 1rem }
-.page a { color: var(--accent); display: inline-block; font-weight: 500; margin-top: .75rem }

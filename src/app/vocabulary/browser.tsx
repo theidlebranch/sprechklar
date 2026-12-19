@@ -54,12 +54,11 @@ export function Browser({ collection, items, tracking }: {
     views.set(collection, next);
     setView(next);
   }
-  if (!items.length) return tracking && <p>After your first conversation, your words will appear here. <Link href="/">Choose a lesson</Link></p>;
+  if (!items.length) return tracking && <p>After your first conversation, your words will appear here. <Link href="/lessons">Choose a lesson</Link></p>;
   return <>
-    {tracking && <p className={s.note}>Each finished conversation counts once if you used the {collection === "Essentials" ? "whole phrase in one sentence" : "entry"} in your replies. Repetitions and mistakes can count too.</p>}
     <div className={s.tools}>
       <label><Search size={17} aria-hidden />
-        <Input type="search" aria-label="Search vocabulary" placeholder="Search words, meanings or topics" value={view.query}
+        <Input type="search" aria-label="Search vocabulary" name="vocabulary" autoComplete="off" placeholder="Search words, meanings or topics…" value={view.query}
           onChange={event => update({ query: event.target.value })} />
       </label>
       {topics.length > 0 && <div className={s.topic}>

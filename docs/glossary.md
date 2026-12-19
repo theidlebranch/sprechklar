@@ -18,7 +18,7 @@ Each distinct spelling in your submitted messages counts once, including your ed
 
 ## All forms
 
-Each form enters the cumulative chart on the date of your first completed conversation containing it. The chart samples totals weekly. Changing the time range changes which weeks are shown and how many forms were new during that period.
+Each form enters the cumulative chart on the date of your first completed conversation containing it. The chart samples totals daily. Changing the time range changes which days are shown and how many forms were new during that period.
 
 ## Used in 2+ conversations
 
@@ -46,6 +46,6 @@ The number of different expressions from this collection that appeared in your s
 
 ## Retained transcripts
 
-Word forms, expressions and recall come from saved learner messages. If you dispute a message, we set it aside until you edit it. While any message is disputed, we skip “Not used” for targets we can’t match in the rest of that conversation. Edits replace the earlier wording. Dismissing a correction removes its effect on recall. A recheck suggestion counts only after you accept it.
+Word forms, expressions and recall come from saved learner messages. Previously disputed messages are excluded. While any message is disputed, we skip “Not used” for targets we can’t match in the rest of that conversation. Edits replace the earlier wording. Dismissing a correction removes its effect on recall. A recheck suggestion counts only after you accept it.
 
 Deleting a transcript removes its words, expressions and feedback from Progress. The conversation and its elapsed minutes still count. Deleting the session removes that activity too.
