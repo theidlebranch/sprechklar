@@ -133,7 +133,7 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
       (sequence.focus && ("open" in input || sequence.focus !== input.focus)) ||
       (sequence.manualTarget && !input.manualTargets?.includes(sequence.manualTarget)) ||
       !sequence.choices.some(c => c.unitId === spec.unit && (c.open
-        ? c.open.topic === spec.open?.topic && c.open.role === spec.open.role
+        ? c.open.topic === spec.open?.topic && c.open.role === spec.open.role && c.open.customRole === spec.open.customRole
         : c.scenarioId === spec.scenario))) {
       throw new PracticeError(409, "FOCUS_UNAVAILABLE", "This practice has changed. Return to Today for a fresh suggestion.");
     }

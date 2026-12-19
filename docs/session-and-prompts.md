@@ -15,6 +15,10 @@ Steps:
 5. **Limits.** Use the CEFR profile’s limits and apply the selected lesson’s narrower rules where present. If `settings.stretch` is on, add 2 to `unknownWordBudget`.
 6. Store the spec before the first model call.
 
+## Custom open conversations
+
+When creating a conversation, choose Custom for the partner, grammar focus or both. Each accepts a single line of up to 120 characters. Saving the setup retains both choices. The model receives these preferences as quoted data alongside the topic. It simulates the requested role and invites the learner to use the requested form when compatible with the selected level. Custom grammar has no catalogue ID and does not award catalogue credit by itself. Level constraints, vocabulary checks and call limits stay unchanged.
+
 ## 2. Known words
 
 `known = common forms ∪ CEFR profile forms ∪ optional lesson forms ∪ session target forms`. Deck-derived forms can supplement the profile when available. Use human evaluation alongside token checks, especially for productive compounds, idioms and register.

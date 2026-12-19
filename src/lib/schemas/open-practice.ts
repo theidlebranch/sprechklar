@@ -18,12 +18,19 @@ const suggestions = {
   Neighbour: "Getting to know the neighbourhood",
 };
 
+export const setupTextLimit = 120;
+const setupText = z.string().trim().normalize().max(setupTextLimit).regex(/^[^\p{Cc}]*$/u);
+
 export const OpenSetup = z.strictObject({
   level: z.enum(["A1", "A2", "B1"]),
-  topic: z.string().trim().max(120).regex(/^[^\p{Cc}]*$/u).default(""),
+  topic: setupText.default(""),
   role: z.enum(roles).default("Conversation partner"),
+  customRole: setupText.min(1, "Describe your conversation partner.").optional(),
+  customGrammar: setupText.min(1, "Describe the grammar you want to practise.").optional(),
   grammarId: z.string().min(1).optional(),
-}).transform(setup => ({ ...setup, topic: setup.topic || suggestions[setup.role] }));
+}).refine(setup => !setup.customRole || setup.role === "Conversation partner",
+  "Choose one conversation partner.").refine(setup => !setup.customGrammar || !setup.grammarId,
+  "Choose one grammar focus.").transform(setup => ({ ...setup, topic: setup.topic || suggestions[setup.role] }));
 export type OpenSetup = z.infer<typeof OpenSetup>;
 
 export const NewSetup = OpenSetup.refine(setup => {
@@ -38,6 +45,7 @@ export const EditSetup = z.discriminatedUnion("action", [
 
 export function editSetups(saved: OpenSetup[], { action, setup }: z.infer<typeof EditSetup>) {
   const rest = saved.filter(item => item.topic !== setup.topic || item.level !== setup.level
+    || item.customRole !== setup.customRole || item.customGrammar !== setup.customGrammar
     || item.role !== setup.role || item.grammarId !== setup.grammarId);
   return action === "save" ? [setup, ...rest] : rest;
 }

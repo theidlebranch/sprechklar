@@ -45,7 +45,7 @@ export function buildOpenSession({ units, commonWords, id, now, manualTargets = 
   const parsed = OpenSetup.safeParse(input);
   if (!parsed.success) return null;
   const open = parsed.data;
-  const { level, role, topic, grammarId } = open;
+  const { level, role, topic, grammarId, customRole, customGrammar } = open;
   const grammar = grammarTopic(grammarId);
   if (grammarId !== undefined && (grammar?.level !== level || !grammar.practice)) return null;
 
@@ -57,7 +57,7 @@ export function buildOpenSession({ units, commonWords, id, now, manualTargets = 
     ...profile.levels.flatMap(key => profiles[key].forms.split(" ")),
     ...profile.levels.flatMap(key => units.filter(unit => unit.level === key).flatMap(unit => unit.practiceForms)),
   ]);
-  const identity = JSON.stringify([level, role, topic.normalize("NFC"), grammarId]);
+  const identity = JSON.stringify([level, customRole ?? role, topic.normalize("NFC"), customGrammar ? { customGrammar } : grammarId]);
   const scenario = "open-" + createHash("sha256").update(identity).digest("hex");
   const goal = "Have a conversation in your own words.";
   return LessonSession.parse({
@@ -76,11 +76,11 @@ export function buildOpenSession({ units, commonWords, id, now, manualTargets = 
       level,
       title: "Open conversation",
       scenarioTitle: topic,
-      partnerRole: role,
+      partnerRole: customRole ?? role,
       learnerRole: "yourself",
       goal,
       task: profile.goals.join(". ") + ".",
-      grammarNote: grammar?.practice?.rule,
+      grammarNote: customGrammar ?? grammar?.practice?.rule,
       grammar: profile.grammar,
       exclusions: profile.exclusions,
       knownWords: [...knownWords],
