@@ -21,8 +21,14 @@ export function useManualTargets(busy: boolean, focus?: string, initial = "") {
       <button type="button" className={styles.trigger} disabled={busy} aria-haspopup="dialog"
         onClick={() => { previous.current = text; dialog.current?.showModal(); }}>
         <ListPlus size={16} aria-hidden />
-        {error ? "Check words" : lines.length ? `Edit words · ${lines.length}` : "Add words"}
+        {error ? "Check words" : "Words to practise"}
       </button>
+      {lines.length > 0 && <div className={styles.chips}>
+        {lines.map((word, i) => <button key={i} type="button" disabled={busy}
+          aria-label={`Remove ${word}`} onClick={() => setText(lines.filter((_, n) => n !== i).join("\n"))}>
+          <span lang="de">{word}</span> ×
+        </button>)}
+      </div>}
       <dialog ref={dialog} aria-label="Custom vocabulary" onCancel={() => setText(previous.current)}>
         <h2>Custom vocabulary</h2>
         <label>

@@ -8,3 +8,6 @@
 .targets dialog h2 { font-size: 1.2rem; margin-bottom: 1rem }
 .targets footer { display: flex; justify-content: end; gap: .5rem; margin-top: 1rem }
 .targets footer button:last-child { background: var(--accent); color: var(--on-accent) }
+.chips { display: flex; gap: .35rem; flex-wrap: wrap; margin-bottom: .45rem }
+.chips button { max-width: 100%; padding: .35rem .65rem; border-radius: 1rem; font-size: .83rem; background: var(--wash); color: var(--ink) }
+.chips span { overflow-wrap: anywhere; white-space: normal }
