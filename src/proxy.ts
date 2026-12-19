@@ -4,7 +4,7 @@ import { auth } from "./server/auth";
 
 export async function proxy(request: NextRequest) {
   const path = request.nextUrl.pathname;
-  if (!hosted() || path === "/signin" || path.startsWith("/api/auth/")) return NextResponse.next();
+  if (!hosted() || path === "/icon.svg" || path === "/signin" || path.startsWith("/api/auth/")) return NextResponse.next();
   if (request.method !== "GET" && request.method !== "HEAD" &&
       request.headers.get("origin") !== request.nextUrl.origin) {
     return new Response(null, { status: 403 });
