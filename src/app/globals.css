@@ -646,16 +646,12 @@
   .preview-page pre { @apply m-0 [font:var(--text-secondary)/1.6_var(--mono)] whitespace-pre-wrap; }
 
   /* report */
-  .report-intro time, .report-options { @apply text-secondary text-muted; }
+  .report-intro time { @apply text-secondary text-muted; }
   .report-stats div { @apply flex flex-col-reverse gap-1 justify-end; }
   .report-stats dt { @apply text-secondary text-muted; }
   .report-stats dd { @apply [font:500_1.65rem/1.1_var(--serif)] tracking-[-.035em] tabular-nums; }
-  .report-options:not(:empty) { @apply mt-[.8rem]; }
-  .report-options a { @apply ml-auto text-accent; }
   .report-context summary:hover { @apply text-accent; }
   .report-context p { @apply mt-2 wrap-anywhere; }
-  .report-conversation #transcript { @apply mb-[.85rem] [scroll-margin-top:1rem] text-[1.55rem]; }
-  .report-conversation > div { @apply mb-[.65rem]; }
   .report-messages mark { @apply text-inherit [background:color-mix(in_srgb,_var(--accent)_12%,_transparent)] [text-decoration:underline_var(--accent)] [text-underline-offset:.18em]; }
   .report-correction strong { @apply text-secondary text-sage; }
   .report-correction p { @apply text-[.9rem] leading-[1.5] mt-[.22rem] text-muted; }
@@ -683,4 +679,91 @@
   .report-recheck button { @apply ml-[-.55rem]; }
   .report-recheck q { @apply block; }
   .report-notice p, .report-manage p:not([role=alert]) { @apply text-muted text-[.92rem]; }
+}
+
+@layer components {
+  .report-body, .report-body + .report-manage { @apply max-w-[52rem] mx-auto wrap-anywhere; }
+  .report-body { @apply grid grid-cols-1 gap-5; container-type: inline-size; }
+  .report-body > * { @apply min-w-0; }
+  .report-body > div:has(> [role=status]:only-child:not(:has(*)):empty), .report-summary:empty { display:none; }
+  .report-body h1, .report-body h2 { @apply flex items-center gap-2 text-base font-semibold tracking-tight; }
+  .report-body h1 { @apply text-sm font-medium text-muted; }
+  .report-body header { @apply border-b border-line pb-4; }
+  .report-body .ui-segments { @apply gap-0 border border-line rounded-lg bg-paper p-[3px]; }
+  .report-body .ui-segments label { @apply text-label rounded-md text-muted; }
+  .report-body .ui-segments label:has(:checked) { @apply text-ink shadow-sm ring-1 ring-line; }
+  .report-body .report-intro h2 { @apply text-3xl tracking-[-.04em] mb-1; }
+  .report-intro h2 span { @apply text-xs tracking-normal border border-line px-2 py-1 rounded-md bg-surface; }
+  .report-intro summary { @apply text-label text-muted; }
+  .report-intro strong { @apply text-ink text-sm; }
+  .report-body summary { @apply font-medium; }
+  .report-body a { @apply text-accent no-underline; }
+  .report-body a:hover { @apply underline underline-offset-4; }
+  .report-body > .actions { @apply text-sm; }
+  .report-body > .actions a { @apply text-muted; }
+  .report-summary, .report-data, .report-trends, .report-body [role=region] {
+    @apply rounded-xl overflow-hidden border border-line bg-surface;
+  }
+  .report-summary section { @apply px-5 py-4; }
+  .report-summary section + section, .report-card + .report-card { @apply border-t border-line; }
+  .report-summary h2 { @apply text-sm; }
+  .report-summary h2 svg { @apply text-accent; }
+  .report-wins h2 svg { @apply text-sage; }
+  .report-wins a, .report-change { @apply text-lg text-ink font-medium tracking-tight; }
+  .report-wins p, .report-card p { @apply text-sm text-muted mt-1; }
+  .report-card { @apply pt-2; }
+  .report-change { @apply flex items-center flex-wrap gap-2; }
+  .report-change > span { @apply text-muted line-through decoration-line; }
+  .report-change > strong { @apply text-sage; }
+  .report-card .reply-icon { @apply inline-flex items-center justify-center; }
+  .report-card .report-controls { @apply mt-2 -mb-1; }
+  .report-card .report-controls button[type=button], .report-card .report-controls a { @apply text-muted text-xs font-normal; }
+  .report-card .report-controls button:hover { @apply underline; }
+  .report-stats { @apply grid grid-cols-4 py-4; }
+  .report-stats div { @apply px-4; }
+  .report-stats div + div { @apply border-l border-line; }
+  .report-stats dt { @apply text-label; }
+  .report-stats dd { @apply text-2xl font-semibold; }
+  @container (width < 40rem) {
+    .report-stats { @apply grid-cols-2 px-0 gap-y-4; }
+    .report-stats div:nth-child(odd) { @apply border-0; }
+  }
+  .report-data > details { @apply px-5 py-3 border-t border-line text-sm; }
+  .report-data > details > summary { @apply flex items-center justify-between; }
+  .report-data > details > summary::after {
+    content:""; @apply w-2 h-2 border-b border-r border-muted rotate-45 mr-1;
+  }
+  .report-data > details[open] > summary::after { @apply rotate-225; }
+  .report-messages { @apply auto-rows-max content-start grid-cols-1; }
+  .report-patterns article { @apply grid gap-x-4 gap-y-1 py-3 border-b border-line text-sm; }
+  .report-patterns h3 { @apply text-sm; }
+  @container (width >= 40rem) {
+    .report-patterns article { grid-template-columns: 35% 1fr; }
+    .report-patterns p { grid-column: 2; }
+  }
+  .report-definitions { @apply text-muted text-label mt-1; }
+  .report-body [role=region] { @apply overflow-x-auto; }
+  .report-body :is(td,th) { @apply px-3 py-3; }
+  .report-body th { @apply text-label text-muted font-medium whitespace-nowrap bg-paper; }
+  .report-body td { @apply border-t border-line; }
+  .report-body :is(td,th):last-child { @apply min-w-40; }
+  .report-manage [aria-label="Delete options"] button { @apply text-xs border-0 bg-transparent text-muted font-normal; }
+  .report-manage [aria-label="Delete options"] button:hover { @apply underline text-error; }
+  .report-trends { @apply grid mt-3; }
+  .report-trends figure { @apply m-0 min-w-0 p-4 flex flex-col gap-1 tabular-nums; }
+  .report-trends figure + figure { @apply border-t border-line; }
+  @container (width >= 46rem) {
+    .report-trends { grid-auto-flow:column; grid-auto-columns:minmax(0,1fr); }
+    .report-trends figure + figure { @apply border-t-0 border-l; }
+  }
+  .report-trends figcaption { @apply text-sm text-muted; }
+  .trend-value { @apply flex items-baseline flex-wrap gap-2 pb-4; }
+  .trend-value strong { @apply text-2xl tracking-tight; }
+  .trend-value span { @apply text-xs text-muted; }
+  .report-trends ol { @apply grid grid-flow-col auto-cols-fr gap-1 mt-auto; }
+  .report-trends li { @apply text-center text-muted text-xs whitespace-nowrap; }
+  .trend-track { @apply flex items-end justify-center h-20 mb-2 border-b border-line; }
+  .trend-track span:empty { @apply w-3/5 max-w-7 rounded-t bg-line; }
+  .report-trends li:last-child { @apply text-accent font-medium; }
+  .report-trends li:last-child .trend-track span { @apply bg-accent; }
 }

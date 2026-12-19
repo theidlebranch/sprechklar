@@ -110,7 +110,7 @@ test("keyboard selection, incremental retry, saved transcript and history", asyn
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
   await expect(page.locator("main time")).toContainText("Started");
   await page.getByText("Words you used").click();
-  await expect(page.locator("details p[lang=de]")).toContainText("hallo");
+  await expect(page.locator(".report-context p[lang=de]")).toContainText("hallo");
   await expect(page.getByRole("link", { name: /Explore your vocabulary|All sessions|Jump to transcript|Back to feedback|Choose another conversation/ })).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Feedback" })).toHaveCount(0);
   await expect(page.getByRole("button", { name: /I didn’t say that|Edit what I said|Say it more simply/ })).toHaveCount(0);
@@ -255,8 +255,11 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   const conversation = page.url();
   await page.getByRole("link", { name: /View report/ }).click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
-  await expect(page.getByText(/goals reached/)).toHaveCount(0);
+  await expect(page.getByText(/goals reached/)).toBeVisible();
   await expect(page.locator("#turn-0 mark")).toHaveText("Ich möchtet Tee.");
+  await page.evaluate(() => { Reflect.deleteProperty(Window.prototype,"speechSynthesis"); Reflect.deleteProperty(window,"speechSynthesis"); });
+  await page.getByRole("button", { name:"Play reply", exact:true }).click();
+  await expect(page.getByText("Local German playback is unavailable.")).toBeVisible();
   await expect(page.locator("#turn-0")).toContainText("Ich möchte Tee.");
   await expect(page.locator("#turn-1 mark")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Corrections" })).toHaveCount(0);
@@ -265,7 +268,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByText("Review complete")).toBeVisible({timeout:10000});
   await expect(page.locator("#turn-0")).toContainText("Use möchte with ich.");
   await expect(page.getByText("Try instead", { exact: true })).toHaveCount(1);
-  await page.getByRole("button", { name: "This correction is wrong" }).click();
+  await page.locator(".report-card").getByRole("button", { name: "This correction is wrong" }).click();
   await expect(page.locator("#turn-0 mark")).toHaveCount(0);
   await expect(page.getByText("With a correction")).toHaveCount(0);
   await page.goto(conversation);
@@ -344,7 +347,8 @@ test("rechecks corrections without changing messages and erases the transcript b
   await page.getByText("Confirm deletion").click();
   await expect(page.getByText("Present tense",{exact:true})).toHaveCount(0);
   await page.goto(report);
-  await click("This correction is wrong");
+  await page.locator(".report-card").getByText("This correction is wrong").click();
+  await page.getByText("Review feedback in transcript").click();
   await expect(turn.locator("mark")).toHaveCount(0);
   expect(rechecks).toBe(0);
   await click("Recheck correction");
@@ -353,7 +357,7 @@ test("rechecks corrections without changing messages and erases the transcript b
   await turn.getByRole("button", { name: "Dismiss suggestion", exact: true }).click();
   await expect(turn).toContainText("Correction dismissed");
   await expect(turn).toContainText("Ich gehen.");
-  await expect(page.locator("dd")).toHaveText([/.+/, "1", "1", "2"]);
+  await expect(page.locator("dd")).toHaveText(["—", "1", "2", "1/1"]);
   expect(rechecks).toBe(1);
   await click("Recheck correction");
   await expect(turn).toContainText("Review this suggestion");
@@ -365,7 +369,7 @@ test("rechecks corrections without changing messages and erases the transcript b
   await click("Delete transcript, keep activity");
   await click("Confirm transcript deletion");
   await expect(page.getByRole("heading", { name: "Transcript deleted" })).toBeVisible();
-  await expect(page.locator("dd")).toHaveText([/.+/, "1", "1", "2"]);
+  await expect(page.locator("dd")).toHaveText(["—", "1", "2", "—"]);
   await expect(page.locator("#transcript")).toHaveCount(0);
   await expect(page.getByText("Retry analysis")).toHaveCount(0);
   await page.goto("/history");

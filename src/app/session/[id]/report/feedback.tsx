@@ -119,3 +119,15 @@ export function DeleteControls({ id, revision, deleted }: Report & { deleted: bo
     </section>
   );
 }
+
+export function Dismiss({id, revision, turnIndex, said, better}: Report & {
+  turnIndex: number; said: string; better: string;
+}) {
+  const { busy, submit, error } = useFeedback(id);
+  return <>
+    <Button disabled={busy} onClick={() => submit({revision, turnIndex, said, better, action:"dismiss"})}>
+      This correction is wrong
+    </Button>
+    {error && <StatusMessage>{error}</StatusMessage>}
+  </>;
+}

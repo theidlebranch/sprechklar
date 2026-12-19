@@ -44,7 +44,10 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Session report `/session/[id]/report`
 
-- Show the session start date and time, level and scenario, elapsed time, reply count, estimated sentences and distinct word forms. Keep the learner’s word list collapsed. The transcript highlights corrections inline with a replacement and explanation. Keep goals, cast, target recall summaries and general feedback out of the report.
+- Default to **Simple** and remember the learner’s **Simple** or **Nerd** selection across reports. Show session context, attempt and supported goals, up to two quoted successes and two spoken changes with German playback. Keep writing suggestions, word lists and transcript collapsed. Turn links open the transcript. Only featured spoken changes are highlighted in Simple.
+- Show measured speaking time, replies, distinct words and independent recall among scored targets. A dash means unavailable. **Nerd** adds retained patterns, corrections and per-reply measurements. Response latency runs from partner playback end to first typing or speech. Character edit distance includes all changes to recognition and does not establish self-correction. Recognition stays on the server.
+- Compare measured speech seconds, words per trusted reply and mean measured latency against available session values in the five preceding retained sessions with trusted replies. Only earlier retained mistakes in the same pattern support improvement claims.
+- **Practise again** starts the same setup with its targets. Keep the review state and retry outside the transcript while it updates.
 - Read saved turns, metrics and corrections. Only active practice offers simpler partner replies. The report keeps submitted text read-only and allows correction dismissal and rechecks.
 - When a follow-up is available, **Practise this** opens an editable draft. Keep both confirmed deletion options below the transcript, **Delete transcript, keep activity** and **Delete session**.
 - Show the transcript while checking corrections. Offer **Retry analysis** if analysis fails.

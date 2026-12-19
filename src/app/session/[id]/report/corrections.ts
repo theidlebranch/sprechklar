@@ -5,7 +5,7 @@ type Suggestion = { said: string; better: string; explanation?: string; writingO
 export function transcriptCorrections(turns: Turn[], mistakes: (Suggestion & { turnIndex: number })[]) {
   const byTurn = new Map<number, Suggestion[]>();
   for (const [i, turn] of turns.entries()) {
-    if (turn.speaker !== "learner") continue;
+    if (turn.speaker !== "learner" || ("disputed" in turn && turn.disputed)) continue;
     const next = turns[i + 1];
     const live = next?.speaker === "partner" ? next.check.goalCorrections ?? [] : [];
     const items: Suggestion[] = [];
