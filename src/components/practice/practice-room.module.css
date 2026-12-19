@@ -14,7 +14,7 @@
   border-bottom: 1px solid var(--line);
 }
 .heading p { display: flex; align-items: center; gap: .55rem; font-size: .86rem; color: var(--muted) }
-.heading span {
+.heading p span {
   font: 600 .78rem var(--mono);
   color: var(--accent);
   background: color-mix(in srgb, var(--accent) 10%, transparent);
@@ -22,16 +22,18 @@
   border-radius: .35rem;
 }
 .heading h1 { font: 500 clamp(1.9rem, 4vw, 2.75rem)/1.15 var(--serif); letter-spacing: -.035em; margin-top: .5rem }
-.cast { display: flex; flex-wrap: wrap; gap: .4rem; margin: .85rem 0 .2rem; padding: 0; list-style: none }
-.cast li {
-  font-size: .82rem;
-  color: var(--ink);
-  background: var(--surface);
-  border: 1px solid var(--line);
-  border-radius: 999px;
-  padding: .22rem .7rem;
+.cast { display: flex; flex-wrap: wrap; gap: .75rem 1.5rem; margin: .9rem 0 .2rem; padding: 0; list-style: none }
+.cast li { display: flex; align-items: center; gap: .6rem; font-size: .88rem; font-weight: 600; overflow-wrap: anywhere }
+.cast span { display: block; font-size: .8rem; font-weight: 400; color: var(--muted) }
+.cast b {
+  display: grid; place-items: center; flex: none; width: 2.2rem; height: 2.2rem; border-radius: 50%;
+  color: var(--accent); background: color-mix(in srgb, currentColor 12%, var(--paper));
 }
-.cast span { color: var(--muted) }
+.cast [data-part=you] b { color: var(--sage) }
+.room:has(:global(.listening)) [data-part=you] b,
+.room:has(:global([data-generating=true]), :global(.reply-icon[aria-pressed=true])) [data-part=partner] b {
+  outline: 2px solid currentColor; outline-offset: 3px;
+}
 .room :global(.end-session) {
   position: absolute;
   top: clamp(1.35rem, 4dvh, 3rem);
@@ -164,5 +166,33 @@
 .room :global(.practice-finished) { color: var(--sage); padding: 1rem; text-align: center; background: var(--wash); border-radius: .9rem }
 .goals [data-corrected=true], .goals [data-corrected=true] svg { color: light-dark(#99460c, #ffb26d) }
 .correction { display: block; font-size: .88em; font-weight: 400; overflow-wrap: anywhere }
-.targets { display: flex; flex-wrap: wrap; gap: .4rem; margin-top: .65rem }
-.targets li { max-width: 100%; padding: .2rem .55rem; background: var(--surface); color: var(--ink); border-radius: var(--radius) }
+.round { display: flex; align-items: center; gap: .55rem }
+.words { border-top: 1px solid var(--line); margin-top: 1rem; padding-top: 1rem }
+.words h2 { font-size: .9rem }
+.goals { padding: 0; overflow-wrap: anywhere }
+.goals > li > div { flex: 1; min-width: 0 }
+.guidance .evidence { margin: 0; border: 0; padding: 0; font: inherit; color: inherit }
+.guidance .evidence summary { color: inherit; font: inherit; cursor: pointer }
+.guidance .evidence p { color: var(--ink); margin: .35rem 0; font-weight: 400 }
+.preview[data-expanded=false] [data-later=true] { display: none }
+.preview button { border: 0; padding: .5rem 0; color: var(--accent); font-size: .85rem; font-weight: 600 }
+.room :global(.listening) { display: inline-flex; gap: .25rem; align-items: center; font-size: .82rem; color: var(--error) }
+.room :global(.practice-finished) { display: flex; gap: .65rem; flex-wrap: wrap; justify-content: space-between; align-items: center }
+.room :global(.practice-finished a) { color: var(--on-accent); background: var(--accent); padding: .6rem .9rem; border-radius: .7rem; text-decoration: none }
+@media (prefers-reduced-motion: no-preference) {
+  .room :global(.listening svg) { animation: pulse 1s ease-in-out infinite alternate }
+  .room .goals [data-done=true] svg { animation: tick .32s ease-out }
+}
+@keyframes pulse { to { opacity: .45; transform: scale(1.15) } }
+@keyframes tick { from { transform: scale(.5); opacity: .2 } 65% { transform: scale(1.18) } }
+@media (max-width: 800px) {
+  .guidance { max-height: 27dvh; scrollbar-width: thin }
+  .guidance:has(.round) > h2 { float: left; line-height: 26px; margin-right: .85rem }
+  .guidance .round { margin: 0; gap: .35rem; font-size: .77rem }
+  .guidance .goals { clear: both; margin-top: .4rem; gap: .35rem }
+  .guidance .words h2 { font-size: .83rem }
+  .cast { gap: .65rem 1rem }
+  .cast li { font-size: .81rem }
+  .cast b { width: 1.8rem; height: 1.8rem }
+  .words { margin-top: .5rem; padding-top: .5rem }
+}

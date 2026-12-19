@@ -1,3 +1,5 @@
+import { GoalPreview } from "./goal-preview";
+import { scoreRecall, freezeTargets, type RecallTarget } from "../../lib/recall";
 import { sceneCast } from "../../lib/cast";
 import { grammarTopic } from "../../lib/grammar";
 import { essentials, lessonEssentials } from "../../lib/essentials";
@@ -17,7 +19,10 @@ export function CastList({ lesson, open = false }: { lesson: Brief; open?: boole
       {sceneCast(lesson, open).map(person => {
         const title = person.part === "you" ? "You" : named ? person.name : person.role;
         const role = person.part === "you" || named ? person.role : undefined;
-        return <li key={`${person.part}:${person.name}`}>{title}{role && <> · <span>{role}</span></>}</li>;
+        return <li key={`${person.part}:${person.name}`} data-part={person.part}>
+          <b aria-hidden>{title.slice(0, 1).toUpperCase()}</b>
+          <div>{title}{role && <span>{role}</span>}</div>
+        </li>;
       })}
     </ul>
   );
@@ -28,7 +33,7 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
   plan?: SessionSpec["plan"];
   turns?: Turn[];
   focus?: string;
-  targets?: string[];
+  targets?: RecallTarget[];
   unit: string;
   lesson: Brief;
   children: ReactNode;
@@ -36,7 +41,7 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
   open?: boolean;
 }) {
   const grammar = grammarTopic(grammarId)?.practice;
-  const words = targets.filter(label => label !== focus);
+  const words = scoreRecall(targets.length || !focus ? targets : freezeTargets([focus]), turns);
   const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
     <PageContainer className={styles.room}>
@@ -45,17 +50,23 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
         <h1>{lesson.scenarioTitle}</h1>
         <CastList lesson={lesson} open={open} />
       </div>
-      <aside className={styles.guidance} aria-label="Practice guide">
-        <h2><Target size={18} aria-hidden /> Your task</h2>
+      <aside className={styles.guidance} tabIndex={0} aria-label="Practice guide">
+        <h2><Target size={18} aria-hidden /> {plan ? "Your goals" : "Your task"}</h2>
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
-        {focus && <p>Optional focus · <strong lang="de">{focus}</strong></p>}
         {!!words.length && (
-          <details>
-            <summary><BookOpen size={16} aria-hidden />Vocabulary · {words.length}</summary>
-            <ul className={styles.targets} aria-label="Vocabulary targets">
-              {words.map(word => <li key={word} lang="de">{word}</li>)}
+          <section className={styles.words}>
+            <h2 aria-live="polite">Words to practise · {words.filter(word => word.outcome !== "unused").length} of {words.length}</h2>
+            <ul className={styles.goals} aria-label="Vocabulary targets">
+              {words.map(word => {
+                const used = word.outcome !== "unused";
+                const Icon = used ? CircleCheck : Circle;
+                return <li key={word.id} data-done={used}>
+                  <Icon size={16} role="img" aria-label={used ? "Used" : "Unused"} />
+                  <span lang="de">{word.label}</span>
+                </li>;
+              })}
             </ul>
-          </details>
+          </section>
         )}
         {grammar ? (
           <details>
@@ -90,25 +101,42 @@ export function GoalList({ plan, turns, report }: {
   const checks = turns.flatMap(turn => turn.speaker === "partner" ? [turn.check] : []);
   const achieved = new Set(checks.flatMap(check => check.achieved ?? []));
   const corrections = checks.flatMap(check => check.goalCorrections ?? []);
+  const upcoming = plan.goals.map((_, i) => i).filter(i => !achieved.has(i));
+  const visible = upcoming.slice(0, 2);
+  const list = (
+    <ul className={styles.goals}>
+      {plan.goals.map((goal, i) => {
+        const done = achieved.has(i);
+        const correction = corrections.find(item => item.goal === i);
+        const Icon = done ? CircleCheck : Circle;
+        const status = correction ? "Reached with a correction" : done ? "Reached" : "Open";
+        const reply = turns.findIndex(turn => turn.speaker === "partner" && turn.check.achieved?.includes(i));
+        const source = turns[reply - 1];
+        const evidence = !report && source?.speaker === "learner" && source.text;
+        return <li key={goal} data-later={!done && !visible.includes(i)} data-done={done} data-corrected={!!correction}>
+          <Icon size={16} role="img" aria-label={status} />
+          <div>
+            {evidence ? <details className={styles.evidence}>
+              <summary>{goal}</summary>
+              <p lang="de">„{evidence}“</p>
+            </details> : goal}
+            {correction && <span className={styles.correction}>With a correction</span>}
+          </div>
+        </li>;
+      })}
+    </ul>
+  );
   return (
-    <div aria-live={report ? undefined : "polite"}>
-      <p className={styles.round}>Round {plan.attempt} · {achieved.size} of {plan.goals.length} goals{report && " reached"}</p>
-      <ul className={styles.goals}>
-        {plan.goals.map((goal, i) => {
-          const done = achieved.has(i);
-          const correction = corrections.find(item => item.goal === i);
-          const Icon = done ? CircleCheck : Circle;
-          const status = correction ? "Reached with a correction" : done ? "Reached" : "Open";
-          return <li key={goal} data-done={done} data-corrected={!!correction}>
-            <Icon size={16} role="img" aria-label={status} />
-            <span>{goal}
-              {correction && <span className={styles.correction}>
-                With a correction
-              </span>}
-            </span>
-          </li>;
-        })}
-      </ul>
+    <div>
+      <p className={styles.round} aria-live={report ? undefined : "polite"}>
+        {!report && <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden fill="none" stroke="currentColor" strokeWidth="3">
+          <circle cx="16" cy="16" r="13" opacity=".16" />
+          <circle cx="16" cy="16" r="13" pathLength="100" strokeDasharray={`${100 * achieved.size / plan.goals.length} 100`} transform="rotate(-90 16 16)" />
+        </svg>}
+        Attempt {plan.attempt} · {achieved.size} of {plan.goals.length} goals{report && " reached"}
+      </p>
+      {!report && upcoming.length > visible.length
+        ? <GoalPreview count={plan.goals.length}>{list}</GoalPreview> : list}
     </div>
   );
 }

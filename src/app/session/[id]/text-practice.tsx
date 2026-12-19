@@ -131,7 +131,7 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
   }
 
   return (
-    <section aria-label={ended ? "Saved transcript" : "Conversation"} className="practice-conversation">
+    <section aria-label={ended ? "Saved transcript" : "Conversation"} className="practice-conversation" data-generating={waiting && busy}>
       {!turns.length && !waiting && <p className="empty">Start with a short message in German. You can speak or type.</p>}
       <ol className="transcript" aria-label="Messages" ref={transcript}
         onScroll={({ currentTarget: list }) => {
@@ -153,7 +153,7 @@ export function TextPractice({ id, ended, turns, savedPending, partnerName }: Pr
         {waiting && savedReply && !turns.some(turn => turn.index === savedReply.index) && <Message speaker="partner" partnerName={partnerName} text={savedReply.text} />}
         {waiting && !savedReply && busy && !error && <Message speaker="partner" partnerName={partnerName} text={partnerDraft} drafting />}
       </ol>
-      {ended && <p className="practice-finished" role="status">All goals reached · <Link href={`/session/${id}/report`}>View report →</Link></p>}
+      {ended && <div className="practice-finished" role="status"><strong>Session complete</strong> <Link href={`/session/${id}/report`}>View report →</Link></div>}
       {!ended && (
         <form className="practice-form" onSubmit={event => { event.preventDefault(); void act("turns"); }}>
           <button type="button" className="end-session" disabled={busy || listening} onClick={() => void act("end")}>End session</button>

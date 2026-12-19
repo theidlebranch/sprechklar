@@ -4,7 +4,7 @@ Anki is an optional source of target expressions. Any session can use manual tar
 
 ## Manual targets
 
-Open **Vocabulary (optional)** before starting. Enter one expression per line, up to three including any chosen Essential. Each line allows up to 100 characters. Leaving the field empty is normal. Saved open setups keep the topic and role. Vocabulary belongs to the individual conversation.
+Open **Words to practise** before starting. Remove individual selections using their chips. During practice the checklist counts submitted matches, including prompted uses. The report distinguishes how each expression was used. Enter one expression per line, up to three including any chosen Essential. Each line allows up to 100 characters. Leaving the field empty is normal. Saved open setups keep the topic and role. Vocabulary belongs to the individual conversation.
 
 The session freezes each selected label, its normalised token identity and reviewed forms in `recallTargets`. The legacy `targetWords` field identifies the curated focus. The offline lists in `src/lib/recall.ts` cover common examples. Other expressions match literally after normalisation. Verb–object patterns keep the object together and can miss intervening words. A changed article or a supported spelling repair can count as a correction. Unrelated rewrites should leave the target alone.
 
