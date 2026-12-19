@@ -15,7 +15,7 @@ Read `PROJECT.md` for the practice flow, `DECISIONS.md` for agreed choices, and 
 
 - Next.js App Router, TypeScript in strict mode (no `any`).
 - Server code in route handlers and `src/server/`. Browser code only for UI, microphone and the speech adapter.
-- Postgres with Drizzle and Zod. Use Docker Compose locally and Vercel/Neon when hosted.
+- Postgres with Drizzle and Zod. Run Next.js directly for development and on Vercel for production. Both use the same Neon database. Isolate test writes.
 - Models and speech are reached through small adapters (`src/server/llm`, `src/server/speech`). Never hardcode a provider or model name; read it from settings and env.
 
 ## Folder layout

@@ -15,7 +15,7 @@ const withDatabase = process.env.RUN_DATABASE_TESTS === "1";
 const key = "test-openrouter-secret";
 const compatibleKey = "test-compatible-secret";
 const deploymentKey = "test-environment-secret";
-const baseUrl = "http://host.docker.internal:11434/v1";
+const baseUrl = "http://127.0.0.1:11434/v1";
 const model = "test-model";
 const assistant = (content: string) => Response.json({ choices: [{ message: { content } }] });
 const replace = { action: "replace", key } as const;

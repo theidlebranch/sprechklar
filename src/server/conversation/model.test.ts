@@ -6,7 +6,7 @@ import { modelClient } from "./model";
 afterEach(() => vi.unstubAllGlobals());
 
 test("requires HTTPS and public network addresses on hosted deployments", () => {
-  expect(modelBaseUrl("http://host.docker.internal:11434/v1")).toBe("http://host.docker.internal:11434/v1");
+  expect(modelBaseUrl("http://127.0.0.1:11434/v1")).toBe("http://127.0.0.1:11434/v1");
   for (const host of ["localhost", "127.1", "10.1.1.1", "169.254.169.254", "[::1]", "[::ffff:7f00:1]"]) {
     expect(modelBaseUrl(`https://${host}/v1`, true)).toBeNull();
   }

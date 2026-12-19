@@ -1,8 +1,0 @@
-node_modules
-.next
-.git
-data
-*.sqlite
-*.tsbuildinfo
-.env*
-!.env.schema

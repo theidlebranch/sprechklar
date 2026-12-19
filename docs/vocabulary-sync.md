@@ -13,7 +13,7 @@ For finished conversations with learner text and targets, version 2 metrics reta
 ## Connection
 
 - Add-on: AnkiConnect (code `2055492159`). Anki desktop must be open on the same computer.
-- Endpoint: `http://host.docker.internal:8765` is the first Compose route to test against the Mac’s AnkiConnect instance. See `architecture.md` for connectivity. Requests are `POST` with JSON `{ "action": "...", "version": 6, "params": { ... } }`. Responses are `{ "result": ..., "error": ... }`.
+- Endpoint: Test `http://127.0.0.1:8765` only from local development. See `architecture.md` for connectivity. Requests are `POST` with JSON `{ "action": "...", "version": 6, "params": { ... } }`. Responses are `{ "result": ..., "error": ... }`.
 - Only the Next.js server calls it, never the browser. This avoids CORS configuration.
 - If an `apiKey` is set in the add-on config, send it as `"key"` in every request body. Put it in `.env.local` as `ANKI_CONNECT_KEY`.
 - On macOS, App Nap can pause Anki in the background. The add-on README explains how to disable it. If the app can not reach Anki, show a banner and use the cached due list.
@@ -124,4 +124,4 @@ node --import tsx scripts/import-vocabulary.ts B1 data/B1.apkg
 
 The importer reads the collection only, leaving media and review schedules untouched. It reads German from Back for English-front notes, or GermanWord for named vocabulary notes. Translation may contain a German explanation. Separable-verb markers are removed and text after a Back line break becomes notes. It uses LessonTitle or tags as the topic and labels untagged entries General.
 
-Each run validates one record per source note ID and atomically replaces `data/<level>.json` on success. A malformed package, unknown field mapping or missing German label fails the import without replacing the existing file. Repeated labels from distinct notes are retained. Next.js reads these files on the host. Compose mounts the local data directory read-only. They are excluded from hosted builds and image layers.
+Each run validates one record per source note ID and atomically replaces `data/<level>.json` on success. A malformed package, unknown field mapping or missing German label fails the import without replacing the existing file. Repeated labels from distinct notes are retained. Next.js reads these files on the host. They are excluded from hosted builds.

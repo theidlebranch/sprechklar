@@ -1,6 +1,6 @@
 # Build phases (original draft)
 
-> See `../build-plan.md` for the current implementation order and release gates. This draft predates A1–C2 open practice, optional Anki, provider onboarding and Docker/Vercel deployment.
+> See `../build-plan.md` for the current implementation order and release gates. This draft predates A1–C2 open practice, optional Anki, provider onboarding and Neon/Vercel deployment.
 
 Order: the riskiest idea (level control) first, voice only after text conversations behave. Do not start a phase before the previous one meets its done criterion.
 

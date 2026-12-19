@@ -12,7 +12,7 @@
 | Vocabulary | Optional for every session. Accept manual targets and, where connected, targets from Anki. Create natural opportunities to recall the expressions. Measure independent use, repetition, use needing correction and non-use. |
 | Corrections | Base feedback and counts on the submitted message, including any edits. Discard superseded dictation in the browser. Show corrections beneath the corresponding submitted message. Provide a full post-session report and optional brief live hints. Use explicit confirmation for Anki exports and keep uncertain speech findings out of exported mistake cards. |
 | Provider setup | Configure the conversation model, speech-to-text and text-to-speech independently. Each supports a hosted provider with an API key or a compatible endpoint URL. Put settings in onboarding or admin, with a test request for each service. |
-| Deployment | One Next.js app. Docker Compose runs the app and Postgres as separate services locally. Vercel runs the hosted app with Neon. Use one Drizzle/Postgres schema and migration set. |
+| Deployment | One Next.js app. Next.js runs locally and on Vercel with one shared Neon database. Use one Drizzle/Postgres schema and migration set. |
 | Configuration | Use Varlock for deployment-time configuration, validation and sensitivity metadata. Keep deployment secrets in Vercel or inject them at container start. Keep credentials entered through the app in server-only storage, separate from deployment configuration. |
 | Anki | Live AnkiConnect is an optional local integration. Anki owns review schedules. Hosted practice starts with manual or zero targets until a desktop connection is justified. |
 | Progress | Process completed sessions into per-learner analytics in a separate record linked to the session. Let the learner delete a transcript while retaining numeric activity. See `docs/progress.md`. |
@@ -23,7 +23,6 @@
 ## Proposed release defaults
 
 - Test the entry points with a mix of lessons, suggested topics and conversation partners. Consider lightweight portraits where they make partners easier to choose.
-- For a personal shared-history setup, point both app instances at the same dedicated Neon database. Keep the Compose database for independent local mode and use isolated data for development and previews. Avoid two-way replication in the MVP.
 - Start provider setup with one supported hosted adapter and one documented URL-compatible option per service. Use small test payloads and show status without returning the credentials.
 - Use deterministic counts and an evidence-checked model analysis. Compare the learner with their own comparable sessions by default. See `docs/progress.md`.
 - In the private hosted deployment, use deployment authentication for access. Design persistence so that future multi-user access can isolate learner data before a public release.
