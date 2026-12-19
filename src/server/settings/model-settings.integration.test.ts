@@ -8,6 +8,9 @@ import { activeModel, changeModelSettings, readModelSettings } from "./model-set
 
 vi.mock("varlock/env", () => ({ ENV: process.env }));
 
+const auth = vi.hoisted(() => vi.fn());
+vi.mock("../auth", () => ({ auth }));
+
 const withDatabase = process.env.RUN_DATABASE_TESTS === "1";
 const key = "test-openrouter-secret";
 const compatibleKey = "test-compatible-secret";
@@ -19,7 +22,10 @@ const replace = { action: "replace", key } as const;
 
 describe.skipIf(!withDatabase)("deployment-scoped model settings in Postgres", () => {
   const deploymentIds: string[] = [];
-  const draft = { provider: "openrouter", model, credential: replace, reasoning: "none", revision: null } as const;
+  const draft = {
+    provider: "openrouter", model, decisionModel: "decision-test", credential: replace,
+    reasoning: "none", decisionReasoning: "none", revision: null,
+  } as const;
 
   function useDeployment() {
     const id = randomUUID();
@@ -41,6 +47,22 @@ describe.skipIf(!withDatabase)("deployment-scoped model settings in Postgres", (
         await db.delete(modelSettings).where(inArray(modelSettings.deploymentId, deploymentIds.splice(0)));
       });
     }
+  });
+
+  test("hosted accounts never share credentials or inherit environment keys", async () => {
+    const id = useDeployment();
+    deploymentIds.push(JSON.stringify([id, "google:one"]));
+    vi.stubEnv("APP_MODE", "hosted").stubEnv("BETA_EMAILS", "one@example.org,two@example.org");
+    const login = (id: string) => auth.mockResolvedValue({ user: { id, email: id + "@example.org" } });
+    await usingDatabase(async db => {
+      login("one");
+      await changeModelSettings(db, { ...draft, action: "save" });
+      login("two");
+      expect(await readModelSettings(db)).toMatchObject({ keyConfigured: false, compatibleAvailable: false });
+      await expect(activeModel(db)).rejects.toMatchObject({ code: "MODEL_NOT_CONFIGURED" });
+      login("one");
+      expect(await readModelSettings(db)).toMatchObject({ keyConfigured: true });
+    });
   });
 
   test("tests unsaved input, saves ciphertext, isolates deployments and restores defaults", async () => {

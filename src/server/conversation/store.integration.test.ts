@@ -8,12 +8,14 @@ import { changeReport } from "./report-actions";
 import { sessionAnalytics, sessions, turns } from "../db/schema";
 import { analyzePractice, endPractice, listCompletedPractice, loadPractice, loadReport, simplifyPartnerTurn, startPractice, submitTurn } from "./store";
 
-const { generate } = vi.hoisted(() => ({ generate: vi.fn() }));
-vi.mock("./model", () => ({ modelClient: () => generate }));
+const { generate, decide } = vi.hoisted(() => ({ generate: vi.fn(), decide: vi.fn() }));
+vi.mock("./model", () => ({
+  modelClient: (configuration: { model?: string } | undefined) => configuration?.model === "decision-test" ? decide : generate,
+}));
 vi.mock("varlock/env", () => ({ ENV: process.env }));
 
 const withDatabase = process.env.RUN_DATABASE_TESTS === "1";
-const replyJSON = (reply: string) => JSON.stringify({ reply, achieved: [] });
+const partnerReply = (reply: string) => reply;
 const start = { unitId: "a1-u01-introductions", scenarioId: "new-colleague" };
 
 describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
@@ -24,11 +26,14 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     learnerId = await resolveLearnerId();
     vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
     vi.stubEnv("MODEL_NAME", "test-model");
+    vi.stubEnv("DECISION_MODEL", "decision-test");
     vi.stubEnv("MODEL_SETTINGS_ID", undefined);
+    decide.mockResolvedValue(JSON.stringify({ achieved: [] }));
   });
 
   afterEach(async () => {
     generate.mockReset();
+    decide.mockReset();
     vi.unstubAllEnvs();
     if (!sessionId) return;
     const connection = connectDatabase(process.env.DATABASE_URL);
@@ -46,7 +51,8 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
 
   async function finished() {
     const id = sessionId = await startPractice(learnerId, { ...start, manualTargets: ["der Apfel"] });
-    generate.mockResolvedValueOnce(JSON.stringify({ reply: "Hallo!", achieved: [{ goal: 0, ...correction }] }));
+    decide.mockResolvedValueOnce(JSON.stringify({ achieved: [{ goal: 0, said: "ein Apfel", better: "einen Apfel" }] }));
+    generate.mockResolvedValueOnce("Hallo!");
     await submitTurn(learnerId, id, { requestId: randomUUID(), text: "Ich kaufe ein Apfel." });
     await endPractice(learnerId, id);
     return id;
@@ -122,7 +128,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   test("edits win against late analysis and stay out of subsequent whole-report retries", async () => {
     const id = sessionId = await startPractice(learnerId, { ...start, manualTargets: ["der Apfel", "trinken"] });
     for (const text of ["Ich kaufe ein Apfel.", "Ich trinke Wasser."]) {
-      generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+      generate.mockResolvedValueOnce(partnerReply("Hallo!"));
       await submitTurn(learnerId, id, { requestId: randomUUID(), text });
     }
     await endPractice(learnerId, id);
@@ -192,7 +198,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     expect(spec.recallTargets?.[0]?.forms).toContain("äpfel");
     expect(spec.lesson.knownWords).toContain("trinke");
     const said = "Ich trinke Wasser. Ich kaufe ein Apfel.";
-    generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+    generate.mockResolvedValueOnce(partnerReply("Hallo!"));
     await submitTurn(learnerId, sessionId, { requestId: randomUUID(), text: said });
     expect(generate.mock.calls[0]?.[0][0].content).toContain("der Apfel");
     await endPractice(learnerId, sessionId);
@@ -223,7 +229,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     sessionId = await startPractice(learnerId, { unitId: "a1-u15-city", scenarioId: "moving", grammarId });
     const said = "Gibt es hier einen Park?";
     const grammar = [{ id: grammarId, turnIndex: 0, said, outcome: "independent" }];
-    generate.mockResolvedValueOnce(replyJSON("Ja!"));
+    generate.mockResolvedValueOnce(partnerReply("Ja!"));
     await submitTurn(learnerId, sessionId, { requestId: randomUUID(), text: said });
     await endPractice(learnerId, sessionId);
     generate.mockResolvedValueOnce(JSON.stringify({ mistakes: [], strength: null, focus: null, grammar }));
@@ -240,7 +246,8 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     const connection = connectDatabase(process.env.DATABASE_URL);
     try {
       const first = await startPractice(learner, start);
-      generate.mockResolvedValueOnce(JSON.stringify({ reply: "Hallo!", achieved: [{ goal: 0, said: "Ich heiße Mia." }] }));
+      decide.mockResolvedValueOnce(JSON.stringify({ achieved: [{ goal: 0, said: "Ich heiße Mia." }] }));
+      generate.mockResolvedValueOnce("Hallo!");
       await submitTurn(learner, first, { requestId: randomUUID(), text: "Ich heiße Mia." });
       await endPractice(learner, first);
       generate.mockResolvedValueOnce(JSON.stringify({
@@ -248,7 +255,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       }));
       await analyzePractice(learner, first, false);
       const second = await startPractice(learner, start);
-      generate.mockResolvedValueOnce(replyJSON("Gut, danke!"));
+      generate.mockResolvedValueOnce(partnerReply("Gut, danke!"));
       await submitTurn(learner, second, { requestId: randomUUID(), text: "Wie geht es du?" });
       await endPractice(learner, second);
       generate.mockResolvedValueOnce(JSON.stringify({
@@ -260,7 +267,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       const plan = (await loadPractice(learner, third))?.spec.plan;
       expect(plan?.attempt).toBe(3);
       expect(plan?.goals).toContain("Ask your colleague’s name");
-      generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+      generate.mockResolvedValueOnce(partnerReply("Hallo!"));
       await submitTurn(learner, third, { requestId: randomUUID(), text: "Hallo!" });
       const prompt = generate.mock.calls.at(-1)?.[0][0].content;
       expect(prompt).toContain('"correction":"Wie geht es dir?"');
@@ -270,7 +277,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
         action: "dismiss", turnIndex: 0, said: "Wie geht es du?", better: "Wie geht es dir?", revision: 1,
       });
       await changeReport(learner, first, { action: "dispute", turnIndex: 0, revision: 1 });
-      generate.mockResolvedValueOnce(replyJSON("Hallo!"));
+      generate.mockResolvedValueOnce(partnerReply("Hallo!"));
       await submitTurn(learner, third, { requestId: randomUUID(), text: "Guten Tag!" });
       expect(generate.mock.calls.at(-1)?.[0][0].content).not.toContain("Ich heiße Mia.");
       expect(generate.mock.calls.at(-1)?.[0][0].content).not.toContain('"correction":"Wie geht es dir?"');
@@ -285,7 +292,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   test("recovers a failed turn and reuses the saved reply for duplicate requests", async () => {
     sessionId = await startPractice(learnerId, start);
     const input = { requestId: randomUUID(), text: "Hallo! Ich heiße Anna." };
-    generate.mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce(replyJSON("Hallo Anna! Wie geht es dir?"));
+    generate.mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce(partnerReply("Hallo Anna! Wie geht es dir?"));
     await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "MODEL_REPLY_FAILED" });
     const waiting = await loadPractice(learnerId, sessionId);
     expect(waiting?.pending).toEqual(input);
@@ -303,7 +310,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   test("simplifies only a saved partner reply without changing the transcript", async () => {
     sessionId = await startPractice(learnerId, start);
     const input = { requestId: randomUUID(), text: "Guten Tag." };
-    generate.mockResolvedValueOnce(replyJSON("Guten Tag! Schön, dass du heute hier bist."));
+    generate.mockResolvedValueOnce(partnerReply("Guten Tag! Schön, dass du heute hier bist."));
     const partner = await submitTurn(learnerId, sessionId, input);
     const before = await loadPractice(learnerId, sessionId);
     generate.mockRejectedValueOnce(new Error("Unavailable")).mockResolvedValueOnce("Hallo! Schön, dass du hier bist.");
@@ -329,7 +336,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       await started.promise;
       await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "TURN_IN_PROGRESS" });
     } finally {
-      delayed.resolve(replyJSON("Guten Tag! Wie heißt du?"));
+      delayed.resolve(partnerReply("Guten Tag! Wie heißt du?"));
       await first;
     }
     expect(generate).toHaveBeenCalledTimes(1);
@@ -340,7 +347,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     expect(learnerId).toBe("local");
     sessionId = await startPractice(learnerId, start);
     const request = { requestId: randomUUID(), text: "Guten Tag." };
-    generate.mockResolvedValueOnce(replyJSON("Guten Tag! Wie heißt du?"));
+    generate.mockResolvedValueOnce(partnerReply("Guten Tag! Wie heißt du?"));
     const reply = await submitTurn(learnerId, sessionId, request);
     const before = await loadPractice(learnerId, sessionId);
     expect(before?.turns).toHaveLength(2);
@@ -356,7 +363,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   test("claims analysis once and retries a failed report without changing its metrics", async () => {
     sessionId = await startPractice(learnerId, start);
     const id = sessionId;
-    generate.mockResolvedValueOnce(replyJSON("Guten Tag! Wie heißt du?"));
+    generate.mockResolvedValueOnce(partnerReply("Guten Tag! Wie heißt du?"));
     await submitTurn(learnerId, id, { requestId: randomUUID(), text: "Guten Tag." });
     await endPractice(learnerId, id);
     const queued = await loadReport(learnerId, id);
@@ -394,7 +401,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     const input = {
       requestId: randomUUID(), text: "Guten Tag, ich heiße Anna.",
     };
-    generate.mockRejectedValueOnce(new Error("provider unavailable")).mockResolvedValueOnce(replyJSON("Guten Tag, Anna!"));
+    generate.mockRejectedValueOnce(new Error("provider unavailable")).mockResolvedValueOnce(partnerReply("Guten Tag, Anna!"));
     await expect(submitTurn(learnerId, sessionId, input)).rejects.toMatchObject({ code: "MODEL_REPLY_FAILED" });
     const practice = await loadPractice(learnerId, sessionId);
     expect(practice?.pending).toEqual(input);
@@ -438,13 +445,15 @@ describe.skipIf(!withDatabase)("open B1 grammar", () => {
     const connection = connectDatabase(process.env.DATABASE_URL);
     vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
     vi.stubEnv("MODEL_NAME", "test-model");
+    vi.stubEnv("DECISION_MODEL", "decision-test");
     vi.stubEnv("MODEL_SETTINGS_ID", undefined);
+    decide.mockResolvedValue(JSON.stringify({ achieved: [] }));
     try {
       const grammarId = "B1-20";
       const selection = { unitId: "open-b1", grammarId };
       const id = await startPractice(learner, { ...selection, scenarioId: "b1-20-2" });
       const said = "Wir haben Probleme mit der alten Heizung.";
-      generate.mockResolvedValueOnce(replyJSON("Was ist los?"));
+      generate.mockResolvedValueOnce(partnerReply("Was ist los?"));
       await submitTurn(learner, id, { requestId: randomUUID(), text: said });
       await endPractice(learner, id);
       generate.mockResolvedValueOnce(JSON.stringify({ strength: null, focus: null, mistakes: [],

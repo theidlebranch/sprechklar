@@ -14,6 +14,8 @@ const Draft = z.strictObject({
   provider: ModelProvider,
   model: ModelId,
   reasoning: ModelReasoning.nullable(),
+  decisionModel: ModelId,
+  decisionReasoning: ModelReasoning.nullable(),
   credential: Credential,
   revision: Revision,
 });
@@ -29,6 +31,8 @@ export const PublicModelSettings = z.strictObject({
   provider: ModelProvider,
   model: z.string(),
   reasoning: ModelReasoning.nullable(),
+  decisionModel: z.string(),
+  decisionReasoning: ModelReasoning.nullable(),
   keyConfigured: z.boolean(),
   compatibleAvailable: z.boolean(),
   savingEnabled: z.boolean(),

@@ -1,9 +1,11 @@
+import { hosted } from "../beta";
+import { resolveLearnerId } from "../access";
 import { randomUUID } from "node:crypto";
 import { and, eq } from "drizzle-orm";
 import { ENV } from "varlock/env";
 import { ModelProvider, ModelReasoning } from "../../lib/schemas/model-settings";
 import type { ModelSettingsRequest, PublicModelSettings } from "../../lib/schemas/model-settings";
-import { OPENROUTER_BASE_URL, recommendedModel } from "../../lib/settings/model-options";
+import { OPENROUTER_BASE_URL, decisionMaxTokens, decisionModel, recommendedModel } from "../../lib/settings/model-options";
 import { modelBaseUrl } from "../conversation/endpoint";
 import { ModelRequestError, modelClient } from "../conversation/model";
 import type { Database, Transaction } from "../db/client";
@@ -14,20 +16,23 @@ import { decryptCredential, encryptCredential, encryptionKey } from "./credentia
 type ModelSettingsRow = typeof modelSettings.$inferSelect;
 type Draft = Exclude<ModelSettingsRequest, { action: "reset" }>;
 
-function deployment() {
-  const publicOnly = process.env.VERCEL === "1" || ENV.MODEL_ENDPOINT_NETWORK !== "local";
+async function deployment() {
+  const id = ENV.MODEL_SETTINGS_ID?.trim();
+  const privateBeta = hosted();
+  const learner = await resolveLearnerId();
+  const publicOnly = privateBeta || ENV.MODEL_ENDPOINT_NETWORK !== "local";
   return {
-    id: ENV.MODEL_SETTINGS_ID?.trim(),
+    id: privateBeta && id ? JSON.stringify([id, learner]) : id,
     encryption: encryptionKey(ENV.MODEL_SETTINGS_ENCRYPTION_KEY),
-    baseUrl: modelBaseUrl(ENV.MODEL_BASE_URL, publicOnly),
-    model: ENV.MODEL_NAME?.trim(),
-    key: ENV.MODEL_API_KEY || undefined,
+    baseUrl: privateBeta ? null : modelBaseUrl(ENV.MODEL_BASE_URL, publicOnly),
+    model: privateBeta ? undefined : ENV.MODEL_NAME?.trim(),
+    key: privateBeta ? undefined : ENV.MODEL_API_KEY || undefined,
     reasoning: ModelReasoning.safeParse(ENV.MODEL_REASONING_EFFORT).data ?? null,
     publicOnly,
   };
 }
 
-type Deployment = ReturnType<typeof deployment>;
+type Deployment = Awaited<ReturnType<typeof deployment>>;
 
 async function loadSaved(db: Database | Transaction, id: string | undefined) {
   if (!id) return undefined;
@@ -35,15 +40,30 @@ async function loadSaved(db: Database | Transaction, id: string | undefined) {
   return record;
 }
 
+function resolveDecision(baseUrl: string | undefined, conversationModel: string, conversationReasoning: string | null, saved?: ModelSettingsRow) {
+  const openRouter = !baseUrl || baseUrl === OPENROUTER_BASE_URL;
+  const model = saved?.decisionModel || ENV.DECISION_MODEL?.trim() || (openRouter ? decisionModel.id : conversationModel);
+  const reasoning = ModelReasoning.nullable().parse(saved?.decisionModel
+    ? saved.decisionReasoning
+    : ModelReasoning.safeParse(ENV.DECISION_REASONING_EFFORT).data
+      ?? (openRouter ? decisionModel.reasoning : conversationReasoning));
+  return { model, reasoning };
+}
+
 function publicSettings(defaults: Deployment, saved?: ModelSettingsRow): PublicModelSettings {
   const provider = defaults.baseUrl && defaults.baseUrl !== OPENROUTER_BASE_URL ? "compatible" : "openrouter";
   const defaultConfigured = Boolean(defaults.baseUrl && defaults.model);
+  const model = saved?.model ?? defaults.model ?? (provider === "openrouter" ? recommendedModel.id : "");
+  const reasoning = saved ? ModelReasoning.nullable().parse(saved.reasoning)
+    : defaultConfigured || provider === "compatible" ? defaults.reasoning : recommendedModel.reasoning;
+  const decision = resolveDecision(saved?.baseUrl ?? defaults.baseUrl ?? undefined, model, reasoning, saved);
   return {
     source: saved ? "saved" : defaultConfigured ? "deployment" : "unconfigured",
     provider: saved ? ModelProvider.parse(saved.provider) : provider,
-    model: saved?.model ?? defaults.model ?? (provider === "openrouter" ? recommendedModel.id : ""),
-    reasoning: saved ? ModelReasoning.nullable().parse(saved.reasoning)
-      : defaultConfigured || provider === "compatible" ? defaults.reasoning : recommendedModel.reasoning,
+    model,
+    reasoning,
+    decisionModel: decision.model,
+    decisionReasoning: decision.reasoning,
     keyConfigured: saved
       ? Boolean(saved.encryptedKey || (saved.useDeploymentKey && saved.baseUrl === defaults.baseUrl && defaults.key))
       : Boolean(defaults.baseUrl && defaults.key),
@@ -55,7 +75,7 @@ function publicSettings(defaults: Deployment, saved?: ModelSettingsRow): PublicM
 }
 
 export async function readModelSettings(db: Database) {
-  const defaults = deployment();
+  const defaults = await deployment();
   return publicSettings(defaults, await loadSaved(db, defaults.id));
 }
 
@@ -84,20 +104,27 @@ function requireKey(provider: string, key: string | undefined) {
 
 export async function activeModel(
   db: Database | Transaction,
-  options?: Pick<Parameters<typeof modelClient>[0], "seed" | "onUsage" | "maxTokens">,
+  options?: Pick<Parameters<typeof modelClient>[0], "seed" | "onUsage" | "maxTokens"> & { role?: "conversation" | "decision" },
 ) {
-  const defaults = deployment();
+  const defaults = await deployment();
   const saved = await loadSaved(db, defaults.id);
   if (saved && approvedEndpoint(saved.provider, defaults) !== saved.baseUrl) {
     throw new PracticeError(503, "MODEL_ENDPOINT_CHANGED", "The approved endpoint changed. Save the model configuration again in Settings.");
   }
   const key = saved ? savedKey(saved, defaults) : defaults.key;
   const baseUrl = saved?.baseUrl ?? defaults.baseUrl ?? undefined;
-  const model = saved?.model ?? defaults.model;
-  if (baseUrl === OPENROUTER_BASE_URL && model) requireKey("openrouter", key);
+  const conversationModel = saved?.model ?? defaults.model;
+  const conversationReasoning = saved ? ModelReasoning.nullable().parse(saved.reasoning) : defaults.reasoning;
+  const decision = options?.role === "decision";
+  const choice = decision
+    ? resolveDecision(baseUrl, conversationModel ?? "", conversationReasoning, saved)
+    : { model: conversationModel, reasoning: conversationReasoning };
+  if (baseUrl === OPENROUTER_BASE_URL && choice.model) requireKey("openrouter", key);
   const generate = modelClient({
-    ...options, baseUrl, model, key, publicOnly: defaults.publicOnly,
-    reasoningEffort: (saved ? saved.reasoning : defaults.reasoning) ?? undefined,
+    ...options,
+    maxTokens: options?.maxTokens ?? (decision ? decisionMaxTokens : undefined),
+    baseUrl, model: choice.model, key, publicOnly: defaults.publicOnly,
+    reasoningEffort: choice.reasoning ?? undefined,
   });
   if (!generate) throw new PracticeError(503, "MODEL_NOT_CONFIGURED", "Choose a conversation model in Settings or configure deployment defaults.");
   return generate;
@@ -146,7 +173,7 @@ async function testModel(draft: Draft, defaults: Deployment, baseUrl: string, ke
 }
 
 export async function changeModelSettings(db: Database, input: ModelSettingsRequest) {
-  const defaults = deployment();
+  const defaults = await deployment();
   const id = defaults.id;
   const saved = await loadSaved(db, id);
   if (input.revision !== (saved?.revision ?? null)) changedSettings();
@@ -180,7 +207,8 @@ export async function changeModelSettings(db: Database, input: ModelSettingsRequ
   }
   const record = {
     deploymentId: id, provider: input.provider, baseUrl, model: input.model,
-    reasoning: input.reasoning, encryptedKey, useDeploymentKey, revision: randomUUID(),
+    reasoning: input.reasoning, decisionModel: input.decisionModel, decisionReasoning: input.decisionReasoning,
+    encryptedKey, useDeploymentKey, revision: randomUUID(),
   };
   const [updated] = saved
     ? await db.update(modelSettings).set(record)

@@ -1,3 +1,4 @@
+import { hosted } from "../server/beta";
 import { AppHeader } from "../components/layout/app-header";
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
@@ -22,7 +23,7 @@ export default function RootLayout({ children }: Readonly<{ children: ReactNode 
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body><AppHeader />{children}</body>
+      <body><AppHeader beta={hosted()} />{children}</body>
     </html>
   );
 }

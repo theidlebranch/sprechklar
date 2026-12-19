@@ -8,7 +8,8 @@ Browser (Next.js pages)
    ▼
 Next.js server (route handlers)
    ├─ session builder   CEFR profile + chosen context + optional targets → session spec
-   ├─ conversation loop prompt → model → checker → (retry once) → reply
+   ├─ conversation loop prompt → reply model → checker → (retry once) → reply
+   ├─ decision model        learner turn → goals, in parallel with the reply
    ├─ checker           sentence length, unknown words
    ├─ analysis          full transcript → mistakes, words used, report
    └─ adapters ──► AnkiConnect (optional, local deployment)
@@ -27,7 +28,7 @@ The browser sends turns to the Next.js server. Provider calls use server-side ad
 | `session builder` | Freeze level profile, selected context, optional targets and limits | Yes |
 | `prompt builder` | Turn a session spec into system and turn prompts | Yes |
 | `checker` | Test a partner reply against limits | Yes |
-| `conversation loop` | Call model, run checker, retry once, store turn | No |
+| `conversation loop` | Call the reply model and the decision model together, check the reply once, store the turn | No |
 | `analysis` | One model call on the full transcript, then code-side merge | No |
 | `word matcher` | Find target words in a transcript using word forms | Yes |
 | `anki adapter` | Due cards, add notes, tags, connectivity check | No |
@@ -65,8 +66,8 @@ Browser speech runs in the browser, so its adapter lives in client code and talk
 
 1. The browser uses dictation to fill the editor. On submission it posts only the final wording and request ID to `POST /api/sessions/:id/turns`.
 2. Server stores the learner turn with the exact submitted text.
-3. Server loads the saved session limits, builds the prompt and calls the model.
-4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn.
+3. Server loads the saved session limits, builds the reply prompt and calls the conversation model. A separate cheap decision model judges the learner turn at the same time.
+4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn. A failed decision call keeps that reply and adds no goals.
 5. Server stores the partner turn and returns text plus an optional hint for the learner's previous line.
 6. Browser speaks the reply and reports speech delay.
 
@@ -93,7 +94,7 @@ Expose independent model, STT and TTS settings in onboarding and admin. Each sup
 
 Varlock validates deployment settings such as the database URL, optional provider defaults and configuration encryption key. Store admin-entered credentials encrypted at rest with a server-managed key kept outside Postgres. Never return credential values or include them, the test sample or learner transcripts in diagnostic logs. Use the same endpoint checks for test and production calls. A protected Vercel deployment accepts supported hosted providers and explicitly approved remote origins. Block loopback, private, link-local and metadata destinations and validate redirects or disable them. Local Compose can use explicitly approved host endpoints. For a service on the learner’s laptop, run the app locally or use an intentionally reachable private endpoint.
 
-The conversation-model override uses a stable, deployment-specific `MODEL_SETTINGS_ID`. Its credential is encrypted with AES-256-GCM using `MODEL_SETTINGS_ENCRYPTION_KEY`, kept in the environment. The ciphertext is authenticated against the deployment ID, adapter and exact endpoint. OpenRouter has a fixed endpoint. A compatible endpoint is set by the deployment operator through `MODEL_BASE_URL`. Deployment defaults take effect when the override is cleared. The public network policy requires HTTPS and validates addresses returned to the network connection. Compose uses the local network policy for Ollama. Vercel always uses the public policy. Use Vercel Deployment Protection for hosted access and the Compose loopback binding locally.
+The conversation-model override uses a stable, deployment-specific `MODEL_SETTINGS_ID`. Its credential is encrypted with AES-256-GCM using `MODEL_SETTINGS_ENCRYPTION_KEY`, kept in the environment. The ciphertext is authenticated against the deployment ID, adapter and exact endpoint. OpenRouter has a fixed endpoint. A compatible endpoint is set by the deployment operator through `MODEL_BASE_URL`. Deployment defaults take effect when the override is cleared. The public network policy requires HTTPS and validates addresses returned to the network connection. Compose uses the local network policy for Ollama. Vercel always uses the public policy. Hosted mode uses Auth.js Google sign-in with a verified email invitation and the Google subject as learner identity. Scope the settings ID and credential binding to both deployment and learner. Ignore environment model credentials and compatible endpoints in hosted mode. See [private beta](private-beta.md). Compose stays on loopback.
 
 Session routes resolve the learner in server code and scope reads and writes to that profile. Private mode resolves the existing `local` profile. Future account integration can map an authenticated account to that profile and add admin authorization for shared provider settings.
 

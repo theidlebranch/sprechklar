@@ -3,7 +3,7 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+import { LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
 import styles from "./app-header.module.css";
 
@@ -47,7 +47,7 @@ function Appearance() {
   );
 }
 
-export function AppHeader() {
+export function AppHeader({ beta }: { beta: boolean }) {
   const path = usePathname();
   return (
     <header className={styles.header}>
@@ -66,6 +66,7 @@ export function AppHeader() {
         </nav>
         <div className={styles.tools}>
           <Appearance />
+          {beta && <Link prefetch={false} className={styles.icon} href="/api/auth/signout" aria-label="Sign out" title="Sign out"><LogOut size={18} /></Link>}
           <Link className={styles.icon} href="/settings" aria-label="Settings" title="Settings"
             aria-current={path === "/settings" ? "page" : undefined}><Settings size={18} aria-hidden /></Link>
         </div>

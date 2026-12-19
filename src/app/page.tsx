@@ -1,3 +1,6 @@
+import { hosted } from "../server/beta";
+import { usingDatabase } from "../server/db/client";
+import { readModelSettings } from "../server/settings/model-settings";
 import { OpenPractice } from "./open-practice";
 import { followUp } from "../lib/follow-up";
 import { draftHref } from "./follow-up";
@@ -23,6 +26,17 @@ export default async function Today({ searchParams }: {
   searchParams: Promise<Record<string, string | string[] | undefined>>;
 }) {
   const [units, activity, query] = await Promise.all([loadCurriculum(), getActivity(), searchParams]);
+  if (hosted() && !await usingDatabase(readModelSettings).then(s => s.keyConfigured).catch(() => false)) {
+    return <PageContainer className={styles.today}>
+      <h1>Welcome to Sprechklar</h1>
+      <section className={styles.setup}>
+        <h2>Start your first conversation</h2>
+        <p>Connect your OpenRouter account, then pick a topic and practise in German. You can type or use your microphone.</p>
+        <p>We save your submitted messages and reports. Your browser may process dictation online. Sprechklar doesn’t store audio.</p>
+        <Link href="/settings">Set up my API key →</Link>
+      </section>
+    </PageContainer>;
+  }
   const situations = practiceChoices(units);
   const grammar = query.tab === "grammar";
   const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);

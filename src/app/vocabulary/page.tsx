@@ -1,3 +1,4 @@
+import { hosted } from "../../server/beta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
@@ -16,6 +17,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
   if (!parsed.success) notFound();
   const level = parsed.data;
   const source = level === "Essentials" || level === "My words" ? null : level;
+  if (source && hosted()) notFound();
   const [activity, deck] = await Promise.all([
     getActivity(), source ? readDeck(source).catch(() => "invalid" as const) : null,
   ]);
@@ -25,7 +27,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
       <h1>Vocabulary</h1>
       <p>Explore everyday German and revisit words from your conversations.</p>
       <nav className={s.tabs} aria-label="Vocabulary collections">
-        {collections.options.map(item => (
+        {collections.options.filter(item => !hosted() || !(item in decks)).map(item => (
           <Link key={item} href={{ pathname: "/vocabulary", query: { deck: item } }}
             aria-current={item === level ? "page" : undefined}>{item}</Link>
         ))}
@@ -40,7 +42,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
           : deck === "invalid" ? <p role="alert">The {source} deck could not be read. Check the imported file.</p>
           : <>
             <p>{deck ? (source === "B1" ? "German definitions" : "English translations") + " · " + (deck.source.startsWith("Local") ? "Local Anki deck" : "AnkiWeb") : level === "My words" ? "Distinct word forms from your saved messages, excluding disputed turns. Different forms count separately." :
-              <>Sprechklar’s own selection of {items.length} phrases for everyday situations, separate from the Nicos Weg decks.{" "}
+              <>Sprechklar’s own selection of {items.length} phrases for everyday situations.{" "}
                 <Link href="/glossary#essentials">How we chose them</Link></>}</p>
             <Browser key={level} collection={level} items={items} tracking={!!activity} />
           </>}

@@ -13,6 +13,15 @@ const model = createServer(async (req, res) => {
     stream: z.boolean(), messages: z.array(z.object({ role: z.string(), content: z.string() })),
   }).parse(JSON.parse(body));
   if (!stream) {
+    if (messages[0]?.content.startsWith("Zielprüfung")) {
+      const text = messages.at(-1)?.content ?? "";
+      const achieved = text === "Ich möchtet Tee." ? [{ goal: 0, said: text, better: "Ich möchte Tee." }]
+        : text === "Ich esse gern Kuchen." ? [{ goal: 1, said: text }]
+        : text === "Tschüss!" ? [{ goal: 2, said: text }]
+        : [];
+      res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ achieved }) } }] }));
+      return;
+    }
     const input = messages.at(-1)?.content;
     const verb = { turnIndex: 0, said: "gehen", better: "gehe", explanation: "Use gehe with ich." };
     if (messages[0]?.content.startsWith("Recheck one German learner message")) {
@@ -30,21 +39,14 @@ const model = createServer(async (req, res) => {
   }
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   const send = (content: string) => res.write(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
-  // Mirror the previous assistant format, as some compatible models do.
-  if (messages.some(m => m.role === "assistant" && !m.content.startsWith('{"reply":'))) {
-    send("Guten Tag!");
-    res.end("data: [DONE]\n\n");
-    return;
-  }
   const text = messages.at(-1)?.content;
   if (text === "Tschüss!") {
-    send(JSON.stringify({ reply: "Tschüss!", achieved: [{ goal: 2, said: "Tschüss!" }] }));
+    send("Tschüss!");
     res.end("data: [DONE]\n\n");
     return;
   }
   if (text === "Ich möchtet Tee." || text === "Ich esse gern Kuchen.") {
-    const goal = text === "Ich möchtet Tee." ? 0 : 1;
-    send(JSON.stringify({ reply: goal ? "Danke, tschüss!" : "Und zum Essen?", achieved: [{ goal, said: text, better: goal ? undefined : "Ich möchte Tee." }] }));
+    send(text === "Ich möchtet Tee." ? "Und zum Essen?" : "Danke, tschüss!");
     res.end("data: [DONE]\n\n");
     return;
   }
@@ -55,11 +57,11 @@ const model = createServer(async (req, res) => {
     return;
   }
   if (++attempt === 1) {
-    send('{"reply":"Hallo');
+    send("Hallo");
     await new Promise<void>(resolve => { release = resolve; });
-    send(' Überraschung Verwaltungsgebäude Schreibtisch Stempel Papier.","achieved":[]}');
+    send(" Überraschung Verwaltungsgebäude Schreibtisch Stempel Papier.");
   } else {
-    send(JSON.stringify({ reply: "Guten Tag!", achieved: [] }));
+    send("Guten Tag!");
   }
   res.end("data: [DONE]\n\n");
 });

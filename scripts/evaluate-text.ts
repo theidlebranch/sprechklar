@@ -4,6 +4,7 @@ import { practicePlan } from "../src/server/conversation/goals";
 import { readCurriculum } from "../src/server/curriculum";
 import { buildSession, converse } from "../src/server/conversation/engine";
 import type { Message } from "../src/server/conversation/engine";
+import { decisionMaxTokens } from "../src/lib/settings/model-options";
 import { modelClient } from "../src/server/conversation/model";
 import { usingDatabase } from "../src/server/db/client";
 import { activeModel } from "../src/server/settings/model-settings";
@@ -18,7 +19,8 @@ const options = {
   },
 };
 
-const generate = process.argv.includes("--active")
+const active = process.argv.includes("--active");
+const generate = active
   ? await usingDatabase((db) => activeModel(db, options))
   : modelClient({
     ...options,
@@ -27,7 +29,17 @@ const generate = process.argv.includes("--active")
     key: process.env.MODEL_API_KEY,
     reasoningEffort: process.env.MODEL_REASONING_EFFORT,
   });
-if (!generate) throw new Error("Set MODEL_BASE_URL and MODEL_NAME to run the evaluation.");
+const decide = active
+  ? await usingDatabase((db) => activeModel(db, { ...options, role: "decision", maxTokens: decisionMaxTokens }))
+  : modelClient({
+    ...options,
+    maxTokens: decisionMaxTokens,
+    baseUrl: process.env.MODEL_BASE_URL,
+    model: process.env.DECISION_MODEL || process.env.MODEL_NAME,
+    key: process.env.MODEL_API_KEY,
+    reasoningEffort: process.env.DECISION_REASONING_EFFORT || "none",
+  });
+if (!generate || !decide) throw new Error("Set MODEL_BASE_URL and MODEL_NAME to run the evaluation.");
 
 const guided = process.argv.includes("--guided");
 const open = process.argv.includes("--open");
@@ -83,7 +95,10 @@ for (const [unitId, scenarioId, ...learnerLines] of fixtures) {
     const answer = await converse(spec, history, (messages) => {
       requests++;
       return generate(messages);
-    }, undefined, { done: [...done], previous: [] });
+    }, undefined, { done: [...done], previous: [] }, (messages) => {
+      requests++;
+      return decide(messages);
+    });
     timings.push(Date.now() - started);
     if (!answer) {
       console.log(`[${spec.lesson.level} / ${scenarioId}] No usable reply.`);

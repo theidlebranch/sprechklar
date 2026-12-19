@@ -5,7 +5,7 @@ import { useState } from "react";
 import type { FormEvent } from "react";
 import { ModelProvider, ModelReasoning, ModelSettingsResponse } from "../../lib/schemas/model-settings";
 import type { ModelSettingsRequest, PublicModelSettings } from "../../lib/schemas/model-settings";
-import { OPENROUTER_BASE_URL, recommendedModel } from "../../lib/settings/model-options";
+import { OPENROUTER_BASE_URL, decisionModel, recommendedModel } from "../../lib/settings/model-options";
 import { postPractice } from "../practice-request";
 
 const sourceLabels = {
@@ -14,11 +14,13 @@ const sourceLabels = {
   unconfigured: "Model setup required",
 };
 
-export function ModelSettingsForm({ initialSettings }: { initialSettings: PublicModelSettings }) {
+export function ModelSettingsForm({ initialSettings, beta }: { beta: boolean; initialSettings: PublicModelSettings }) {
   const [settings, setSettings] = useState(initialSettings);
   const [provider, setProvider] = useState(settings.provider);
   const [model, setModel] = useState(settings.model);
   const [reasoning, setReasoning] = useState(settings.reasoning);
+  const [goalModel, setGoalModel] = useState(settings.decisionModel);
+  const [goalReasoning, setGoalReasoning] = useState(settings.decisionReasoning);
   const [key, setKey] = useState("");
   const [removeKey, setRemoveKey] = useState(false);
   const [busy, setBusy] = useState<ModelSettingsRequest["action"] | null>(null);
@@ -27,7 +29,7 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
   const [error, setError] = useState("");
   const activeKey = settings.provider === provider && settings.keyConfigured;
   const endpointAvailable = provider === "openrouter" || settings.compatibleAvailable;
-  const canSend = Boolean(endpointAvailable && model.trim());
+  const canSend = Boolean(endpointAvailable && model.trim() && goalModel.trim());
   const canSave = settings.savingEnabled && canSend && (!key.trim() || settings.encryptionAvailable);
 
   function clearFeedback() {
@@ -39,8 +41,11 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
   function changeProvider(value: string) {
     const next = ModelProvider.parse(value);
     setProvider(next);
-    setModel(next === settings.provider ? settings.model : next === "openrouter" ? recommendedModel.id : "");
-    setReasoning(next === settings.provider ? settings.reasoning : next === "openrouter" ? recommendedModel.reasoning : null);
+    const same = next === settings.provider;
+    setModel(same ? settings.model : next === "openrouter" ? recommendedModel.id : "");
+    setReasoning(same ? settings.reasoning : next === "openrouter" ? recommendedModel.reasoning : null);
+    setGoalModel(same ? settings.decisionModel : next === "openrouter" ? decisionModel.id : "");
+    setGoalReasoning(same ? settings.decisionReasoning : next === "openrouter" ? decisionModel.reasoning : null);
     setKey("");
     setRemoveKey(false);
     clearFeedback();
@@ -60,9 +65,11 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
         setProvider(updated.provider);
         setModel(updated.model);
         setReasoning(updated.reasoning);
+        setGoalModel(updated.decisionModel);
+        setGoalReasoning(updated.decisionReasoning);
         setKey("");
         setRemoveKey(false);
-        setNotice(result.action === "saved" ? "Model settings saved." : "Deployment defaults restored.");
+        setNotice(result.action === "saved" ? "Model settings saved." : beta ? "Saved settings cleared." : "Deployment defaults restored.");
       }
     } catch (failure) {
       setError(failure instanceof Error ? failure.message : "The request failed. Try again.");
@@ -74,7 +81,10 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
   function change(action: "save" | "test") {
     const credential = key.trim() ? { action: "replace", key } as const
       : removeKey ? { action: "remove" } as const : { action: "keep" } as const;
-    void send({ action, provider, model, reasoning, credential, revision: settings.revision });
+    void send({
+      action, provider, model, reasoning, decisionModel: goalModel, decisionReasoning: goalReasoning,
+      credential, revision: settings.revision,
+    });
   }
 
   function save(event: FormEvent<HTMLFormElement>) {
@@ -88,14 +98,14 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
         ? "Saved settings require an API key" : sourceLabels[settings.source]}</p>
       <form className="settings-form" onSubmit={save} autoComplete="off">
         <fieldset disabled={busy !== null}>
-          <div className="settings-field">
+          {!beta && <div className="settings-field">
             <span>Provider</span>
             <Select label="Provider" value={provider} onChange={changeProvider} disabled={busy !== null}
               options={[{ value: "openrouter", label: "OpenRouter" }, { value: "compatible", label: "Compatible endpoint" }]} />
             <p className="settings-help">{provider === "openrouter" ? OPENROUTER_BASE_URL
               : settings.compatibleAvailable ? "Uses the endpoint approved for this deployment."
                 : "Set MODEL_BASE_URL on the server to enable a compatible endpoint."}</p>
-          </div>
+          </div>}
           <Field className="settings-field">
             <FieldLabel>Model ID</FieldLabel>
             <Input value={model} required maxLength={200} spellCheck={false}
@@ -113,6 +123,28 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
             <Select label="Reasoning" value={reasoning ?? "default"} disabled={busy !== null}
               onChange={value => {
                 setReasoning(value === "default" ? null : ModelReasoning.parse(value));
+                clearFeedback();
+              }} options={Object.entries({ default: "Provider default", none: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High" })
+                .map(([value, label]) => ({ value, label }))} />
+          </div>
+          <Field className="settings-field">
+            <FieldLabel>Goal check model</FieldLabel>
+            <Input value={goalModel} required maxLength={200} spellCheck={false}
+              onChange={(event) => { setGoalModel(event.target.value); clearFeedback(); }} />
+            <FieldDescription className="settings-help">Cheap model that only marks goals. It uses the same provider and API key.</FieldDescription>
+            {provider === "openrouter" && goalModel !== decisionModel.id && (
+              <button type="button" className="simpler-button" onClick={() => {
+                setGoalModel(decisionModel.id);
+                setGoalReasoning(decisionModel.reasoning);
+                clearFeedback();
+              }}>Try {decisionModel.label}</button>
+            )}
+          </Field>
+          <div className="settings-field">
+            <span>Goal check reasoning</span>
+            <Select label="Goal check reasoning" value={goalReasoning ?? "default"} disabled={busy !== null}
+              onChange={value => {
+                setGoalReasoning(value === "default" ? null : ModelReasoning.parse(value));
                 clearFeedback();
               }} options={Object.entries({ default: "Provider default", none: "Off", minimal: "Minimal", low: "Low", medium: "Medium", high: "High" })
                 .map(([value, label]) => ({ value, label }))} />
@@ -144,7 +176,7 @@ export function ModelSettingsForm({ initialSettings }: { initialSettings: Public
             {settings.revision && (
               <button type="button" className="secondary-button" onClick={() => {
                 if (settings.revision) void send({ action: "reset", revision: settings.revision });
-              }}>{busy === "reset" ? "Restoring…" : "Use deployment defaults"}</button>
+              }}>{busy === "reset" ? "Restoring…" : beta ? "Clear saved settings" : "Use deployment defaults"}</button>
             )}
           </ButtonGroup>
         </fieldset>

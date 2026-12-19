@@ -1,6 +1,6 @@
 import { sceneCast } from "../../lib/cast";
 import { freezeTargets } from "../../lib/recall";
-import { generateReply } from "./coached-reply";
+import { closeReply, decisionMessages, generateReply, judgeGoals } from "./coached-reply";
 import { coachingPrompt, type Coaching } from "./goals";
 import { opportunities } from "../../lib/guidance";
 import { grammarTopic } from "../../lib/grammar";
@@ -103,6 +103,7 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
     ...((lesson.task && !spec.open) || spec.grammarId ? [
       `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
       ...(spec.grammarId ? ["Antworte in ein bis zwei kurzen Sätzen mit einfachen Wörtern. Stelle höchstens eine Frage. Bleibe in deiner Rolle und übernimm keine Aufgabe deines Gegenübers. Schaffe beim Gespräch eine natürliche Gelegenheit für diese Form. Sage die Lösung nicht vor. Erwähne keine Grammatik und verlange keine Wiederholung."] : []),
+      ...(lesson.grammarNote && !spec.grammarId ? ["Die Beispielsätze im Grammatikziel zeigen nur die Form für dein Gegenüber. Sage sie nicht selbst. Wiederhole keinen Satz, den du in diesem Gespräch schon gesagt hast."] : []),
       ...(spec.plan ? [] : ["Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik."]),
     ] : []),
     ...spec.targetWords.map(label => `Wenn es passt, gib deinem Gegenüber Gelegenheit, „${label}“ zu sagen. Sage den Ausdruck nicht vor und bestehe nicht darauf.`),
@@ -156,33 +157,51 @@ function introducedNames(history: Message[]) {
     : []);
 }
 
-export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate, context: Coaching = { done: [], previous: [] }): Promise<{ text: string; check: CheckResult } | null> {
+export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate, context: Coaching = { done: [], previous: [] }, decide?: Generate): Promise<{ text: string; check: CheckResult } | null> {
   const learnerNames = introducedNames(history);
   const prompt = buildPrompt(spec, context);
-  const attempt = (content: string) => generateReply(spec, [{ role: "system", content }, ...history], generate, onDelta, context.done);
-  const initial = await attempt(prompt);
-  const first = initial?.text ?? "";
-  const firstResult = evaluateReply(first, spec, learnerNames);
-  if (!firstResult.check.needsRetry) return { text: first, check: { ...initial?.progress, ...firstResult.check, regenerations: 0 as const } };
-
-  const hints = firstResult.usable
-    ? `Kürze lange Sätze und ersetze bei Bedarf ungewohnte Wörter wie: ${firstResult.check.unknownWords.slice(0, 8).join(", ") || "keine"}.`
-    : "Antworte diesmal mit einer verständlichen Äußerung auf Deutsch.";
-  const retryPrompt = `${prompt}\nAntworte noch einmal einfacher. Behalte die Rolle und den Bezug zur letzten Nachricht. ${hints}`;
-  let second: Awaited<ReturnType<typeof attempt>> = null;
+  const judging = decisionMessages(spec, history, context);
+  const decision = judging
+    ? judgeGoals(spec, judging, decide, context.done)
+    : Promise.resolve(null);
+  const attempt = (content: string) => generateReply([{ role: "system", content }, ...history], generate, onDelta);
   try {
-    onDelta?.(null); // A new attempt replaces the previous draft.
-    second = await attempt(retryPrompt);
+    const initial = await attempt(prompt);
+    const first = initial ?? "";
+    const firstResult = evaluateReply(first, spec, learnerNames);
+    let text = first;
+    let level = firstResult.check;
+    let regenerations: 0 | 1 = 0;
+    if (firstResult.check.needsRetry) {
+      const hints = firstResult.usable
+        ? `Kürze lange Sätze und ersetze bei Bedarf ungewohnte Wörter wie: ${firstResult.check.unknownWords.slice(0, 8).join(", ") || "keine"}.`
+        : "Antworte diesmal mit einer verständlichen Äußerung auf Deutsch.";
+      const retryPrompt = `${prompt}\nAntworte noch einmal einfacher. Behalte die Rolle und den Bezug zur letzten Nachricht. ${hints}`;
+      let second: string | null = null;
+      try {
+        onDelta?.(null); // A new attempt replaces the previous draft.
+        second = await attempt(retryPrompt);
+      } catch (error) {
+        if (!firstResult.usable) throw error;
+      }
+      const retry = second ?? "";
+      const retryResult = evaluateReply(retry, spec, learnerNames);
+      regenerations = 1;
+      if (retryResult.usable && (!firstResult.usable || retryResult.overshoot < firstResult.overshoot)) {
+        text = retry;
+        level = retryResult.check;
+      } else if (!firstResult.usable) {
+        text = "";
+      }
+    }
+    const progress = await decision;
+    if (!text) return null;
+    const spoken = progress ? closeReply(text, progress, spec) : text;
+    return { text: spoken, check: { ...progress, ...level, regenerations } };
   } catch (error) {
-    if (!firstResult.usable) throw error;
+    await decision;
+    throw error;
   }
-
-  const retry = second?.text ?? "";
-  const retryResult = evaluateReply(retry, spec, learnerNames);
-  if (retryResult.usable && (!firstResult.usable || retryResult.overshoot < firstResult.overshoot)) {
-    return { text: retry, check: { ...second?.progress, ...retryResult.check, regenerations: 1 as const } };
-  }
-  return firstResult.usable ? { text: first, check: { ...initial?.progress, ...firstResult.check, regenerations: 1 as const } } : null;
 }
 
 export async function simplifyReply(spec: LessonSession, original: string, generate: Generate, history: Message[] = []) {

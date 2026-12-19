@@ -39,6 +39,8 @@ export const modelSettings = pgTable("model_settings", {
   baseUrl: text("base_url").notNull(),
   model: text("model").notNull(),
   reasoning: text("reasoning"),
+  decisionModel: text("decision_model"),
+  decisionReasoning: text("decision_reasoning"),
   encryptedKey: text("encrypted_key"),
   useDeploymentKey: boolean("use_deployment_key").notNull(),
   revision: uuid("revision").notNull(),

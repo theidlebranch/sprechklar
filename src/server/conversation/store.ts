@@ -19,6 +19,7 @@ import { buildSession, converse, LessonSession, simplifyReply } from "./engine";
 import type { DraftUpdate, Message } from "./engine";
 import { PracticeError } from "../errors";
 import { parseAnalysis, reportMetrics, reportTranscript, reportTopics, REPORT_OUTPUT_TOKENS } from "./report";
+import { decisionMaxTokens } from "../../lib/settings/model-options";
 import { activeModel } from "../settings/model-settings";
 
 const LEASE_MS = 105_000;
@@ -141,6 +142,7 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
   const profile = initialProfile(spec.lesson.level);
   await usingDatabase((db) => db.transaction(async (tx) => {
     await activeModel(tx);
+    await activeModel(tx, { role: "decision", maxTokens: decisionMaxTokens });
     const plan = await previousPlan(tx, learnerId, spec.unit, spec.scenario, spec.open ? spec.plan?.goals : undefined);
     await tx.insert(profiles).values({ id: learnerId, profile }).onConflictDoNothing();
     await tx.insert(sessions).values({
@@ -196,6 +198,7 @@ export async function submitTurn(learnerId: string, id: string, input: SubmitTur
       throw requestError("TURN_IN_PROGRESS", "The model is still replying. Refresh or retry in a moment.");
     }
     const generate = await activeModel(tx);
+    const decide = spec.plan ? await activeModel(tx, { role: "decision", maxTokens: decisionMaxTokens }) : undefined;
     const lease = new Date(Date.now() + LEASE_MS);
     const index = existing?.index ?? (last?.index ?? -1) + 1;
     const learner = { sessionId: id, index, speaker: "learner", text: input.text } as const;
@@ -213,16 +216,16 @@ export async function submitTurn(learnerId: string, id: string, input: SubmitTur
     });
     if (!existing) history.push({ role: "user", content: input.text });
     const coaching = { done: completedGoals(previous), previous: await coachingHistory(tx, learnerId, spec) };
-    return { spec, generate, lease, index, history, coaching };
+    return { spec, generate, decide, lease, index, history, coaching };
   }));
 
   if (reservation.completed) return displayTurn(reservation.completed);
-  const { spec, generate, lease, index, history } = reservation;
+  const { spec, generate, decide, lease, index, history } = reservation;
   const claim = and(eq(turns.sessionId, id), eq(turns.index, index), eq(turns.processingUntil, lease));
   let response: Awaited<ReturnType<typeof converse>>;
   const started = Date.now();
   try {
-    response = await converse(spec, history, generate, onDelta, reservation.coaching);
+    response = await converse(spec, history, generate, onDelta, reservation.coaching, decide);
     if (!response) throw new Error("Unusable reply");
   } catch {
     await usingDatabase(async (db) => {

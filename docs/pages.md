@@ -72,9 +72,9 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Onboarding and admin `/settings`
 
-The conversation-model section ships with text practice. Select OpenRouter or the deployment's approved compatible endpoint. Test the current form with one short German prompt, save it for this deployment, or return to deployment defaults. Show a configured indicator for credentials. Add transcription, voice and Anki controls as those adapters ship.
+The conversation-model section ships with text practice. Select OpenRouter or the deployment's approved compatible endpoint, plus a cheap goal-check model that uses the same provider and key. Test the current form with one short German prompt, save it for this deployment, or return to deployment defaults. Show a configured indicator for credentials. Add transcription, voice and Anki controls as those adapters ship.
 
-- Shows and edits: separate conversation model, STT and TTS settings. For each, offer a hosted provider with an API key or a compatible endpoint URL and the required model or voice options. Keep Anki configuration optional. Let the learner edit their level and feedback preferences independently.
+- Shows and edits: separate conversation model, goal-check model, STT and TTS settings. For each, offer a hosted provider with an API key or a compatible endpoint URL and the required model or voice options. Keep Anki configuration optional. Let the learner edit their level and feedback preferences independently.
 - Reads and writes: public settings and server-side provider configuration. Display configured status or a masked indicator for saved credentials.
 - Actions: send one model test prompt, transcribe a short sample, play a short TTS sample, and test the optional Anki connection. Show success, latency and a clear reason when a test fails.
 
