@@ -6,7 +6,6 @@ import { z } from "zod";
 import { Button, ButtonGroup, StatusMessage } from "../../../../components/ui/controls";
 import type { Feedback, FeedbackAction } from "../../../../lib/schemas/feedback";
 import { postPractice } from "../../../practice-request";
-import s from "./report.module.css";
 
 type Report = { id: string; revision: number };
 
@@ -48,9 +47,9 @@ export function TurnFeedback({
   const reviewing = suggestion?.turnIndex === turnIndex;
   if (!corrections.length && !disputed && !edited && !dismissed.length && !reviewing && !checked && !busy && !error) return null;
   return (
-    <fieldset className={s.controls} disabled={busy} aria-label="Message feedback">
+    <fieldset className="report-controls grid gap-2 min-w-0 mt-2 text-secondary" disabled={busy} aria-label="Message feedback">
       {corrections.map(({ said, better, explanation }, i) => (
-        <div className={s.correction} key={i}>
+        <div className="report-correction [border-top:1px_solid_color-mix(in_srgb,_var(--sage)_25%,_transparent)] mt-3 pt-[.65rem]" key={i}>
           <strong>Try instead</strong>
           <p lang="de">{corrections.length > 1 && <span>{said} → </span>}{better}</p>
           {explanation && <p>{explanation}</p>}
@@ -62,7 +61,7 @@ export function TurnFeedback({
       {disputed ? <small>Disputed · We’ve kept your time and reply count but set these words aside.</small>
         : edited && <small>Edited by you</small>}
       {!disputed && !suggestion && (edited || dismissed.length > 0) && (
-        <div className={s.recheck}>
+        <div className="report-recheck grid gap-2 min-w-0 py-3 [border-block:1px_solid_var(--line)] [justify-items:start] [border-bottom:0] pb-0">
           {dismissed.length > 0 && <strong>Correction dismissed</strong>}
           <small>A recheck sends this reply and nearby context to your model.</small>
           {dismissed.map(({ said, better }, i) => (
@@ -75,7 +74,7 @@ export function TurnFeedback({
         </div>
       )}
       {reviewing && (
-        <div className={s.review}>
+        <div className="report-review grid gap-2 min-w-0 py-3 [border-block:1px_solid_var(--line)] bg-surface rounded-control px-3">
           <strong>Review this suggestion</strong>
           <p lang="de">{suggestion.said} → {suggestion.better}</p>
           <p>{suggestion.explanation}</p>
@@ -97,7 +96,7 @@ export function DeleteControls({ id, revision, deleted }: Report & { deleted: bo
   const { busy, submit, error } = useFeedback(id);
   const [choice, setChoice] = useState<"deleteSession" | "deleteTranscript" | null>(null);
   return (
-    <section className={s.manage} aria-label="Manage session">
+    <section className="report-manage grid gap-2 min-w-0 mt-8 pt-6 [border-top:var(--card-border)]" aria-label="Manage session">
       {choice ? <>
         <h3>{choice === "deleteTranscript" ? "Delete the transcript?" : "Delete this session?"}</h3>
         <p>{choice === "deleteTranscript"

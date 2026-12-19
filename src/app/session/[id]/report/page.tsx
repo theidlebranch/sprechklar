@@ -13,7 +13,6 @@ import { sessionDate, sessionDuration, sessionTime } from "../../../history/sess
 import { ReportStatus } from "../report-status";
 import { markedParts, transcriptCorrections } from "./corrections";
 import { DeleteControls, TurnFeedback } from "./feedback";
-import s from "./report.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Session report · Sprechklar" };
@@ -38,39 +37,39 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
 
   return (
     <PageContainer>
-      <div className={s.intro}>
+      <div className="report-intro flex flex-wrap items-baseline justify-between gap-y-[.4rem] gap-x-4">
         <h1>Session report</h1>
         <time dateTime={createdAt}>Started {sessionDate(createdAt)} · {sessionTime(createdAt)}</time>
       </div>
-      <p className={s.subtitle}>{lesson.level} · {lesson.scenarioTitle}</p>
-      <dl className={s.stats}>
+      <p className="mt-1 text-muted wrap-anywhere">{lesson.level} · {lesson.scenarioTitle}</p>
+      <dl className="report-stats grid grid-cols-[repeat(4,_1fr)] gap-4 bg-surface border border-solid border-line py-[.9rem] px-[1.1rem] rounded-[1.1rem] mt-4">
         <div><dt>Elapsed time</dt><dd>{sessionDuration(createdAt, endedAt)}</dd></div>
         <div><dt>Your replies</dt><dd>{metrics.learnerTurns}</dd></div>
         <div><dt>Est. sentences</dt><dd>{metrics.sentences}</dd></div>
         <div><dt>Distinct word forms</dt><dd>{metrics.distinctWords}</dd></div>
       </dl>
       {deleted ? (
-        <div className={s.notice}>
+        <div className="report-notice grid gap-2 min-w-0 mt-8 pt-6 [border-top:var(--card-border)]">
           <h2>Transcript deleted</h2>
           <p>Your activity counts are saved. The words from this session no longer count towards your vocabulary in Progress.</p>
         </div>
       ) : <>
-        <div className={s.options}>
+        <div className="report-options flex flex-wrap items-baseline justify-between gap-y-[.4rem] gap-x-4">
           {words.length > 0 && (
-            <details className={s.context}>
+            <details className="report-context min-w-0 [flex:1_1_12rem]">
               <summary>Words you used</summary>
               <p lang="de">{words.sort((a, b) => a.localeCompare(b, "de")).join(" · ")}</p>
             </details>
           )}
           {next && <Link href={draftHref(next)}>Practise this →</Link>}
         </div>
-        <section className={s.conversation} aria-labelledby="transcript">
+        <section className="report-conversation mt-[1.4rem]" aria-labelledby="transcript">
           <h2 id="transcript">Transcript</h2>
           {trusted.some(turn => !feedback.edited.includes(turn.index)) && (
             <ReportStatus key={revision} id={id} revision={revision} status={report.status} />
           )}
           {practice.turns.length ? (
-            <ol className={s.messages}>
+            <ol className="report-messages grid gap-[.8rem]">
               {practice.turns.map(turn => (
                 <li key={turn.index} id={`turn-${turn.index}`} data-speaker={turn.speaker} tabIndex={-1}>
                   <strong>{turn.speaker === "learner" ? "You" : speakingPartner(lesson, Boolean(practice.spec.open))}</strong>

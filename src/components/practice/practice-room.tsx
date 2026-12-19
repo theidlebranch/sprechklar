@@ -7,7 +7,6 @@ import { Circle, CircleCheck, BookOpen, Lightbulb, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SessionSpec, Turn } from "../../lib/schemas/session";
 import { PageContainer } from "../layout/page-container";
-import styles from "./practice-room.module.css";
 
 type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
   "level" | "title" | "scenarioTitle" | "task" | "goal" | "partnerRole" | "learnerRole" | "grammarNote" | "cast">;
@@ -15,7 +14,7 @@ type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
 export function CastList({ lesson, open = false }: { lesson: Brief; open?: boolean }) {
   const named = Boolean(lesson.cast?.length) || !open;
   return (
-    <ul className={styles.cast} aria-label="People in this conversation">
+    <ul className="practice-room-cast flex flex-wrap gap-y-3 gap-x-6 m-[.9rem_0_.2rem] p-0 list-none" aria-label="People in this conversation">
       {sceneCast(lesson, open).map(person => {
         const title = person.part === "you" ? "You" : named ? person.name : person.role;
         const role = person.part === "you" || named ? person.role : undefined;
@@ -44,19 +43,19 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
   const words = scoreRecall(targets.length || !focus ? targets : freezeTargets([focus]), turns);
   const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
-    <PageContainer className={styles.room}>
-      <div className={styles.heading}>
+    <PageContainer className="practice-room">
+      <div className="practice-room-heading [grid-column:1_/_-1] p-[0_7rem_1.25rem_0] [border-bottom:var(--card-border)]">
         <p><span>{lesson.level}</span> {lesson.title}</p>
         <h1>{lesson.scenarioTitle}</h1>
         <CastList lesson={lesson} open={open} />
       </div>
-      <aside className={styles.guidance} tabIndex={0} aria-label="Practice guide">
+      <aside className="practice-room-guidance [grid-column:2] [grid-row:2] self-start max-h-full overflow-auto rounded-[1.15rem] [background:color-mix(in_srgb,_var(--accent)_6%,_var(--paper))] p-[1.4rem] leading-[1.6]" tabIndex={0} aria-label="Practice guide">
         <h2><Target size={18} aria-hidden /> {plan ? "Your goals" : "Your task"}</h2>
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         {!!words.length && (
-          <section className={styles.words}>
+          <section className="practice-room-words [border-top:var(--card-border)] mt-4 pt-4">
             <h2 aria-live="polite">Words to practise · {words.filter(word => word.outcome !== "unused").length} of {words.length}</h2>
-            <ul className={styles.goals} aria-label="Vocabulary targets">
+            <ul className="practice-room-goals grid gap-[.45rem] mt-[.55rem] [font-size:.93em] leading-[1.4] p-0 wrap-anywhere" aria-label="Vocabulary targets">
               {words.map(word => {
                 const used = word.outcome !== "unused";
                 const Icon = used ? CircleCheck : Circle;
@@ -104,7 +103,7 @@ export function GoalList({ plan, turns, report }: {
   const upcoming = plan.goals.map((_, i) => i).filter(i => !achieved.has(i));
   const visible = upcoming.slice(0, 2);
   const list = (
-    <ul className={styles.goals}>
+    <ul className="practice-room-goals grid gap-[.45rem] mt-[.55rem] [font-size:.93em] leading-[1.4] p-0 wrap-anywhere">
       {plan.goals.map((goal, i) => {
         const done = achieved.has(i);
         const correction = corrections.find(item => item.goal === i);
@@ -116,11 +115,11 @@ export function GoalList({ plan, turns, report }: {
         return <li key={goal} data-later={!done && !visible.includes(i)} data-done={done} data-corrected={!!correction}>
           <Icon size={16} role="img" aria-label={status} />
           <div>
-            {evidence ? <details className={styles.evidence}>
+            {evidence ? <details className="practice-room-evidence">
               <summary>{goal}</summary>
               <p lang="de">„{evidence}“</p>
             </details> : goal}
-            {correction && <span className={styles.correction}>With a correction</span>}
+            {correction && <span className="block [font-size:.88em] font-normal wrap-anywhere">With a correction</span>}
           </div>
         </li>;
       })}
@@ -128,7 +127,7 @@ export function GoalList({ plan, turns, report }: {
   );
   return (
     <div>
-      <p className={styles.round} aria-live={report ? undefined : "polite"}>
+      <p className="practice-room-round text-muted text-secondary flex items-center gap-[.55rem]" aria-live={report ? undefined : "polite"}>
         {!report && <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden fill="none" stroke="currentColor" strokeWidth="3">
           <circle cx="16" cy="16" r="13" opacity=".16" />
           <circle cx="16" cy="16" r="13" pathLength="100" strokeDasharray={`${100 * achieved.size / plan.goals.length} 100`} transform="rotate(-90 16 16)" />
