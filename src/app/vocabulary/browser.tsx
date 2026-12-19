@@ -5,7 +5,6 @@ import Link from "next/link";
 import { ArrowUpRight, ChevronDown, ChevronLeft, ChevronRight, Search } from "lucide-react";
 import { Button, Input, Select } from "../../components/ui/controls";
 import type { library } from "../../server/vocabulary";
-import s from "./vocabulary.module.css";
 
 const pageSize = 20;
 const searchText = (text: string) => text.normalize("NFC").toLowerCase().replaceAll("|", "");
@@ -21,7 +20,7 @@ function Pagination({ page, pages, change }: { page: number; pages: number; chan
   const numbers = Array.from({ length: pages }, (_, i) => i + 1)
     .filter(n => n === 1 || n === pages || Math.abs(n - center) <= 1);
   return (
-    <nav className={s.pagination} aria-label="Vocabulary pages">
+    <nav className="vocabulary-pagination" aria-label="Vocabulary pages">
       <Button aria-label="Previous page" disabled={page === 1} onClick={() => change(page - 1)}><ChevronLeft size={17} /></Button>
       {numbers.map((n, i) => (
         <span key={n}>
@@ -56,23 +55,23 @@ export function Browser({ collection, items, tracking }: {
   }
   if (!items.length) return tracking && <p>After your first conversation, your words will appear here. <Link href="/lessons">Choose a lesson</Link></p>;
   return <>
-    <div className={s.tools}>
+    <div className="vocabulary-tools justify-between flex-wrap m-[1rem_0_.5rem]">
       <label><Search size={17} aria-hidden />
         <Input type="search" aria-label="Search vocabulary" name="vocabulary" autoComplete="off" placeholder="Search words, meanings or topics…" value={view.query}
           onChange={event => update({ query: event.target.value })} />
       </label>
-      {topics.length > 0 && <div className={s.topic}>
+      {topics.length > 0 && <div className="vocabulary-topic flex w-[min(100%,_14rem)] min-w-0">
         <Select label="Topic" value={topic}
           options={[{ value: "", label: "All topics" }, ...topics.map(value => ({ value, label: value }))]}
           onChange={value => update({ topic: value })} />
       </div>}
       {tracking && seen < items.length && <Button aria-pressed={used} onClick={() => update({ used: !used })}>Used by me · {seen}</Button>}
     </div>
-    <div className={s.labels} ref={results} tabIndex={-1}>
+    <div className="vocabulary-labels justify-between flex-wrap text-secondary text-muted py-2 [scroll-margin-top:1rem]" ref={results} tabIndex={-1}>
       <span role="status">{pages > 1 && `${offset + 1}–${Math.min(offset + pageSize, filtered.length)} of `}{filtered.length} {filtered.length === 1 ? "entry" : "entries"}</span>
       {tracking && <span>Conversations</span>}
     </div>
-    <ul className={s.list}>
+    <ul className="vocabulary-list border border-solid border-line rounded-2xl bg-surface mb-4">
       {filtered.slice(offset, offset + pageSize).map(item => (
         <li key={item.id}>
           <details open={view.entry === item.id}>
@@ -87,7 +86,7 @@ export function Browser({ collection, items, tracking }: {
             {item.topic && <p>{item.topic}</p>}
             {item.notes && <p lang="de">{item.notes}</p>}
             {item.conversations.length ? (
-              <ol className={s.matches} aria-label="Matching conversations, newest first">
+              <ol className="vocabulary-matches bg-paper rounded-[.75rem] py-[.3rem] px-4 text-secondary" aria-label="Matching conversations, newest first">
                 {item.conversations.map(session => (
                   <li key={session.id}>
                     <time dateTime={session.day}>{date.format(new Date(session.day))}</time>

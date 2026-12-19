@@ -10,7 +10,6 @@ import { getActivity } from "../../server/activity";
 import { Activity, Essentials, Growth } from "./charts";
 import { formatMinutes, progressSummary } from "./progress";
 import { outcomeOrder, outcomes, recallSummary } from "./recall";
-import styles from "./progress.module.css";
 
 export const metadata = { title: "Progress · Sprechklar" };
 export const dynamic = "force-dynamic";
@@ -20,10 +19,10 @@ function MetricLabel({ name, description }: { name: string; description: string 
     <dt>
       <span>{name}</span>
       <Tooltip>
-        <TooltipTrigger type="button" className={styles.help} aria-label={`About ${name}`}>
+        <TooltipTrigger type="button" className="progress-help p-1 min-h-[1.65rem] min-w-[1.65rem] border-0 rounded-full cursor-help" aria-label={`About ${name}`}>
           <CircleHelp size={15} aria-hidden />
         </TooltipTrigger>
-        <TooltipContent className={`tooltip ${styles.hint}`} side="top">{description}</TooltipContent>
+        <TooltipContent className="tooltip max-w-[min(17rem,_85vw)] leading-[1.5] text-pretty" side="top">{description}</TooltipContent>
       </Tooltip>
     </dt>
   );
@@ -41,10 +40,10 @@ export default async function Progress() {
   const summary = progressSummary(today, sessions, essentials);
   const targets = recallSummary(sessions);
   return (
-    <PageContainer className={styles.page}>
+    <PageContainer className="progress-page">
       <h1>Your progress</h1>
-      {!sessions.length && <p className={styles.welcome}>Finish your first conversation to start tracking the words you use.</p>}
-      <dl className={styles.stats} aria-label="All time">
+      {!sessions.length && <p className="mt-3 text-muted">Finish your first conversation to start tracking the words you use.</p>}
+      <dl className="progress-stats mt-[1.65rem] grid grid-cols-[repeat(4,_1fr)] gap-4 p-[clamp(1rem,_3vw,_2rem)] bg-surface border border-solid border-line rounded-2xl" aria-label="All time">
         <div><dt>Conversations</dt><dd>{sessions.length}</dd></div>
         <div><dt>Minutes elapsed</dt><dd>{formatMinutes(summary.minutes)}</dd></div>
         <div>
@@ -57,13 +56,13 @@ export default async function Progress() {
         </div>
       </dl>
       <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
-      <div className={styles.panels}>
+      <div className="progress-panels grid grid-cols-[minmax(0,_1.65fr)_minmax(19rem,_1fr)] gap-5 mt-[1.6rem]">
         <Growth daily={summary.daily} />
         <Essentials groups={summary.groups} />
         {targets.length > 0 && (
-          <section className={styles.recall} aria-labelledby="recall">
+          <section className="progress-recall [grid-column:1_/_-1]" aria-labelledby="recall">
             <h2 id="recall">Vocabulary recall</h2>
-            <p className={styles.caption}>
+            <p className="progress-caption mt-[.45rem]">
               Each target counts once per conversation.{" "}
               <Link href="/about#reuse-and-recall">How recall works</Link>
             </p>

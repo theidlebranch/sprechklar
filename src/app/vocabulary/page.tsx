@@ -6,7 +6,6 @@ import { PageContainer } from "../../components/layout/page-container";
 import { getActivity } from "../../server/activity";
 import { decks, library, readDeck } from "../../server/vocabulary";
 import { Browser } from "./browser";
-import s from "./vocabulary.module.css";
 
 export const dynamic = "force-dynamic";
 export const metadata = { title: "Vocabulary · Sprechklar" };
@@ -23,9 +22,9 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
   ]);
   const items = library(activity?.sessions ?? [], level, deck && deck !== "invalid" ? deck.entries : []);
   return (
-    <PageContainer className={s.page}>
+    <PageContainer className="vocabulary-page">
       <h1>Vocabulary</h1>
-      <nav className={s.tabs} aria-label="Vocabulary collections">
+      <nav className="vocabulary-tabs m-[1rem_0_1.25rem] [border-bottom:var(--card-border)] gap-[clamp(.85rem,_3vw,_2rem)]" aria-label="Vocabulary collections">
         {collections.options.filter(item => !hosted() || !(item in decks)).map(item => (
           <Link key={item} href={{ pathname: "/vocabulary", query: { deck: item } }}
             aria-current={item === level ? "page" : undefined}>{item}</Link>
@@ -33,7 +32,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
       </nav>
       {!activity && <p role="alert">Your practice history is unavailable. Try reloading this page.</p>}
       <section>
-        <div className={s.heading}>
+        <div className="vocabulary-heading justify-between flex-wrap">
           <h2>{source ? "Nicos Weg · " + source : level === "My words" ? "Words you’ve used" : "Everyday expressions"}</h2>
           {level === "Essentials" && <Link href="/about#essentials">How we chose them</Link>}
           {level === "My words" && <Link href="/about#word-forms">How words count</Link>}

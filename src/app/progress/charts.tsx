@@ -5,7 +5,6 @@ import { useState } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Button } from "../../components/ui/controls";
 import { growthSeries, ranges, formatMinutes, type Summary } from "./progress";
-import s from "./progress.module.css";
 
 export function Growth({ daily }: Pick<Summary, "daily">) {
   const [period, setPeriod] = useState<typeof ranges[number]>(7);
@@ -16,27 +15,27 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
   const path = points.map(p => p.x + "," + p.y).join(" ");
   return (
     <section aria-labelledby="growth">
-      <div className={s.row}>
+      <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
         <h2 id="growth">Vocabulary growth</h2>
-        <div className={s.ranges} role="group" aria-label="Chart period">
+        <div className="progress-ranges bg-wash rounded-[.65rem] p-[.2rem] flex gap-[.1rem]" role="group" aria-label="Chart period">
           {ranges.map(n => (
             <Button key={n} aria-label={n + " days"} aria-pressed={period === n}
               onClick={() => { setPeriod(n); setIndex(null); }}>{n}D</Button>
           ))}
         </div>
       </div>
-      <div className={s.modes} role="group" aria-label="Word form usage">
+      <div className="progress-modes flex flex-wrap gap-y-[.35rem] gap-x-[.85rem] mt-[.8rem]" role="group" aria-label="Word form usage">
         <Button aria-pressed={mode === "count"} onClick={() => { setMode("count"); setIndex(null); }}>All forms</Button>
         <Button aria-pressed={mode === "reused"} onClick={() => { setMode("reused"); setIndex(null); }}>Used in 2+ conversations</Button>
       </div>
       <div aria-live="polite">
-        <p className={s.total}><span>{total}</span> {mode === "count" ? "distinct word forms" : "reused word forms"}</p>
-        <p className={s.gain}>{gained > 0 && <ArrowUpRight size={16} aria-hidden />}{gained} {mode === "count" ? "new" : "first reused"} in the last {period} days</p>
-        <p className={s.caption}>{mode === "count" ?
+        <p className="progress-total text-[.93rem] flex items-baseline gap-[.6rem] mt-4"><span>{total}</span> {mode === "count" ? "distinct word forms" : "reused word forms"}</p>
+        <p className="text-sage text-secondary flex items-center gap-1">{gained > 0 && <ArrowUpRight size={16} aria-hidden />}{gained} {mode === "count" ? "new" : "first reused"} in the last {period} days</p>
+        <p className="progress-caption mt-[.45rem]">{mode === "count" ?
           <>Each spelling counts once. <i lang="de">Gehe</i> and <i lang="de">ging</i> are two forms of <i lang="de">gehen</i>.</> :
           "A form counts here once you use it in a second conversation. Reuse alone doesn’t prove mastery."}</p>
       </div>
-      <div className={s.plot}>
+      <div className="progress-plot flex-1 text-accent m-[1.25rem_.22rem_.7rem] min-h-32 max-h-56 relative [background:linear-gradient(var(--line)_1px,_transparent_1px)_0_0/100%_33.333%] [border-bottom:var(--card-border)]">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
@@ -48,8 +47,8 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
           <polyline points={path} fill="none" stroke="currentColor" strokeWidth="2.5"
             vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         </svg>
-        <span className={s.dot} style={{ left: current.x + "%", top: current.y + "%" }} />
-        {index !== null && <span className={s.tooltip} aria-hidden
+        <span className="absolute w-[.9rem] h-[.9rem] bg-accent [border:2px_solid_var(--surface)] rounded-full [transform:translate(-50%,_-50%)] [box-shadow:0_0_0_4px_color-mix(in_srgb,_var(--accent)_15%,_transparent)]" style={{ left: current.x + "%", top: current.y + "%" }} />
+        {index !== null && <span className="absolute [transform:translate(-50%,_calc(-100%_-_.8rem))] py-[.3rem] px-[.6rem] bg-ink text-surface text-secondary rounded-[.4rem] whitespace-nowrap" aria-hidden
           style={{ left: `clamp(4rem, ${current.x}%, 100% - 4rem)`, top: current.y + "%" }}>
           {current.date} · {current.count} (+{current.added})
         </span>}
@@ -64,7 +63,7 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
           onPointerLeave={event => { if (!event.currentTarget.matches(":focus-visible")) setIndex(null); }}
         />
       </div>
-      <div aria-hidden className={s.ticks}>
+      <div aria-hidden className="flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.1rem]">
         {[0, 0.25, 0.5, 0.75, 1].map(f => <span key={f}>{points[Math.round(f * (period - 1))]!.date}</span>)}
       </div>
     </section>
@@ -75,11 +74,11 @@ export function Essentials({ groups }: Pick<Summary, "groups">) {
   return (
     <section aria-labelledby="essentials">
       <h2 id="essentials">Essential expressions</h2>
-      <p className={s.caption}>A fixed list of {groups.reduce((sum, group) => sum + group.items.length, 0)} everyday phrases. Open a group to see how often you’ve used them.</p>
-      <div className={s.strip} aria-hidden>
+      <p className="progress-caption mt-[.45rem]">A fixed list of {groups.reduce((sum, group) => sum + group.items.length, 0)} everyday phrases. Open a group to see how often you’ve used them.</p>
+      <div className="progress-strip h-[.8rem] rounded-[.3rem] overflow-hidden flex gap-[3px] m-[1.25rem_0_.65rem]" aria-hidden>
         {groups.map(item => <span key={item.title} hidden={!item.items.length} style={{ flex: item.items.length }} />)}
       </div>
-      <div className={s.list}>
+      <div className="progress-list m-[0_-.5rem_.75rem]">
         {groups.map(group => (
           <details key={group.title} name="usage">
             <summary><span />{group.title}<b>{group.items.length}</b><ChevronRight size={15} aria-hidden /></summary>
@@ -102,7 +101,7 @@ export function Essentials({ groups }: Pick<Summary, "groups">) {
           </details>
         ))}
       </div>
-      <Link className={s.browse} href="/vocabulary">Explore vocabulary →</Link>
+      <Link className="progress-browse mt-auto text-[.9rem] self-start" href="/vocabulary">Explore vocabulary →</Link>
     </section>
   );
 }
@@ -120,15 +119,15 @@ export function Activity({ days }: Pick<Summary, "days">) {
   const selected = days.find(day => day.key === picked) ?? latest;
   const active = days.filter(day => day.sessions.length > 0).length;
   return (
-    <section className={s.activity} aria-labelledby="activity">
-      <div className={s.row}>
+    <section className="progress-activity [grid-column:1_/_-1]" aria-labelledby="activity">
+      <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
         <h2 id="activity">Practice activity</h2>
         <p>{active} active {active === 1 ? "day" : "days"} · {days[0]!.label} – {days.at(-1)!.label}</p>
       </div>
-      <div className={s.calendar}>
-        <div className={s.dayLabels} aria-hidden><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
-        <div className={s.scroll}>
-          <div className={s.grid} role="group" aria-label="Daily practice, use arrows to explore">
+      <div className="text-secondary text-muted flex gap-[.8rem] m-[1.2rem_0_.6rem]">
+        <div className="flex flex-col justify-between p-[1.7rem_0_.65rem]" aria-hidden><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
+        <div className="flex-1 min-w-0 overflow-x-auto [direction:rtl]">
+          <div className="progress-grid [direction:ltr] grid grid-rows-[repeat(7,_1.5rem)] [grid-auto-flow:column] [grid-auto-columns:minmax(1.5rem,_1fr)] p-[1.5rem_0_.5rem] w-[max(60rem,_100%)]" role="group" aria-label="Daily practice, use arrows to explore">
             {days.map((day, i) => (
               <button key={day.key} aria-label={describeDay(day)} title={describeDay(day)}
                 tabIndex={day === selected ? 0 : -1} aria-pressed={day === selected}
@@ -147,12 +146,12 @@ export function Activity({ days }: Pick<Summary, "days">) {
           </div>
         </div>
       </div>
-      <div className={s.row}>
+      <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
         <p aria-live="polite">{describeDay(selected)}</p>
-        <div className={s.key}>Less{[0, 1, 2, 3].map(n => <i key={n} data-count={n} />)}More</div>
+        <div className="progress-key flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.28rem]">Less{[0, 1, 2, 3].map(n => <i key={n} data-count={n} />)}More</div>
       </div>
       {selected.sessions.length > 0 && (
-        <ul className={s.sessions} aria-label="Sessions on selected date">
+        <ul className="progress-sessions mt-4" aria-label="Sessions on selected date">
           {selected.sessions.map(session => (
             <li key={session.id}>
               {session.hasReport || session.transcriptDeleted ?
