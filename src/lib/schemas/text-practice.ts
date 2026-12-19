@@ -11,6 +11,7 @@ const selection = {
 
 export const StartPractice = z.strictObject({
   ...selection,
+  partnerFirst: z.boolean().optional(),
   grammarId: GrammarId.optional(),
   focus: z.string().min(1).max(100).optional(),
   unitId: z.string().min(1).max(100),

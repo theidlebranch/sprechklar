@@ -2,18 +2,23 @@
 
 import { useManualTargets } from "./manual-targets";
 import { opportunities } from "../lib/guidance";
-import { Button, InputGroup, Select, StatusMessage } from "../components/ui/controls";
+import { Button, Select, StatusMessage } from "../components/ui/controls";
 import Link from "next/link";
 
 import { useRouter } from "next/navigation";
 import { useRef, useState, type ReactNode } from "react";
-import { ArrowRight } from "lucide-react";
+import { ArrowRight, X } from "lucide-react";
 import { z } from "zod";
 import type { OpenSetup } from "../lib/schemas/open-practice";
 import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeRequestError, postPractice } from "./practice-request";
 
-type Props = { counts: Record<string, number> | null; lesson: Pick<CurriculumUnit, "id" | "chapter" | "title" | "canDo" | "scenarios"> };
+import { ProgressDots } from "../components/ui/foundations";
+import { StartSetup, restore } from "../components/ui/start-setup";
+import { Popover } from "../components/ui/popover";
+import { setupKey, type SessionSetup } from "../components/ui/setup";
+import type { lessonProgress } from "./lesson-progress";
+
 const StartedPractice = z.object({ id: z.uuid() });
 
 type StartOptions = {
@@ -108,47 +113,74 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
           ))}
         </div>
       </div>
-      {levels.map(({ level, content }) => <div key={level} hidden={level !== selected}>{content}</div>)}
+      {levels.find(item => item.level === selected)?.content}
     </section>
   );
 }
 
-export function LessonPicker({ lesson, counts }: Props) {
-  const tried = lesson.scenarios.filter(s => counts?.[s.id]).length;
-  const [scenarioId, setScenarioId] = useState(lesson.scenarios[0]?.id ?? "");
-  const { busy, start, message, targets } = useStartPractice({ unitId: lesson.id, scenarioId });
+type Lesson = ReturnType<typeof lessonProgress> & { id: string; title: string; chapter: number; tracking: boolean; goal: string };
 
-  return (
-    <li className="lesson-picker today-lesson flex flex-col justify-between items-stretch gap-[1.1rem] p-[clamp(1.05rem,_2vw,_1.45rem)] rounded-[1.05rem] bg-surface border border-solid border-line">
-      <div className="today-description">
-        <div className="flex items-center flex-wrap gap-y-[.55rem] gap-x-4 justify-between">
-          <h3>
-            {lesson.chapter && <span aria-hidden>{String(lesson.chapter).padStart(2, "0")}</span>}
-            <span>{lesson.title}</span>
-          </h3>
-          {counts && (
-            <small className="today-coverage" data-tried={tried > 0}>
-              {tried} of {lesson.scenarios.length} practised
-            </small>
-          )}
+export function LessonPicker({ lesson, userId, grammar, recommended }: {
+  lesson: Lesson; userId: string; recommended: boolean;
+  grammar: { id: string; label: string; scenarios: string[] }[];
+}) {
+  const router = useRouter();
+  const [selected, select] = useState(lesson.next);
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState("");
+  const key = (id: string) => lesson.id + "/" + id;
+  const options = (id: string) => grammar.filter(topic => topic.scenarios.includes(id));
+
+  async function start(id: string, setup: SessionSetup) {
+    setBusy(true);
+    setError("");
+    try {
+      const { manualTargets, grammarId, partnerFirst } = setup;
+      const session = await postPractice("/api/sessions", {
+        unitId: lesson.id, scenarioId: id, manualTargets, grammarId, partnerFirst,
+      }, StartedPractice);
+      router.push("/session/" + session.id);
+    } catch (failure) {
+      setError(failure instanceof Error ? failure.message : "Could not start practice.");
+      setBusy(false);
+    }
+  }
+
+  return <li className="lesson-picker card-surface" data-popover-boundary>
+    <div className="flex items-center gap-3">
+      <span className="font-mono text-muted text-sm">{String(lesson.chapter).padStart(2, "0")}</span>
+      <h3>{lesson.title}</h3>
+      {recommended && <small className="lesson-badge">Recommended</small>}
+    </div>
+    <p title={lesson.goal} className="truncate text-muted text-sm">{lesson.goal}</p>
+    <StartSetup userId={userId} scenarioId={key(selected.id)} myWords={[]} grammar={options(selected.id)}
+      busy={busy} onStart={setup => start(selected.id, setup)}
+      lessonActions={setup => <>
+        <strong>{selected.title}</strong>
+        <div className="lesson-links">
+          {lesson.tracking && <ProgressDots progress={lesson.scenarios.map(item => item.count ? "tried" : "new")} />}
+          <Popover label={lesson.title + " scenarios"} trigger={target =>
+            <button type="button" popoverTarget={target} aria-haspopup="dialog">
+              All scenarios ({lesson.scenarios.length})
+            </button>}>
+            {close => <>
+              <div className="flex justify-between items-center mb-2">
+                <h3>{lesson.title}</h3><button className="scenario-close" aria-label="Close scenarios" onClick={close}><X size={17} /></button>
+              </div>
+              {lesson.scenarios.map(item => <div className="scenario-option" key={item.id}>
+                <button disabled={busy} onClick={() => { select(item); close(); }}>{item.title}</button>
+                {lesson.tracking && <small>{item.count ? item.count + "×" : "New"}</small>}
+                <Button disabled={busy} onClick={() => {
+                  close();
+                  const saved = item === selected ? { setup } : restore(setupKey(userId, key(item.id)), options(item.id));
+                  if ("warning" in saved && saved.warning) { select(item); return; }
+                  void start(item.id, saved.setup);
+                }}>Start</Button>
+              </div>)}
+            </>}
+          </Popover>
         </div>
-        <p>{lesson.scenarios.find(s => s.id === scenarioId)?.task ?? lesson.canDo}</p>
-      </div>
-      <form onSubmit={(event) => { event.preventDefault(); void start(); }}>
-        {targets.field}
-        <InputGroup label={lesson.title}>
-          <Select label={`Scenario for ${lesson.title}`} value={scenarioId}
-            onChange={setScenarioId} disabled={busy}
-            options={lesson.scenarios.map(({ id, title }) => ({
-              value: id, label: title,
-              badge: counts && <small className="today-coverage" data-tried={Boolean(counts[id])}>
-                {counts[id] ? `${counts[id]}×` : "New"}
-              </small>,
-            }))} />
-          <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start"}</Button>
-        </InputGroup>
-        {message}
-      </form>
-    </li>
-  );
+      </>} />
+    {error && <StatusMessage>{error} <Link href="/settings">Open Settings</Link></StatusMessage>}
+  </li>;
 }

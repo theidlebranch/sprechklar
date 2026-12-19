@@ -83,9 +83,9 @@ test.afterAll(() => { release?.(); model.closeAllConnections(); model.close(); }
 test("keyboard selection, incremental retry, saved transcript and history", async ({ page }) => {
   attempt = 0;
   await page.goto("/lessons");
-  const scenario = page.getByRole("region", { name: "Explore lessons" }).locator(".select-trigger").first();
+  const scenario = page.getByRole("region", { name: "Explore lessons" }).getByRole("button", { name: /All scenarios/ }).first();
   await scenario.click();
-  await expect(page.getByRole("option", { name: /Meeting a new colleague/ })).toBeVisible();
+  await expect(page.getByRole("dialog").getByText("Meeting a new colleague")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(scenario).toBeFocused();
   await page.getByRole("button", { name: "Start", exact: true }).first().click();
@@ -206,22 +206,21 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
   await expect(page.getByText("guten tack")).toHaveCount(0);
 });
 
-test("browses A1 chapters and previews the selected task", async ({ page }) => {
+test("browses A1 chapters and switches the primary scenario", async ({ page }) => {
   await page.goto("/lessons");
   const groups = page.locator(".chapter-group");
   await expect(groups).toHaveCount(4);
   await expect(groups.locator(".lesson-picker")).toHaveCount(24);
   await groups.nth(2).locator(":scope > summary").click();
   const hotel = groups.nth(2).locator(".lesson-picker").first();
-  await expect(hotel).toContainText("zwischen");
-  await hotel.locator(".select-trigger").click();
-  await page.getByRole("option", { name: "A map over the phone" }).click();
-  await expect(hotel).toContainText("vor and neben");
+  await hotel.getByText(/All scenarios/).click();
+  await page.getByRole("dialog").getByText("A map over the phone").click();
+  await expect(hotel).toContainText("A map over the phone");
 });
 
 test("live goals survive refresh and the partner finishes the order", async ({ page }) => {
   await page.goto("/lessons");
-  const food = page.locator(".lesson-picker").filter({ has: page.getByText(/Order with möchte/) });
+  const food = page.locator(".lesson-picker").filter({ has: page.getByText("Food & hosting") });
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await food.getByRole("button", { name: "Start", exact: true }).click();
   const field = page.getByLabel("Your message");
@@ -276,12 +275,12 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByRole("link", { name: /View report/ })).toHaveAttribute("href", new URL(conversation).pathname + "/report");
   await page.goto("/lessons");
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
-  await expect(food).toContainText("1 of 4 practised");
-  await expect(food.locator(".select-trigger")).toContainText("1×");
-  await food.locator(".select-trigger").click();
-  await expect(page.getByRole("option").filter({ hasText: "New" })).toHaveCount(3);
-  await page.keyboard.press("Escape");
-  await food.getByRole("button", { name: "Start", exact: true }).click();
+  await expect(food.locator('[data-state="tried"]')).toHaveCount(1);
+  await expect(food).toContainText("The wrong drink arrives");
+  await food.getByText(/All scenarios/).click();
+  const picker = page.getByRole("dialog");
+  await expect(picker.getByText("New")).toHaveCount(3);
+  await picker.locator(".scenario-option").filter({ hasText: "1×" }).getByText("Start").click();
   await expect(page.getByText("Attempt 2 · 0 of 4 goals")).toBeVisible();
   await page.getByRole("button", { name: "Show all 4 goals" }).click();
   await expect(page.getByText("Choose a size")).toBeVisible();

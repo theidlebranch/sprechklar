@@ -8,7 +8,8 @@ import { PracticeDraft } from "./practice-draft";
 import { CircleCheck, ChevronDown, Sunrise } from "lucide-react";
 import { PageContainer } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
-import type { CurriculumUnit } from "../lib/schemas/unit";
+import { lessonProgress } from "./lesson-progress";
+import { resolveLearnerId } from "../server/access";
 import { FeaturedActions, LessonPicker, LevelBrowser } from "./lesson-picker";
 import { LessonArt } from "./art/lesson-art";
 import Link from "next/link";
@@ -58,20 +59,43 @@ export async function PracticeHome({ view, searchParams }: {
     );
   }
   if (view === "lessons") {
-    const byLevel = Map.groupBy(units.map(unit => ({
-      ...unit,
-      counts: activity && Object.fromEntries(unit.scenarios.map(scenario => [
-        scenario.id, activity.sessions.filter(s => s.unit === unit.id && s.scenario === scenario.id).length,
-      ])),
-    })), unit => unit.level);
-    return (
-      <PageContainer className="today-page">
-        <LevelBrowser levels={Array.from(byLevel, ([level, lessons]) => ({
-          level,
-          content: <LessonGroup lessons={lessons} />,
-        }))} />
-      </PageContainer>
-    );
+    const userId = await resolveLearnerId();
+    const history = activity?.sessions ?? [];
+    const myWords = [...new Set(history.flatMap(session => session.words))];
+    const byLevel = Map.groupBy(units, unit => unit.level);
+    return <PageContainer className="today-page">
+      {!activity && <p role="alert">Practice history is unavailable. Showing default scenarios.</p>}
+      <LevelBrowser levels={Array.from(byLevel, ([level, units]) => {
+        const lessons = units.map((unit, index) => ({
+          ...lessonProgress(unit, history), tracking: !!activity, id: unit.id, title: unit.title,
+          goal: unit.canDo, chapter: unit.chapter ?? index + 1, section: unit.section,
+        }));
+        const recommended = lessons.find(item => !item.tried) ??
+          lessons.find(item => !item.next.count) ?? lessons[0];
+        const groups = Map.groupBy(lessons, item => item.section);
+        return { level, content: Array.from(groups, ([section, group]) =>
+          <details className="chapter-group today-group border-t border-line" key={section ?? level}
+            open={group.some(item => item === recommended)}>
+            <summary>
+              <span>{group[0]?.chapter}–{group.at(-1)?.chapter}</span>
+              <div>{section ?? level + " lessons"}
+                <small className="block text-muted font-normal">{activity ?
+                  group.filter(item => item.tried).length + " of " + group.length + " lessons practised" : "Progress unavailable"}</small>
+              </div>
+              <ChevronDown size={17} aria-hidden />
+            </summary>
+            <ul className="today-list grid auto-rows-fr grid-cols-2 gap-4 pb-6">
+              {group.map(lesson => <LessonPicker key={lesson.id} lesson={lesson}
+                userId={userId} recommended={lesson === recommended}
+                grammar={grammarTopics.flatMap(({ level: topicLevel, practice, id, title }) =>
+                  topicLevel === level && practice?.scenarios.some(scenario =>
+                    lesson.scenarios.some(item => item.id === scenario))
+                    ? [{ id, label: title, scenarios: practice.scenarios }] : [])} />)}
+            </ul>
+          </details>) };
+      })} />
+      <datalist id="lesson-words">{myWords.map(word => <option key={word} value={word} />)}</datalist>
+    </PageContainer>;
   }
   const draft = sequences.find(item => item.key === query.practise);
   const summary = todaySummary(activity ?? {
@@ -123,32 +147,5 @@ export async function PracticeHome({ view, searchParams }: {
       </Link>}
       {!draft && <OpenPractice saved={activity?.saved ?? []} />}
     </PageContainer>
-  );
-}
-
-type Lesson = CurriculumUnit & { counts: Record<string, number> | null };
-
-function LessonGroup({ lessons }: { lessons: Lesson[] }) {
-  return Array.from(Map.groupBy(lessons, lesson => lesson.section), ([title, group], index) =>
-    title ? (
-      <details className="chapter-group today-group [border-top:var(--card-border)]" key={title} open={index === 0}>
-        <summary>
-          <span>{group[0]?.chapter}–{group.at(-1)?.chapter}</span>
-          {title}
-          <ChevronDown size={17} aria-hidden />
-        </summary>
-        <LessonList lessons={group} />
-      </details>
-    ) : <LessonList key={index} lessons={group} />
-  );
-}
-
-function LessonList({ lessons }: { lessons: Lesson[] }) {
-  return (
-    <ul className="today-list grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 pb-6">
-      {lessons.map(({ id, chapter, title, canDo, scenarios, counts }) => (
-        <LessonPicker key={id} counts={counts} lesson={{ id, chapter, title, canDo, scenarios }} />
-      ))}
-    </ul>
   );
 }

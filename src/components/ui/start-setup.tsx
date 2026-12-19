@@ -1,6 +1,8 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
+import { BookOpen, MessagesSquare, SpellCheck } from "lucide-react";
+import { targetLimit } from "../../lib/schemas/manual-targets";
 import { Button, StatusMessage } from "./controls";
 import { Chip } from "./foundations";
 import { Popover } from "./popover";
@@ -14,24 +16,34 @@ type Props = {
   grammar: Options;
   onStart: (setup: SessionSetup) => void;
   busy?: boolean;
+  lessonActions?: (setup: SessionSetup) => React.ReactNode;
 };
 
-export function SetupChips({ setup, grammar, target }: {
-  setup: SessionSetup; grammar: Options; target: string;
+export function SetupChips({ setup, grammar, target, detailed }: {
+  setup: SessionSetup; grammar: Options; target: string; detailed?: boolean;
 }) {
   const topic = grammar.find(item => item.id === setup.grammarId);
-  const labels = [
+  const labels = detailed ? [
+    setup.manualTargets.length ? "Words: " + setup.manualTargets.length : "Words",
+    topic?.label ?? "Grammar focus",
+    setup.partnerFirst ? "Partner opens" : "You open",
+  ] : [
     setup.manualTargets.length && "Words: " + setup.manualTargets.length,
     topic && "Grammar: " + topic.label,
     setup.partnerFirst && "Partner opens",
   ].filter(Boolean);
+  const icons = [BookOpen, SpellCheck, MessagesSquare];
   return <div className="ui-row flex-wrap" data-popover-anchor>
-    {(labels.length ? labels : ["Customise"]).map(label =>
-      <Chip key={String(label)} popoverTarget={target} aria-haspopup="dialog">{label}</Chip>)}
+    {(labels.length ? labels : ["Customise"]).map((label, index) => {
+      const Icon = detailed && icons[index];
+      return <Chip key={index} popoverTarget={target} aria-haspopup="dialog">
+        {Icon && <Icon size={14} aria-hidden />}{label}
+      </Chip>;
+    })}
   </div>;
 }
 
-function restore(key: string, grammar: Options) {
+export function restore(key: string, grammar: Options) {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return { setup: initialSetup, remember: false };
@@ -53,7 +65,7 @@ export function StartSetup(props: Props) {
   return ready ? <Editor key={storageKey} {...props} storageKey={storageKey} /> : null;
 }
 
-function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { storageKey: string }) {
+function Editor({ storageKey, grammar, myWords, onStart, busy, lessonActions }: Props & { storageKey: string }) {
   const [saved] = useState(() => restore(storageKey, grammar));
   const [setup, setSetup] = useState<SessionSetup>(saved.setup);
   const [remember, setRemember] = useState(saved.remember);
@@ -61,7 +73,8 @@ function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { stora
   const [input, setInput] = useState("");
   const list = useId();
   const words = setup.manualTargets;
-  const full = words.length >= wordLimit;
+  const limit = lessonActions ? targetLimit : wordLimit;
+  const full = words.length >= limit;
   const pending = input.trim();
   const result = setupSchema.safeParse(pending ? { ...setup, manualTargets: [...words, pending] } : setup);
 
@@ -85,18 +98,19 @@ function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { stora
     setInput("");
   }
 
-  return <div className="ui-row flex-wrap">
+  return <div className={lessonActions ? "lesson-controls" : "ui-row flex-wrap"}>
+    {lessonActions?.(setup)}
     <Popover label="Session setup" onDismiss={() => setInput("")} trigger={target =>
-      <SetupChips setup={setup} grammar={grammar} target={target} />}>
+      <SetupChips detailed={!!lessonActions} setup={setup} grammar={grammar} target={target} />}>
       {close => <div className="grid content-start gap-3">
-        <div className="ui-header flex-wrap justify-between"><h3>Words to practise</h3><small>{words.length} / {wordLimit}</small></div>
+        <div className="ui-header flex-wrap justify-between"><h3>Words to practise</h3><small>{words.length} / {limit}</small></div>
         {!!words.length && <div className="ui-row flex-wrap">{words.map(word =>
           <Chip key={word} aria-label={"Remove " + word} onClick={() =>
             update({ manualTargets: words.filter(item => item !== word) })}>
             <span lang="de">{word}</span> ×
           </Chip>)}</div>}
         {!full && <div className="ui-input">
-          <input aria-label="Words to practise" lang="de" list={list} placeholder="Add a German word or phrase"
+          <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="Add a German word or phrase"
             value={input} onChange={event => setInput(event.target.value)}
             onKeyDown={event => {
               if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
@@ -106,14 +120,20 @@ function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { stora
           <button type="button" disabled={!pending || !result.success} onClick={add}>Add</button>
         </div>}
         {!result.success && <StatusMessage>{result.error.issues[0]?.message}</StatusMessage>}
-        <label><input type="checkbox" checked={setup.saveToMyWords}
-          onChange={event => update({ saveToMyWords: event.target.checked })} />Also save to My words</label>
-        <label className="ui-field">Grammar focus
+        {!lessonActions && <label><input type="checkbox" checked={setup.saveToMyWords}
+          onChange={event => update({ saveToMyWords: event.target.checked })} />Also save to My words</label>}
+        {lessonActions ? <fieldset className="grid gap-1">
+          <legend>Grammar focus</legend>
+          {grammar.length ? [{id: "", label: "No focus"}, ...grammar].map(item =>
+            <label key={item.id}><input type="radio" name={list} checked={(setup.grammarId ?? "") === item.id}
+              onChange={() => update({ grammarId: item.id || undefined })} />{item.label}</label>
+          ) : <small>No reviewed focus for this scenario.</small>}
+        </fieldset> : <label className="ui-field">Grammar focus
           <select value={setup.grammarId ?? ""} onChange={event => update({ grammarId: event.target.value || undefined })}>
             <option value="">No focus</option>
             {grammar.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
-        </label>
+        </label>}
         <label>Partner speaks first<input type="checkbox" role="switch" checked={setup.partnerFirst}
           onChange={event => update({ partnerFirst: event.target.checked })} /></label>
         <label><input type="checkbox" checked={remember}
@@ -121,7 +141,7 @@ function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { stora
         <Button type="button" disabled={!result.success} onClick={() => { add(); close(); }}>Done</Button>
       </div>}
     </Popover>
-    <Button type="button" disabled={busy} onClick={() => onStart(setup)}>Start</Button>
+    <Button type="button" disabled={busy || words.length > limit} onClick={() => onStart(setup)}>{busy ? "Starting…" : "Start"}</Button>
     {warning && <StatusMessage>{warning}</StatusMessage>}
   </div>;
 }

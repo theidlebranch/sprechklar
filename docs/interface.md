@@ -17,3 +17,9 @@ Lead with one achievable speaking task. Keep the goal and primary action visible
 - Use the shared ink, paper, surface, line and wash tokens. Reserve terracotta for emphasis and sage for positive evidence. Pair colour with labels. Keep graphs operable by touch and keyboard.
 - A single sun or moon button switches between light and dark. The first visit follows the system until a choice is saved on this browser. Check both modes on narrow screens and laptops, with long German text, form failures and keyboard navigation.
 - Keep sample data separate from learner records. Every recommendation must explain what to practise and, when personalised, why it was chosen.
+
+### Lessons
+
+Each level opens at the first group with an untouched lesson. One completed conversation counts as practising that lesson. Recommend the first untouched lesson, then the first lesson with a remaining scenario. Each card starts the first untried scenario or the least recently completed one. In All scenarios, choose a title to change the card or Start to go straight into practice.
+
+Remember stores setup on this device per learner, unit and scenario. Lessons accept up to three manual expressions and offer only reviewed grammar pairings. Partner opens saves a greeting matching the register as the first partner turn without a generation call.

@@ -20,7 +20,7 @@ import { readCurriculum } from "../curriculum";
 import { usingDatabase } from "../db/client";
 import type { Database, Transaction } from "../db/client";
 import { profiles, sessionAnalytics, sessions, turns } from "../db/schema";
-import { buildSession, converse, LessonSession, simplifyReply } from "./engine";
+import { checkReply, buildSession, converse, LessonSession, simplifyReply } from "./engine";
 import type { DraftUpdate, Message } from "./engine";
 import { PracticeError } from "../errors";
 import { parseAnalysis, reportMetrics, reportTranscript, reportTopics, REPORT_OUTPUT_TOKENS } from "./report";
@@ -153,6 +153,13 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
     await tx.insert(sessions).values({
       id: spec.sessionId, learnerId, spec: LessonSession.parse({ ...spec, plan }), startedAt: spec.createdAt,
     });
+    if ("partnerFirst" in input && input.partnerFirst) {
+      const text = spec.lesson.register === "Sie" ? "Guten Tag!" : "Hallo!";
+      await tx.insert(turns).values({
+        sessionId: spec.sessionId, index: 0, speaker: "partner", text,
+        check: checkReply(text, spec, 0), createdAt: spec.createdAt,
+      });
+    }
   }));
   return spec.sessionId;
 }
