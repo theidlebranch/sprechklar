@@ -22,4 +22,4 @@ Lead with one achievable speaking task. Keep the goal and primary action visible
 
 Each level opens at the first group with an untouched lesson. One completed conversation counts as practising that lesson. Recommend the first untouched lesson, then the first lesson with a remaining scenario. Each card starts the first untried scenario or the least recently completed one. In All scenarios, choose a title to change the card or Start to go straight into practice.
 
-Remember stores setup on this device per learner, unit and scenario. Lessons accept up to three manual expressions and offer only reviewed grammar pairings. Partner opens saves a greeting matching the register as the first partner turn without a generation call.
+Remember stores setup on this device per learner, unit and scenario. Lessons accept up to three manual expressions and offer only reviewed grammar pairings. Choosing “Partner starts” saves a greeting matching the register as the first partner turn without a generation call.

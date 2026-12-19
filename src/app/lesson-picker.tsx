@@ -6,16 +6,15 @@ import { Button, Select, StatusMessage } from "../components/ui/controls";
 import Link from "next/link";
 
 import { useRouter } from "next/navigation";
-import { useRef, useState, type ReactNode } from "react";
-import { ArrowRight, X } from "lucide-react";
+import { useId, useRef, useState, type ReactNode } from "react";
+import { ArrowRight, ChevronDown } from "lucide-react";
 import { z } from "zod";
 import type { OpenSetup } from "../lib/schemas/open-practice";
 import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeRequestError, postPractice } from "./practice-request";
 
 import { ProgressDots } from "../components/ui/foundations";
-import { StartSetup, restore } from "../components/ui/start-setup";
-import { Popover } from "../components/ui/popover";
+import { SetupChips, StartSetup, restore } from "../components/ui/start-setup";
 import { setupKey, type SessionSetup } from "../components/ui/setup";
 import type { lessonProgress } from "./lesson-progress";
 
@@ -97,6 +96,7 @@ export function FeaturedActions({ unitId, scenarioId, suggestion }: {
   );
 }
 
+type Panel = "scenarios" | "words" | "grammar" | "speaker";
 type LessonLevel = { level: CurriculumUnit["level"]; content: ReactNode };
 
 export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
@@ -146,41 +146,88 @@ export function LessonPicker({ lesson, userId, grammar, recommended }: {
     }
   }
 
-  return <li className="lesson-picker card-surface" data-popover-boundary>
-    <div className="flex items-center gap-3">
-      <span className="font-mono text-muted text-sm">{String(lesson.chapter).padStart(2, "0")}</span>
-      <h3>{lesson.title}</h3>
-      {recommended && <small className="lesson-badge">Recommended</small>}
-    </div>
-    <p title={lesson.goal} className="truncate text-muted text-sm">{lesson.goal}</p>
-    <StartSetup userId={userId} scenarioId={key(selected.id)} myWords={[]} grammar={options(selected.id)}
+  const [panel, setPanel] = useState<Panel | null>(null);
+  const panelId = useId();
+  const container = useRef<HTMLLIElement>(null);
+  const choices = options(selected.id);
+  function close() {
+    container.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({ preventScroll: true });
+    setPanel(null);
+  }
+
+  function disclosure(name: Panel) {
+    return {
+      "aria-expanded": panel === name,
+      "aria-controls": panel === name ? panelId : undefined,
+      onClick: () => setPanel(panel === name ? null : name),
+    };
+  }
+
+  return <li className="lesson-picker card-surface" ref={container} onKeyDown={event => {
+    if (panel && event.key === "Escape") close();
+  }}>
+    <StartSetup userId={userId} scenarioId={key(selected.id)} myWords={[]} grammar={choices}
       busy={busy} onStart={setup => start(selected.id, setup)}
-      lessonActions={setup => <>
-        <strong>{selected.title}</strong>
-        <div className="lesson-links">
-          {lesson.tracking && <ProgressDots progress={lesson.scenarios.map(item => item.count ? "tried" : "new")} />}
-          <Popover label={lesson.title + " scenarios"} trigger={target =>
-            <button type="button" popoverTarget={target} aria-haspopup="dialog">
-              All scenarios ({lesson.scenarios.length})
-            </button>}>
-            {close => <>
-              <div className="flex justify-between items-center mb-2">
-                <h3>{lesson.title}</h3><button className="scenario-close" aria-label="Close scenarios" onClick={close}><X size={17} /></button>
-              </div>
-              {lesson.scenarios.map(item => <div className="scenario-option" key={item.id}>
-                <button disabled={busy} onClick={() => { select(item); close(); }}>{item.title}</button>
-                {lesson.tracking && <small>{item.count ? item.count + "×" : "New"}</small>}
-                <Button disabled={busy} onClick={() => {
-                  close();
-                  const saved = item === selected ? { setup } : restore(setupKey(userId, key(item.id)), options(item.id));
-                  if ("warning" in saved && saved.warning) { select(item); return; }
-                  void start(item.id, saved.setup);
-                }}>Start</Button>
-              </div>)}
-            </>}
-          </Popover>
+      lessonActions={({ setup, words, remember, update, start: startButton, warning }) => <>
+        <div className="flex items-center gap-3">
+          <span className="font-mono text-muted text-sm">{String(lesson.chapter).padStart(2, "0")}</span>
+          <h3>{lesson.title}</h3>
+          {recommended && <small className="lesson-badge">Recommended</small>}
         </div>
+        <p title={lesson.goal} className="truncate text-muted text-sm">{lesson.goal}</p>
+        <div className="lesson-controls">
+          <strong>{selected.title}</strong>
+          <div className="lesson-links">
+            {lesson.tracking && <ProgressDots progress={lesson.scenarios.map(item => item.count ? "tried" : "new")} />}
+            <button type="button" {...disclosure("scenarios")}>
+              All scenarios ({lesson.scenarios.length}) <ChevronDown size={14} aria-hidden />
+            </button>
+          </div>
+          <SetupChips setup={setup} grammar={choices} actions={{
+            words: disclosure("words"), grammar: disclosure("grammar"),
+            speaker: disclosure("speaker"),
+          }} />
+          {startButton}
+        </div>
+        {warning}
+        {error && <StatusMessage>{error} <Link href="/settings">Open Settings</Link></StatusMessage>}
+        {panel && <section id={panelId} className="lesson-panel"
+          aria-label={lesson.title + " " + panel}>
+          {panel === "scenarios" && lesson.scenarios.map(item =>
+            <div className="scenario-option" key={item.id}>
+              <button disabled={busy} aria-pressed={item === selected} onClick={() => {
+                close();
+                select(item);
+                requestAnimationFrame(() => container.current?.querySelector<HTMLButtonElement>(".lesson-links button")?.focus());
+              }}>
+                <span className="scenario-mark">{item === selected && <ArrowRight size={16} aria-hidden />}</span>
+                <span>{item.title}</span>
+              </button>
+              {lesson.tracking && <small>{item.count ? item.count + "×" : "New"}</small>}
+              <Button disabled={busy} onClick={() => {
+                close();
+                const saved = item === selected ? { setup } : restore(setupKey(userId, key(item.id)), options(item.id));
+                if ("warning" in saved && saved.warning) { select(item); return; }
+                void start(item.id, saved.setup);
+              }}>Start</Button>
+            </div>)}
+          {panel === "words" && <div className="grid gap-3 max-w-xl">{words}</div>}
+          {panel === "speaker" && <fieldset>
+            <legend>Who speaks first?</legend>
+            <label><input type="radio" name={panelId} checked={!setup.partnerFirst}
+              onChange={() => update({ partnerFirst: false })} />You</label>
+            <label><input type="radio" name={panelId} checked={setup.partnerFirst}
+              onChange={() => update({ partnerFirst: true })} />Partner</label>
+          </fieldset>}
+          {panel === "grammar" && <fieldset>
+            <legend>Grammar focus</legend>
+            {choices.length ? [{ id: "", label: "No focus" }, ...choices].map(item =>
+              <label key={item.id}><input type="radio" name={panelId} checked={(setup.grammarId ?? "") === item.id}
+                onChange={() => update({ grammarId: item.id || undefined })} />{item.label}</label>
+            ) : <p>No grammar focus is available for this scenario.</p>}
+          </fieldset>}
+          {panel !== "scenarios" && remember}
+        </section>}
       </>} />
-    {error && <StatusMessage>{error} <Link href="/settings">Open Settings</Link></StatusMessage>}
   </li>;
 }

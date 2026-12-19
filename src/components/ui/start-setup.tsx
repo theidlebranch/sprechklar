@@ -16,28 +16,38 @@ type Props = {
   grammar: Options;
   onStart: (setup: SessionSetup) => void;
   busy?: boolean;
-  lessonActions?: (setup: SessionSetup) => React.ReactNode;
+  lessonActions?: (editor: {
+    setup: SessionSetup; words: React.ReactNode; remember: React.ReactNode;
+    update: (change: Partial<SessionSetup>) => void;
+    start: React.ReactNode; warning: React.ReactNode;
+  }) => React.ReactNode;
 };
 
-export function SetupChips({ setup, grammar, target, detailed }: {
-  setup: SessionSetup; grammar: Options; target: string; detailed?: boolean;
+type Disclosure = Pick<React.ComponentProps<"button">, "onClick" | "aria-expanded" | "aria-controls">;
+
+export function SetupChips({ setup, grammar, target, actions }: {
+  setup: SessionSetup; grammar: Options; target?: string;
+  actions?: { words: Disclosure; grammar: Disclosure; speaker: Disclosure };
 }) {
   const topic = grammar.find(item => item.id === setup.grammarId);
-  const labels = detailed ? [
-    setup.manualTargets.length ? "Words: " + setup.manualTargets.length : "Words",
-    topic?.label ?? "Grammar focus",
-    setup.partnerFirst ? "Partner opens" : "You open",
-  ] : [
+  if (actions) return <div className="ui-row flex-wrap">
+    <Chip {...actions.words}><BookOpen size={14} aria-hidden />
+      {setup.manualTargets.length ? "Words: " + setup.manualTargets.length : "Words"}
+    </Chip>
+    <Chip {...actions.grammar}><SpellCheck size={14} aria-hidden />{topic?.label ?? "Grammar focus"}</Chip>
+    <Chip {...actions.speaker}>
+      <MessagesSquare size={14} aria-hidden />{setup.partnerFirst ? "Partner starts" : "You start"}
+    </Chip>
+  </div>;
+  const labels = [
     setup.manualTargets.length && "Words: " + setup.manualTargets.length,
     topic && "Grammar: " + topic.label,
-    setup.partnerFirst && "Partner opens",
+    setup.partnerFirst && "Partner starts",
   ].filter(Boolean);
-  const icons = [BookOpen, SpellCheck, MessagesSquare];
   return <div className="ui-row flex-wrap" data-popover-anchor>
     {(labels.length ? labels : ["Customise"]).map((label, index) => {
-      const Icon = detailed && icons[index];
       return <Chip key={index} popoverTarget={target} aria-haspopup="dialog">
-        {Icon && <Icon size={14} aria-hidden />}{label}
+        {label}
       </Chip>;
     })}
   </div>;
@@ -98,50 +108,52 @@ function Editor({ storageKey, grammar, myWords, onStart, busy, lessonActions }: 
     setInput("");
   }
 
-  return <div className={lessonActions ? "lesson-controls" : "ui-row flex-wrap"}>
-    {lessonActions?.(setup)}
+  const wordEditor = <>
+    <div className="ui-header flex-wrap justify-between"><h3>Words to practise</h3><small>{words.length} / {limit}</small></div>
+    {!!words.length && <div className="ui-row flex-wrap">{words.map(word =>
+      <Chip key={word} aria-label={"Remove " + word} onClick={() =>
+        update({ manualTargets: words.filter(item => item !== word) })}>
+        <span lang="de">{word}</span> ×
+      </Chip>)}</div>}
+    {!full && <div className="ui-input">
+      <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="Add a German word or phrase"
+        value={input} onChange={event => setInput(event.target.value)}
+        onKeyDown={event => {
+          if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
+        }} />
+      <datalist id={list}>{myWords.filter(item => !words.some(word => wordKey(word) === wordKey(item)))
+        .map(item => <option key={item} value={item} />)}</datalist>
+      <button type="button" disabled={!pending || !result.success} onClick={add}>Add</button>
+    </div>}
+    {!result.success && <StatusMessage>{result.error.issues[0]?.message}</StatusMessage>}
+  </>;
+  const rememberField = <label><input type="checkbox" checked={remember}
+    onChange={event => update({}, event.target.checked)} />Remember for this scenario</label>;
+  const start = <Button type="button" disabled={busy || words.length > limit}
+    onClick={() => onStart(setup)}>{busy ? "Starting…" : "Start"}</Button>;
+  const notice = warning && <StatusMessage>{warning}</StatusMessage>;
+  if (lessonActions) return lessonActions({ setup, words: wordEditor, remember: rememberField, update, start, warning: notice });
+
+  return <div className="ui-row flex-wrap">
     <Popover label="Session setup" onDismiss={() => setInput("")} trigger={target =>
-      <SetupChips detailed={!!lessonActions} setup={setup} grammar={grammar} target={target} />}>
+      <SetupChips setup={setup} grammar={grammar} target={target} />}>
       {close => <div className="grid content-start gap-3">
-        <div className="ui-header flex-wrap justify-between"><h3>Words to practise</h3><small>{words.length} / {limit}</small></div>
-        {!!words.length && <div className="ui-row flex-wrap">{words.map(word =>
-          <Chip key={word} aria-label={"Remove " + word} onClick={() =>
-            update({ manualTargets: words.filter(item => item !== word) })}>
-            <span lang="de">{word}</span> ×
-          </Chip>)}</div>}
-        {!full && <div className="ui-input">
-          <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="Add a German word or phrase"
-            value={input} onChange={event => setInput(event.target.value)}
-            onKeyDown={event => {
-              if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
-            }} />
-          <datalist id={list}>{myWords.filter(item => !words.some(word => wordKey(word) === wordKey(item)))
-            .map(item => <option key={item} value={item} />)}</datalist>
-          <button type="button" disabled={!pending || !result.success} onClick={add}>Add</button>
-        </div>}
-        {!result.success && <StatusMessage>{result.error.issues[0]?.message}</StatusMessage>}
-        {!lessonActions && <label><input type="checkbox" checked={setup.saveToMyWords}
-          onChange={event => update({ saveToMyWords: event.target.checked })} />Also save to My words</label>}
-        {lessonActions ? <fieldset className="grid gap-1">
-          <legend>Grammar focus</legend>
-          {grammar.length ? [{id: "", label: "No focus"}, ...grammar].map(item =>
-            <label key={item.id}><input type="radio" name={list} checked={(setup.grammarId ?? "") === item.id}
-              onChange={() => update({ grammarId: item.id || undefined })} />{item.label}</label>
-          ) : <small>No reviewed focus for this scenario.</small>}
-        </fieldset> : <label className="ui-field">Grammar focus
+        {wordEditor}
+        <label><input type="checkbox" checked={setup.saveToMyWords}
+          onChange={event => update({ saveToMyWords: event.target.checked })} />Also save to My words</label>
+        <label className="ui-field">Grammar focus
           <select value={setup.grammarId ?? ""} onChange={event => update({ grammarId: event.target.value || undefined })}>
             <option value="">No focus</option>
             {grammar.map(item => <option key={item.id} value={item.id}>{item.label}</option>)}
           </select>
-        </label>}
+        </label>
         <label>Partner speaks first<input type="checkbox" role="switch" checked={setup.partnerFirst}
           onChange={event => update({ partnerFirst: event.target.checked })} /></label>
-        <label><input type="checkbox" checked={remember}
-          onChange={event => update({}, event.target.checked)} />Remember for this scenario</label>
+        {rememberField}
         <Button type="button" disabled={!result.success} onClick={() => { add(); close(); }}>Done</Button>
       </div>}
     </Popover>
-    <Button type="button" disabled={busy || words.length > limit} onClick={() => onStart(setup)}>{busy ? "Starting…" : "Start"}</Button>
-    {warning && <StatusMessage>{warning}</StatusMessage>}
+    {start}
+    {notice}
   </div>;
 }

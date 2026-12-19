@@ -84,7 +84,7 @@ export async function PracticeHome({ view, searchParams }: {
               </div>
               <ChevronDown size={17} aria-hidden />
             </summary>
-            <ul className="today-list grid auto-rows-fr grid-cols-2 gap-4 pb-6">
+            <ul className="today-list grid items-start grid-cols-2 gap-4 pb-6">
               {group.map(lesson => <LessonPicker key={lesson.id} lesson={lesson}
                 userId={userId} recommended={lesson === recommended}
                 grammar={grammarTopics.flatMap(({ level: topicLevel, practice, id, title }) =>

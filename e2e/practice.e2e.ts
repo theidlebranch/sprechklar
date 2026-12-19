@@ -85,7 +85,7 @@ test("keyboard selection, incremental retry, saved transcript and history", asyn
   await page.goto("/lessons");
   const scenario = page.getByRole("region", { name: "Explore lessons" }).getByRole("button", { name: /All scenarios/ }).first();
   await scenario.click();
-  await expect(page.getByRole("dialog").getByText("Meeting a new colleague")).toBeVisible();
+  await expect(page.locator(".lesson-panel").getByText("Meeting a new colleague")).toBeVisible();
   await page.keyboard.press("Escape");
   await expect(scenario).toBeFocused();
   await page.getByRole("button", { name: "Start", exact: true }).first().click();
@@ -214,7 +214,7 @@ test("browses A1 chapters and switches the primary scenario", async ({ page }) =
   await groups.nth(2).locator(":scope > summary").click();
   const hotel = groups.nth(2).locator(".lesson-picker").first();
   await hotel.getByText(/All scenarios/).click();
-  await page.getByRole("dialog").getByText("A map over the phone").click();
+  await page.locator(".lesson-panel").getByText("A map over the phone").click();
   await expect(hotel).toContainText("A map over the phone");
 });
 
@@ -278,7 +278,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(food.locator('[data-state="tried"]')).toHaveCount(1);
   await expect(food).toContainText("The wrong drink arrives");
   await food.getByText(/All scenarios/).click();
-  const picker = page.getByRole("dialog");
+  const picker = page.locator(".lesson-panel");
   await expect(picker.getByText("New")).toHaveCount(3);
   await picker.locator(".scenario-option").filter({ hasText: "1×" }).getByText("Start").click();
   await expect(page.getByText("Attempt 2 · 0 of 4 goals")).toBeVisible();

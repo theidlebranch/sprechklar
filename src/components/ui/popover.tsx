@@ -29,19 +29,10 @@ export function Popover({ label, trigger, children, onDismiss }: {
           }
           const node = event.currentTarget;
           const source = (event.nativeEvent as ToggleEvent & { source?: Element }).source ?? document.activeElement;
-          const card = source?.closest("[data-popover-boundary]");
-          const anchor = card ?? source?.closest("[data-popover-anchor]") ?? source;
+          const anchor = source?.closest("[data-popover-anchor]") ?? source;
           if (!anchor) return;
           const place = () => {
             const rect = anchor.getBoundingClientRect();
-            if (card) {
-              node.style.width = rect.width + "px";
-              node.style.height = rect.height + "px";
-              node.style.maxHeight = rect.height + "px";
-              node.style.left = rect.left + "px";
-              node.style.top = rect.top + "px";
-              return;
-            }
             const gap = parseFloat(getComputedStyle(node).paddingTop) / 2;
             const below = window.innerHeight - rect.bottom;
             const above = rect.top;

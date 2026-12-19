@@ -776,33 +776,46 @@
 .lesson-controls > strong { font-size:15px; font-weight:550; }
 .lesson-controls > button { grid-column:2; grid-row:1/3; background:var(--ink); color:var(--surface); border-radius:8px; min-height:36px; padding:0 18px; }
 .lesson-links { display:flex; gap:10px; align-items:center; font-size:13px; color:var(--muted); }
-.lesson-links button:hover,.scenario-option button:first-child:hover { text-decoration:underline; }
+.lesson-links button:hover { text-decoration:underline; }
 .lesson-links .ui-row { gap:4px; }
 .lesson-links .ui-dot { width:8px; height:8px; color:var(--ink); }
 .lesson-links .ui-dot[data-state=new] { background:transparent; border:1px solid var(--muted); }
 .lesson-controls > .ui-row { grid-column:1/-1; margin-top:12px; gap:6px; }
 .lesson-controls .ui-chip { font-size:13px; min-height:30px; padding:3px 9px; border:var(--card-border); border-radius:7px; background:transparent; }
-.scenario-option { display:flex; align-items:center; gap:12px; border-top:var(--card-border); padding:5px 0; font-size:14px; line-height:1.35; }
+.scenario-option { display:flex; align-items:center; gap:10px; padding:7px 0; font-size:14px; line-height:1.35; }
 .scenario-option button:first-child { text-align:left; flex:1; }
-.scenario-option button:last-child { background:var(--wash); color:var(--ink); font-size:13px; min-height:28px; padding:3px 11px; }
+.scenario-option button:last-child { background:var(--wash); color:var(--ink); font-size:13px; min-height:30px; padding:3px 12px; }
 @media(max-width:600px) {
   .lesson-picker { padding:15px; }
   .lesson-picker > p { white-space:normal; }
   .lesson-controls .ui-chip { font-size:12px; padding-inline:7px; }
 }
-.lesson-links button, .scenario-option button:first-child, .ui-popover .scenario-close {
+.lesson-links button, .scenario-option button:first-child {
   border:0; background:transparent; min-height:0; padding:0; color:inherit; font-size:inherit;
   text-align:left; justify-content:flex-start; font-weight:450;
 }
 .lesson-links button { min-height:28px; }
 .lesson-controls .ui-chip svg { flex:none; }
-.ui-popover:has(.scenario-option) { padding:12px 18px; border-radius:14px; box-shadow:0 6px 20px rgb(0 0 0 / .11); }
-.ui-popover .scenario-close { padding:4px; }
 .scenario-option small { color:var(--muted); font-weight:450; }
-.ui-popover fieldset { margin:0; padding:0; border:0; }
-.ui-popover input[type=radio] { width:16px; height:16px; min-height:0; accent-color:var(--accent); }
 @media(max-width:400px) {
   .lesson-controls .ui-chip { padding-inline:5px; }
   .lesson-controls .ui-chip svg { display:none; }
 }
-.ui-popover:has(.scenario-option:nth-child(4):last-child) .scenario-option { padding-block:10px; }
+
+.lesson-controls [aria-expanded=true] { color:var(--accent); }
+.lesson-controls .ui-chip[aria-expanded=true] { background:var(--wash); border-color:currentColor; }
+.lesson-links [aria-expanded=true] svg { transform:rotate(180deg); }
+.lesson-panel { margin-top:14px; padding-top:14px; border-top:var(--card-border); font-size:14px; }
+.lesson-panel label { display:flex; align-items:center; gap:7px; cursor:pointer; font-size:13px; }
+.lesson-panel > label { margin-top:14px; color:var(--muted); }
+.lesson-panel input:is([type=checkbox],[type=radio]) { width:15px; height:15px; min-height:0; margin:0; accent-color:var(--accent); }
+.lesson-panel h3, .lesson-panel legend { font-size:14px; font-weight:550; }
+.lesson-panel fieldset { display:flex; flex-wrap:wrap; gap:7px; padding:0; border:none; margin:0; min-width:0; }
+.lesson-panel legend { margin-bottom:10px; }
+.lesson-panel fieldset label { border:var(--card-border); padding:6px 9px; border-radius:8px; }
+.lesson-panel fieldset label:has(:checked) { border-color:var(--accent); color:var(--accent); }
+.scenario-option:first-child { padding-top:0; }
+.scenario-option:last-child { padding-bottom:0; }
+.scenario-option button:first-child { gap:7px; font-weight:500; min-height:30px; }
+.scenario-option button:first-child:hover { color:var(--accent); }
+.scenario-mark { display:grid; place-items:center; width:16px; flex:none; color:var(--accent); }
