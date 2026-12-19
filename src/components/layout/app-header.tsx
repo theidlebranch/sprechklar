@@ -49,6 +49,7 @@ function Appearance() {
 
 export function AppHeader({ beta }: { beta: boolean }) {
   const path = usePathname();
+  if (path === "/signin") return null;
   return (
     <header className={styles.header}>
       <div className={`shell ${styles.inner}`}>

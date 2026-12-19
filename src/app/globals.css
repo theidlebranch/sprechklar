@@ -80,5 +80,5 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
 
 @media (min-width: 1180px) {
   :root { --header: 0px }
-  body { padding-left: 13rem }
+  body:has(> header) { padding-left: 13rem }
 }

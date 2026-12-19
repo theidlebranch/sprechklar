@@ -23,6 +23,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
   let learnerId: string;
 
   beforeEach(async () => {
+    vi.stubEnv("APP_MODE", "local");
     learnerId = await resolveLearnerId();
     vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
     vi.stubEnv("MODEL_NAME", "test-model");
@@ -443,6 +444,7 @@ describe.skipIf(!withDatabase)("open B1 grammar", () => {
   test("a guided session keeps its focus through completion and yields a linked follow-up", async () => {
     const learner = randomUUID();
     const connection = connectDatabase(process.env.DATABASE_URL);
+    vi.stubEnv("APP_MODE", "local");
     vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
     vi.stubEnv("MODEL_NAME", "test-model");
     vi.stubEnv("DECISION_MODEL", "decision-test");

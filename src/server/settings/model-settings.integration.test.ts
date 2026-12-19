@@ -28,6 +28,7 @@ describe.skipIf(!withDatabase)("deployment-scoped model settings in Postgres", (
   } as const;
 
   function useDeployment() {
+    vi.stubEnv("APP_MODE", "local");
     const id = randomUUID();
     deploymentIds.push(id);
     vi.stubEnv("MODEL_SETTINGS_ID", id);
@@ -50,17 +51,18 @@ describe.skipIf(!withDatabase)("deployment-scoped model settings in Postgres", (
   });
 
   test("hosted accounts never share credentials or inherit environment keys", async () => {
-    const id = useDeployment();
-    deploymentIds.push(JSON.stringify([id, "google:one"]));
-    vi.stubEnv("APP_MODE", "hosted").stubEnv("BETA_EMAILS", "one@example.org,two@example.org");
+    useDeployment();
+    const first = randomUUID();
+    deploymentIds.push(JSON.stringify(["default", "google:" + first]));
+    vi.stubEnv("APP_MODE", "hosted").stubEnv("MODEL_SETTINGS_ID", undefined);
     const login = (id: string) => auth.mockResolvedValue({ user: { id, email: id + "@example.org" } });
     await usingDatabase(async db => {
-      login("one");
+      login(first);
       await changeModelSettings(db, { ...draft, action: "save" });
       login("two");
       expect(await readModelSettings(db)).toMatchObject({ keyConfigured: false, compatibleAvailable: false });
       await expect(activeModel(db)).rejects.toMatchObject({ code: "MODEL_NOT_CONFIGURED" });
-      login("one");
+      login(first);
       expect(await readModelSettings(db)).toMatchObject({ keyConfigured: true });
     });
   });

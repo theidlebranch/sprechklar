@@ -11,7 +11,7 @@ export default defineConfig({
   webServer: {
     command: "pnpm db:migrate && pnpm dev --hostname 127.0.0.1 --port 3314",
     env: {
-      DATABASE_URL: database, MODEL_BASE_URL: "http://127.0.0.1:55440/v1", MODEL_NAME: "test",
+      APP_MODE: "local", DATABASE_URL: database, MODEL_BASE_URL: "http://127.0.0.1:55440/v1", MODEL_NAME: "test",
       MODEL_API_KEY: "", MODEL_SETTINGS_ID: "", MODEL_ENDPOINT_NETWORK: "local",
     },
     url: "http://127.0.0.1:3314",

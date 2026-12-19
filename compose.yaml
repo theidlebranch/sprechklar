@@ -8,6 +8,10 @@ services:
     ports:
       - "127.0.0.1:3000:3000"
     environment:
+      APP_MODE: ${APP_MODE:-hosted}
+      AUTH_SECRET: ${AUTH_SECRET:-}
+      AUTH_GOOGLE_ID: ${AUTH_GOOGLE_ID:-}
+      AUTH_GOOGLE_SECRET: ${AUTH_GOOGLE_SECRET:-}
       DATABASE_URL: ${DATABASE_URL-postgresql://sprechklar:sprechklar@db:5432/sprechklar}
       MODEL_BASE_URL: ${MODEL_BASE_URL:-}
       MODEL_REASONING_EFFORT: ${MODEL_REASONING_EFFORT:-}
@@ -20,7 +24,7 @@ services:
       db:
         condition: service_healthy
     healthcheck:
-      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/api/health').then(({ok}) => { if (!ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:3000/signin').then(({ok}) => { if (!ok) process.exitCode = 1 }).catch(() => { process.exitCode = 1 })"]
       interval: 3s
       timeout: 5s
       retries: 10

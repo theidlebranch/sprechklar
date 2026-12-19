@@ -12,6 +12,7 @@ import { activeModel } from "../src/server/settings/model-settings";
 const costs: number[] = [];
 const timings: number[] = [];
 let requests = 0;
+process.env.APP_MODE = "local";
 const options = {
   seed: 42,
   onUsage: ({ cost }: { cost?: number }) => {

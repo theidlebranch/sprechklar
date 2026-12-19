@@ -22,7 +22,7 @@ async function deployment() {
   const learner = await resolveLearnerId();
   const publicOnly = privateBeta || ENV.MODEL_ENDPOINT_NETWORK !== "local";
   return {
-    id: privateBeta && id ? JSON.stringify([id, learner]) : id,
+    id: privateBeta ? JSON.stringify([id || "default", learner]) : id,
     encryption: encryptionKey(ENV.MODEL_SETTINGS_ENCRYPTION_KEY),
     baseUrl: privateBeta ? null : modelBaseUrl(ENV.MODEL_BASE_URL, publicOnly),
     model: privateBeta ? undefined : ENV.MODEL_NAME?.trim(),
