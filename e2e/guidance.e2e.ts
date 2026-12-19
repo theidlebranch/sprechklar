@@ -29,7 +29,7 @@ test("a saved repetition suggests a task with a removable focus", async ({ page 
     await expect(page.getByText("Ich möchte einen Kaffee.")).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await page.getByRole("button", { name: "Start conversation" }).click();
-    await expect(page.getByText(/Optional focus/)).toBeVisible();
+    await expect(page.getByText(/Words to practise · 0 of 1/)).toBeVisible();
     await page.goto("/progress");
     await page.locator("summary").filter({ hasText: "1 conversation" }).click();
     await expect(page.getByText(/0 without a cue.*after your partner/)).toBeVisible();

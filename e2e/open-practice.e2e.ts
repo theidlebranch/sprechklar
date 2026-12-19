@@ -31,13 +31,13 @@ test("save, reopen, practise and remove a custom conversation", async ({ page })
   await expect(row).toContainText("A1 · Neighbour");
   await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(360);
   await page.reload();
-  await row.getByRole("button", { name: "Add words" }).click();
+  await row.getByRole("button", { name: "Words to practise" }).click();
   await page.getByRole("dialog").getByLabel("German words or phrases").fill("spazieren gehen");
   await page.getByRole("button", { name: "Done" }).click();
   await row.getByRole("button", { name: "Practise again" }).click();
   await expect(page.getByRole("heading", { name: topic })).toBeVisible();
   await expect(page.getByText(/Focus · Asking what’s nearby/)).toBeVisible();
-  await page.getByText("Vocabulary · 1").click();
+  await expect(page.getByText("Words to practise · 0 of 1")).toBeVisible();
   await expect(page.getByRole("list", { name: "Vocabulary targets" })).toHaveText("spazieren gehen");
   await page.goto("/");
   await row.getByRole("button", { name: "Remove setup" }).click();
