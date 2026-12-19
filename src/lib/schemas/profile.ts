@@ -20,6 +20,7 @@ export const Settings = z.object({
 export type Settings = z.infer<typeof Settings>;
 
 export const LearnerProfile = z.object({
+  reportMode: z.enum(["Simple", "Nerd"]).optional(),
   level: Level,
   unitProgress: z.record(z.string(), UnitStatus),
   savedConversations: z.array(OpenSetup).optional(),
