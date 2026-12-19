@@ -3,7 +3,8 @@
 import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
-import { LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+import { ActivityTracker } from "./activity";
+import { Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
 import styles from "./app-header.module.css";
 
@@ -47,12 +48,13 @@ function Appearance() {
   );
 }
 
-export function AppHeader({ beta }: { beta: boolean }) {
+export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
   const path = usePathname();
   if (path === "/signin") return null;
   return (
     <header className={styles.header}>
-      <div className={`shell ${styles.inner}`}>
+      {beta && <ActivityTracker />}
+      <div className={styles.inner}>
         <Link className={styles.brand} href="/" aria-label="Sprechklar">
           <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>
             <path fill="currentColor" d="M18 2C8 2 1 8 1 17c0 5 2 9 6 12l-1 5 9-3c11 1 20-5 20-14C35 8 28 2 18 2Z" />
@@ -60,16 +62,18 @@ export function AppHeader({ beta }: { beta: boolean }) {
           </svg>
           <span>Sprechklar</span>
         </Link>
+        <Appearance />
         <nav aria-label="Main">
           {links.map(([href, label, Icon]) => (
             <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
         <div className={styles.tools}>
-          <Appearance />
-          {beta && <Link prefetch={false} className={styles.icon} href="/api/auth/signout" aria-label="Sign out" title="Sign out"><LogOut size={18} /></Link>}
-          <Link className={styles.icon} href="/settings" aria-label="Settings" title="Settings"
-            aria-current={path === "/settings" ? "page" : undefined}><Settings size={18} aria-hidden /></Link>
+          {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}><Users size={18} /><span>Users</span></Link>}
+          <Link href="/settings" aria-label="Settings" title="Settings" aria-current={path === "/settings" ? "page" : undefined}>
+            <Settings size={18} /><span>Settings</span>
+          </Link>
+          {beta && <Link prefetch={false} href="/api/auth/signout" aria-label="Sign out" title="Sign out"><LogOut size={18} /><span>Sign out</span></Link>}
         </div>
       </div>
     </header>

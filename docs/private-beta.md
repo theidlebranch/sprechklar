@@ -1,10 +1,10 @@
 # Google sign-in on Vercel and localhost
 
-Use a separate Neon database for the beta. Keep local history, model keys and vocabulary exports on your machine. No Anki service or audio bucket is needed.
+Local development and production share Neon. Keep vocabulary exports on your machine. No Anki service or audio bucket is needed.
 
 ## Set up the deployment
 
-1. Create a Neon database. Copy its direct connection string with TLS for migrations. In a fresh terminal at the project root, run the following in zsh. The prompt hides the URL. This applies all checked-in migrations including 0006.
+1. Create a Neon database. Copy its direct connection string with TLS for migrations. In a fresh terminal at the project root, run the following in zsh. The prompt hides the URL. This applies all checked-in migrations including 0007.
    ```sh
    read -rs 'NEON_DIRECT?Neon direct URL: '
    DATABASE_URL="$NEON_DIRECT" node --import tsx scripts/migrate.ts
@@ -39,7 +39,7 @@ A normal local build skips Varlock’s Vercel packaging step. With local applica
 
 ## Local development and optional settings
 
-For direct development use `.env.local` with the five application variables (omit `_VARLOCK_ENV_KEY`), a local Postgres URL and independent secrets. Compose reads `.env` instead. Restart the server and open http://localhost:3000/signin. Use the same hostname and port throughout sign-in.
+For direct development use `.env.local` with the five application variables (omit `_VARLOCK_ENV_KEY`), the production Neon URL, the same provider encryption key and settings namespace, and a separate local AUTH_SECRET. Restart the server and open http://localhost:3000/signin. Use the same hostname and port throughout sign-in.
 
 - Google sign-in is the default everywhere. Only use `APP_MODE=local` on a private development machine to bypass login and use the original single profile. Vercel ignores this override.
 - `BETA_EMAILS` has been removed. Any Google account returning an email can sign in. There is no separate email verification step or email-only login.
@@ -51,3 +51,9 @@ For direct development use `.env.local` with the five application variables (omi
 Google subject IDs identify learners independently of email. Use the same production secrets across redeploys. The app encrypts provider keys. Submitted messages, reports and progress are stored as ordinary database records. Browser dictation may send audio to the browser provider. The app stores no audio. The model provider receives conversation context. There is no app conversation quota. Provider charges and hosting limits still apply.
 
 Use Settings to remove a key. A lost encryption secret requires affected learners to clear their settings and re-enter keys. Avoid logging request bodies. Restore the database from a Neon backup if needed and verify migrations against the restored instance before switching the production URL.
+
+## Users dashboard
+
+The optional `ADMIN_EMAIL_HASH` contains the SHA-256 hex digest of the trimmed lowercase owner email. Set it in Vercel Production and `.env.local`. Generate it with `printf %s 'owner@example.org' | shasum -a 256 | cut -d' ' -f1`. Only a signed-in account with a matching Google-verified email can open /users. Leave it unset to disable the dashboard.
+
+Migration 0007 adds accounts independently of practice profiles. The first sign-in after rollout registers each user. Existing sessions require a fresh sign-in. The dashboard lists email, first sign-in and latest activity in Berlin time. The browser signals trusted clicks, key presses, touch and wheel input without sending event contents. Activity updates are batched within a minute. Idle tabs do not send periodic updates. Refresh to see recent changes.

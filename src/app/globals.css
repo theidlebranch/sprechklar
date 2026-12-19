@@ -79,6 +79,11 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
 }
 
 @media (min-width: 1180px) {
-  :root { --header: 0px }
-  body:has(> header) { padding-left: 13rem }
+  :root { --header: 0px; --sidebar: 15rem }
+  body:has(> header) { padding-left: var(--sidebar) }
 }
+.settings-card h2 { margin-bottom: .75rem }
+.settings-card .get-key { display: inline-block; margin-top: .6rem; color: var(--accent) }
+.settings-form summary { color: var(--muted); font-weight: 550; font-size: .9rem }
+.settings-form details { padding-block: 1rem; border-block: 1px solid var(--line) }
+.settings-form [role=status] a { color: var(--accent) }

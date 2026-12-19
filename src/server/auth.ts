@@ -1,27 +1,40 @@
 import NextAuth from "next-auth";
 import Google from "next-auth/providers/google";
 import { googleProfile } from "./beta";
+import { isOwner, registerAccount } from "./accounts";
+import { usingDatabase } from "./db/client";
+
+declare module "next-auth" {
+  interface Session {
+    owner: boolean;
+  }
+}
 
 export const { auth, handlers, signIn } = NextAuth({
   pages: { signIn: "/signin", error: "/signin" },
   providers: [Google],
   session: { strategy: "jwt" },
   callbacks: {
-    signIn({ profile }) {
-      return googleProfile.safeParse(profile).success;
+    async signIn({ profile }) {
+      const result = googleProfile.safeParse(profile);
+      if (!result.success) return false;
+      const { sub, email } = result.data;
+      await usingDatabase(db => registerAccount(db, sub, email));
+      return true;
     },
     jwt({ token, account, profile }) {
       if (account) {
         const google = googleProfile.parse(profile);
         token.sub = google.sub;
-        delete token.email;
+        token.email = google.email;
+        token.verified = google.email_verified === true;
       }
-      return token;
+      // Older cookies lack the account information needed for registration.
+      return token.email ? token : null;
     },
     session({ session, token }) {
       if (!token.sub) throw new Error("Access denied");
-      // Keep profile fields out of session responses.
-      return { expires: session.expires, user: { id: token.sub } };
+      return { expires: session.expires, user: { id: token.sub }, owner: isOwner(token.email, token.verified) };
     },
   },
 });

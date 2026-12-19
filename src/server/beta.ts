@@ -10,5 +10,5 @@ export function googleConfigured() {
 }
 
 export const googleProfile = z.object({
-  email: z.string().email(), sub: z.string().min(1),
+  email: z.string().email(), email_verified: z.boolean().optional(), sub: z.string().min(1),
 });

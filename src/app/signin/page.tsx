@@ -29,7 +29,7 @@ export default async function SignIn({ searchParams }: {
           ? "To enable Google sign-in, set AUTH_GOOGLE_ID, AUTH_GOOGLE_SECRET and AUTH_SECRET in .env.local and restart Next.js."
           : "Google sign-in is unavailable. Please contact the site owner."}</p>}
         {ready && error && <p role="alert">We couldn’t sign you in. Please try again.</p>}
-        <small>You’ll need your own OpenRouter API key for practice. Your provider may charge for usage.</small>
+        <small>You’ll need your own OpenRouter API key for practice. Your provider may charge for usage. The site owner can see your email, first sign-in and last activity time.</small>
       </section>
     </main>
   );

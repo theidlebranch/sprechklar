@@ -1,3 +1,5 @@
+import { auth } from "../server/auth";
+import { googleConfigured } from "../server/beta";
 import { hosted } from "../server/beta";
 import { AppHeader } from "../components/layout/app-header";
 import type { Metadata } from "next";
@@ -19,11 +21,12 @@ export const metadata: Metadata = {
   description: "German speaking practice, one conversation at a time.",
 };
 
-export default function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+export default async function RootLayout({ children }: Readonly<{ children: ReactNode }>) {
+  const session = hosted() && googleConfigured() ? await auth() : null;
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body><AppHeader beta={hosted()} />{children}</body>
+      <body><AppHeader beta={hosted()} owner={session?.owner === true} />{children}</body>
     </html>
   );
 }

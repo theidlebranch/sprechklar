@@ -1,51 +1,37 @@
-.header {
-  border-bottom: 1px solid var(--line);
-  height: var(--header);
-}
-.inner, .inner nav, .brand, .tools, .icon {
-  display: flex;
-  align-items: center;
-}
-.inner {
-  height: 100%;
-  justify-content: space-between;
-  gap: 1rem;
-}
-.inner a { text-decoration: none }
-.brand { gap: .55rem; font: 600 1.48rem/1 var(--serif); letter-spacing: -.055em }
+.header { height: var(--header); border-bottom: 1px solid var(--line); background: var(--surface) }
+.inner, .inner a, .inner nav, .tools { display: flex; align-items: center }
+.inner { height: 100%; padding-inline: clamp(.5rem, 2vw, 2rem); gap: .35rem; white-space: nowrap }
+.inner a, .icon { color: var(--muted); font-weight: 500; font-size: .92rem; gap: .75rem; border-radius: .65rem; padding: .7rem; text-decoration: none }
+.inner svg { flex: none }
+.inner .brand { font-size: 1.24rem; letter-spacing: -.05em; font-weight: 700; color: var(--ink); gap: .56rem }
 .brand svg { color: var(--accent) }
-.inner nav { gap: .35rem; margin-right: auto; margin-left: clamp(1rem, 4vw, 3.25rem) }
-.inner nav a, .icon { color: var(--muted); border-radius: .65rem; font-size: .9rem; font-weight: 500 }
-.inner nav a { padding: .56rem .9rem }
-.icon { border: none; padding: 0; width: 40px; height: 40px; justify-content: center; position: relative }
-.icon:focus-within { outline: 2px solid var(--accent); outline-offset: 1px }
-.inner nav a:hover, .icon:hover, .inner [aria-current=page] { background: var(--wash); color: var(--ink) }
-@media (max-width: 745px) {
-  .brand span { display: none }
-  .inner { gap: .1rem }
-  .brand svg { width: 28px }
-  .inner nav { margin-inline: auto; gap: 0 }
-  .inner nav a { padding: .6rem clamp(.3rem, 1.7vw, .65rem); font-size: .82rem }
-  .icon { width: clamp(32px, 10vw, 40px) }
-}
-.inner nav svg { display: none }
-@media (max-width: 500px) {
-  .inner nav a { display: grid; place-items: center; gap: .15rem; font-size: .67rem; padding: .36rem .3rem }
-  .inner nav svg { display: block }
-}
-@media (max-width: 365px) {
-  .inner nav span { display: none }
-  .inner nav a { width: 36px; height: 40px }
-}
-
+.icon { border: 0; padding: .6rem }
+.inner nav { gap: .25rem }
+.tools { margin-left: auto }
+.tools span { display: none }
+.inner a:hover, .icon:hover { color: var(--ink); background: var(--wash) }
+.inner [aria-current=page] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)); font-weight: 620 }
 @media (min-width: 1180px) {
-  .header { position: fixed; inset: 0 auto 0 0; width: 13rem; height: 100dvh; border-right: 1px solid var(--line); background: var(--surface) }
-  .inner { flex-direction: column; width: auto; padding: 2rem .9rem 1rem; align-items: stretch }
-  .brand { margin: 0 auto 1.5rem; font-size: 1.25rem }
-  .inner nav { flex-direction: column; align-items: stretch; margin: 0 }
-  .inner nav svg { display: block }
-  .inner nav a { display: flex; align-items: center; gap: .75rem; padding: .78rem 1rem }
-  .inner nav [aria-current=page] { color: var(--accent); background: color-mix(in srgb, var(--accent) 14%, var(--surface)) }
-  .tools { margin-top: auto; border-top: 1px solid var(--line); padding-top: 1rem; justify-content: space-around }
+  .header { position: fixed; inset: 0 auto 0 0; width: var(--sidebar); height: 100dvh; border-right: 1px solid var(--line); border-bottom: none; overflow-y: auto }
+  .inner { display: grid; grid-template-columns: 1fr auto; grid-template-rows: auto 1fr auto; align-items: start; padding: 1.45rem 1rem 1rem; gap: 2rem 0 }
+  .inner .brand { padding: .25rem .4rem; align-self: center }
+  .inner nav, .tools { grid-column: 1 / -1; flex-direction: column; align-items: stretch; gap: .3rem }
+  .inner nav::before { content: "Practice"; color: var(--muted); font: 500 .7rem var(--mono); letter-spacing: .12em; text-transform: uppercase; margin: 0 .85rem .55rem }
+  .inner nav a, .tools a { padding: .78rem .9rem }
+  .tools { border-top: 1px solid var(--line); padding-top: .9rem; margin: 0; display: flex }
+  .tools span { display: inline }
 }
-@media (max-width: 410px) { .inner nav span { display: none } }
+@media (max-width: 970px) {
+  .inner .brand span { display: none }
+  .inner a, .icon { gap: .4rem; padding: .55rem }
+}
+@media (max-width: 780px) {
+  .inner { justify-content: space-evenly; gap: 0 }
+  .inner nav span { display: none }
+  .tools { margin: 0 }
+}
+@media (max-width: 460px) {
+  .inner .brand { display: none }
+  .inner a, .icon { padding: .4rem; min-width: 11vw; justify-content: center }
+  .inner nav { gap: 0 }
+}

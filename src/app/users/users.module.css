@@ -1,0 +1,11 @@
+.users p { margin-top: .75rem; color: var(--muted) }
+.users table { width: 100%; margin: 2rem 0 1rem; text-align: left; border-collapse: separate; border-spacing: 0; border-radius: 1rem; border: 1px solid var(--line); background: var(--surface) }
+.users th, .users td { padding: 1rem; font-variant-numeric: tabular-nums }
+.users thead { color: var(--muted); font-size: .82rem }
+.users tbody :is(td, th) { border-top: 1px solid var(--line) }
+.users td:last-child { color: var(--sage) }
+@media(max-width: 720px) {
+  .users table { table-layout: fixed; font-size: .8rem }
+  .users th, .users td { padding: .65rem .45rem }
+  .users th:first-child { width: 42% }
+}

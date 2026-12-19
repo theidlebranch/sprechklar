@@ -55,3 +55,10 @@ export const sessionAnalytics = pgTable("session_analytics", {
   status: text("status", { enum: ["queued", "running", "ready", "failed", "empty"] }).notNull(),
   lease: timestamp("lease", { withTimezone: true, mode: "date" }),
 });
+
+export const accounts = pgTable("accounts", {
+  id: text("id").primaryKey(),
+  email: text("email").notNull(),
+  joinedAt: timestamp("joined_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  lastActiveAt: timestamp("last_active_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+});
