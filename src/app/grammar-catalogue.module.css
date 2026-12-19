@@ -1,14 +1,5 @@
-.tabs {
-  display: flex;
-  gap: 1.65rem;
-  margin-block: clamp(1.6rem, 3vw, 2.2rem) 1.35rem;
-  border-bottom: 1px solid var(--line);
-  scroll-margin-top: 1rem;
-}
-.tabs a, .levels a { color: var(--muted); font-weight: 500; text-decoration: none }
-.tabs a { padding: .65rem .12rem; border-bottom: 2px solid transparent; margin-bottom: -1px }
-.tabs a[aria-current] { border-color: currentColor; color: var(--accent) }
-.tabs a:hover, .levels a:hover, .title:hover, .group > summary:hover { color: var(--accent) }
+.levels a { color: var(--muted); font-weight: 500; text-decoration: none }
+.levels a:hover, .title:hover, .group > summary:hover { color: var(--accent) }
 .levels { display: flex; padding: .2rem; background: var(--wash); border-radius: .8rem }
 .levels a { padding: .35rem .95rem; font-size: .89rem; border-radius: var(--radius) }
 .levels a[aria-current] { color: var(--ink); background: var(--surface); box-shadow: 0 1px 3px #2417041a }

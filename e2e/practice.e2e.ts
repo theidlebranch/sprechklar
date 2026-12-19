@@ -73,7 +73,7 @@ test.afterAll(() => { release?.(); model.closeAllConnections(); model.close(); }
 
 test("keyboard selection, incremental retry, saved transcript and history", async ({ page }) => {
   attempt = 0;
-  await page.goto("/");
+  await page.goto("/lessons");
   const scenario = page.getByRole("region", { name: "Explore lessons" }).locator(".select-trigger").first();
   await scenario.click();
   await expect(page.getByRole("option", { name: /Meeting a new colleague/ })).toBeVisible();
@@ -158,7 +158,7 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
       },
     } });
   });
-  await page.goto("/");
+  await page.goto("/lessons");
   await page.getByRole("button", { name: "Start", exact: true }).first().click();
   const mic = page.getByRole("button", { name: "Start recording" });
   await mic.click();
@@ -188,7 +188,7 @@ test("denied mic, edited recognition, interrupted provider and saved-only playba
 });
 
 test("browses A1 chapters and previews the selected task", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lessons");
   const groups = page.locator(".chapter-group");
   await expect(groups).toHaveCount(4);
   await expect(groups.locator(".lesson-picker")).toHaveCount(24);
@@ -201,7 +201,7 @@ test("browses A1 chapters and previews the selected task", async ({ page }) => {
 });
 
 test("live goals survive refresh and the partner finishes the order", async ({ page }) => {
-  await page.goto("/");
+  await page.goto("/lessons");
   const food = page.locator(".lesson-picker").filter({ has: page.getByText(/Order with möchte/) });
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await food.getByRole("button", { name: "Start", exact: true }).click();
@@ -238,7 +238,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.getByText("With a correction")).toHaveCount(0);
   await page.goto(conversation);
   await expect(page).toHaveURL(/\/report$/);
-  await page.goto("/");
+  await page.goto("/lessons");
   await food.locator("xpath=ancestor::details").evaluate(group => group.setAttribute("open", ""));
   await expect(food).toContainText("1 of 4 practised");
   await expect(food.locator(".select-trigger")).toContainText("1×");

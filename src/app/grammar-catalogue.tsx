@@ -30,10 +30,10 @@ export function GrammarCatalogue({ topics, level, selected }: {
   return (
     <section aria-labelledby="grammar-heading">
       <div className={today.heading}>
-        <h2 id="grammar-heading">Explore grammar</h2>
+        <h1 id="grammar-heading">Explore grammar</h1>
         <nav className={styles.levels} aria-label="Grammar level">
           {["A1", "A2", "B1"].map(id => (
-            <Link key={id} href={`/?tab=grammar&level=${id}#lessons`} aria-current={id === level ? "page" : undefined}>
+            <Link key={id} href={`/grammar?level=${id}`} aria-current={id === level ? "page" : undefined}>
               {id}
             </Link>
           ))}
@@ -47,7 +47,7 @@ export function GrammarCatalogue({ topics, level, selected }: {
             value={search} onChange={event => setSearch(event.target.value)} />
         </label>
       </div>
-      {selected && <Link className={styles.all} href={`/?tab=grammar&level=${level}#lessons`}>Show all {level} topics</Link>}
+      {selected && <Link className={styles.all} href={`/grammar?level=${level}`}>Show all {level} topics</Link>}
       {!matches.length && <p role="status">No matching {level} topics. Try another word or level.</p>}
       {Array.from(Map.groupBy(ready, topic => topic.group), ([group, items]) => (
         <details key={group} className={styles.group} open>
@@ -78,7 +78,7 @@ function TopicCard({ topic }: { topic: Topic }) {
         <div className={today.lessonHeading}>
           <h3>
             <span aria-hidden>{id}</span>
-            <Link className={styles.title} prefetch={false} href={`/?tab=grammar&level=${level}&topic=${id}#lessons`}>{title}</Link>
+            <Link className={styles.title} prefetch={false} href={`/grammar?level=${level}&topic=${id}`}>{title}</Link>
           </h3>
           {!!choices.length && count !== undefined && (
             <small className={today.coverage} data-tried={count > 0}>{count ? `${count}×` : "New"}</small>

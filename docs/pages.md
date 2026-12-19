@@ -8,7 +8,7 @@ The [Grammar tab](grammar-practice.md) sits alongside Lessons. Search the select
 
 When there is supporting evidence, **Continue practising** below the daily pick opens an editable draft. The latest ready report links to **Practise this** and Progress offers **Try next**. Progress groups saved examples by focus, and History lists each completed attempt once.
 
-Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
+Today, History and Settings share a slim header, centered content and system light and dark themes. Browse grammar at `/grammar` or lessons at `/lessons`. Browse lessons groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
 
 New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The learner says goodbye to end the conversation. The partner answers until then and returns the goodbye once that goal is reached. The learner can read the farewell and open the report or end a session early. Round and goal results stay in the saved session. Badges under the conversation title name the learner, the person who replies, and anyone else in the room. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
 
@@ -18,7 +18,7 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Today `/`
 
-- Shows: learner-selected A1–B1 level, suggestions for learners without a topic, lesson and scenario picker, free-topic input, persona choices, and optional manual or Anki target words. A learner with only a topic and level can start immediately after provider setup.
+- Shows: learner-selected A1–B1 level, suggestions for learners without a topic, free-topic input, persona choices, and optional manual or Anki target words. A learner with only a topic and level can start immediately after provider setup.
 - Present conversation partners with a role or name and a short example topic. Offer optional portraits where they aid recognition. Everyday roles can be chosen directly or appear as the partner in a lesson.
 - Reads: learner profile, CEFR profiles, curated content and optional due cards if a deck is connected.
 - Actions: start a session (builds the session spec, then goes to the session page), pull due cards again.

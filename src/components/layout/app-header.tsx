@@ -4,12 +4,13 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
-import { Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+import { BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
 import styles from "./app-header.module.css";
 
 const links = [
-  ["/", "Today", House], ["/vocabulary", "Vocabulary", BookOpen],
+  ["/", "Today", House], ["/lessons", "Browse lessons", BookMarked],
+  ["/grammar", "Browse grammar", GraduationCap], ["/vocabulary", "Vocabulary", BookOpen],
   ["/progress", "Progress", ChartNoAxesColumn], ["/history", "History", History],
 ] as const;
 
@@ -65,10 +66,11 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
         <Appearance />
         <nav aria-label="Main">
           {links.map(([href, label, Icon]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
         <div className={styles.tools}>
+          <Link href="/about" aria-label="About" title="About" aria-current={path === "/about" ? "page" : undefined}><Info size={18} aria-hidden /><span>About</span></Link>
           {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}><Users size={18} /><span>Users</span></Link>}
           <Link href="/settings" aria-label="Settings" title="Settings" aria-current={path === "/settings" ? "page" : undefined}>
             <Settings size={18} /><span>Settings</span>

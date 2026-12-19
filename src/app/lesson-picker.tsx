@@ -100,7 +100,7 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
   return (
     <section aria-labelledby="lesson-heading">
       <div className={styles.heading}>
-        <h2 id="lesson-heading">Explore lessons</h2>
+        <h1 id="lesson-heading">Explore lessons</h1>
         <div className={styles.levels} role="group" aria-label="Lesson level">
           {levels.map(({ level }) => (
             <Button key={level} type="button" aria-pressed={selected === level} onClick={() => setSelected(level)}>

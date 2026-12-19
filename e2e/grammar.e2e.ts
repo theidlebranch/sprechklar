@@ -4,7 +4,7 @@ test("grammar search filters the available conversations by level", async ({ pag
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.getByRole("link", { name: "Grammar", exact: true }).click();
+  await page.getByRole("link", { name: "Browse grammar", exact: true }).click();
   const catalogue = page.getByRole("region", { name: "Explore grammar" });
   await expect(catalogue.getByText(/of 21 topics practised/)).toBeVisible();
   await expect(catalogue.getByRole("button", { name: "Start", exact: true })).toHaveCount(21);
@@ -25,14 +25,14 @@ test("grammar search filters the available conversations by level", async ({ pag
   await catalogue.getByRole("link", { name: "B1", exact: true }).click();
   await expect(catalogue.getByText(/of 27 topics practised/)).toBeVisible();
   await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(360);
-  await page.getByRole("link", { name: "Lessons", exact: true }).click();
+  await page.getByRole("link", { name: "Browse lessons", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Explore lessons" })).toBeVisible();
 });
 
 test("bookmark a topic, check its examples and start the chosen conversation", async ({ page }) => {
   await page.goto("/?tab=grammar&level=A1#lessons");
   await page.getByRole("link", { name: "Nominative and accusative" }).click();
-  await expect(page).toHaveURL(/topic=A1-07#lessons$/);
+  await expect(page).toHaveURL(/topic=A1-07$/);
   await page.reload();
   const catalogue = page.getByRole("region", { name: "Explore grammar" });
   await expect(catalogue.getByRole("searchbox")).toHaveValue("A1-07");
