@@ -2,7 +2,7 @@
 
 import Link from "next/link";
 import { usePathname } from "next/navigation";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
 import { PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 import { Button } from "../ui/controls";
@@ -51,18 +51,30 @@ function Appearance() {
 
 export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
   const path = usePathname();
-  const [collapsed, setCollapsed] = useState(false);
+  const [preference, setPreference] = useState(false);
+  const session = /^\/session\/[^/]+$/.test(path) || path === "/preview/practice";
+  const [expandedPath, setExpandedPath] = useState<string | null>(null);
+  const collapsed = session ? expandedPath !== path : preference;
+  const toggle = useCallback(() => {
+    if (session) setExpandedPath(current => current === path ? null : path);
+    else setPreference(value => !value);
+  }, [path, session]);
+  const [previousPath, setPreviousPath] = useState(path);
+  if (previousPath !== path) {
+    setPreviousPath(path);
+    setExpandedPath(null);
+  }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
       if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
           event.key.toLowerCase() !== "b" || event.defaultPrevented ||
           !window.matchMedia("(min-width: 1024px)").matches) return;
       event.preventDefault();
-      if (!event.repeat) setCollapsed(value => !value);
+      if (!event.repeat) toggle();
     }
     window.addEventListener("keydown", shortcut);
     return () => window.removeEventListener("keydown", shortcut);
-  }, []);
+  }, [toggle]);
   const Toggle = collapsed ? PanelLeftOpen : PanelLeftClose;
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   if (path === "/signin") return null;
@@ -78,7 +90,7 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
           <span>Sprechklar</span>
         </Link>
         <button type="button" className={styles.toggle} aria-label={label} aria-expanded={!collapsed}
-          aria-keyshortcuts="Control+b" title={`${label} (Ctrl+B)`} onClick={() => setCollapsed(value => !value)}>
+          aria-keyshortcuts="Control+b" title={`${label} (Ctrl+B)`} onClick={() => toggle()}>
           <Toggle size={18} aria-hidden />
         </button>
         <nav aria-label="Main">
