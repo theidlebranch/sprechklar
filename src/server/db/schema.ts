@@ -1,8 +1,10 @@
-import { boolean, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { sql } from "drizzle-orm";
+import { foreignKey, boolean, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { LearnerProfile } from "../../lib/schemas/profile";
 import type { CheckResult, LatencyMs, SessionSpec } from "../../lib/schemas/session";
 
 export const profiles = pgTable("profiles", {
+  memoryResetAt: timestamp("memory_reset_at", { withTimezone: true, mode: "string" }),
   id: text("id").primaryKey(),
   profile: jsonb("profile").$type<LearnerProfile>().notNull(),
 });
@@ -78,3 +80,43 @@ export const accounts = pgTable("accounts", {
   joinedAt: timestamp("joined_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
   lastActiveAt: timestamp("last_active_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
 });
+
+const created = () => timestamp("created_at", { withTimezone: true }).defaultNow().notNull();
+const updated = () => timestamp("updated_at", { withTimezone: true }).defaultNow().notNull().$onUpdate(() => new Date());
+
+export const categories = pgTable("learning_categories", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  name: text("name").notNull(),
+  description: text("description").notNull(),
+  createdAt: created(), updatedAt: updated(),
+}, t => [uniqueIndex("category_name").on(sql`lower(trim(${t.name}))`)]);
+
+export const patterns = pgTable("learning_patterns", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  categoryId: uuid("category_id").notNull().references(() => categories.id),
+  title: text("title").notNull(),
+  description: text("description").notNull(),
+  createdAt: created(), updatedAt: updated(),
+}, t => [uniqueIndex("pattern_title").on(sql`lower(trim(${t.title}))`)]);
+
+export const observations = pgTable("learning_observations", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: text("session_id").notNull(),
+  turnIndex: integer("turn_index").notNull(),
+  patternId: uuid("pattern_id").notNull().references(() => patterns.id),
+  outcome: text("outcome").$type<"mistake" | "independent" | "prompted">().notNull(),
+  evidence: text("evidence").notNull(),
+  correctionKey: text("correction_key"),
+  createdAt: created(),
+}, t => [
+  foreignKey({ columns: [t.sessionId, t.turnIndex], foreignColumns: [turns.sessionId, turns.index] }).onDelete("cascade"),
+  uniqueIndex("observation_source").on(t.sessionId, t.turnIndex, t.patternId, t.evidence, sql`coalesce(${t.correctionKey}, '')`),
+  index("observation_pattern").on(t.patternId),
+]);
+
+export const patternSettings = pgTable("learner_pattern_settings", {
+  learnerId: text("learner_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+  patternId: uuid("pattern_id").notNull().references(() => patterns.id),
+  forgottenBefore: timestamp("forgotten_before", { withTimezone: true, mode: "string" }).notNull(),
+  createdAt: created(), updatedAt: updated(),
+}, t => [primaryKey({ columns: [t.learnerId, t.patternId] })]);
