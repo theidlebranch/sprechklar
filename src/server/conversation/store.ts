@@ -1,3 +1,4 @@
+import { reportDetail } from "./report-detail";
 import { catalogue, publishMemory } from "../memory";
 import { memoryPrompt, readLearning, type Finding } from "./learning";
 import { Feedback } from "../../lib/schemas/feedback";
@@ -319,6 +320,7 @@ export async function loadReport(learnerId: string, id: string) {
     const metrics = report?.metrics ?? reportMetrics(rows, practice.spec.recallTargets);
     const expired = report?.status === "running" && (!report.lease || report.lease.getTime() <= Date.now());
     return {
+      detail: await reportDetail(tx, learnerId, id, session.endedAt, rows),
       practice, deleted, revision: report?.revision ?? 0,
       feedback: Feedback.parse(deleted ? {} : report?.feedback ?? {}),
       endedAt: session.endedAt,
