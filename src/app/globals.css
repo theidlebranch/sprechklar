@@ -170,9 +170,6 @@
   .grammar-catalogue-group[open] > summary svg { @apply [transform:rotate(180deg)]; }
   .grammar-catalogue-group > p { @apply text-muted m-[-.25rem_0_1rem]; }
   .grammar-catalogue-title:hover { @apply [text-decoration:underline]; }
-  .grammar-catalogue-group p.grammar-catalogue-german { @apply mt-[.35rem] text-sage text-[.9rem]; }
-  .grammar-catalogue-rule summary { @apply text-accent font-medium; }
-  .grammar-catalogue-rule p[lang] { @apply italic text-ink; }
   @media (max-width: 580px) {
     .grammar-catalogue-levels a { @apply py-2 px-3; }
     .grammar-catalogue-tools label { @apply w-full; }

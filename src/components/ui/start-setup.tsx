@@ -25,8 +25,8 @@ type Props = {
 
 type Disclosure = Pick<React.ComponentProps<"button">, "onClick" | "aria-expanded" | "aria-controls">;
 
-export function SetupChips({ setup, grammar, target, actions }: {
-  setup: SessionSetup; grammar: Options; target?: string;
+export function SetupChips({ setup, grammar, target, actions, fixedFocus }: {
+  setup: SessionSetup; grammar: Options; target?: string; fixedFocus?: boolean;
   actions?: { words: Disclosure; grammar: Disclosure; speaker: Disclosure };
 }) {
   const topic = grammar.find(item => item.id === setup.grammarId);
@@ -34,7 +34,7 @@ export function SetupChips({ setup, grammar, target, actions }: {
     <Chip {...actions.words}><BookOpen size={14} aria-hidden />
       {setup.manualTargets.length ? "Words: " + setup.manualTargets.length : "Words"}
     </Chip>
-    <Chip {...actions.grammar}><SpellCheck size={14} aria-hidden />{topic?.label ?? "Grammar focus"}</Chip>
+    <Chip {...actions.grammar}><SpellCheck size={14} aria-hidden />{fixedFocus ? "Rule and examples" : topic?.label ?? "Grammar focus"}</Chip>
     <Chip {...actions.speaker}>
       <MessagesSquare size={14} aria-hidden />{setup.partnerFirst ? "Partner starts" : "You start"}
     </Chip>
@@ -116,7 +116,7 @@ function Editor({ storageKey, grammar, myWords, onStart, busy, lessonActions }: 
         <span lang="de">{word}</span> ×
       </Chip>)}</div>}
     {!full && <div className="ui-input">
-      <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="Add a German word or phrase"
+      <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="German word or phrase"
         value={input} onChange={event => setInput(event.target.value)}
         onKeyDown={event => {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }

@@ -3,26 +3,26 @@
 import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
-import { Button, Input, InputGroup, Select } from "../components/ui/controls";
+import { Input } from "../components/ui/controls";
 import type { GrammarTopic } from "../lib/grammar";
-import { useStartPractice } from "./lesson-picker";
+import { ScenarioPicker } from "./lesson-picker";
 
-type Choice = { id: string; unitId: string; title: string };
-type Topic = GrammarTopic & { suggested: boolean; count?: number; choices: Choice[] };
+import type { scenarioProgress } from "./lesson-progress";
+type Topic = GrammarTopic & { suggested: boolean; count?: number; progress?: ReturnType<typeof scenarioProgress> };
 
 function normalise(text: string) {
   return text.normalize("NFC").toLocaleLowerCase("de").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export function GrammarCatalogue({ topics, level, selected }: {
-  topics: Topic[]; level: GrammarTopic["level"]; selected?: string;
+export function GrammarCatalogue({ topics, level, selected, userId }: {
+  userId: string; topics: Topic[]; level: GrammarTopic["level"]; selected?: string;
 }) {
   const [search, setSearch] = useState(selected ?? "");
   const query = normalise(search);
   const matches = topics.filter(topic =>
     normalise([topic.id, topic.title, topic.german, topic.group, topic.objective, topic.practice?.point].join(" ")).includes(query));
-  const ready = matches.filter(topic => topic.choices.length);
-  const upcoming = matches.filter(topic => !topic.choices.length);
+  const ready = matches.filter(topic => topic.progress);
+  const upcoming = matches.filter(topic => !topic.progress);
   const tried = topics.filter(topic => topic.count).length;
 
   return (
@@ -50,8 +50,8 @@ export function GrammarCatalogue({ topics, level, selected }: {
       {Array.from(Map.groupBy(ready, topic => topic.group), ([group, items]) => (
         <details key={group} className="grammar-catalogue-group [border-top:var(--card-border)]" open>
           <summary>{group}<ChevronDown size={17} aria-hidden /></summary>
-          <ul className="today-list grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 pb-6">
-            {items.map(item => <TopicCard key={item.id} topic={item} />)}
+          <ul className="today-list grid items-start grid-cols-2 gap-4 pb-6">
+            {items.map(item => <TopicCard key={item.id} topic={item} userId={userId} />)}
           </ul>
         </details>
       ))}
@@ -59,8 +59,8 @@ export function GrammarCatalogue({ topics, level, selected }: {
         <details className="grammar-catalogue-group [border-top:var(--card-border)]" open={!!query || !ready.length}>
           <summary>Upcoming conversations ({upcoming.length})<ChevronDown size={17} aria-hidden /></summary>
           <p>These topics have examples to explore. Speaking practice is coming later.</p>
-          <ul className="today-list grid grid-cols-[repeat(2,_minmax(0,_1fr))] gap-4 pb-6">
-            {upcoming.map(item => <TopicCard key={item.id} topic={item} />)}
+          <ul className="today-list grid items-start grid-cols-2 gap-4 pb-6">
+            {upcoming.map(item => <TopicCard key={item.id} topic={item} userId={userId} />)}
           </ul>
         </details>
       )}
@@ -68,49 +68,28 @@ export function GrammarCatalogue({ topics, level, selected }: {
   );
 }
 
-function TopicCard({ topic }: { topic: Topic }) {
-  const { id, title, german, level, practice, count, choices } = topic;
-  return (
-    <li className="today-lesson flex flex-col justify-between items-stretch gap-[1.1rem] p-[clamp(1.05rem,_2vw,_1.45rem)] rounded-[1.05rem] bg-surface border border-solid border-line">
-      <div className="today-description">
-        <div className="flex items-center flex-wrap gap-y-[.55rem] gap-x-4 justify-between">
-          <h3>
-            <span aria-hidden>{id}</span>
-            <Link className="grammar-catalogue-title no-underline" prefetch={false} href={`/grammar?level=${level}&topic=${id}`}>{title}</Link>
-          </h3>
-          {!!choices.length && count !== undefined && (
-            <small className="today-coverage" data-tried={count > 0}>{count ? `${count}×` : "New"}</small>
-          )}
-        </div>
-        {topic.suggested && <small>Suggested for you</small>}
-        <p className="grammar-catalogue-german" lang="de">{german}</p>
-        <p>{practice?.point ?? topic.objective}</p>
-        {practice ? (
-          <details className="grammar-catalogue-rule mt-[.8rem] text-[.9rem]">
-            <summary>Rule and examples</summary>
-            <p>{practice.rule}</p>
-            {practice.examples.map(example => <p lang="de" key={example}>{example}</p>)}
-          </details>
-        ) : <p lang="de">{topic.example}</p>}
-      </div>
-      {choices[0] && <GrammarStart topic={topic} initial={choices[0]} />}
-    </li>
-  );
-}
-
-function GrammarStart({ topic, initial }: { topic: Topic; initial: Choice }) {
-  const [selected, setSelected] = useState(initial.id);
-  const choice = topic.choices.find(item => item.id === selected) ?? initial;
-  const { busy, start, message, targets } = useStartPractice({ unitId: choice.unitId, scenarioId: choice.id, grammarId: topic.id });
-  return (
-    <form onSubmit={event => { event.preventDefault(); void start(); }}>
-      {targets.field}
-      <InputGroup label={topic.title}>
-        <Select label={`Scenario for ${topic.title}`} value={choice.id} disabled={busy} onChange={setSelected}
-          options={topic.choices.map(item => ({ value: item.id, label: item.title }))} />
-        <Button type="submit" disabled={busy || targets.invalid}>{busy ? "Starting…" : "Start"}</Button>
-      </InputGroup>
-      {message}
-    </form>
-  );
+function TopicCard({ topic, userId }: { topic: Topic; userId: string }) {
+  const { id, title, german, level, practice, count, progress } = topic;
+  const heading = <>
+    <div className="flex items-baseline gap-3">
+      <span className="font-mono text-muted text-sm shrink-0">{id}</span>
+      <h3>
+        <Link className="grammar-catalogue-title no-underline" prefetch={false}
+          href={`/grammar?level=${level}&topic=${id}`}>{title}</Link>
+      </h3>
+      {progress && count !== undefined && <small className="ml-auto text-muted">{count ? count + "×" : "New"}</small>}
+    </div>
+    <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-sage">
+      <span lang="de">{german}</span>
+      {topic.suggested && <small className="lesson-badge">Suggested for you</small>}
+    </div>
+    <p className="text-sm text-muted">{practice?.point ?? topic.objective}</p>
+  </>;
+  if (!progress || !practice) return <li className="lesson-picker card-surface">
+    {heading}<p lang="de">{topic.example}</p>
+  </li>;
+  return <ScenarioPicker title={title} userId={userId} progress={{ ...progress, tracking: count !== undefined }}
+    focus={{ id, rule: practice.rule, examples: practice.examples }}>
+    {heading}
+  </ScenarioPicker>;
 }

@@ -4,6 +4,8 @@ The learner's December 2026 speaking checklist supplies 72 stable topic IDs. A t
 
 Use **Browse grammar** or bookmark `/grammar?level=A1&topic=A1-07`. Pick one topic, optionally read the rule and two examples, choose a situation and start. Opening a topic saves nothing. A completed focused conversation with a learner message counts once regardless of the outcome. Ordinary practice can contribute evidence without increasing this count.
 
+Each card suggests the first untried scenario or the least recently completed one for that topic. All scenarios shows individual counts and starts. Choose a title to change the suggestion. Words, Rule and examples, and the first speaker open inside the card. Remember saves words and speaker on this device per learner, topic, unit and scenario. The topic stays fixed.
+
 ## Coverage
 
 The validated catalogue in `src/lib/grammar-topics.json` is the coverage record. Each row keeps the speaking objective, drill and example. Only a reviewed practice point with compatible situations can start. Run `pnpm validate` for current totals by level. The catalogue test checks all IDs and scenario mappings.

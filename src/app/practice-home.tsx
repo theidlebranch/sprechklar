@@ -8,7 +8,7 @@ import { PracticeDraft } from "./practice-draft";
 import { CircleCheck, ChevronDown, Sunrise } from "lucide-react";
 import { PageContainer } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
-import { lessonProgress } from "./lesson-progress";
+import { lessonProgress, scenarioProgress } from "./lesson-progress";
 import { resolveLearnerId } from "../server/access";
 import { FeaturedActions, LessonPicker, LevelBrowser } from "./lesson-picker";
 import { LessonArt } from "./art/lesson-art";
@@ -42,26 +42,33 @@ export async function PracticeHome({ view, searchParams }: {
     </PageContainer>;
   }
   const { next, sequences } = followUp(activity?.sessions ?? [], units, activity?.dismissed);
+  const words = view !== "today" && <datalist id="lesson-words">
+    {[...new Set(activity?.sessions.flatMap(session => session.words))].map(word => <option key={word} value={word} />)}
+  </datalist>;
   if (view === "grammar") {
     const situations = practiceChoices(units);
     const topic = grammarTopic(typeof query.topic === "string" ? query.topic : undefined);
     const level = topic?.level ?? (query.level === "A2" || query.level === "B1" ? query.level : "A1");
     return (
       <PageContainer className="today-page">
-        <GrammarCatalogue key={topic?.id ?? level} level={level} selected={topic?.id}
-          topics={grammarTopics.filter(item => item.level === level).map(item => ({
-            ...item, suggested: item.id === next?.grammarId,
-            count: activity?.sessions.filter(session => session.grammarId === item.id).length,
-            choices: situations.filter(choice => choice.level === level && item.practice?.scenarios.includes(choice.scenarioId))
-              .map(({ scenarioId: id, title, unitId }) => ({ id, title, unitId })),
-          }))} />
+        {!activity && <p role="alert">Practice history is unavailable. Showing default scenarios.</p>}
+        <GrammarCatalogue key={topic?.id ?? level} userId={await resolveLearnerId()} level={level} selected={topic?.id}
+          topics={grammarTopics.filter(item => item.level === level).map(item => {
+            const attempts = activity?.sessions.filter(session => session.grammarId === item.id);
+            const choices = situations.filter(choice => choice.level === level && item.practice?.scenarios.includes(choice.scenarioId))
+              .map(({ scenarioId: id, title, unitId }) => ({ id, title, unitId }));
+            return {
+              ...item, suggested: item.id === next?.grammarId, count: attempts?.length,
+              progress: choices.length ? scenarioProgress(choices, attempts ?? []) : undefined,
+            };
+          })} />
+        {words}
       </PageContainer>
     );
   }
   if (view === "lessons") {
     const userId = await resolveLearnerId();
     const history = activity?.sessions ?? [];
-    const myWords = [...new Set(history.flatMap(session => session.words))];
     const byLevel = Map.groupBy(units, unit => unit.level);
     return <PageContainer className="today-page">
       {!activity && <p role="alert">Practice history is unavailable. Showing default scenarios.</p>}
@@ -94,7 +101,7 @@ export async function PracticeHome({ view, searchParams }: {
             </ul>
           </details>) };
       })} />
-      <datalist id="lesson-words">{myWords.map(word => <option key={word} value={word} />)}</datalist>
+      {words}
     </PageContainer>;
   }
   const draft = sequences.find(item => item.key === query.practise);
