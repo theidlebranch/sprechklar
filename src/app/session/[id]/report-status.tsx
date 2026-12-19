@@ -34,7 +34,7 @@ export function ReportStatus({ id, status, revision }: { id: string; revision: n
   if (status === "ready") return null;
   return (
     <div>
-      <p role="status">{status === "failed" && submittedAt === null ? "Analysis is unavailable." : "Preparing feedback…"}</p>
+      <p role="status">{status === "failed" && submittedAt === null ? "Analysis is unavailable." : "Checking corrections…"}</p>
       {(status === "failed" || status === "queued") && <button type="button" disabled={submittedAt !== null} onClick={() => void retry()}>Retry analysis</button>}
       {error && <p role="alert" className="practice-error">{error}</p>}
     </div>

@@ -6,13 +6,13 @@ Today, Session, Report, Progress and provider setup are the MVP. Additional page
 
 The [Grammar tab](grammar-practice.md) sits alongside Lessons. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics and everyday roles. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
 
-When there is supporting evidence, **Continue practising** below the daily pick opens an editable draft. The latest ready report and Progress offer **Try next**. Progress groups saved examples by focus, and History lists each completed attempt once.
+When there is supporting evidence, **Continue practising** below the daily pick opens an editable draft. The latest ready report links to **Practise this** and Progress offers **Try next**. Progress groups saved examples by focus, and History lists each completed attempt once.
 
 Today, History and Settings share a slim header, centered content and system light and dark themes. Today groups lessons by level and pairs each scenario selector with Start. Lesson badges count distinct scenarios practised. Each scenario shows New or the number of finished sessions with a learner submission. Hide counts if history is unavailable.
 
-New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The learner says goodbye to end the conversation. The partner answers until then and returns the goodbye once that goal is reached. The learner can read the farewell and open the report or end a session early. The report retains the round and goal results. Badges under the conversation title name the learner, the person who replies, and anyone else in the room. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
+New lesson sessions show a round number and read-only goals. A green check marks a success. An orange check labelled “With a correction” counts equally and the report shows the original phrase and suggested revision. The learner says goodbye to end the conversation. The partner answers until then and returns the goodbye once that goal is reached. The learner can read the farewell and open the report or end a session early. Round and goal results stay in the saved session. Badges under the conversation title name the learner, the person who replies, and anyone else in the room. History lists completed sessions and links to their reports. Settings groups provider controls with model testing and saving.
 
-The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. Speak can start again while the draft already has text. Each take is inserted at the cursor, and a selection is replaced. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports keep the two feedback highlights and show corrections under the submitted message. Highlight the quoted wording, show the suggested German and explain the change when analysis is available. Merge overlapping live suggestions with report corrections.
+The practice screen combines typing and dictation. Enter sends, Shift+Enter adds a line, and recording has explicit start and stop controls. Speak can start again while the draft already has text. Each take is inserted at the cursor, and a selection is replaced. The composer stays visible while the conversation scrolls. A draft can change during a level retry. Only saved replies offer playback and simplification. Retry reply reuses the pending learner turn. Reports show corrections under the submitted message. Highlight the quoted wording, show the suggested German and explain the change when analysis is available. Merge overlapping live suggestions with report corrections.
 
 The route descriptions below also cover planned features such as Anki and timer mode.
 
@@ -40,10 +40,10 @@ The route descriptions below also cover planned features such as Anki and timer 
 
 ## Session report `/session/[id]/report`
 
-- Shows: the transcript with inline corrections (highlighted wording, suggestion and explanation), target words used independently, repeated after a cue, used with a correction or unused, counts by mistake category, per-stage delay summary (median STT, model, TTS), and a "Send to Anki" button for mistakes.
-- Reads: turns, mistakes, cached cards.
-- Actions: mark a transcript turn **I didn’t say that**, edit what was said, dismiss an individual correction, or request a recheck. Offer **Delete transcript, keep activity** and **Delete session**. Keep explicit selection for Anki exports. A **Try next** card opens an editable draft with the suggested focus. See `progress.md`.
-- States: analysis running → progress text, report appears when ready; analysis failed → show the transcript and a "Retry analysis" button; Anki unreachable → "Send to Anki" is disabled and mistakes stay queued.
+- Show the session start date and time, level and scenario, elapsed time, reply count, estimated sentences and distinct word forms. Keep the learner’s word list collapsed. The transcript highlights corrections inline with a replacement and explanation. Keep goals, cast, target recall summaries and general feedback out of the report.
+- Read saved turns, metrics and corrections. Only active practice offers simpler partner replies. The report keeps submitted text read-only and allows correction dismissal and rechecks.
+- When a follow-up is available, **Practise this** opens an editable draft. Keep both confirmed deletion options below the transcript, **Delete transcript, keep activity** and **Delete session**.
+- Show the transcript while checking corrections. Offer **Retry analysis** if analysis fails.
 
 ## Progress `/progress`
 
@@ -96,7 +96,7 @@ Every route validates its input with a Zod schema and returns typed errors with 
 
 Persona-specific voices, achievements and group conversations can follow the single-partner role-play flow. The MVP stores persona context with the session.
 
-Completed text sessions open the report at `/session/[id]/report`. Feedback quotes link to their source turns in the transcript. The saved transcript
+Completed text sessions open the report at `/session/[id]/report`. The saved transcript
 and learner counts appear as soon as the session ends. The report refreshes while
 feedback is preparing and offers Retry analysis if feedback is unavailable.
 

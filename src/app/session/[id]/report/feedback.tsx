@@ -4,7 +4,6 @@ import { useState, useTransition } from "react";
 import { useRouter } from "next/navigation";
 import { z } from "zod";
 import { Button, ButtonGroup, StatusMessage } from "../../../../components/ui/controls";
-import { SubmitTurn } from "../../../../lib/schemas/text-practice";
 import type { Feedback, FeedbackAction } from "../../../../lib/schemas/feedback";
 import { postPractice } from "../../../practice-request";
 import s from "./report.module.css";
@@ -15,17 +14,14 @@ function useFeedback(id: string) {
   const router = useRouter();
   const [busy, start] = useTransition();
   const [error, setError] = useState("");
-  function submit(input: FeedbackAction, onSaved?: () => void) {
+  function submit(input: FeedbackAction) {
     setError("");
     start(async () => {
       try {
         await postPractice(`/api/sessions/${id}/feedback`, input, z.object({ ok: z.literal(true) }));
         if (input.action === "deleteSession") window.location.replace("/history");
         else if (input.action === "deleteTranscript") window.location.replace(`/session/${id}/report`);
-        else {
-          onSaved?.();
-          router.refresh();
-        }
+        else router.refresh();
       } catch (failure) {
         setError(failure instanceof Error ? failure.message : "Could not update this report. Please try again.");
       }
@@ -36,7 +32,6 @@ function useFeedback(id: string) {
 
 type TurnProps = Report & {
   turnIndex: number;
-  text: string;
   disputed: boolean;
   edited: boolean;
   dismissed: Feedback["dismissed"];
@@ -46,12 +41,12 @@ type TurnProps = Report & {
 };
 
 export function TurnFeedback({
-  id, revision, turnIndex, text, disputed, edited, dismissed, suggestion, checked, corrections,
+  id, revision, turnIndex, disputed, edited, dismissed, suggestion, checked, corrections,
 }: TurnProps) {
   const { busy, submit, error } = useFeedback(id);
-  const [draft, setDraft] = useState<string | null>(null);
   const target = { revision, turnIndex };
   const reviewing = suggestion?.turnIndex === turnIndex;
+  if (!corrections.length && !disputed && !edited && !dismissed.length && !reviewing && !checked && !busy && !error) return null;
   return (
     <fieldset className={s.controls} disabled={busy} aria-label="Message feedback">
       {corrections.map(({ said, better, explanation }, i) => (
@@ -66,27 +61,7 @@ export function TurnFeedback({
       ))}
       {disputed ? <small>Disputed · We’ve kept your time and reply count but set these words aside.</small>
         : edited && <small>Edited by you</small>}
-      {draft !== null ? (
-        <form className={s.editor} onSubmit={event => {
-          event.preventDefault();
-          submit({ ...target, action: "edit", text: draft }, () => setDraft(null));
-        }}>
-          <label>What I said
-            <textarea autoFocus lang="de" maxLength={SubmitTurn.shape.text.maxLength ?? undefined} rows={3} value={draft} onChange={event => setDraft(event.target.value)} />
-          </label>
-          <small>Saving replaces the old wording and clears feedback for this reply.</small>
-          <ButtonGroup label="Message changes">
-            <Button type="submit" disabled={!draft.trim() || (!disputed && draft === text)}>Save wording</Button>
-            <Button type="button" onClick={() => setDraft(null)}>Cancel</Button>
-          </ButtonGroup>
-        </form>
-      ) : (
-        <ButtonGroup label="Transcript actions">
-          {!disputed && <Button type="button" onClick={() => submit({ ...target, action: "dispute" })}>I didn’t say that</Button>}
-          <Button type="button" onClick={() => setDraft(text)}>Edit what I said</Button>
-        </ButtonGroup>
-      )}
-      {!disputed && !suggestion && draft === null && (edited || dismissed.length > 0) && (
+      {!disputed && !suggestion && (edited || dismissed.length > 0) && (
         <div className={s.recheck}>
           {dismissed.length > 0 && <strong>Correction dismissed</strong>}
           <small>A recheck sends this reply and nearby context to your model.</small>
