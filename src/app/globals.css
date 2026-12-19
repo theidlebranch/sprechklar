@@ -1,5 +1,6 @@
 :root {
   color-scheme: light dark;
+  font-size: 95%;
   --paper: light-dark(#f7f9fc, #0f1117);
   --surface: light-dark(#ffffff, #191d26);
   --ink: light-dark(#172136, #eff2fa);
@@ -21,17 +22,17 @@
 
 * { box-sizing: border-box }
 body, h1, h2, h3, p, ul, ol, dl, dd, fieldset { margin: 0 }
-body { background: var(--paper); color: var(--ink); font: 15px/1.5 "Geist Variable", system-ui, sans-serif; overflow-wrap: anywhere }
+body { background: var(--paper); color: var(--ink); font: .96rem/1.5 "Geist Variable", system-ui, sans-serif; overflow-wrap: anywhere }
 ul, ol, fieldset { padding: 0; list-style: none; border: 0; min-width: 0 }
 a { color: inherit; text-underline-offset: .2em }
-h1, h2 { font: 500 clamp(2rem,4vw,2.85rem)/1.15 var(--serif); letter-spacing: -.04em }
+h1, h2 { font: 500 clamp(1.85rem,3vw,2.35rem)/1.15 var(--serif); letter-spacing: -.04em }
 h2 { font-size: 1.55rem; letter-spacing: -.03em }
 h3 { font-size: 1rem; font-weight: 550 }
 strong { font-weight: 600 }
 small, .empty { color: var(--muted); font-size: .85rem }
 .practice-error, [role=alert] { color: var(--error); font-size: .9rem }
-.shell { width: min(100% - 3.5rem, 1080px); margin-inline: auto }
-main { padding-block: clamp(1.5rem, 4vw, 2.8rem) 4rem }
+.shell { width: 92%; margin-inline: auto }
+main { padding-block: clamp(1.5rem, 3vw, 2.25rem) 4rem }
 
 input, button, textarea, select { font: inherit; color: inherit; background: transparent; border: none }
 button, summary, [role=option] { cursor: pointer }
@@ -54,7 +55,7 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
 .tooltip { padding: .3rem .6rem; font-size: .78rem; color: var(--paper); background: var(--ink) }
 .reply-icon { padding: .45rem; min-width: 2.1rem; min-height: 2.1rem; border: 0; color: var(--muted) }
 
-.settings-shell { max-width: 45rem }
+.settings-shell .settings-form { max-width: 48rem }
 .settings-card { margin-top: 1.75rem }
 .settings-card { background: var(--surface); padding: clamp(1rem, 3vw, 2rem); border: 1px solid var(--line); border-radius: 1rem }
 .settings-help, .settings-status { color: var(--muted); font-size: .88rem }
@@ -72,7 +73,7 @@ button:where([type=submit]) { background: var(--accent); color: var(--on-accent)
   :root { --header: 60px }
   .shell { width: calc(100% - 2rem) }
   input, button { min-height: 2.65rem }
-  input { font-size: 1rem }
+  input, textarea { font-size: 16px }
 }
 @media (prefers-reduced-motion: no-preference) {
   button, a { transition: color .12s, background-color .12s }

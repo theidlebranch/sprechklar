@@ -109,3 +109,5 @@ the final text before sending and can record again from a new cursor position. O
 Typing remains available between recordings.
 
 Use **Add words** to open the vocabulary dialog before starting a conversation. Done keeps the entries for that setup. Cancel or Escape restores the previous selection. Starting directly requires no vocabulary step.
+
+On desktop, Ctrl+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. Main pages use 92% of the space beside the sidebar, with smaller gutters on phones.

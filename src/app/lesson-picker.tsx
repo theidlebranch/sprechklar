@@ -81,11 +81,11 @@ export function FeaturedActions({ unitId, scenarioId, suggestion }: {
           {focus && <p lang="de">{choices.find(([, label]) => label === focus)?.[2]}</p>}
         </div>
       )}
-      {targets.field}
       <div className={styles.actions}>
         <Button type="button" disabled={busy || targets.invalid} onClick={start}>
           {busy ? "Starting…" : "Start conversation"} <ArrowRight size={17} aria-hidden />
         </Button>
+        {targets.field}
         <Link href="/preview/practice">Preview the café demo</Link>
       </div>
       {message}
