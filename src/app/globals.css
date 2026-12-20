@@ -26,6 +26,7 @@
 }
 
 @layer components {
+  .shell .settings-card { @apply rounded-xl p-4; }
   .settings-card, .card-surface { @apply min-w-0 bg-surface text-ink p-(--card-padding) rounded-(--card-radius) [border:var(--card-border)]; }
 }
 
@@ -393,7 +394,7 @@
   /* users */
   .users-users p { @apply mt-3 text-muted; }
   .users-users table { @apply w-full m-[2rem_0_1rem] text-left [border-collapse:separate] [border-spacing:0] rounded-2xl border border-solid border-line bg-surface; }
-  .users-users th, .users-users td { @apply p-4 tabular-nums; }
+  .users-users th, .users-users td { @apply p-3 tabular-nums; }
   .users-users thead { @apply text-muted text-secondary; }
   .users-users tbody :is(td, th) { @apply [border-top:var(--card-border)]; }
   .users-users td:last-child { @apply text-sage; }
@@ -745,7 +746,7 @@
 }
 
 .lesson-picker { padding: 18px 20px; border-radius: 14px; }
-.lesson-picker h3 { font-size:1rem; line-height:1.35; font-weight:550; }
+.lesson-picker h3 { font-size:15px; line-height:1.35; font-weight:550; }
 .lesson-picker > p { margin: 5px 0 16px; }
 .lesson-badge { margin-left:auto; background:var(--wash); color:var(--sage); padding:3px 8px; border-radius:20px; font-size:12px; }
 .lesson-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 10px; border-top:var(--card-border); padding-top:14px; }
