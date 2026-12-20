@@ -810,3 +810,9 @@
 .today-home .open-practice-create strong { white-space: nowrap; }
 .today-home .open-practice-actions button:first-child { background: var(--surface); color: var(--ink); border: var(--card-border); }
 .today-home .open-practice-actions button:first-child:hover { background: var(--wash); }
+
+.speech-note { @apply flex items-start gap-2 text-muted text-sm leading-snug; }
+.speech-note > svg { @apply shrink-0 mt-0.5; }
+.playback-note { @apply mt-2 max-w-sm rounded-xl bg-wash p-3; }
+.playback-note > svg { @apply text-accent; }
+.playback-note button { @apply flex mt-2 bg-surface text-accent rounded-full; }

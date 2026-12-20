@@ -1,6 +1,8 @@
 import { afterEach, expect, test, vi } from "vitest";
 import { speakGerman } from "./browser-speech";
 
+vi.mock("@sentry/nextjs", () => ({ captureException: vi.fn() }));
+
 type Voice = { localService: boolean; lang: string; name: string };
 type FakeUtterance = {
   text: string;
@@ -138,4 +140,42 @@ test("suggests installing a voice instead of playing in another language", async
   await vi.runAllTimersAsync();
   expect(error).toHaveBeenCalledWith(expect.stringContaining("Add a German voice"));
   expect(synth.calls).toEqual([]);
+});
+
+test("uses a late installed voice without asking for online permission", async () => {
+  vi.useFakeTimers();
+  const synth = install({ voices: [online] });
+  const error = vi.fn();
+  speakGerman("reply", "Hallo", error);
+  synth.setVoices([online, anna]);
+  await vi.runAllTimersAsync();
+  expect(synth.utterances[0]?.voice).toBe(anna);
+  expect(error).not.toHaveBeenCalled();
+});
+
+test("retries with a second installed voice before asking the learner", async () => {
+  vi.useFakeTimers();
+  const other = { ...anna, name: "Other" };
+  const synth = install({ voices: [online, anna, other] });
+  vi.spyOn(window.speechSynthesis, "speak").mockImplementationOnce(() => { throw new Error(); });
+  speakGerman("reply", "Hallo");
+  await vi.runAllTimersAsync();
+  expect(synth.utterances[0]?.voice).toBe(other);
+});
+
+test("failed local attempts never switch online or send reply content to monitoring", async () => {
+  vi.useFakeTimers();
+  const sentry = await import("@sentry/nextjs");
+  const capture = vi.mocked(sentry.captureException).mockClear();
+  install({ voices: [online, anna] });
+  const speak = vi.spyOn(window.speechSynthesis, "speak").mockImplementation(utterance => {
+    throw new Error(utterance.text);
+  });
+  const error = vi.fn();
+  speakGerman("reply", "Private words", error);
+  await vi.runAllTimersAsync();
+  expect(speak).toHaveBeenCalledTimes(2);
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("online"));
+  expect(capture).toHaveBeenCalledWith(new Error("PLAYBACK_START_FAILED"), { tags: { failureCode: "PLAYBACK_START_FAILED" } });
+  expect(speak.mock.calls.map(([u]) => u.voice)).toEqual([anna, anna]);
 });

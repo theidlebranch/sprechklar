@@ -1,8 +1,9 @@
 "use client";
 
+import * as Sentry from "@sentry/nextjs";
 import type { Take } from "../../../lib/schemas/speaking";
 import { IconButton } from "../../../components/ui/controls";
-import { Mic, Play, Square, Turtle } from "lucide-react";
+import { Cloud, Download, Keyboard, Mic, MicOff, Play, Square, Turtle, VolumeX } from "lucide-react";
 import { useEffect, useRef, useState, useSyncExternalStore } from "react";
 
 type RecognitionResult = { isFinal: boolean; 0: { transcript: string; confidence?: number } };
@@ -25,11 +26,15 @@ type Recognizer = {
   install?(options: { langs: string[]; processLocally: boolean }): Promise<boolean>;
 };
 
+function reportSpeech(failureCode: string) {
+  Sentry.captureException(new Error(failureCode), { tags: { failureCode } });
+}
+
 const german = { langs: ["de-DE"], processLocally: true };
 const recognitionErrors: Record<string, string> = {
-  "not-allowed": "Microphone permission was denied. Allow it in your browser or type your message.",
+  "not-allowed": "Allow microphone access to speak, or type here.",
   "audio-capture": "The microphone is unavailable. Check your input device or type your message.",
-  "no-speech": "No speech was recognized. Try again or type your message.",
+  "no-speech": "We didn’t catch that. Try again or type your message.",
 };
 
 function browserRecognizer() {
@@ -42,6 +47,7 @@ async function availability() {
   try {
     return await browserRecognizer()?.available?.(german) ?? "unavailable";
   } catch {
+    reportSpeech("DICTATION_CHECK_FAILED");
     return "unavailable";
   }
 }
@@ -71,6 +77,16 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
       }
     };
   }, []);
+
+  useEffect(() => {
+    if (pack !== "downloading") return;
+    let mounted = true;
+    const timer = window.setInterval(async () => {
+      const next = await availability();
+      if (mounted && next !== "downloading") setPack(next);
+    }, voiceReadyMs);
+    return () => { mounted = false; window.clearInterval(timer); };
+  }, [pack]);
 
   function start() {
     if (active.current || disabled || pack !== "available") return;
@@ -106,8 +122,11 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
       onPreview(segments.map((result) => result[0].transcript).join(""));
     };
     recognition.onerror = ({ error }) => {
+      if (error !== "no-speech" && error !== "not-allowed") {
+        reportSpeech(error === "audio-capture" ? "MICROPHONE_FAILED" : "DICTATION_FAILED");
+      }
       failed = true;
-      setStatus(recognitionErrors[error] ?? "On-device transcription failed. Try again or type your message.");
+      setStatus(recognitionErrors[error] ?? "Try speaking again or type your message.");
     };
     recognition.onend = () => {
       active.current = null;
@@ -115,9 +134,9 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
       onBusy(false);
       if (failed) return;
       if (unfinished) {
-        setStatus("The browser did not finalize the last words. Try again or type your message.");
+        setStatus("We missed the last few words. Try again or type your message.");
       } else if (!transcript.trim()) {
-        setStatus("The browser returned no final transcript. Try again or type your message.");
+        setStatus("We didn’t catch that. Try again or type your message.");
       } else if (transcript.length > 2000) {
         setStatus("That transcript is too long. Try a shorter message.");
       } else {
@@ -146,13 +165,19 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
   }
 
   async function install() {
-    setPack("checking");
+    setPack("installing");
+    setStatus("");
     try {
       await browserRecognizer()?.install?.(german);
     } catch {
-      setStatus("The browser could not install the German speech pack.");
+      // Check again in case another tab finished setup.
     }
-    setPack(await availability());
+    const next = await availability();
+    if (next === "downloadable" || next === "unavailable") {
+      reportSpeech("DICTATION_SETUP_FAILED");
+      setStatus("German dictation isn’t ready. Try again later or type here.");
+    }
+    setPack(next);
   }
 
   return (
@@ -167,10 +192,16 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
           </button>
           {phase === "listening" && <span role="status" className="listening"><Mic size={15} aria-hidden /> Listening…</span>}
         </>
-      ) : (pack === "downloadable" || pack === "downloading") ? (
-        <button type="button" className="secondary-button" disabled={disabled} onClick={() => void install()}>Install German speech pack</button>
-      ) : pack === "unavailable" ? <small>German dictation is unavailable on this device in this browser. Try desktop Chrome or Edge, or type here. Playback works separately.</small> : null}
-      {status && <p role="status" className="practice-error">{status}</p>}
+      ) : pack === "downloadable" ? (
+        <button type="button" className="secondary-button" disabled={disabled} onClick={() => void install()}>
+          <Download size={16} aria-hidden /> Download German dictation
+        </button>
+      ) : pack === "installing" || pack === "downloading" ? (
+        <small role="status" className="speech-note"><Download size={16} aria-hidden /> Getting dictation ready…</small>
+      ) : pack === "unavailable" && !status ? (
+        <small className="speech-note"><Keyboard size={16} aria-hidden /> Dictation isn’t available here. You can type instead.</small>
+      ) : null}
+      {status && <small role="status" className="speech-note"><MicOff size={16} aria-hidden />{status}</small>}
     </div>
   );
 }
@@ -192,11 +223,15 @@ function subscribePlayback(listener: () => void) {
   return () => { playbackListeners.delete(listener); };
 }
 
-const onlineOffer = "Only online German voices are available. Playing sends the displayed text to the browser’s speech provider.";
-const playbackFailed = "Playback failed. Press Play to retry or try another browser.";
+const onlineOffer = "Your browser sends the text you play to its online voice service.";
+const playbackFailed = "Press play to try again.";
 
-function preferredVoice(allowOnline: boolean) {
-  const voices = window.speechSynthesis.getVoices().filter((voice) => /^de(?:[-_]|$)/i.test(voice.lang));
+function germanVoices() {
+  return window.speechSynthesis.getVoices().filter(voice => /^de(?:[-_]|$)/i.test(voice.lang));
+}
+
+function preferredVoice(allowOnline: boolean, exclude?: SpeechSynthesisVoice) {
+  const voices = germanVoices().filter(voice => voice !== exclude);
   const local = voices.filter(voice => voice.localService);
   return local.find(({ name }) => name === "Anna") ?? local[0] ?? (allowOnline ? voices[0] ?? null : null);
 }
@@ -242,7 +277,7 @@ function stopGermanPlayback() {
 
 const slowReplayRate = 0.75;
 
-function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: (message: string) => void, onEnded?: () => void, slow = false) {
+function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, allowOnline: boolean, onError?: (message: string) => void, onEnded?: () => void, slow = false) {
   const synth = window.speechSynthesis;
   const begin = (attempt: number) => {
     if (token !== playbackToken) return;
@@ -258,15 +293,18 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
       if (watch) window.clearTimeout(watch);
       if (playback?.utterance === utterance) setPlayback(null);
     };
-    const retry = () => {
+    const retry = (failureCode: string) => {
       if (retried || !current()) return;
       retried = true;
       if (attempt > 0) {
         finish();
-        onError?.(playbackFailed);
+        reportSpeech(failureCode);
+        onError?.(!allowOnline && germanVoices().some(v => !v.localService) ? onlineOffer : playbackFailed);
         return;
       }
       if (watch) window.clearTimeout(watch);
+      voice = preferredVoice(allowOnline, voice) ?? voice;
+      finish();
       synth.cancel();
       window.setTimeout(() => begin(attempt + 1), 0);
     };
@@ -278,25 +316,29 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
       if (current() && !retried) onEnded?.();
       finish();
     };
-    utterance.onerror = (event) => {
-      if (!current()) return;
-      const dropped = event.error === "interrupted" || event.error === "canceled";
-      if (dropped) {
-        retry();
+    utterance.onerror = () => {
+      if (!current() || retried) return;
+      if (!started) {
+        retry("PLAYBACK_START_FAILED");
         return;
       }
-      retried = true;
       finish();
+      reportSpeech("PLAYBACK_INTERRUPTED");
       onError?.(playbackFailed);
     };
     setPlayback({ id, utterance });
-    synth.speak(utterance);
-    if (synth.paused) synth.resume();
-    if (started) return;
+    try {
+      synth.speak(utterance);
+      if (synth.paused) synth.resume();
+    } catch {
+      retry("PLAYBACK_START_FAILED");
+      return;
+    }
+    if (started || retried) return;
     watch = window.setTimeout(() => {
       if (started || !current()) return;
-      retry();
-    }, speakStartMs);
+      retry("PLAYBACK_TIMEOUT");
+    }, voice.localService ? speakStartMs : voiceReadyMs);
   };
 
   // Chrome applies cancel() asynchronously and drops a speak() in the same turn.
@@ -310,13 +352,14 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
 
 export function speakGerman(id: string, text: string, onError?: (message: string) => void, onEnded?: () => void, slow = false, allowOnline = false) {
   if (typeof window === "undefined" || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
-    onError?.("This browser can’t play speech. Try desktop Chrome or Edge.");
+    reportSpeech("PLAYBACK_UNAVAILABLE");
+    onError?.("Playback isn’t available in this browser.");
     return false;
   }
   const token = ++playbackToken;
   const speak = (voice: SpeechSynthesisVoice) => {
     if (token !== playbackToken) return;
-    startSpeaking(token, id, text, voice, onError, onEnded, slow);
+    startSpeaking(token, id, text, voice, allowOnline, onError, onEnded, slow);
   };
   const ready = preferredVoice(allowOnline);
   if (ready) {
@@ -326,7 +369,11 @@ export function speakGerman(id: string, text: string, onError?: (message: string
   void whenGermanVoice(allowOnline).then((voice) => {
     if (token !== playbackToken) return;
     if (!voice) {
-      onError?.(preferredVoice(true) ? onlineOffer : "No German voice found. Add a German voice in your device’s speech settings, then reopen the browser.");
+      if (preferredVoice(true)) onError?.(onlineOffer);
+      else {
+        reportSpeech("GERMAN_VOICE_MISSING");
+        onError?.("Add a German voice in your device settings to hear replies.");
+      }
       return;
     }
     speak(voice);
@@ -335,11 +382,16 @@ export function speakGerman(id: string, text: string, onError?: (message: string
 }
 
 export function PlaybackNotice({ message, enable, once }: { once?: boolean; message: string; enable: () => void }) {
-  return <small role="status" className="practice-error">
-    {message}
-    {message === onlineOffer && <button type="button" className="block underline" onClick={enable}>
-      {once ? "Play online once" : "Allow online playback for this conversation and play"}
-    </button>}
+  const online = message === onlineOffer;
+  const Icon = online ? Cloud : VolumeX;
+  return <small role="status" className="speech-note playback-note">
+    <Icon size={17} aria-hidden />
+    <span>
+      {message}
+      {online && <button type="button" onClick={enable}>
+        <Play size={14} aria-hidden />{once ? "Play online once" : "Allow and play for this chat"}
+      </button>}
+    </span>
   </small>;
 }
 

@@ -31,3 +31,5 @@ Signed-out visitors arrive at `/signin`. Start practising begins Google sign-in 
 ### Browser speech availability
 
 German dictation and playback are independent. Practice prefers installed German voices. If the browser offers only online German voices, the learner can allow the browser’s speech provider to receive playback text for this conversation. Reloading clears permission. Preview and report playback ask for each online replay. With no German voice, the app suggests installing one in device speech settings.
+
+Speech controls use muted icon hints. Dictation checks for an existing download in the background. Downloads and recording start only on request. Playback retries a failed start once, preferring another installed German voice. Online playback still requires permission. Technical failures go to Sentry as fixed codes without speech content.
