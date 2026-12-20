@@ -120,3 +120,16 @@ export const patternSettings = pgTable("learner_pattern_settings", {
   forgottenBefore: timestamp("forgotten_before", { withTimezone: true, mode: "string" }).notNull(),
   createdAt: created(), updatedAt: updated(),
 }, t => [primaryKey({ columns: [t.learnerId, t.patternId] })]);
+
+// Settings tests can precede the learner's first practice profile.
+export const modelUsage = pgTable("model_usage", {
+  id: uuid("id").defaultRandom().primaryKey(),
+  learnerId: text("learner_id").notNull(),
+  recordedAt: timestamp("recorded_at", { withTimezone: true, mode: "string" }).defaultNow().notNull(),
+  operation: text("operation").notNull(),
+  provider: text("provider").notNull(),
+  model: text("model").notNull(),
+  input: integer("input_tokens"),
+  output: integer("output_tokens"),
+  cached: integer("cached_tokens"),
+}, table => [index("model_usage_learner_time_idx").on(table.learnerId, table.recordedAt)]);
