@@ -2,11 +2,11 @@
 
 import { useEffect, useState, type ReactNode } from "react";
 import { ChartNoAxesColumn } from "lucide-react";
-import { SegmentedControl, EmptyState } from "../../components/ui/foundations";
+import { SegmentedControl } from "../../components/ui/foundations";
 import { StatusMessage } from "../../components/ui/controls";
 import { saveReportMode } from "../session/[id]/report/preference";
 
-const tabs = ["Overview", "Skill map", "History"] as const;
+const tabs = ["Overview", "History"] as const;
 
 export function Dashboard({initial, children, nerd, history}: {
   initial: "Simple" | "Nerd"; children: ReactNode; nerd: ReactNode; history: ReactNode;
@@ -35,7 +35,6 @@ export function Dashboard({initial, children, nerd, history}: {
     {error && <StatusMessage>Couldn’t save your preference. Try switching again.</StatusMessage>}
     <nav aria-label="Progress" className="progress-tabs">{tabs.map(name =>
       <button key={name} aria-pressed={name === tab} onClick={() => select(name)}>{name}</button>)}</nav>
-    {tab === "Overview" ? <>{children}{mode === "Nerd" && nerd}</> :
-      tab === "History" ? history : <EmptyState title="Skill map" description="Your skill map is coming soon."/>}
+    {tab === "Overview" ? <>{children}{mode === "Nerd" && nerd}</> : history}
   </>;
 }

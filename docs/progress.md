@@ -71,7 +71,7 @@ Deleting a transcript keeps session setup, dates and numeric counts. History sti
 
 ## Progress dashboard
 
-Overview shares the report detail preference and defaults to Simple. Speaking time adds active speech and typing intervals only for timed sessions. Missing times display as a dash. Calendar minutes remain elapsed time. The 52 Monday-first weeks include the current week through today. Vocabulary growth requires words on two Berlin dates. Toolkit suggestions prioritise unused scenario opportunities, then lesson starters and general expressions. History contains recent reports, follow-ups and recall. Skill map is reserved for a later release.
+Overview shares the report detail preference and defaults to Simple. Speaking time adds active speech and typing intervals only for timed sessions. Missing times display as a dash. Calendar minutes remain elapsed time. The 52 Monday-first weeks include the current week through today. Vocabulary growth requires words on two Berlin dates. Toolkit suggestions prioritise unused scenario opportunities, then lesson starters and general expressions. History contains recent reports, follow-ups and recall.
 
 Nerd shows up to 14 measured points per series. Daily active time requires two dates and compares active and elapsed totals over the same timed sessions. Other trends need three measured sessions. Count mixed turns as spoken, edited dictations once per turn, hints once per assisted turn and English fallbacks once per flagged turn. Time to start speaking averages nonnegative intervals from partner playback end to speech onset. Exclude missing measurements. Exposure counts each spelling once per conversation.
 
