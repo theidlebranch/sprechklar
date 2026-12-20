@@ -127,8 +127,8 @@
   }
 
   @media (min-width: 1024px) {
-    :root { --header: 0px; --sidebar: 15rem }
-    body:has(> header[data-collapsed=true]) {--sidebar: 4.5rem ;}
+    :root { --header: 0px; --sidebar: 13rem }
+    body:has(> header[data-collapsed=true]) {--sidebar: 3.75rem ;}
     body:has(> header) { @apply pl-[var(--sidebar)]; }
   }
   .settings-card h2 { @apply mb-3; }
@@ -453,36 +453,45 @@
 
   /* app-header */
   .app-header-inner, .app-header-inner a, .app-header-inner nav, .app-header-tools { @apply flex items-center; }
-  .app-header-inner a, .app-header-icon { @apply text-muted font-medium text-[.92rem] gap-3 rounded-[.65rem] p-[.7rem] no-underline; }
+  .app-header-inner a, .account-trigger { @apply text-muted text-[13px] font-[450] gap-2.5 rounded-lg px-2.5 min-h-9 no-underline; }
   .app-header-inner svg { @apply flex-none; }
-  .app-header-inner .app-header-brand { @apply text-[1.24rem] tracking-[-.05em] font-[700] text-ink gap-[.56rem]; }
+  .app-header-inner .app-header-brand { @apply text-base tracking-[-.04em] font-[650] text-ink gap-2; }
   .app-header-brand svg { @apply text-accent; }
-  .app-header-inner nav { @apply gap-1; }
-  .app-header-tools span { @apply hidden; }
-  .app-header-inner a:hover, .app-header-icon:hover { @apply text-ink bg-wash; }
-  .app-header-inner [aria-current=page] { @apply text-accent [background:color-mix(in_srgb,_var(--accent)_14%,_var(--surface))] font-[620]; }
+  .app-header-inner a:hover, .account-trigger:hover, .app-header:has(:popover-open) .account-trigger { @apply text-ink bg-wash; }
+  .app-header-inner [aria-current=page] { @apply text-ink bg-wash font-medium; }
+  .account-trigger { @apply min-w-0 border-0 py-1 text-ink; }
+  .account-avatar { @apply grid place-items-center size-6 shrink-0 rounded-full bg-ink text-surface text-xs font-medium; }
+  .account-name { @apply flex-1 truncate text-left; }
+  .account-trigger > svg { @apply text-muted; }
+  .account-menu {
+    @apply fixed m-0 bg-surface text-ink border border-solid border-line rounded-xl p-1.5 text-[13px] overflow-y-auto;
+    inset:auto auto 3.5rem 10px;
+    width:min(16rem, calc(100vw - 20px));
+    max-height:calc(100dvh - 5rem);
+    box-shadow:0 6px 24px #0001, 0 2px 6px #0001;
+  }
+  .account-identity { @apply grid gap-0.5 px-2.5 py-2.5 mb-1 [border-bottom:var(--card-border)] [overflow-wrap:anywhere]; }
+  .account-identity span { @apply text-muted text-xs; }
+  .account-menu a, .account-theme { @apply flex items-center justify-between w-full rounded-md min-h-9 px-2.5 py-1 border-0 font-normal text-[13px] no-underline; }
+  .account-menu a:hover, .account-menu [aria-current=page], .account-theme:hover { @apply bg-wash; }
+  .account-menu svg { @apply text-muted; }
   @media (min-width: 1024px) {
-    .app-header { @apply fixed inset-[0_auto_0_0] w-[var(--sidebar)] h-dvh [border-right:1px_solid_var(--line)] [border-bottom:none] overflow-y-auto; }
-    .app-header-inner { @apply grid grid-cols-[1fr_auto] grid-rows-[auto_1fr_auto] items-start p-[1.45rem_1rem_1rem] gap-y-8 gap-x-0; }
-    .app-header-inner .app-header-brand { @apply py-1 px-[.4rem] self-center; }
-    .app-header-inner nav, .app-header-tools { @apply [grid-column:1_/_-1] flex-col items-stretch gap-[.3rem]; }
-    .app-header-inner nav::before { @apply text-muted [font:500_var(--text-secondary)_var(--mono)] tracking-[.12em] uppercase m-[0_.85rem_.55rem]; content: "Practice"; }
-    .app-header-inner nav a, .app-header-tools a { @apply py-[.78rem] px-[.9rem]; }
-    .app-header-tools { @apply [border-top:var(--card-border)] pt-[.9rem] m-0 flex; }
-    .app-header-tools span { @apply inline; }
-    .app-header-toggle { @apply inline-flex text-muted; }
-    .app-header-icon { @apply justify-start px-[.9rem]; }
-    .app-header[data-collapsed=true] .app-header-inner { @apply flex flex-col items-stretch p-[1.45rem_.65rem_1rem] gap-3; }
-    .app-header[data-collapsed=true] span, .app-header[data-collapsed=true] nav::before { @apply hidden; }
+    .app-header { @apply fixed inset-[0_auto_0_0] w-[var(--sidebar)] h-dvh [border-right:var(--card-border)] [border-bottom:none] overflow-y-auto; }
+    .app-header-inner { @apply grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr_auto] items-start p-[14px_10px_10px] gap-y-5 gap-x-0; }
+    .app-header-inner nav, .app-header-tools { @apply col-span-full flex-col items-stretch gap-0.5; }
+    .app-header-tools { @apply [border-top:var(--card-border)] pt-2 m-0; }
+    .app-header-toggle { @apply inline-flex text-muted min-h-9; }
+    .app-header[data-collapsed=true] .app-header-inner { @apply flex flex-col items-stretch gap-2; }
+    .app-header[data-collapsed=true] :is(a span, .account-name, .account-trigger > svg) { @apply hidden; }
     .app-header[data-collapsed=true] .app-header-tools { @apply mt-auto; }
-    .app-header[data-collapsed=true] :is(a, button) { @apply justify-center px-0; }
+    .app-header[data-collapsed=true] .app-header-inner :is(a, button) { @apply justify-center px-0; }
   }
   @media (max-width: 1023px) {
     .app-header-inner { @apply justify-evenly gap-0 p-0 overflow-x-auto; }
-    .app-header-inner nav span { @apply hidden; }
+    .app-header-inner :is(nav span, .app-header-tools a span, .account-name, .account-trigger > svg) { @apply hidden; }
     .app-header-tools { @apply m-0; }
-    .app-header-inner nav { @apply gap-0; }
-    .app-header-inner a, .app-header-icon { @apply p-[.4rem] min-w-[clamp(1.95rem,_9vw,_3rem)] justify-center; }
+    .app-header-inner a, .account-trigger { @apply px-0 min-w-[clamp(2.25rem,_11vw,_3rem)] justify-center min-h-10; }
+    .account-menu { inset:var(--header) 10px auto auto; max-height:calc(100dvh - var(--header) - 10px); }
   }
   @media (max-width: 700px) {
     .app-header-inner .app-header-brand { @apply hidden; }

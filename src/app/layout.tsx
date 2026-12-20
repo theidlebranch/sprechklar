@@ -27,7 +27,12 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
   return (
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
-      <body><AppHeader beta={hosted()} owner={session?.owner === true} />{children}{process.env.VERCEL === "1" && <Telemetry />}</body>
+      <body>
+        <AppHeader beta={hosted()} owner={session?.owner === true}
+          name={session?.user?.name} email={session?.user?.email} />
+        {children}
+        {process.env.VERCEL === "1" && <Telemetry />}
+      </body>
     </html>
   );
 }

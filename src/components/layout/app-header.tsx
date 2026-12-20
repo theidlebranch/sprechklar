@@ -4,8 +4,8 @@ import Link from "next/link";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
-import { PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
-import { Button } from "../ui/controls";
+import { Ellipsis, UserRound, PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+
 
 const links = [
   ["/", "Today", House], ["/lessons", "Browse lessons", BookMarked],
@@ -33,9 +33,9 @@ function Appearance() {
   const dark = useSyncExternalStore(subscribe, darkMode, () => false);
   const value = dark ? "light" : "dark";
   const label = `Switch to ${value} mode`;
-  const Icon = dark ? Sun : Moon;
+  const Icon = dark ? Moon : Sun;
   return (
-    <Button className="app-header-icon border-0 p-[.6rem]" type="button" aria-label={label} title={label} onClick={() => {
+    <button className="account-theme" type="button" aria-label={label} title={label} onClick={() => {
       document.documentElement.dataset.theme = value;
       try {
         localStorage.setItem("sprechklar-theme", value);
@@ -43,12 +43,20 @@ function Appearance() {
         // The current page still switches if persistence is disabled.
       }
     }}>
-      <Icon aria-hidden size={18} />
-    </Button>
+      Theme <Icon aria-hidden size={16} />
+    </button>
   );
 }
 
-export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
+type HeaderProps = {
+  beta: boolean;
+  owner: boolean;
+  name?: string | null;
+  email?: string | null;
+};
+
+export function AppHeader({ beta, owner, name, email }: HeaderProps) {
+  const displayName = name?.trim() || email?.split("@")[0] || (beta ? "Account" : "Local profile");
   const path = usePathname();
   const [preference, setPreference] = useState(false);
   const session = /^\/session\/[^/]+$/.test(path) || path === "/preview/practice";
@@ -65,7 +73,7 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (!event.ctrlKey || event.altKey || event.metaKey || event.shiftKey ||
+      if (!event.metaKey || event.altKey || event.ctrlKey || event.shiftKey ||
           event.key.toLowerCase() !== "b" || event.defaultPrevented ||
           !window.matchMedia("(min-width: 1024px)").matches) return;
       event.preventDefault();
@@ -82,31 +90,48 @@ export function AppHeader({ beta, owner }: { beta: boolean; owner: boolean }) {
       {beta && <ActivityTracker />}
       <div className="app-header-inner h-full px-[clamp(.5rem,_2vw,_2rem)] gap-[.35rem] whitespace-nowrap">
         <Link className="app-header-brand" href="/" aria-label="Sprechklar">
-          <svg width="33" height="33" viewBox="0 0 36 36" aria-hidden>
+          <svg width="26" height="26" viewBox="0 0 36 36" aria-hidden>
             <path fill="currentColor" d="M18 2C8 2 1 8 1 17c0 5 2 9 6 12l-1 5 9-3c11 1 20-5 20-14C35 8 28 2 18 2Z" />
             <path d="M10 15v4m5-9v14m6-12v10m5-7v4" stroke="var(--on-accent)" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
           <span>Sprechklar</span>
         </Link>
         <button type="button" className="app-header-toggle hidden border-0 p-2" aria-label={label} aria-expanded={!collapsed}
-          aria-keyshortcuts="Control+b" title={`${label} (Ctrl+B)`} onClick={() => toggle()}>
-          <Toggle size={18} aria-hidden />
+          aria-keyshortcuts="Meta+b" title={`${label} (⌘B)`} onClick={() => toggle()}>
+          <Toggle size={16} aria-hidden />
         </button>
         <nav aria-label="Main">
           {links.map(([href, label, Icon]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={18} aria-hidden /><span>{label}</span></Link>
+            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={16} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
         <div className="app-header-tools ml-auto">
-          <Appearance />
-          <Link href="/about" aria-label="About" title="About" aria-current={path === "/about" ? "page" : undefined}><Info size={18} aria-hidden /><span>About</span></Link>
-          {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}><Users size={18} /><span>Users</span></Link>}
-          <Link href="/settings" aria-label="Settings" title="Settings" aria-current={path === "/settings" ? "page" : undefined}>
-            <Settings size={18} /><span>Settings</span>
-          </Link>
-          {beta && <Link prefetch={false} href="/api/auth/signout" aria-label="Sign out" title="Sign out"><LogOut size={18} /><span>Sign out</span></Link>}
+          {owner && <Link href="/users" aria-label="Users" title="Users" aria-current={path === "/users" ? "page" : undefined}>
+            <Users size={16} aria-hidden /><span>Users</span>
+          </Link>}
+          <button type="button" className="account-trigger" popoverTarget="account-menu" aria-label="Account menu" title={displayName}>
+            <span className="account-avatar" aria-hidden>{name || email ? Array.from(displayName)[0]?.toUpperCase() : <UserRound size={15} />}</span>
+            <span className="account-name">{displayName}</span>
+            <Ellipsis size={16} aria-hidden />
+          </button>
         </div>
+      </div>
+      <div id="account-menu" className="account-menu" popover="auto" key={path} aria-label="Account" role="group">
+        <div className="account-identity">
+          <strong>{displayName}</strong>
+          {email && <span>{email}</span>}
+        </div>
+        <Link href="/settings" aria-current={path === "/settings" ? "page" : undefined}
+          onClick={closeMenu}>Settings <Settings size={16} aria-hidden /></Link>
+        <Appearance />
+        <Link href="/about" aria-current={path === "/about" ? "page" : undefined}
+          onClick={closeMenu}>About <Info size={16} aria-hidden /></Link>
+        {beta && <Link prefetch={false} href="/api/auth/signout" onClick={closeMenu}>Sign out <LogOut size={16} aria-hidden /></Link>}
       </div>
     </header>
   );
+}
+
+function closeMenu(event: React.MouseEvent<HTMLAnchorElement>) {
+  event.currentTarget.closest<HTMLElement>("[popover]")?.hidePopover();
 }

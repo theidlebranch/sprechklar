@@ -4,7 +4,7 @@ Today, Session, Report, Progress and provider setup are the MVP. Additional page
 
 ## Current interface
 
-On desktop, Ctrl+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. Main pages use 92% of the space beside the sidebar, with smaller gutters on phones.
+On desktop, Command+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. The account menu contains Settings, Theme, About and hosted sign-out. Owners have a separate Users link. Main pages use 92% of the space beside the sidebar, with smaller gutters on phones.
 
 [Browse grammar](grammar-practice.md) opens `/grammar`. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics, everyday roles and custom partner or grammar descriptions. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
 

@@ -34,7 +34,7 @@ export const { auth, handlers, signIn } = NextAuth({
     },
     session({ session, token }) {
       if (!token.sub) throw new Error("Access denied");
-      return { expires: session.expires, user: { id: token.sub }, owner: isOwner(token.email, token.verified) };
+      return { expires: session.expires, user: { id: token.sub, name: token.name, email: token.email }, owner: isOwner(token.email, token.verified) };
     },
   },
 });

@@ -4,11 +4,14 @@ test("one button toggles between light and dark across screens", async ({ page }
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   const html = page.locator("html");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await expect(page.getByRole("button", { name: "Switch to light mode" })).toHaveText("Theme");
   await page.getByRole("button", { name: "Switch to light mode" }).click();
   await expect(html).toHaveCSS("color-scheme", "light");
   await page.getByRole("link", { name: "Progress", exact: true }).click();
   await page.reload();
   await expect(html).toHaveCSS("color-scheme", "light");
+  await page.getByRole("button", { name: "Account menu" }).click();
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await page.goto("/preview/practice");
   await expect(html).toHaveCSS("color-scheme", "dark");
@@ -21,16 +24,31 @@ test("the browser tab uses the speech bubble", async ({ page }) => {
   expect((await page.request.get("/icon.svg")).headers()["content-type"]).toContain("image/svg+xml");
 });
 
-test("Ctrl+B retains a working icon rail across navigation", async ({ page }) => {
+test("Command+B retains a working icon rail across navigation", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
   const lessons = nav.getByRole("link", { name: "Browse lessons" });
   await expect(lessons.locator("span")).toBeVisible();
   await page.keyboard.press("Control+b");
+  await expect(lessons.locator("span")).toBeVisible();
+  await page.keyboard.press("Meta+b");
   await expect(lessons.locator("span")).toBeHidden();
   await expect(lessons.locator("svg")).toBeVisible();
   await lessons.click();
   await expect(page.getByRole("heading", { name: "Explore lessons" })).toBeVisible();
   await page.getByRole("button", { name: "Expand sidebar" }).click();
   await expect(lessons.locator("span")).toBeVisible();
+});
+
+test("account controls work on mobile and dismiss with Escape", async ({ page }) => {
+  await page.setViewportSize({ width: 360, height: 800 });
+  await page.goto("/history");
+  const trigger = page.getByRole("button", { name: "Account menu" });
+  await trigger.click();
+  const menu = page.getByRole("group", { name: "Account" });
+  await expect(menu.getByRole("link", { name: "Settings" })).toBeVisible();
+  await expect(menu.getByRole("link", { name: "About" })).toBeVisible();
+  await expect(page.getByRole("link", { name: "Users" })).toHaveCount(0);
+  await page.keyboard.press("Escape");
+  await expect(menu).toBeHidden();
 });
