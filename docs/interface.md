@@ -26,4 +26,4 @@ Remember stores setup on this device per learner, unit and scenario. Lessons acc
 
 ## Welcome scene
 
-Signed-out visitors arrive at `/signin`. Get started opens Google sign-in and the account and provider notices. In local single-user mode, visit `/signin` to preview the scene and choose Start practising to open Today. The scene supports pausing and respects reduced motion.
+Signed-out visitors arrive at `/signin`. Start practising begins Google sign-in directly and returns to Today. Signed-in visitors skip the welcome scene. Signing out returns to the scene. In local single-user mode, visit `/signin` to preview the scene and choose Start practising to open Today. The scene supports pausing and respects reduced motion.

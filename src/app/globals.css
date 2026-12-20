@@ -380,16 +380,6 @@
   }
   .progress-stats dd { @apply font-[650]; }
 
-  /* signin */
-  .signin-page section { @apply w-[min(100%,_28rem)] p-[clamp(1.5rem,5vw,2.5rem)] bg-surface border border-solid border-line rounded-[1.25rem]; }
-  .signin-page h2 { @apply [font-size:clamp(2rem,6vw,2.65rem)] m-[2rem_0_1rem] font-[650]; }
-  .signin-page p:not([role=alert]), .signin-page small { @apply text-muted; }
-  .signin-page button { @apply m-[1.75rem_0_1rem] w-full gap-3 min-h-12 font-semibold; }
-  .signin-page [role] { @apply mb-4 text-secondary; }
-  .signin-page small { @apply block; }
-  .signin-page button { @apply [background:white] [color:#1f1f1f] [border-color:#747775]; }
-  .signin-page button:hover:enabled { @apply [background:#f0f4fa]; }
-
   /* users */
   .users-users p { @apply mt-3 text-muted; }
   .users-users table { @apply w-full m-[2rem_0_1rem] text-left [border-collapse:separate] [border-spacing:0] rounded-2xl border border-solid border-line bg-surface; }

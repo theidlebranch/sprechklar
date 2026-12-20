@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
@@ -127,7 +128,9 @@ export function AppHeader({ beta, owner, name, email }: HeaderProps) {
         <Appearance />
         <Link href="/about" aria-current={path === "/about" ? "page" : undefined}
           onClick={closeMenu}>About <Info size={16} aria-hidden /></Link>
-        {beta && <Link prefetch={false} href="/api/auth/signout" onClick={closeMenu}>Sign out <LogOut size={16} aria-hidden /></Link>}
+        {beta && <button type="button" className="account-theme" onClick={() => {
+          void signOut({ redirectTo: "/signin" });
+        }}>Sign out <LogOut size={16} aria-hidden /></button>}
       </div>
     </header>
   );
