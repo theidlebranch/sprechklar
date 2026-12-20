@@ -63,7 +63,7 @@ function install(options: { voices: Voice[]; speaking?: boolean; pending?: boole
   };
 }
 
-afterEach(() => { vi.unstubAllGlobals(); });
+afterEach(() => { vi.useRealTimers(); vi.unstubAllGlobals(); });
 
 test("speaks after voiceschanged when the voice list starts empty", async () => {
   const synth = install({ voices: [] });
@@ -106,4 +106,36 @@ test("slow replay uses the same local voice at a reduced rate", () => {
   speakGerman("slow", "Hallo", undefined, undefined, true);
   expect(synth.utterances[0]).toMatchObject({ voice: anna, rate: 0.75 });
   synth.utterances[0]?.onend?.();
+});
+
+const online = { ...anna, localService: false };
+
+test("offers an online-only German voice without sending text by default", async () => {
+  vi.useFakeTimers();
+  const synth = install({ voices: [online] });
+  const error = vi.fn();
+  speakGerman("reply", "Hallo", error);
+  await vi.runAllTimersAsync();
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("online"));
+  expect(synth.calls).toEqual([]);
+});
+
+test("plays online with permission and still prefers installed German voices", () => {
+  const local = { ...anna, name: "Stefan" };
+  const synth = install({ voices: [online] });
+  speakGerman("reply", "Hallo", undefined, undefined, false, true);
+  expect(synth.utterances[0]?.voice).toBe(online);
+  const mixed = install({ voices: [online, local] });
+  speakGerman("reply", "Hallo", undefined, undefined, false, true);
+  expect(mixed.utterances[0]?.voice).toBe(local);
+});
+
+test("suggests installing a voice instead of playing in another language", async () => {
+  vi.useFakeTimers();
+  const synth = install({ voices: [{ ...anna, lang: "en-US" }] });
+  const error = vi.fn();
+  speakGerman("reply", "Hallo", error, undefined, false, true);
+  await vi.runAllTimersAsync();
+  expect(error).toHaveBeenCalledWith(expect.stringContaining("Add a German voice"));
+  expect(synth.calls).toEqual([]);
 });

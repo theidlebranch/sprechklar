@@ -16,7 +16,7 @@ import { Speaking } from "../../../lib/schemas/speaking";
 import type { SubmitTurn } from "../../../lib/schemas/text-practice";
 import { PracticeRequestError, postPractice } from "../../practice-request";
 
-import { PlayGerman, speakGerman, VoiceInput } from "./browser-speech";
+import { PlaybackNotice, PlayGerman, speakGerman, VoiceInput } from "./browser-speech";
 import { Activity } from "./activity";
 import { practiceTransport } from "./practice-transport";
 
@@ -38,7 +38,13 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
   const [draft, setDraft] = useState("");
   const dictation = useDictation(draft);
   const [dictated, setDictated] = useState(false);
-  const [playbackError, setPlaybackError] = useState(false);
+  const [playbackError, setPlaybackError] = useState("");
+  const [onlineSession, setOnlineSession] = useState<string | null>(null);
+  const allowOnline = onlineSession === id;
+  function enableOnline() {
+    setOnlineSession(id);
+    setPlaybackError("");
+  }
   const [partnerDraft, setPartnerDraft] = useState("");
   const [savedReply, setSavedReply] = useState<{ index: number; text: string } | null>(null);
   const follow = useRef(true);
@@ -85,7 +91,7 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
       setSavedReply({ index: Number(message.id), text: reply });
       const next = new Activity();
       setActivity(next);
-      if (dictated) speakGerman(`${id}:${message.id}`, reply, () => setPlaybackError(true), () => next.heard());
+      if (dictated) speakGerman(`${id}:${message.id}`, reply, setPlaybackError, () => next.heard(), false, allowOnline);
       setDraft("");
       setDictated(false);
     },
@@ -108,7 +114,7 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
       if (action === "turns") {
         follow.current = true;
         setSavedReply(null);
-        setPlaybackError(false);
+        setPlaybackError("");
         const measurement = Speaking.safeParse(activity.data);
         if (!pending && !measurement.success) {
           setError("Could not save speaking measurements. Clear the draft and try again with a shorter message.");
@@ -144,7 +150,7 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
             {turn.speaker === "partner" && <>
               {(turn.check.needsRetry ?? !turn.check.passed) && <small>This reply may be above the lesson’s level.</small>}
               <ButtonGroup label="Reply actions">
-                <PlayGerman id={`${id}:${turn.index}`} text={turn.text} onEnded={turn === turns.at(-1) ? () => activity.heard() : undefined} />
+                <PlayGerman allowOnline={allowOnline} onAllow={enableOnline} id={`${id}:${turn.index}`} text={turn.text} onEnded={turn === turns.at(-1) ? () => activity.heard() : undefined} />
                 <SimplerReply sessionId={id} index={turn.index} onUsed={turn === turns.at(-1) ? () => activity.simplified() : undefined} />
               </ButtonGroup>
             </>}
@@ -185,7 +191,12 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
           )}
           {dictated && <small>Sending saves the original dictation and your edited message. Audio is never stored.</small>}
           {dictation.rejected && <p role="status" className="practice-error">{dictation.rejected}</p>}
-          {playbackError && <p role="status" className="practice-error">Local German playback is unavailable.</p>}
+          {playbackError && <PlaybackNotice message={playbackError} enable={() => {
+            enableOnline();
+            const latest = turns.at(-1);
+            const reply = savedReply ?? (latest?.speaker === "partner" ? latest : null);
+            if (reply) speakGerman(`${id}:${reply.index}`, reply.text, setPlaybackError, () => activity.heard(), false, true);
+          }} />}
           {error && <StatusMessage>{error}{modelIssue && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
         </form>
       )}

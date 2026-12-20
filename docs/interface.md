@@ -27,3 +27,7 @@ Remember stores setup on this device per learner, unit and scenario. Lessons acc
 ## Welcome scene
 
 Signed-out visitors arrive at `/signin`. Start practising begins Google sign-in directly and returns to Today. Signed-in visitors skip the welcome scene. Signing out returns to the scene. In local single-user mode, visit `/signin` to preview the scene and choose Start practising to open Today. The scene supports pausing and respects reduced motion.
+
+### Browser speech availability
+
+German dictation and playback are independent. Practice prefers installed German voices. If the browser offers only online German voices, the learner can allow the browser’s speech provider to receive playback text for this conversation. Reloading clears permission. Preview and report playback ask for each online replay. With no German voice, the app suggests installing one in device speech settings.

@@ -169,7 +169,7 @@ export function VoiceInput({ disabled, onTranscript, onPreview, onBusy }: {
         </>
       ) : (pack === "downloadable" || pack === "downloading") ? (
         <button type="button" className="secondary-button" disabled={disabled} onClick={() => void install()}>Install German speech pack</button>
-      ) : pack === "unavailable" ? <small>On-device German speech is unavailable in this browser. You can type here.</small> : null}
+      ) : pack === "unavailable" ? <small>German dictation is unavailable on this device in this browser. Try desktop Chrome or Edge, or type here. Playback works separately.</small> : null}
       {status && <p role="status" className="practice-error">{status}</p>}
     </div>
   );
@@ -192,13 +192,17 @@ function subscribePlayback(listener: () => void) {
   return () => { playbackListeners.delete(listener); };
 }
 
-function preferredVoice() {
-  const voices = window.speechSynthesis.getVoices().filter((voice) => voice.localService && /^de(?:[-_]|$)/i.test(voice.lang));
-  return voices.find(({ name }) => name === "Anna") ?? voices[0] ?? null;
+const onlineOffer = "Only online German voices are available. Playing sends the displayed text to the browser’s speech provider.";
+const playbackFailed = "Playback failed. Press Play to retry or try another browser.";
+
+function preferredVoice(allowOnline: boolean) {
+  const voices = window.speechSynthesis.getVoices().filter((voice) => /^de(?:[-_]|$)/i.test(voice.lang));
+  const local = voices.filter(voice => voice.localService);
+  return local.find(({ name }) => name === "Anna") ?? local[0] ?? (allowOnline ? voices[0] ?? null : null);
 }
 
-function whenGermanVoice() {
-  const ready = preferredVoice();
+function whenGermanVoice(allowOnline: boolean) {
+  const ready = preferredVoice(allowOnline);
   if (ready) return Promise.resolve(ready);
   const synth = window.speechSynthesis;
   return new Promise<SpeechSynthesisVoice | null>((resolve) => {
@@ -211,10 +215,10 @@ function whenGermanVoice() {
       resolve(voice);
     };
     const onChange = () => {
-      const voice = preferredVoice();
+      const voice = preferredVoice(allowOnline);
       if (voice) finish(voice);
     };
-    const timer = window.setTimeout(() => finish(preferredVoice()), voiceReadyMs);
+    const timer = window.setTimeout(() => finish(preferredVoice(allowOnline)), voiceReadyMs);
     synth.addEventListener("voiceschanged", onChange);
     onChange();
   });
@@ -238,7 +242,7 @@ function stopGermanPlayback() {
 
 const slowReplayRate = 0.75;
 
-function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: () => void, onEnded?: () => void, slow = false) {
+function startSpeaking(token: number, id: string, text: string, voice: SpeechSynthesisVoice, onError?: (message: string) => void, onEnded?: () => void, slow = false) {
   const synth = window.speechSynthesis;
   const begin = (attempt: number) => {
     if (token !== playbackToken) return;
@@ -259,7 +263,7 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
       retried = true;
       if (attempt > 0) {
         finish();
-        onError?.();
+        onError?.(playbackFailed);
         return;
       }
       if (watch) window.clearTimeout(watch);
@@ -283,7 +287,7 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
       }
       retried = true;
       finish();
-      onError?.();
+      onError?.(playbackFailed);
     };
     setPlayback({ id, utterance });
     synth.speak(utterance);
@@ -304,9 +308,9 @@ function startSpeaking(token: number, id: string, text: string, voice: SpeechSyn
   begin(0);
 }
 
-export function speakGerman(id: string, text: string, onError?: () => void, onEnded?: () => void, slow = false) {
-  if (typeof window === "undefined" || !("speechSynthesis" in window)) {
-    onError?.();
+export function speakGerman(id: string, text: string, onError?: (message: string) => void, onEnded?: () => void, slow = false, allowOnline = false) {
+  if (typeof window === "undefined" || !window.speechSynthesis || typeof SpeechSynthesisUtterance === "undefined") {
+    onError?.("This browser can’t play speech. Try desktop Chrome or Edge.");
     return false;
   }
   const token = ++playbackToken;
@@ -314,15 +318,15 @@ export function speakGerman(id: string, text: string, onError?: () => void, onEn
     if (token !== playbackToken) return;
     startSpeaking(token, id, text, voice, onError, onEnded, slow);
   };
-  const ready = preferredVoice();
+  const ready = preferredVoice(allowOnline);
   if (ready) {
     speak(ready);
     return true;
   }
-  void whenGermanVoice().then((voice) => {
+  void whenGermanVoice(allowOnline).then((voice) => {
     if (token !== playbackToken) return;
     if (!voice) {
-      onError?.();
+      onError?.(preferredVoice(true) ? onlineOffer : "No German voice found. Add a German voice in your device’s speech settings, then reopen the browser.");
       return;
     }
     speak(voice);
@@ -330,8 +334,23 @@ export function speakGerman(id: string, text: string, onError?: () => void, onEn
   return true;
 }
 
-export function PlayGerman({ id, text, onEnded }: { id: string; text: string; onEnded?: () => void }) {
+export function PlaybackNotice({ message, enable, once }: { once?: boolean; message: string; enable: () => void }) {
+  return <small role="status" className="practice-error">
+    {message}
+    {message === onlineOffer && <button type="button" className="block underline" onClick={enable}>
+      {once ? "Play online once" : "Allow online playback for this conversation and play"}
+    </button>}
+  </small>;
+}
+
+export function PlayGerman({ id, text, onEnded, allowOnline = false, onAllow }: { allowOnline?: boolean; onAllow?: () => void; id: string; text: string; onEnded?: () => void }) {
   const [error, setError] = useState("");
+  const [lastSlow, setLastSlow] = useState(false);
+  function play(slow: boolean, online: boolean) {
+    setError("");
+    setLastSlow(slow);
+    speakGerman(slow ? id + ":slow" : id, text, setError, onEnded, slow, online);
+  }
   const active = useSyncExternalStore(subscribePlayback, () => playback?.id, () => undefined);
   return (
     <div>
@@ -343,11 +362,13 @@ export function PlayGerman({ id, text, onEnded }: { id: string; text: string; on
           label={playing ? "Stop playback" : slow ? "Play reply slowly" : "Play reply"}
           onClick={() => {
             if (playing) return stopGermanPlayback();
-            setError("");
-            speakGerman(key, text, () => setError("Local German playback is unavailable."), onEnded, slow);
+            play(slow, allowOnline);
           }}><Icon size={16} aria-hidden /></IconButton>;
       })}
-      {error && <small role="status" className="practice-error">{error}</small>}
+      {error && !(allowOnline && error === onlineOffer) && <PlaybackNotice once={!onAllow} message={error} enable={() => {
+        onAllow?.();
+        play(lastSlow, true);
+      }} />}
     </div>
   );
 }
