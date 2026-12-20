@@ -487,7 +487,7 @@
     .app-header-inner { @apply justify-evenly gap-0 p-0 overflow-x-auto; }
     .app-header-inner :is(nav span, .app-header-tools a span, .account-name, .account-trigger > svg) { @apply hidden; }
     .app-header-tools { @apply m-0; }
-    .app-header-inner a, .account-trigger { @apply px-0 min-w-[clamp(2.25rem,_11vw,_3rem)] justify-center min-h-10; }
+    .app-header-inner a, .account-trigger { @apply px-0 min-w-[min(11vw,_3rem)] justify-center min-h-10; }
     .account-menu { inset:var(--header) 10px auto auto; max-height:calc(100dvh - var(--header) - 10px); }
   }
   @media (max-width: 700px) {

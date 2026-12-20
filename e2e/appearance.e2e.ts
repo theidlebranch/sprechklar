@@ -53,11 +53,24 @@ test("account controls work on mobile and dismiss with Escape", async ({ page })
   await expect(menu).toBeHidden();
 });
 
+test("Memory opens from the sidebar and offers an icon download", async ({ page }) => {
+  await page.goto("/settings");
+  await expect(page.locator("main").getByRole("link", { name: /Memory/ })).toHaveCount(0);
+  const memory = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Memory" });
+  await memory.click();
+  await expect(memory).toHaveAttribute("aria-current", "page");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What Sprechklar remembers about your German");
+  const download = page.getByRole("link", { name: "Export learning memory" });
+  await expect(download.locator("svg")).toBeVisible();
+  await expect(download).toHaveText("");
+  await expect(download).toHaveAttribute("download", "");
+});
+
 test("sidebar pages align their titles and content at wide and narrow widths", async ({ page }) => {
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const layouts = [];
-    for (const path of ["/", "/lessons", "/grammar", "/vocabulary", "/progress", "/history", "/settings", "/about"]) {
+    for (const path of ["/", "/lessons", "/grammar", "/vocabulary", "/progress", "/history", "/memory", "/settings", "/about"]) {
       await page.goto(path);
       layouts.push(await page.locator("main h1").evaluate(title => {
         const { x, y } = title.getBoundingClientRect();

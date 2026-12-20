@@ -3,7 +3,6 @@ import { resolveLearnerId } from "../../server/access";
 import { profiles } from "../../server/db/schema";
 import { defaultWeeklyGoal, LearnerProfile } from "../../lib/schemas/profile";
 import { WeeklySettings } from "./weekly-settings";
-import Link from "next/link";
 import { hosted } from "../../server/beta";
 import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { usingDatabase } from "../../server/db/client";
@@ -24,7 +23,6 @@ export default async function SettingsPage() {
   return (
     <PageContainer>
       <PageHeader title="Settings" />
-      <Link className="inline-block mt-3" href="/settings/memory">Memory →</Link>
       <section className="settings-card" id="weekly">
         <h2>Weekly goal</h2>
         {goal === null ? <p role="alert">Your weekly goal is unavailable.</p> : <WeeklySettings initial={goal} />}

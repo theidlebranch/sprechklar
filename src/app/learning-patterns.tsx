@@ -16,7 +16,7 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
     .map((history) => ({ history, ...progression(history) }))
     .filter((group) => manage || table && group.affected > 0 || group.affected >= learningRules.recurring);
   if (table) return <section className="pattern-table">
-    <div className="flex justify-between"><h2>Mistakes by pattern</h2><Link href="/settings/memory">Manage memory →</Link></div>
+    <div className="flex justify-between"><h2>Mistakes by pattern</h2><Link href="/memory">Manage memory →</Link></div>
     {!groups.length ? <EmptyState title="No patterns yet" description="Saved corrections will appear here."/> :
       <div className="overflow-auto"><table className="w-full text-left whitespace-nowrap">
         <thead><tr>{["Pattern","Count","First seen","Last seen","Trend","Status"].map(label => <th key={label}>{label}</th>)}</tr></thead>
@@ -35,7 +35,7 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
     <section className="settings-card grid gap-4" aria-label="Learning patterns">
       <div className="flex flex-wrap justify-between gap-2">
         <h2>Learning patterns</h2>
-        {!manage && <Link href="/settings/memory">Manage memory →</Link>}
+        {!manage && <Link href="/memory">Manage memory →</Link>}
       </div>
       {!groups.length && (
         <p className="text-muted">
@@ -46,14 +46,14 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
         Map.groupBy(groups, (g) => g.history[0]!.category),
         ([category, items]) => (
           <div key={category}>
-            <h3>{category}</h3>
+            <h3 className="mb-2 text-muted">{category}</h3>
             {items.map(({ history, state, counts, affected }) => {
               const first = history[0]!;
               const last = history.at(-1)!;
               return (
                 <details key={first.patternId} className="border-t border-line py-3">
                   <summary className="cursor-pointer">
-                    <strong>{first.title}</strong> · {state}
+                    <span className="font-medium">{first.title}</span> <span className="text-muted text-[13px]">· {state}</span>
                   </summary>
                   <div className="mt-3 grid gap-3 text-sm justify-items-start">
                     <p>
@@ -87,14 +87,7 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
           </div>
         ),
       )}
-      {manage && (
-        <div className="flex flex-wrap justify-between gap-4">
-          <a href="/settings/memory/export" download>
-            Export learning memory
-          </a>
-          {rows.length > 0 && <Forget />}
-        </div>
-      )}
+      {manage && rows.length > 0 && <div><Forget /></div>}
     </section>
   );
 }
