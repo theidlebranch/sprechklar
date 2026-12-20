@@ -34,7 +34,21 @@ function parseDecision(raw: string) {
   return Decision.parse(JSON.parse(json));
 }
 
-function acceptDecision(goals: string[], learner: string, raw: string, done: number[]): GoalProgress | null {
+function tokens(text: string) {
+  return text.normalize("NFC").toLocaleLowerCase("de").match(/[\p{L}\p{N}]+/gu)?.join(" ") ?? "";
+}
+
+function supports(message: string, quote: string) {
+  const phrase = tokens(quote);
+  return phrase !== "" && ` ${tokens(message)} `.includes(` ${phrase} `);
+}
+
+function clearGoodbye(text: string) {
+  const last = text.normalize("NFC").toLocaleLowerCase("de").trim().replace(/[.!]+$/u, "").split(/[.!]/u).at(-1)?.trim();
+  return !!last && /^(?:(?:okay|gut|danke|vielen dank|also|und|dann)[, ]+)*(?:tschüss|auf wiedersehen|auf wiederhören|bis bald|bis später|bis dann)$/u.test(last);
+}
+
+function acceptDecision(goals: string[], learner: string, earlier: string[], raw: string, done: number[]): GoalProgress | null {
   let result: z.infer<typeof Decision>;
   try {
     result = parseDecision(raw);
@@ -43,24 +57,24 @@ function acceptDecision(goals: string[], learner: string, raw: string, done: num
   }
   const achieved: number[] = [];
   const goalCorrections: GoalProgress["goalCorrections"] = [];
-  for (let goal = 0; goal < goals.length; goal += 1) {
+  const recovered = new Set<number>();
+  for (const [goal, label] of goals.entries()) {
     if (done.includes(goal)) continue;
-    const evidence = result.achieved.find(item => item.goal === goal
-      && /[\p{L}\p{N}]/u.test(item.said) && learner.includes(item.said));
-    if (!evidence) continue;
+    const farewell = isFarewellGoal(label);
+    const candidates = result.achieved.filter(item => item.goal === goal);
+    const current = candidates.find(item => supports(learner, item.said));
+    if (farewell) {
+      // A late decision may recover earlier work, but never bundle a new task with goodbye.
+      if (!goals.every((_, index) => index === goal || done.includes(index) || recovered.has(index))) continue;
+      if (!current && !clearGoodbye(learner)) continue;
+    } else if (!current) {
+      if (!candidates.some(item => earlier.some(text => supports(text, item.said)))) continue;
+      recovered.add(goal);
+    }
     achieved.push(goal);
-    const { said, better } = evidence;
-    if (better && better !== said) goalCorrections.push({ goal, said, better });
-  }
-  const farewellIndex = goals.findIndex(label => isFarewellGoal(label));
-  if (farewellIndex >= 0 && achieved.includes(farewellIndex)) {
-    const earlierReady = goals.every((_, index) => index === farewellIndex || done.includes(index));
-    const bundled = achieved.some(goal => goal !== farewellIndex);
-    if (!earlierReady || bundled) {
-      achieved.splice(achieved.indexOf(farewellIndex), 1);
-      for (let index = goalCorrections.length - 1; index >= 0; index -= 1) {
-        if (goalCorrections[index]?.goal === farewellIndex) goalCorrections.splice(index, 1);
-      }
+    // Report corrections belong to the immediately preceding submission.
+    if (current?.better && current.better !== current.said && learner.includes(current.said)) {
+      goalCorrections.push({ goal, said: current.said, better: current.better });
     }
   }
   const closed = goals.every((_, index) => done.includes(index) || achieved.includes(index));
@@ -81,9 +95,10 @@ export async function judgeGoals(spec: LessonSession, messages: Message[], gener
   const blank = emptyProgress(goals, done);
   const learner = messages.at(-1);
   if (!generate || learner?.role !== "user") return blank;
+  const earlier = messages.slice(0, -1).flatMap(message => message.role === "user" ? [message.content] : []);
   const read = async (dialogue: Message[]) => {
     const raw = await ask(generate, dialogue);
-    return raw ? acceptDecision(goals, learner.content, raw, done) : null;
+    return raw ? acceptDecision(goals, learner.content, earlier, raw, done) : null;
   };
   return await read(messages)
     ?? await read([...messages, { role: "user", content: "Antworte nur mit dem JSON-Objekt. Kein anderer Text." }])

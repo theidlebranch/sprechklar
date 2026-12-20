@@ -184,3 +184,39 @@ test("history counts distinct planned goals and uses goodbye for completion", ()
   expect(goalProgress(goals, [0, 0, 1, 3])).toEqual({ goalCount: 2, goodbyeReached: false });
   expect(goalProgress(goals, [0, 2])).toEqual({ goalCount: 2, goodbyeReached: true });
 });
+
+test("a missed comparison can be recognised on the next exchange", async () => {
+  const dialogue: Message[] = [
+    { role: "user", content: "Ich spreche Englisch und ein bisschen Deutsch." },
+    { role: "assistant", content: "Ich spreche nur zwei Sprachen." },
+    { role: "user", content: "Zwei ist auch gut." },
+  ];
+  const result = await converse(family, dialogue, spoken(), undefined, { ...coaching, done: [0] },
+    async () => JSON.stringify({ achieved: [{ goal: 1, said: "Englisch und ein bisschen Deutsch" }] }));
+  expect(result?.check.achieved).toEqual([1]);
+});
+
+test("a late comparison and a separate goodbye close together, without moving corrections", async () => {
+  const dialogue: Message[] = [
+    { role: "user", content: "Ich spreche Englisch und ein bisschen Deutsch." },
+    { role: "assistant", content: "Ich spreche Spanisch." },
+    { role: "user", content: "Okay! Sehr gut! Dann bis später." },
+  ];
+  const check = async (said: string) => (await converse(family, dialogue, spoken(), undefined,
+    { ...coaching, done: [0] }, async () => JSON.stringify({ achieved: [{ goal: 1, said, better: "Andere Form" }] })))?.check;
+  expect(await check("englisch und ein bisschen deutsch")).toMatchObject({ achieved: [1, 2], closed: true, goalCorrections: [] });
+  for (const invalid of ["Spanisch", "Engl", "Deutsch Okay", "Deutsch und Englisch"]) {
+    expect(await check(invalid)).toMatchObject({ achieved: [], closed: false });
+  }
+});
+
+test("an earlier goodbye or a mention of the phrase does not close the scene", async () => {
+  const dialogue: Message[] = [
+    { role: "user", content: "Tschüss!" },
+    { role: "assistant", content: "Was sagst du sonst?" },
+    { role: "user", content: "Ich sage noch nicht bis später." },
+  ];
+  const result = await converse(family, dialogue, spoken(), undefined, { ...coaching, done: [0, 1] },
+    async () => JSON.stringify({ achieved: [{ goal: 2, said: "Tschüss!" }] }));
+  expect(result?.check).toMatchObject({ achieved: [], closed: false });
+});
