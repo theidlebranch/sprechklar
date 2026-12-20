@@ -6,7 +6,7 @@
 | --- | --- |
 | Audience | Build the practice experience for German learners in general. Use Google sign-in locally and on Vercel with Neon, open access for Google accounts with an email and individual OpenRouter keys. |
 | Pricing | Make the app usable by others over time. Pricing and feature tiers are outside the current product scope. |
-| Levels | Learner chooses A1–B1. Use reusable CEFR profiles for open practice and add lesson-specific limits when a curated lesson is selected. The 24 A1 chapters and three existing A2 lessons are the first release’s curated catalogue. Open practice covers A1–B1. |
+| Levels | Learner chooses A1–B1. Use reusable CEFR profiles for open practice and add lesson-specific limits when a curated lesson is selected. The curated catalogue has 24 chapters each at A1, A2 and B1. Open practice covers A1–B1. |
 | Conversation context | Support level-only suggestions, CEFR lessons and situations, learner-written topics, and role-play with fictional, real or historical personas. Context inputs can be combined. Start with a curated mix of everyday roles and fictional, real and historical personas. |
 | Interface | Use a warm light and dark palette, the system preference by default, locally served fonts and shared UI SDK controls. Lead with one conversation and keep the full catalogue available. See [Interface](docs/interface.md). |
 | Vocabulary | Optional for every session. Accept manual targets and, where connected, targets from Anki. Create natural opportunities to recall the expressions. Measure independent use, repetition, use needing correction and non-use. |

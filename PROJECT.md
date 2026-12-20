@@ -14,7 +14,7 @@ The goal is confidence with limited vocabulary. Highlight everyday tasks learner
 | A conversation partner | Pick an everyday role, such as a waiter or bank clerk, or a fictional, real or historical persona for a topic. Present personas as simulations. Use curated descriptions to guide role-play and avoid inventing biographical facts. |
 | Vocabulary to recall | Add words manually or select them from a connected Anki deck. This can be combined with any way to start. |
 
-These are combinations of context within one speaking loop. The first release uses the 24 A1 chapters and three existing A2 lessons and a curated mix of everyday roles and character-led conversations. Open practice supports A1–B1. Additional lessons can be added as the owner provides them.
+These are combinations of context within one speaking loop. The first release uses 24 chapters each at A1, A2 and B1 and a curated mix of everyday roles and character-led conversations. Open practice supports A1–B1. Additional lessons can be added as the owner provides them.
 
 ## What makes a session work
 
