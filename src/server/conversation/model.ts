@@ -7,7 +7,24 @@ import type { Generate } from "./engine";
 const Completion = z.object({
   choices: z.array(z.object({ message: z.object({ content: z.string().nullable() }) })).min(1),
 });
-const ModelUsage = z.object({ cost: z.number().nonnegative().optional() });
+const count = z.int32().nonnegative().nullish();
+const ServedModel = z.string().trim().min(1).max(200).regex(/^[a-zA-Z0-9._:/@+-]+$/);
+const ModelUsage = z.object({
+  cost: z.number().nonnegative().nullish().transform(value => value ?? undefined).catch(undefined),
+  completion_tokens_details: z.object({ reasoning_tokens: count }).nullish().catch(undefined),
+  prompt_tokens: count,
+  completion_tokens: count,
+  prompt_tokens_details: z.object({ cached_tokens: count }).nullish(),
+  prompt_cache_hit_tokens: count,
+});
+export type Usage = z.infer<typeof ModelUsage>;
+export type CallDetails = { attempt: number; durationMs: number; servedModel?: string };
+
+function parseUsage(result: unknown): Usage | undefined {
+  const parsed = z.object({ usage: ModelUsage.nullish() }).safeParse(result);
+  if (!parsed.success) console.warn("Invalid model usage metadata.");
+  return parsed.data?.usage ?? undefined;
+}
 
 export class ModelRequestError extends Error {
   constructor(public readonly kind: "credential" | "model" | "rate_limit" | "timeout" | "unavailable") {
@@ -23,7 +40,7 @@ export function modelClient(configuration: {
   seed?: number;
   maxTokens?: number;
   publicOnly?: boolean;
-  onUsage?: (usage: { cost?: number }) => void;
+  onUsage?: (usage: Usage, details: CallDetails) => void | Promise<void>;
 }): Generate | null {
   const base = modelBaseUrl(configuration.baseUrl, configuration.publicOnly);
   if (!base || !configuration.model) return null;
@@ -35,14 +52,30 @@ export function modelClient(configuration: {
     ? { provider: { allow_fallbacks: false }, reasoning: effort === "none" ? { enabled: false } : effort ? { effort } : undefined }
     : { reasoning_effort: effort };
 
+  let attempts = 0;
   return async (messages, onDelta) => {
+    const attempt = ++attempts;
+    const started = performance.now();
+    let servedModel: string | undefined;
+    function observeModel(value: unknown) {
+      const parsed = ServedModel.safeParse(value);
+      if (parsed.success && !(configuration.key && parsed.data.includes(configuration.key))) {
+        servedModel = parsed.data;
+      }
+    }
+    function report(usage: Usage) {
+      return configuration.onUsage?.(usage, {
+        attempt, servedModel, durationMs: Math.round(performance.now() - started),
+      });
+    }
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (configuration.key) headers.Authorization = `Bearer ${configuration.key}`;
     const signal = AbortSignal.timeout(45_000);
     const options = {
       method: "POST",
       headers,
-      body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: configuration.maxTokens ?? 256, stream: Boolean(onDelta), seed: configuration.seed, ...providerOptions }),
+      body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: configuration.maxTokens ?? 256, stream: Boolean(onDelta),
+        stream_options: onDelta && configuration.onUsage ? { include_usage: true } : undefined, seed: configuration.seed, ...providerOptions }),
       signal,
       redirect: "error" as const,
       cache: "no-store" as const,
@@ -72,33 +105,38 @@ export function modelClient(configuration: {
     if (onDelta && response.headers.get("content-type")?.startsWith("text/event-stream")) {
       if (!response.body) throw new ModelRequestError("unavailable");
       try {
-        return await readCompletion(response.body, onDelta, configuration.onUsage);
+        let usage: Usage | undefined;
+        try {
+          return await readCompletion(response.body, onDelta, value => { usage = value; }, observeModel);
+        } finally {
+          if (usage) await report(usage);
+        }
       } catch {
         throw new ModelRequestError(signal.aborted ? "timeout" : "unavailable");
       }
     }
     const result = await response.json().catch(() => null);
     if (signal.aborted) throw new ModelRequestError("timeout");
+    observeModel(z.object({ model: z.unknown().optional() }).safeParse(result).data?.model);
+    const usage = parseUsage(result);
+    if (usage) await report(usage);
     const completion = Completion.safeParse(result);
     if (!completion.success) return null;
-    if (configuration.onUsage) {
-      const usage = z.object({ usage: ModelUsage }).safeParse(result);
-      if (usage.success) configuration.onUsage(usage.data.usage);
-    }
     return completion.data.choices[0]!.message.content;
   };
 }
 
 const StreamChunk = z.object({
+  model: z.unknown().optional(),
   choices: z.array(z.object({
     delta: z.object({ content: z.string().nullish() }),
     finish_reason: z.string().nullish(),
   })),
-  usage: ModelUsage.nullish(),
+  usage: z.unknown().optional(),
 });
 
 async function readCompletion(body: ReadableStream<Uint8Array<ArrayBuffer>>, append: (delta: string) => void,
-  onUsage?: (usage: z.infer<typeof ModelUsage>) => void) {
+  onUsage: (usage: Usage) => void, observeModel: (value: unknown) => void) {
   let text = "";
   let done = false;
   let finished = false;
@@ -110,7 +148,9 @@ async function readCompletion(body: ReadableStream<Uint8Array<ArrayBuffer>>, app
         return;
       }
       const chunk = StreamChunk.parse(JSON.parse(data));
-      if (chunk.usage) onUsage?.(chunk.usage);
+      if (chunk.model) observeModel(chunk.model);
+      const usage = parseUsage(chunk);
+      if (usage) onUsage(usage);
       const choice = chunk.choices[0];
       if (choice?.finish_reason === "error") throw new ModelRequestError("unavailable");
       if (choice?.finish_reason) finished = true;

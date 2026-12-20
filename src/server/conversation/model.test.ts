@@ -79,3 +79,53 @@ test("accepts a complete JSON response to a stream request without another call"
   expect(await generate([], vi.fn())).toBe("Hallo!");
   expect(fetch).toHaveBeenCalledTimes(1);
 });
+
+test("requests streamed usage and reports the final cumulative counts once", async () => {
+  const usage = { prompt_tokens: 120, completion_tokens: 7, prompt_tokens_details: { cached_tokens: 80 } };
+  const events = [
+    { model: "actual/model", choices: [{ delta: { content: "Hallo" } }], usage: { prompt_tokens: 120 } },
+    { choices: [], usage },
+  ].map(event => "data: " + JSON.stringify(event) + "\n\n").join("");
+  const fetch = vi.fn().mockResolvedValue(new Response(events + "data: [DONE]\n\n", {
+    headers: { "content-type": "text/event-stream" },
+  }));
+  vi.stubGlobal("fetch", fetch);
+  const onUsage = vi.fn();
+  const generate = modelClient({ baseUrl: OPENROUTER_BASE_URL, model: "test-model", onUsage })!;
+  expect(await generate([], vi.fn())).toBe("Hallo");
+  expect(fetch.mock.calls[0]?.[1].body).toContain('"include_usage":true');
+  expect(onUsage).toHaveBeenCalledTimes(1);
+  expect(onUsage).toHaveBeenCalledWith(usage, {
+    attempt: 1, durationMs: expect.any(Number), servedModel: "actual/model",
+  });
+});
+
+test("records usage even for unusable content and keeps replies with malformed metadata", async () => {
+  const usage = { prompt_tokens: 12, completion_tokens: 1, prompt_cache_hit_tokens: 2 };
+  const response = (content: string | null, metadata: unknown) =>
+    Response.json({ choices: [{ message: { content } }], usage: metadata });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(response(null, usage))
+    .mockResolvedValueOnce(response("Hallo", { prompt_tokens: -1 })));
+  const onUsage = vi.fn();
+  const generate = modelClient({ baseUrl: OPENROUTER_BASE_URL, model: "test-model", onUsage })!;
+  expect(await generate([])).toBeNull();
+  expect(await generate([])).toBe("Hallo");
+  expect(onUsage).toHaveBeenCalledTimes(1);
+  expect(onUsage).toHaveBeenCalledWith(usage, expect.objectContaining({ attempt: 1 }));
+});
+
+test("times each attempt and keeps reasoning, reported price and safe served model identifiers", async () => {
+  const usage = { prompt_tokens: 41, completion_tokens: 19, cost: 0.0000023,
+    completion_tokens_details: { reasoning_tokens: 12 } };
+  const reply = (model: string) => Response.json({ model, usage, choices: [{ message: { content: "Hallo" } }] });
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValueOnce(reply("echo-secret")).mockResolvedValueOnce(reply("actual/model")));
+  const onUsage = vi.fn();
+  const generate = modelClient({ model: "requested", key: "secret", baseUrl: OPENROUTER_BASE_URL, onUsage })!;
+  await generate([]);
+  await generate([]);
+  expect(onUsage.mock.calls).toEqual([
+    [usage, { attempt: 1, durationMs: expect.any(Number), servedModel: undefined }],
+    [usage, { attempt: 2, durationMs: expect.any(Number), servedModel: "actual/model" }],
+  ]);
+  expect(Number.isInteger(onUsage.mock.calls[1]?.[1].durationMs)).toBe(true);
+});
