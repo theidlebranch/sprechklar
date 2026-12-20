@@ -307,24 +307,6 @@
     .about-page section { @apply grid-cols-[1fr]; }
   }
 
-  /* history */
-  .history-page > p { @apply mt-[.55rem] text-muted; }
-  .history-day h2 { @apply text-[1.35rem] mb-[.85rem]; }
-  .history-list li + li { @apply [border-top:var(--card-border)]; }
-  .history-list a { @apply grid items-center grid-cols-[auto_1fr_auto_auto] gap-5 py-[1.15rem] px-[1.45rem] no-underline text-muted text-secondary; }
-  .history-list li:first-child a { @apply rounded-[1.1rem_1.1rem_0_0]; }
-  .history-list li:last-child a { @apply [border-bottom-left-radius:1.1rem] [border-bottom-right-radius:1.1rem]; }
-  .history-list a:is(:hover, :focus-visible) { @apply bg-wash; }
-  .history-list a > svg { @apply text-accent; }
-  .history-list time { @apply [font:var(--text-secondary)_var(--mono)]; }
-  .history-name strong { @apply text-ink text-[1.02rem]; }
-  .history-empty svg, .history-empty a { @apply text-accent; }
-  .history-empty p { @apply text-muted; }
-  @media (max-width: 640px) {
-    .history-list a { @apply grid-cols-[auto_1fr_auto] gap-y-[.35rem] gap-x-[.85rem] p-4; }
-    .history-list time, .history-list a > svg { @apply self-start mt-[.3rem]; }
-    .history-detail { @apply [grid-column:2] [grid-row:2] text-secondary; }
-  }
 
   /* progress */
   .progress-page { @apply tabular-nums;--gold: light-dark(#c58d39, #e1b06b);--light-green: color-mix(in srgb, var(--sage) 56%, var(--surface)); }

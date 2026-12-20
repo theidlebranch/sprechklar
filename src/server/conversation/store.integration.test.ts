@@ -216,7 +216,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
         await analyzePractice(learnerId, id, true);
         const [record] = await db.select().from(sessionAnalytics).where(eq(sessionAnalytics.sessionId, id));
         expect(record).toMatchObject({ analysis: null, feedback: null, lease: null, revision: 1 });
-        expect(record?.metrics).toEqual({ version: 2, learnerTurns: 1, sentences: 1, distinctWords: 4 });
+        expect(record?.metrics).toEqual({ goalCount: expect.any(Number), goodbyeReached: expect.any(Boolean), version: 2, learnerTurns: 1, sentences: 1, distinctWords: 4 });
         expect((await learnerActivity(db, learnerId)).find(row => row.id === id)).toMatchObject({ words: [], transcriptDeleted: true });
         await changeReport(learnerId, id, { action: "deleteSession", revision: 1 });
       }

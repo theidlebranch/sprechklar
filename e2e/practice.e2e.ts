@@ -376,7 +376,7 @@ test("rechecks corrections without changing messages and erases the transcript b
   await expect(page.getByText("Retry analysis")).toHaveCount(0);
   await page.goto("/history");
   const entry = page.locator(`a[href="${report}"]`);
-  await expect(entry).toContainText("Transcript deleted");
+  await expect(entry.locator("..")).toContainText("Transcript deleted");
   await entry.click();
   await click("Delete session");
   await click("Confirm session deletion");

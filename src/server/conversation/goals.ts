@@ -67,6 +67,14 @@ export function isFarewellGoal(goal: string) {
   return farewellGoal.test(goal);
 }
 
+export function goalProgress(goals: readonly string[], achieved: readonly number[]) {
+  const done = new Set(achieved);
+  return {
+    goalCount: goals.filter((_, i) => done.has(i)).length,
+    goodbyeReached: goals.some((goal, i) => done.has(i) && isFarewellGoal(goal)),
+  };
+}
+
 export function practicePlan(scenario: string, attempt: number) {
   const task = tasks[scenario];
   if (!task) throw new Error(`Missing practice goals for ${scenario}`);

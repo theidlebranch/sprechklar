@@ -8,7 +8,7 @@ Lead with one achievable speaking task. Keep the goal and primary action visible
 - `/preview/practice` shares the live practice layout and composer. The practice guide offers two optional Essentials for the current lesson. The sample starts mid-conversation, uses predetermined replies and saves no session. Microphone and playback use the same browser speech controls as live practice.
 - `/progress` shows completed practice, elapsed minutes, distinct learner word forms and essential phrases. Selecting a calendar day lists the sessions and links to their reports. Expand any frequency group to inspect the expressions.
 - `/vocabulary` separates essentials and the learner’s own words from the local A1, A2 and B1 catalogues. Filter by topic, search or usage, then expand an entry for all matching sessions, newest first. Each page contains up to 20 entries.
-- `/history` groups saved reports by date. Reports show feedback before the transcript and link quoted examples to the relevant turns.
+- `/history` is accessible from the sidebar and shows a newest-first list of ended sessions grouped by Monday in Berlin. Completed means the learner reached goodbye. Speaking time includes active typing, as on Progress. Transcript deletion retains goal counts and completion status. Reports show feedback before the transcript and link quoted examples to the relevant turns.
 
 ## Component conventions
 

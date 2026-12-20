@@ -1,7 +1,7 @@
 import { expect, test, vi } from "vitest";
 import { readCurriculum } from "../curriculum";
 import { buildPrompt, buildSession, converse, type Message } from "./engine";
-import { isFarewellGoal, practicePlan } from "./goals";
+import { goalProgress, isFarewellGoal, practicePlan } from "./goals";
 import type { Generate } from "./engine";
 
 const curriculum = await readCurriculum();
@@ -177,4 +177,10 @@ test("a quote missing from the learner message does not count", async () => {
   const result = await converse(family, [{ role: "user", content: parents }], async () => "Schön.", undefined, coaching,
     async () => JSON.stringify({ achieved: [{ goal: 0, said: "sie heißen Bob und Lara" }] }));
   expect(result?.check.achieved).toEqual([]);
+});
+
+test("history counts distinct planned goals and uses goodbye for completion", () => {
+  const goals = ["Order coffee", "Pay", "Say goodbye"];
+  expect(goalProgress(goals, [0, 0, 1, 3])).toEqual({ goalCount: 2, goodbyeReached: false });
+  expect(goalProgress(goals, [0, 2])).toEqual({ goalCount: 2, goodbyeReached: true });
 });

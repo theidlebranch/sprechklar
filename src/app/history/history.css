@@ -1,0 +1,39 @@
+.history-page { max-width:1100px; padding:16px 0 24px; }
+.history-page h1 { display:flex; align-items:center; gap:8px; font-size:20px; letter-spacing:-.03em; margin-bottom:16px; }
+.history { display:grid; gap:22px; font-size:14px; }
+.session-filters { display:flex; gap:6px; }
+.session-filters button { min-height:32px; border:var(--card-border); background:var(--surface); color:var(--muted); font-size:13px; padding:4px 13px; border-radius:999px; }
+.session-filters button:hover,.session-actions summary:hover,.session-actions button:hover { background:var(--wash); }
+.session-filters button[aria-pressed=true] { background:var(--ink); color:var(--surface); border-color:var(--ink); }
+.history section h2 { display:flex; align-items:baseline; gap:10px; font:600 14px/1.5 "Geist Variable",sans-serif; letter-spacing:-.01em; margin-bottom:8px; }
+.history h2 span,.session-title small { font-size:12px; font-weight:400; color:var(--muted); }
+.history ul,.session-empty { border:var(--card-border); border-radius:12px; background:var(--surface); }
+.history li { display:grid; grid-template-columns:minmax(0,1fr) 80px 110px 95px auto 32px; gap:16px; align-items:center; padding:13px 12px 13px 18px; color:var(--muted); font-size:13px; font-variant-numeric:tabular-nums; }
+.history li + li { border-top:var(--card-border); }
+.history li > span,.history li a,.session-title { display:flex; gap:6px; align-items:center; }
+.history li a { text-decoration:none; font-weight:500; color:var(--ink); }
+.history li a:hover { text-decoration:underline; }
+.session-title { flex-wrap:wrap; gap:3px 8px; overflow-wrap:anywhere; }
+.session-title strong { color:var(--ink); font-size:14px; font-weight:550; }
+.session-title span { font-size:11px; font-weight:500; padding:1px 6px; border-radius:5px; background:var(--wash); }
+.session-title small { flex-basis:100%; }
+.session-actions { position:relative; }
+.session-actions summary { display:grid; place-items:center; height:32px; cursor:pointer; border-radius:6px; }
+.session-actions summary::-webkit-details-marker { display:none; }
+.session-actions div { position:absolute; top:100%; right:0; z-index:2; padding:4px; background:var(--surface); border:var(--card-border); border-radius:10px; box-shadow:0 6px 20px #0001; width:max-content; }
+.session-actions button { display:block; width:100%; background:none; border:none; padding:8px 10px; text-align:left; font-size:13px; border-radius:6px; }
+.session-actions button:last-child { color:light-dark(#bb2929,#ff9595); }
+.session-empty { display:grid; justify-items:center; text-align:center; gap:10px; padding:48px 16px; font-size:14px; }
+.session-empty p { color:var(--muted); }
+@media (max-width:850px) {
+  .history li { grid-template-columns:auto auto auto 1fr 32px; gap:8px 14px; padding:10px 12px 14px; }
+  .session-title { grid-column:1/5; }
+  .session-actions { grid-column:5; grid-row:1; }
+  .history li a { grid-column:4/6; justify-self:end; }
+}
+@media (max-width:480px) {
+  .history li { grid-template-columns:auto auto 1fr 32px; gap:8px 12px; }
+  .session-title { grid-column:1/4; }
+  .session-actions { grid-column:4; }
+  .history li a { grid-column:1/-1; justify-self:start; }
+}

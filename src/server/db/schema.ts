@@ -66,7 +66,7 @@ export const modelSettings = pgTable("model_settings", {
 
 export const sessionAnalytics = pgTable("session_analytics", {
   sessionId: text("session_id").primaryKey().references(() => sessions.id, { onDelete: "cascade" }),
-  metrics: jsonb("metrics").$type<ReturnType<typeof import("../conversation/report").reportMetrics>>().notNull(),
+  metrics: jsonb("metrics").$type<ReturnType<typeof import("../conversation/report").reportMetrics> & { goalCount?: number; goodbyeReached?: boolean }>().notNull(),
   revision: integer("revision").notNull().default(0),
   feedback: jsonb("feedback").$type<import("../../lib/schemas/feedback").Feedback>(),
   analysis: jsonb("analysis").$type<NonNullable<ReturnType<typeof import("../conversation/report").parseAnalysis>>>(),

@@ -11,12 +11,12 @@ import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
 import { duration } from "../../lib/schemas/speaking";
 import { turnMetrics } from "./speaking";
-import { isFarewellGoal, practicePlan, type Coaching } from "./goals";
+import { goalProgress, isFarewellGoal, practicePlan, type Coaching } from "./goals";
 import { and, asc, inArray, sql, desc, eq, isNotNull, isNull } from "drizzle-orm";
 import { LearnerProfile } from "../../lib/schemas/profile";
 import { LearnerTurn, PartnerTurn, SessionSpec, CheckResult } from "../../lib/schemas/session";
 import type { StartPractice, SubmitTurn } from "../../lib/schemas/text-practice";
-import type { z } from "zod";
+import { z } from "zod";
 import { readCurriculum } from "../curriculum";
 import { usingDatabase } from "../db/client";
 import type { Database, Transaction } from "../db/client";
@@ -106,7 +106,7 @@ async function coachingHistory(tx: Transaction, learner: string, spec: LessonSes
   return evidence;
 }
 
-function completedGoals(rows: TurnRow[]) {
+export function completedGoals(rows: TurnRow[]) {
   return [...new Set(rows.flatMap(row => row.speaker === "partner" && row.check
     ? CheckResult.parse(row.check).achieved ?? [] : []))];
 }
@@ -422,14 +422,32 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
 
 export async function listCompletedPractice(learnerId: string) {
   return usingDatabase(async (db) => {
-    const rows = await db.select({ id: sessions.id, deletedAt: sessions.transcriptDeletedAt, spec: sessions.spec, startedAt: sessions.startedAt, endedAt: sessions.endedAt, metrics: sessionAnalytics.metrics })
+    const rows = await db.select({
+      id: sessions.id, deletedAt: sessions.transcriptDeletedAt, spec: sessions.spec,
+      startedAt: sessions.startedAt, endedAt: sessions.endedAt, metrics: sessionAnalytics.metrics,
+      activeMs: sessions.activeMs, freeChatMs: sessions.freeChatMs, revision: sessionAnalytics.revision,
+      achieved: sql<unknown>`(
+        select json_agg(${turns.check}->'achieved') from ${turns}
+        where ${turns.sessionId} = ${sessions.id} and ${turns.speaker} = 'partner'
+      )`,
+    })
       .from(sessions)
       .leftJoin(sessionAnalytics, eq(sessionAnalytics.sessionId, sessions.id))
       .where(and(eq(sessions.learnerId, learnerId), isNotNull(sessions.endedAt)))
       .orderBy(desc(sessions.endedAt), desc(sessions.id));
-    return rows.flatMap(({ id, deletedAt, spec, startedAt, endedAt, metrics }) => {
+    const achievements = z.array(CheckResult.shape.achieved.nullable()).nullable();
+    return rows.flatMap(({ id, deletedAt, spec, startedAt, endedAt, metrics, activeMs, freeChatMs, revision, achieved }) => {
       const parsed = LessonSession.safeParse(spec);
-      return parsed.success && endedAt ? [{ id, deleted: !!deletedAt, startedAt, endedAt, lesson: parsed.data.lesson, grammarId: parsed.data.grammarId, focus: parsed.data.targetWords[0], metrics }] : [];
+      if (!parsed.success || !endedAt) return [];
+      const { lesson, grammarId, targetWords, plan } = parsed.data;
+      const goals = plan?.goals ?? [];
+      const progress = goalProgress(goals, achievements.parse(achieved)?.flatMap(ids => ids ?? []) ?? []);
+      return [{
+        id, deleted: !!deletedAt, startedAt, endedAt, lesson, grammarId, focus: targetWords[0],
+        metrics, activeMs, revision: revision ?? 0, total: goals.length,
+        count: deletedAt ? metrics?.goalCount ?? null : progress.goalCount,
+        completed: freeChatMs !== null || (deletedAt ? !!metrics?.goodbyeReached : progress.goodbyeReached),
+      }];
     });
   });
 }

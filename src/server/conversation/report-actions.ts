@@ -1,3 +1,4 @@
+import { goalProgress } from "./goals";
 import { publishMemory } from "../memory";
 import { acceptedFinding, correctionKey } from "./learning";
 import { and, eq } from "drizzle-orm";
@@ -9,7 +10,7 @@ import { PracticeError } from "../errors";
 import { activeModel } from "../settings/model-settings";
 import { applyFeedback, recheck, related } from "./feedback";
 import { reportMetrics, reportTranscript } from "./report";
-import { lockSession, readSpec, sessionTurns } from "./store";
+import { completedGoals, lockSession, readSpec, sessionTurns } from "./store";
 
 function stale() {
   return new PracticeError(409, "REPORT_CHANGED", "This report has changed. Refresh it and try again.");
@@ -38,7 +39,7 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
     if (input.action === "deleteTranscript") {
       const { version, learnerTurns, sentences, distinctWords } = report?.metrics ?? reportMetrics(rows);
       const values = {
-        revision, metrics: { version, learnerTurns, sentences, distinctWords },
+        revision, metrics: { version, learnerTurns, sentences, distinctWords, ...goalProgress(spec.plan?.goals ?? [], completedGoals(rows)) },
         analysis: null, feedback: null, lease: null, status: "empty" as const,
       };
       await tx.delete(turns).where(eq(turns.sessionId, id));
