@@ -9,7 +9,11 @@ import { PageContainer } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
 import { getActivity } from "../../server/activity";
 import { Activity, Essentials, Growth } from "./charts";
-import { formatMinutes, progressSummary } from "./progress";
+import { Dashboard } from "./dashboard";
+import { Nerd } from "./nerd";
+import { EmptyState } from "../../components/ui/foundations";
+import "./progress.css";
+import { durationLabel, suggested, progressSummary } from "./progress";
 import { outcomeOrder, outcomes, recallSummary } from "./recall";
 
 export const metadata = { title: "Progress · Sprechklar" };
@@ -40,26 +44,23 @@ export default async function Progress() {
   const { sessions, today } = activity;
   const summary = progressSummary(today, sessions, essentials);
   const targets = recallSummary(sessions);
-  return (
-    <PageContainer className="progress-page">
-      <h1>Your progress</h1>
-      {!sessions.length && <p className="mt-3 text-muted">Finish your first conversation to start tracking the words you use.</p>}
-      <dl className="progress-stats mt-[1.65rem] grid grid-cols-[repeat(4,_1fr)] gap-4 p-[clamp(1rem,_3vw,_2rem)] bg-surface border border-solid border-line rounded-2xl" aria-label="All time">
-        <div><dt>Conversations</dt><dd>{sessions.length}</dd></div>
-        <div><dt>Minutes elapsed</dt><dd>{formatMinutes(summary.minutes)}</dd></div>
-        <div>
-          <MetricLabel name="Distinct word forms" description="Each spelling in your saved replies counts once. “Gehe” and “ging” count separately." />
-          <dd>{summary.words}</dd>
-        </div>
-        <div>
-          <MetricLabel name="Essentials used" description="Different phrases from the Essentials collection you’ve used in saved replies." />
-          <dd>{summary.used} <small>of {essentials.length}</small></dd>
-        </div>
-      </dl>
+  const last = sessions[0];
+  const timed = sessions.filter(s => s.activeMs !== null);
+  const active = timed.length ? timed.reduce((n,s) => n + s.activeMs!, 0) : null;
+  const goal = activity.weeklyGoal;
+  const history = <>
+      <div className="flex items-center justify-between"><h2>Recent conversations</h2><Link href="/history">Full history →</Link></div>
+      {!sessions.length && <EmptyState title="No conversations yet" description="Finish a conversation to see your report here."/>}
+      <ul className="progress-sessions">
+        {sessions.slice(0, 5).map(session => <li key={session.id}>
+          <time>{session.day}</time>
+          {session.hasReport || session.transcriptDeleted ? <Link href={`/session/${session.id}/report`}>
+            {session.title}{session.transcriptDeleted && " · Transcript deleted"} →
+          </Link> : <span>{session.title} · Report unavailable</span>}
+          <small>{durationLabel(session.activeMs)} active</small>
+        </li>)}
+      </ul>
       <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
-      <div className="progress-panels grid grid-cols-[minmax(0,_1.65fr)_minmax(19rem,_1fr)] gap-5 mt-[1.6rem]">
-        <Growth daily={summary.daily} />
-        <Essentials groups={summary.groups} />
         {targets.length > 0 && (
           <section className="progress-recall [grid-column:1_/_-1]" aria-labelledby="recall">
             <h2 id="recall">Vocabulary recall</h2>
@@ -86,9 +87,35 @@ export default async function Progress() {
             </ul>
           </section>
         )}
-        <LearningPatterns />
-        <Activity days={summary.days} />
+  </>;
+  return <PageContainer className="progress-page">
+    <Dashboard initial={activity.reportMode} history={history} nerd={<>
+      <Nerd sessions={sessions} exposure={summary.exposure}/>
+      <LearningPatterns table/>
+    </>}>
+      <section className="overview-stats">
+        <dl className="progress-stats grid grid-cols-4" aria-label="All time">
+          <div><MetricLabel name="Speaking time" description={`Active speaking and typing time from ${timed.length} timed conversations. Older sessions without timing are excluded.`}/>
+            <dd>{durationLabel(active)}</dd></div>
+          <div><dt>Conversations</dt><dd>{sessions.length}</dd></div>
+          <div><MetricLabel name="Phrases used" description="Different phrases from the Essentials collection used in your saved replies."/>
+            <dd>{summary.used} <small>of {essentials.length}</small></dd></div>
+          <div><MetricLabel name="Words used" description="Each spelling counts once: gehe and ging are two forms of gehen."/>
+            <dd>{summary.words}</dd></div>
+        </dl>
+        <Link href="/settings#weekly" className="weekly-goal">
+          {summary.week} of {goal} {goal === 1 ? "conversation" : "conversations"} this week
+          <progress aria-label="Weekly goal" value={Math.min(goal,summary.week)} max={goal}/>
+        </Link>
+      </section>
+      <div className="insights">
+        <Essentials groups={summary.groups} used={summary.used} choices={suggested(summary.groups,last)}
+          level={last?.level ?? "A1"} topic={last?.title ?? "Getting to know someone"} suggestions={activity.personalWords.map(w => w.label)}/>
+        {summary.wordDays >= 2 ? <Growth daily={summary.daily}/> :
+          <section><h2>Vocabulary growth</h2><EmptyState title="Watch your vocabulary grow"
+            description="Practise on two different days to see how many words you use and reuse."/></section>}
+        <Activity days={summary.days}/>
       </div>
-    </PageContainer>
-  );
+    </Dashboard>
+  </PageContainer>;
 }

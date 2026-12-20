@@ -34,6 +34,7 @@ function withoutEvidence(
     mistakes: analysis.mistakes.filter(item => !removeChange(item)),
     strength: analysis.strength && !remove(analysis.strength) ? analysis.strength : null,
     focus: analysis.focus && !remove(analysis.focus) ? analysis.focus : null,
+    ...(analysis.abilities && { abilities: analysis.abilities.filter(item => !remove(item)) }),
     ...(analysis.grammar && { grammar: analysis.grammar.filter(item => !remove(item)) }),
   };
 }

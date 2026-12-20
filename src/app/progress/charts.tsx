@@ -1,6 +1,7 @@
 "use client";
 
 import Link from "next/link";
+import { Practice } from "../vocabulary/practice";
 import { useState } from "react";
 import { ArrowUpRight, ChevronRight } from "lucide-react";
 import { Button } from "../../components/ui/controls";
@@ -28,13 +29,11 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
         <Button aria-pressed={mode === "count"} onClick={() => { setMode("count"); setIndex(null); }}>All forms</Button>
         <Button aria-pressed={mode === "reused"} onClick={() => { setMode("reused"); setIndex(null); }}>Used in 2+ conversations</Button>
       </div>
-      <div aria-live="polite">
-        <p className="progress-total text-[.93rem] flex items-baseline gap-[.6rem] mt-4"><span>{total}</span> {mode === "count" ? "distinct word forms" : "reused word forms"}</p>
-        <p className="text-sage text-secondary flex items-center gap-1">{gained > 0 && <ArrowUpRight size={16} aria-hidden />}{gained} {mode === "count" ? "new" : "first reused"} in the last {period} days</p>
-        <p className="progress-caption mt-[.45rem]">{mode === "count" ?
-          <>Each spelling counts once. <i lang="de">Gehe</i> and <i lang="de">ging</i> are two forms of <i lang="de">gehen</i>.</> :
-          "A form counts here once you use it in a second conversation. Reuse alone doesn’t prove mastery."}</p>
-      </div>
+      <p className="growth-readout" aria-live="polite">
+        <strong>{total} {mode === "count" ? "words" : "reused forms"}</strong>
+        <span className="text-sage inline-flex items-center">{gained > 0 && <ArrowUpRight size={14} aria-hidden/>}{gained} new in {period} days</span>
+      </p>
+      {mode === "reused" && <small>Reuse alone doesn’t prove mastery.</small>}
       <div className="progress-plot flex-1 text-accent m-[1.25rem_.22rem_.7rem] min-h-32 max-h-56 relative [background:linear-gradient(var(--line)_1px,_transparent_1px)_0_0/100%_33.333%] [border-bottom:var(--card-border)]">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <defs>
@@ -70,14 +69,32 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
   );
 }
 
-export function Essentials({ groups }: Pick<Summary, "groups">) {
+export function Essentials({ groups, used, choices, topic, suggestions, level }: Pick<Summary, "groups" | "used"> & {
+  choices: {label:string; meaning:string}[]; topic:string; suggestions:string[]; level?:string;
+}) {
+  const [selected, select] = useState("");
+  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
   return (
-    <section aria-labelledby="essentials">
-      <h2 id="essentials">Essential expressions</h2>
-      <p className="progress-caption mt-[.45rem]">A fixed list of {groups.reduce((sum, group) => sum + group.items.length, 0)} everyday phrases. Open a group to see how often you’ve used them.</p>
-      <div className="progress-strip h-[.8rem] rounded-[.3rem] overflow-hidden flex gap-[3px] m-[1.25rem_0_.65rem]" aria-hidden>
-        {groups.map(item => <span key={item.title} hidden={!item.items.length} style={{ flex: item.items.length }} />)}
+    <section aria-labelledby="essentials" onKeyDown={event => {
+      if (event.key === "Escape" && selected) {
+        event.currentTarget.querySelector<HTMLButtonElement>(".phrase [aria-expanded=true]")?.focus({preventScroll:true});
+        select("");
+      }
+    }}>
+      <div className="flex justify-between items-center flex-wrap gap-2">
+        <h2 id="essentials">Your toolkit: {used} of {total} used</h2>
+        <Link className="text-muted" href="/vocabulary">Words ↗</Link>
       </div>
+      <p className="text-muted my-2">{choices.length ? "Still to try" : "You’ve used every phrase."}</p>
+      {choices.map(({label,meaning}) => <div key={label}>
+        <div className="phrase">
+          <strong lang="de">{label}</strong><span>{meaning}</span>
+          <Button aria-expanded={selected === label} onClick={() => select(selected === label ? "" : label)}>Practise</Button>
+        </div>
+        {selected === label && <Practice targets={[label]} topic={topic} suggestions={suggestions} initialLevel={level}/>}
+      </div>)}
+      <details className="all-phrases">
+        <summary>All {total} phrases</summary>
       <div className="progress-list m-[0_-.5rem_.75rem]">
         {groups.map(group => (
           <details key={group.title} name="usage">
@@ -101,7 +118,7 @@ export function Essentials({ groups }: Pick<Summary, "groups">) {
           </details>
         ))}
       </div>
-      <Link className="progress-browse mt-auto text-[.9rem] self-start" href="/vocabulary">Explore vocabulary →</Link>
+      </details>
     </section>
   );
 }
@@ -110,13 +127,14 @@ const movement = new Map([["ArrowUp", -1], ["ArrowDown", 1], ["ArrowLeft", -7], 
 
 function describeDay(day: Summary["days"][number]) {
   const count = day.sessions.length;
-  return day.label + " " + day.key.slice(0, 4) + " · " + count + (count === 1 ? " session" : " sessions");
+  return day.label + " " + day.key.slice(0, 4) + " · " + count + (count === 1 ? " session" : " sessions") + " · " + formatMinutes(day.sessions.reduce((n,s) => n+s.minutes, 0)) + " min";
 }
 
 export function Activity({ days }: Pick<Summary, "days">) {
   const [picked, setPicked] = useState<string | null>(null);
   const latest = days.findLast(day => day.sessions.length) ?? days.at(-1)!;
   const selected = days.find(day => day.key === picked) ?? latest;
+  const single = selected.sessions.length === 1 ? selected.sessions[0] : undefined;
   const active = days.filter(day => day.sessions.length > 0).length;
   return (
     <section className="progress-activity [grid-column:1_/_-1]" aria-labelledby="activity">
@@ -147,10 +165,13 @@ export function Activity({ days }: Pick<Summary, "days">) {
         </div>
       </div>
       <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
-        <p aria-live="polite">{describeDay(selected)}</p>
+        <p aria-live="polite">{describeDay(selected)} {single && (single.hasReport || single.transcriptDeleted ?
+          <Link className="ml-2" href={`/session/${single.id}/report`}>{single.title}{single.transcriptDeleted && " · Transcript deleted"} →</Link> :
+          <span>{single.title} · Report unavailable</span>)}</p>
         <div className="progress-key flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.28rem]">Less{[0, 1, 2, 3].map(n => <i key={n} data-count={n} />)}More</div>
       </div>
-      {selected.sessions.length > 0 && (
+      {selected.sessions.length > 1 && <details key={selected.key} className="mt-1">
+        <summary className="cursor-pointer">View reports</summary>
         <ul className="progress-sessions mt-4" aria-label="Sessions on selected date">
           {selected.sessions.map(session => (
             <li key={session.id}>
@@ -161,7 +182,7 @@ export function Activity({ days }: Pick<Summary, "days">) {
             </li>
           ))}
         </ul>
-      )}
+      </details>}
     </section>
   );
 }

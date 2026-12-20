@@ -41,6 +41,7 @@ test("two reports lead to one editable follow-up and a reversible dismissal", as
     const saved = await db.query("select spec->'followUp' as origin from sessions where id=$1", [started]);
     expect(saved.rows[0].origin.sources).toEqual([ids[1], ids[0]]);
     await page.goto("/progress");
+    await page.getByRole("button", { name: "History", exact: true }).click();
     const area = page.locator("#practice");
     await expect(area.getByText("Suggested correction")).toHaveCount(2);
     await area.getByRole("button", { name: "Dismiss suggestion" }).click();

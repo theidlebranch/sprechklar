@@ -78,3 +78,12 @@ test("a partner echo counts as prompted and a later independent use wins once", 
   expect(parseAnalysis(reply, dialogue.slice(0, 2), "A1")?.grammar).toEqual([{ ...item, outcome: "prompted" }]);
   expect(parseAnalysis(reply, dialogue, "A1")?.grammar).toEqual([later, travel]);
 });
+
+test("credits only known abilities quoted from retained learner submissions", () => {
+  const valid = {id:"introduce",turnIndex:0,said:"Ich heiße Susi"};
+  const reply = JSON.stringify({mistakes:[],strength:null,focus:null,abilities:[
+    valid, {...valid,id:"unknown"}, {...valid,said:"Invented"}, {...valid,turnIndex:1,said:"Guten Tag!"},
+  ]});
+  expect(parseAnalysis(reply,[...turns])?.abilities).toEqual([valid]);
+  expect(parseAnalysis(reply,[{...turns[0],disputed:true}])?.abilities).toEqual([]);
+});

@@ -1,3 +1,4 @@
+import { EmptyState } from "../components/ui/foundations";
 import Link from "next/link";
 import { learningRules, progression } from "../lib/learning-progress";
 import { resolveLearnerId } from "../server/access";
@@ -7,13 +8,29 @@ import { Forget } from "./settings/memory/forget";
 
 const labels = { mistake: "Corrected", independent: "Used independently", prompted: "Used with help" };
 
-export async function LearningPatterns({ manage = false }: { manage?: boolean }) {
+export async function LearningPatterns({ manage = false, table = false }: { table?: boolean; manage?: boolean }) {
   const learner = await resolveLearnerId();
   const rows = await learningHistory(learner).catch(() => null);
   if (!rows) return <p role="alert">Learning memory is unavailable. Try again later.</p>;
   const groups = Array.from(Map.groupBy(rows, (row) => row.patternId).values())
     .map((history) => ({ history, ...progression(history) }))
-    .filter((group) => manage || group.affected >= learningRules.recurring);
+    .filter((group) => manage || table && group.affected > 0 || group.affected >= learningRules.recurring);
+  if (table) return <section className="pattern-table">
+    <div className="flex justify-between"><h2>Mistakes by pattern</h2><Link href="/settings/memory">Manage memory →</Link></div>
+    {!groups.length ? <EmptyState title="No patterns yet" description="Saved corrections will appear here."/> :
+      <div className="overflow-auto"><table className="w-full text-left whitespace-nowrap">
+        <thead><tr>{["Pattern","Count","First seen","Last seen","Trend","Status"].map(label => <th key={label}>{label}</th>)}</tr></thead>
+        <tbody>{groups.map(({history,counts,state}) => {
+          const first = history[0]!;
+          const last = history.at(-1)!;
+          const status = state === "Consistent" ? "Beaten" : state === "Improving" ? "Improving" : "Active";
+          return <tr key={first.patternId}><td><Link href={`/session/${last.sessionId}/report#turn-${last.turn}`}>{first.title}</Link></td>
+            <td>{counts.mistake}</td><td>{sessionDate(first.date!)}</td><td>{sessionDate(last.date!)}</td>
+            <td>{status !== "Active" ? "↘" : state === "Needs attention again" || state === "Recurring" ? "↗" : "→"}</td>
+            <td>{status}</td></tr>;
+        })}</tbody>
+      </table></div>}
+  </section>;
   return (
     <section className="settings-card grid gap-4" aria-label="Learning patterns">
       <div className="flex flex-wrap justify-between gap-2">

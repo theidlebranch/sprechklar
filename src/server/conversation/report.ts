@@ -1,3 +1,4 @@
+import { abilities } from "../../lib/abilities";
 import { scoreRecall, type RecallTarget } from "../../lib/recall";
 import { grammarPatterns } from "./grammar-patterns";
 import { z } from "zod";
@@ -7,6 +8,7 @@ import { GrammarId } from "../../lib/schemas/session";
 
 export const REPORT_OUTPUT_TOKENS = 3200;
 const Evidence = z.object({ turnIndex: z.int().nonnegative(), said: z.string().trim().min(1).max(500) });
+export const Ability = Evidence.extend({ id: z.enum(Object.keys(abilities)) });
 const Finding = Evidence.extend({ explanation: z.string().trim().min(1).max(500) });
 const Correction = Finding.extend({ writingOnly: z.boolean().optional(), better: z.string().trim().min(1).max(500) });
 export const GrammarObservation = Evidence.extend({
@@ -14,6 +16,7 @@ export const GrammarObservation = Evidence.extend({
 });
 export type GrammarObservation = z.infer<typeof GrammarObservation>;
 const Payload = z.object({
+  abilities: z.array(z.unknown()).optional(),
   englishFallbackTurns: z.array(z.int().nonnegative()).optional(),
   mistakes: z.array(z.unknown()).max(32), strength: z.unknown(), focus: z.unknown(),
   grammar: z.array(z.unknown()).max(32).optional(),
@@ -61,6 +64,7 @@ function supportsPoint(id: string, text: string) {
 }
 
 type Analysis = {
+  abilities?: z.infer<typeof Ability>[];
   mistakes: z.infer<typeof Correction>[];
   grammar?: GrammarObservation[];
   englishFallbackTurns?: number[];
@@ -105,6 +109,7 @@ export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?:
   }
   return {
     mistakes,
+    ...(parsed.data.abilities && { abilities: parsed.data.abilities.flatMap(raw => evidence(Ability, raw) ?? []) }),
     ...(parsed.data.englishFallbackTurns && { englishFallbackTurns: parsed.data.englishFallbackTurns.filter(i => learner.has(i)) }),
     ...(parsed.data.grammar && { grammar: Array.from(grammar.values()) }),
     strength: evidence(Finding, parsed.data.strength),

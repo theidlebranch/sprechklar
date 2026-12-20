@@ -2,7 +2,7 @@
 
 The progress page answers three questions. How much German did I practise? What is starting to stick? What should I try in my next conversation?
 
-Progress gives short definitions for distinct word forms and Essentials used on hover and keyboard focus. About (`/about`) groups the full counting rules by activity, vocabulary and recall. The [glossary](glossary.md) remains a reference for contributors. Links to the former glossary redirect to About.
+Progress gives short definitions for Words used, Speaking time and Phrases used on hover and keyboard focus. About (`/about`) groups the full counting rules by activity, vocabulary and recall. The [glossary](glossary.md) remains a reference for contributors. Links to the former glossary redirect to About.
 
 ## Current counting rules
 
@@ -69,11 +69,13 @@ A recheck sends the current message, level, preceding partner reply if present a
 
 Deleting a transcript keeps session setup, dates and numeric counts. History still opens that activity and offers full deletion. Apply migration `0005_report_feedback` before using these controls.
 
-## First progress page
+## Progress dashboard
 
-- **Practice activity** shows completed sessions, conversation minutes and distinct learner word forms. Show speaking time when measurable. Put estimated sentences and learner turns in session details.
-- **What’s sticking** shows one supported improvement or success, with an example.
-- **What to practise next** shows one evidenced focus and an action to start a suggested session. Show a short “still gathering examples” state until a meaningful pattern exists.
+Overview shares the report detail preference and defaults to Simple. Speaking time adds active speech and typing intervals only for timed sessions. Missing times display as a dash. Calendar minutes remain elapsed time. The 52 Monday-first weeks include the current week through today. Vocabulary growth requires words on two Berlin dates. Toolkit suggestions prioritise unused scenario opportunities, then lesson starters and general expressions. History contains recent reports, follow-ups and recall. Skill map is reserved for a later release.
+
+Nerd shows up to 14 measured points per series. Daily active time requires two dates and compares active and elapsed totals over the same timed sessions. Other trends need three measured sessions. Count mixed turns as spoken, edited dictations once per turn, hints once per assisted turn and English fallbacks once per flagged turn. Time to start speaking averages nonnegative intervals from partner playback end to speech onset. Exclude missing measurements. Exposure counts each spelling once per conversation.
+
+The mistake table maps learning memory’s Improving and Consistent to improving and beaten. Other patterns with corrections are active. Arrows show recurrence or recovery according to those states. The can-do checklist uses quoted learner evidence from the existing report call. Older reports receive no backfill.
 
 ## Manual vocabulary follow-ups
 

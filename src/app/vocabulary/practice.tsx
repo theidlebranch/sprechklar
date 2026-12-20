@@ -11,14 +11,14 @@ import { postPractice } from "../practice-request";
 
 type Panel = "words" | "grammar" | "speaker";
 
-export function Practice({ targets, topic, suggestions }: {
-  targets: string[]; topic: string; suggestions: string[];
+export function Practice({ targets, topic, suggestions, initialLevel }: {
+  initialLevel?: string; targets: string[]; topic: string; suggestions: string[];
 }) {
   const router = useRouter();
   const id = useId();
   const trigger = useRef<HTMLButtonElement | null>(null);
-  const [panel, show] = useState<Panel | null>("words");
-  const [level, setLevel] = useState("A1");
+  const [panel, show] = useState<Panel | null>(initialLevel ? null : "words");
+  const [level, setLevel] = useState(initialLevel === "A2" || initialLevel === "B1" ? initialLevel : "A1");
   const [subject, setSubject] = useState(topic);
   const [busy, setBusy] = useState(false);
   const [error, fail] = useState("");

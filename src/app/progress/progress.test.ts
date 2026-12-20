@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { formatMinutes, growthSeries, progressSummary, ranges } from "./progress";
+import { suggested, durationLabel, formatMinutes, growthSeries, progressSummary, ranges } from "./progress";
 
 const today = "2026-03-30";
 const essentials = ["ich möchte", "hallo", "danke", "wie bitte"].map(label => ({ label, meaning: label }));
@@ -79,4 +79,23 @@ it("shows seven daily changes and excludes the baseline from the gain", () => {
   const series = growthSeries(daily, 7);
   expect(series.points.map(p => p.added)).toEqual([1, 0, 0, 0, 0, 0, 1]);
   expect(series.gained).toBe(2);
+});
+
+it("counts the Monday week, 52 calendar columns and exposure once per conversation", () => {
+  const summary = progressSummary(today, [base, { ...base, id: "2", words: ["ich", "ich", "du"] },
+    { ...base, id: "3", day: "2026-03-29", words: ["ich", "du"] }], essentials);
+  expect(summary.week).toBe(2);
+  expect(summary.wordDays).toBe(2);
+  expect(summary.days).toHaveLength(51 * 7 + 1);
+  expect(summary.exposure).toEqual([1,1,1]);
+  expect(durationLabel(null)).toBe("—");
+  expect(durationLabel(0)).toBe("0 s");
+  expect(durationLabel(62000)).toBe("1m 2s");
+});
+
+it("prioritises unused scenario phrases and fills remaining slots without duplicates", () => {
+  const list = ["Vielen Dank","Noch einmal","Ich möchte","Ich esse gern","Nein danke"].map(label => ({label,meaning:label}));
+  const { groups } = progressSummary(today, [{...base, expressions:["Ich möchte"]}], list);
+  expect(suggested(groups,{scenario:"order-coffee",unit:"open"}).map(item => item.label))
+    .toEqual(["Ich esse gern","Nein danke","Noch einmal"]);
 });

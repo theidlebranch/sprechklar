@@ -475,6 +475,11 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       });
       const [session] = await connection.db.select().from(sessions).where(eq(sessions.id, sessionId));
       expect(session?.activeMs).toBe(1200);
+      const activity = (await learnerActivity(connection.db, learnerId)).find(item => item.id === sessionId);
+      expect(activity).toMatchObject({ activeMs: 1200, stats: {
+        average: 1, longest: 1, latency: null, typed: 0, spoken: 1, hints: 0, corrections: 1, english: 1,
+      } });
+      expect(JSON.stringify(activity)).not.toContain(" Hallo!");
       await changeReport(learnerId, sessionId, { action: "deleteTranscript", revision: report!.revision });
       expect(await connection.db.select().from(turns).where(eq(turns.sessionId, sessionId))).toEqual([]);
     } finally { await connection.close(); }
