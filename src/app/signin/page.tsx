@@ -29,10 +29,7 @@ export default async function SignIn({ searchParams }: {
           <button type="submit" disabled={!ready}>Start practising <ArrowRight /></button>
           {!ready ? <small role="status">Google sign-in is unavailable. Please contact the site owner.</small> :
             error ? <small role="alert">Google sign-in failed. Please try again.</small> :
-            <details>
-              <summary>Google sign-in · OpenRouter key required</summary>
-              Your provider may charge for usage. The site owner can see your email, first sign-in and last activity time.
-            </details>}
+            <small>Google sign-in · OpenRouter key required</small>}
         </form>}
     </Landing>
   );

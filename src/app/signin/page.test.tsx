@@ -19,6 +19,8 @@ it("starts Google from the landing form without an intermediate dialog", async (
   const html = renderToStaticMarkup(page);
   expect(html).toContain("Start practising");
   expect(html).not.toContain("<dialog");
+  expect(html).toContain("<small>Google sign-in · OpenRouter key required</small>");
+  expect(html).not.toContain("<details");
   await page.props.children.props.action();
   expect(session.signIn).toHaveBeenCalledWith("google", { redirectTo: "/" });
 });

@@ -63,7 +63,7 @@
 }
 .intro :is(a,button):hover { background: #ffe599; transform: translateY(-2px); }
 .intro :is(a,button):active { transform: translateY(3px); }
-.intro small, .intro details {
+.intro small {
   display: block;
   width: fit-content;
   max-width: 90%;
@@ -74,8 +74,6 @@
   border-radius: .45rem;
   font-size: .8rem;
 }
-.intro summary { cursor: pointer; }
-.intro details[open] { max-width: min(90%, 26rem); }
 .intro button:disabled { cursor: not-allowed; opacity: .8; }
 .motion {
   position: absolute;
