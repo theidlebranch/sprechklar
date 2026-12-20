@@ -137,7 +137,7 @@ export function Words({ personal, items, groups, tracking }: {
     {personal && tracking && <Card className="word-card">
       <div className="word-batch scroll-mt-4" ref={results} tabIndex={-1}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
-          <small>{selected.length} of {wordLimit} selected</small>
+          <small>{items.filter(item => item.count > 0).length} used in conversations · {selected.length} of {wordLimit} selected</small>
           <Button disabled={!selected.length} aria-expanded={practice} onClick={() => start(!practice)}>Practise these words</Button>
         </div>
         {practice && <Practice targets={selected} topic="Plans for the weekend" suggestions={items.map(item => item.label)} />}

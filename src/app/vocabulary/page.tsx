@@ -22,6 +22,8 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
     getActivity(), source ? readDeck(source).catch(() => "invalid" as const) : null,
   ]);
   const items = library(activity?.sessions ?? [], level, deck && deck !== "invalid" ? deck.entries : [], activity?.personalWords);
+  const title = source ? "Nicos Weg · " + source : level === "My words" ? "Personal collection" : "Everyday expressions";
+  const available = source ? deck && deck !== "invalid" : level === "Essentials" || !!activity;
   return (
     <PageContainer className="vocabulary-page">
       <PageHeader title="Words" />
@@ -34,7 +36,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
       {!activity && <p role="alert">Your practice history is unavailable. Try reloading this page.</p>}
       <section>
         <div className="vocabulary-heading justify-between flex-wrap">
-          <h2>{source ? "Nicos Weg · " + source : level === "My words" ? "Personal collection" : "Everyday expressions"}</h2>
+          <h2>{title}{available && <span className="font-normal text-muted tabular-nums"> ({items.length})</span>}</h2>
           {level === "Essentials" && <Link href="/about#essentials">How we chose them</Link>}
           {level === "My words" && <Link href="/about#word-forms">How words count</Link>}
           {source && <a href={"https://ankiweb.net/shared/info/" + decks[source]}>{deck && deck !== "invalid" && deck.source.startsWith("Local") ? "Alternative deck" : "View on AnkiWeb"} ↗</a>}

@@ -4,6 +4,7 @@ test("vocabulary search and collections are usable without private exports", asy
   await page.setViewportSize({width: 375, height: 780});
   await page.goto("/");
   await page.getByRole("link", {name: "Words", exact: true}).click();
+  await expect(page.getByRole("heading", { name: "Everyday expressions (47)" })).toBeVisible();
   await page.getByRole("searchbox").fill("möchte");
   await expect(page.getByText("Ich möchte", {exact:true})).toBeVisible();
   for (const deck of ["A1","A2","B1"]) {
@@ -69,8 +70,11 @@ test("My words paginates search results and retains selections across pages", as
     expect(response.ok()).toBe(true);
   }
   await page.goto("/vocabulary?deck=My%20words");
+  const heading = page.getByRole("heading", { name: /Personal collection \(\d+\)/ });
+  const total = await heading.innerText();
   const search = page.getByRole("searchbox");
   await search.fill("nature");
+  await expect(page.getByText(/used in conversations/)).toBeVisible();
   await expect(page.getByRole("checkbox")).toHaveCount(15);
   const first = page.getByRole("checkbox").first();
   await first.check();
@@ -85,4 +89,5 @@ test("My words paginates search results and retains selections across pages", as
   await search.fill("Wiese");
   await expect(page.getByRole("checkbox", { name: "Select Wiese", exact: true })).toBeVisible();
   await expect(page.getByRole("navigation", { name: "Vocabulary pages" })).toHaveCount(0);
+  await expect(heading).toHaveText(total);
 });
