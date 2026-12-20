@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "../components/layout/page-container";
 import { useManualTargets } from "./manual-targets";
 import { validSelection, selectionError } from "../lib/schemas/manual-targets";
 import { opportunities } from "../lib/guidance";
@@ -74,16 +75,15 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
   const [selected, setSelected] = useState(levels[0]?.level);
   return (
     <section aria-labelledby="lesson-heading">
-      <div className="today-heading flex items-center justify-between gap-[.65rem] flex-wrap mb-4">
-        <h1 id="lesson-heading">Explore lessons</h1>
-        <div className="today-levels flex p-[.2rem] bg-wash rounded-[.8rem]" role="group" aria-label="Lesson level">
+      <PageHeader title="Explore lessons" id="lesson-heading">
+        <div className="page-levels" role="group" aria-label="Lesson level">
           {levels.map(({ level }) => (
             <Button key={level} type="button" aria-pressed={selected === level} onClick={() => setSelected(level)}>
               {level}
             </Button>
           ))}
         </div>
-      </div>
+      </PageHeader>
       {levels.find(item => item.level === selected)?.content}
     </section>
   );

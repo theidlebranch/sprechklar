@@ -52,3 +52,19 @@ test("account controls work on mobile and dismiss with Escape", async ({ page })
   await page.keyboard.press("Escape");
   await expect(menu).toBeHidden();
 });
+
+test("sidebar pages align their titles and content at wide and narrow widths", async ({ page }) => {
+  for (const width of [1600, 390]) {
+    await page.setViewportSize({ width, height: 800 });
+    const layouts = [];
+    for (const path of ["/", "/lessons", "/grammar", "/vocabulary", "/progress", "/history", "/settings", "/about"]) {
+      await page.goto(path);
+      layouts.push(await page.locator("main h1").evaluate(title => {
+        const { x, y } = title.getBoundingClientRect();
+        const { width } = title.closest("main")!.getBoundingClientRect();
+        return { x, y, width, font: getComputedStyle(title).fontSize };
+      }));
+    }
+    for (const layout of layouts) expect(layout).toEqual(layouts[0]);
+  }
+});

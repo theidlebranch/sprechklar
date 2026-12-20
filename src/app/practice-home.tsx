@@ -6,7 +6,7 @@ import { followUp } from "../lib/follow-up";
 import { draftHref } from "./follow-up";
 import { PracticeDraft } from "./practice-draft";
 import { ChevronDown } from "lucide-react";
-import { PageContainer } from "../components/layout/page-container";
+import { PageContainer, PageHeader } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
 import { lessonProgress, scenarioProgress } from "./lesson-progress";
 import { resolveLearnerId } from "../server/access";
@@ -27,13 +27,13 @@ export async function PracticeHome({ view, searchParams }: {
   const [units, activity, query] = await Promise.all([loadCurriculum(), getActivity(), searchParams]);
   const configured = hosted() ? await usingDatabase(readModelSettings).then(s => s.keyConfigured).catch(() => null) : true;
   if (configured === null) return <PageContainer>
-    <h1>Today</h1>
+    <PageHeader title="Today" />
     <p role="alert">We couldn’t load your saved settings. Try again shortly.</p>
     <Link href="/">Reload Today</Link>
   </PageContainer>;
   if (!configured) {
     return <PageContainer className="today-page">
-      <h1>Welcome to Sprechklar</h1>
+      <PageHeader title="Welcome to Sprechklar" />
       <section className="today-setup max-w-156 mt-8 bg-surface border border-solid border-line p-8 rounded-2xl">
         <h2>Start your first conversation</h2>
         <p>Connect your OpenRouter account, then pick a topic and practise in German. You can type or use your microphone.</p>
@@ -116,17 +116,15 @@ export async function PracticeHome({ view, searchParams }: {
   const week = activity && calendarWeek(activity.today, activity.sessions);
   return (
     <PageContainer className="today-page today-home">
-      <header className="flex items-baseline flex-wrap gap-x-3 gap-y-1 text-muted text-sm">
-        <h1 lang="de">{finished ? "Gut gemacht!" : "Hallo!"}</h1>
-        {finished ? <p>You finished {finished.title} today.{" "}
+      <PageHeader lang="de" title={finished ? "Gut gemacht!" : "Hallo!"}
+        description={finished ? <p>You finished {finished.title} today.{" "}
           {(finished.hasReport || finished.transcriptDeleted) && (
             <Link href={`/session/${finished.id}/report`}>{finished.transcriptDeleted ? "View activity" : "View report"}</Link>
           )}
-        </p> : activity ? "Ready to practise?" : "Practice history is unavailable. Showing the default suggestion."}
-      </header>
+        </p> : activity ? "Ready to practise?" : "Practice history is unavailable. Showing the default suggestion."} />
       {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}
       {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : featured && (scenario ?
-        <ul className="mt-4 list-none">
+        <ul className="list-none">
           <ScenarioPicker key={scenario.id} userId={userId} title={scenario.title}
             featured={{ suggestion: summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason } }}
             progress={{ ...scenarioProgress([{ id: scenario.id, title: scenario.title, unitId: featured.id }], []), tracking: false }}

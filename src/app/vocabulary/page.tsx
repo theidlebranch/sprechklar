@@ -2,7 +2,7 @@ import { hosted } from "../../server/beta";
 import Link from "next/link";
 import { notFound } from "next/navigation";
 import { z } from "zod";
-import { PageContainer } from "../../components/layout/page-container";
+import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { getActivity } from "../../server/activity";
 import { decks, library, readDeck, situations } from "../../server/vocabulary";
 import { Words } from "./words";
@@ -24,7 +24,7 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
   const items = library(activity?.sessions ?? [], level, deck && deck !== "invalid" ? deck.entries : [], activity?.personalWords);
   return (
     <PageContainer className="vocabulary-page">
-      <h1>Words</h1>
+      <PageHeader title="Words" />
       <nav className="vocabulary-tabs m-[1rem_0_1.25rem] [border-bottom:var(--card-border)] gap-[clamp(.85rem,_3vw,_2rem)]" aria-label="Word collections">
         {collections.options.filter(item => !hosted() || !(item in decks)).map(item => (
           <Link key={item} href={{ pathname: "/vocabulary", query: { deck: item } }}

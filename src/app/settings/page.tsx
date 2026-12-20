@@ -5,7 +5,7 @@ import { defaultWeeklyGoal, LearnerProfile } from "../../lib/schemas/profile";
 import { WeeklySettings } from "./weekly-settings";
 import Link from "next/link";
 import { hosted } from "../../server/beta";
-import { PageContainer } from "../../components/layout/page-container";
+import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { usingDatabase } from "../../server/db/client";
 import { readModelSettings } from "../../server/settings/model-settings";
 import { ModelSettingsForm } from "./model-settings-form";
@@ -22,8 +22,8 @@ export default async function SettingsPage() {
   const settings = await usingDatabase(readModelSettings).catch(() => null);
 
   return (
-    <PageContainer className="settings-shell">
-      <h1>Settings</h1>
+    <PageContainer>
+      <PageHeader title="Settings" />
       <Link className="inline-block mt-3" href="/settings/memory">Memory →</Link>
       <section className="settings-card" id="weekly">
         <h2>Weekly goal</h2>

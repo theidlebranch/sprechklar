@@ -3,7 +3,7 @@ import { auth } from "../../server/auth";
 import { hosted } from "../../server/beta";
 import { listAccounts } from "../../server/accounts";
 import { usingDatabase } from "../../server/db/client";
-import { PageContainer } from "../../components/layout/page-container";
+import { PageContainer, PageHeader } from "../../components/layout/page-container";
 
 export const metadata = { title: "Users · Sprechklar" };
 
@@ -16,7 +16,7 @@ export default async function Users() {
   const users = await usingDatabase(listAccounts).catch(() => null);
   return (
     <PageContainer className="users-users">
-      <h1>Users</h1>
+      <PageHeader title="Users" />
       {!users ? <p role="alert">Couldn’t load the user list. Reload to try again.</p> : <>
         <p>{users.length} {users.length === 1 ? "account" : "accounts"} · Most recently active first · Berlin time</p>
         <table>

@@ -1,5 +1,5 @@
 import Link from "next/link";
-import { PageContainer } from "../../components/layout/page-container";
+import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
 
 export const metadata = { title: "About · Sprechklar" };
@@ -7,7 +7,7 @@ export const metadata = { title: "About · Sprechklar" };
 export default function About() {
   return (
     <PageContainer className="about-page">
-      <h1>About Sprechklar</h1>
+      <PageHeader title="About Sprechklar" />
       <p>Practise German at your level, then revisit the words and expressions you used.</p>
       <section>
         <h2>How we count your practice</h2>

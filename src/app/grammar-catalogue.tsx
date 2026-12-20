@@ -1,5 +1,6 @@
 "use client";
 
+import { PageHeader } from "../components/layout/page-container";
 import { ChevronDown, Search } from "lucide-react";
 import Link from "next/link";
 import { useState } from "react";
@@ -27,16 +28,15 @@ export function GrammarCatalogue({ topics, level, selected, userId }: {
 
   return (
     <section aria-labelledby="grammar-heading">
-      <div className="today-heading flex items-center justify-between gap-[.65rem] flex-wrap mb-4">
-        <h1 id="grammar-heading">Explore grammar</h1>
-        <nav className="grammar-catalogue-levels flex p-[.2rem] bg-wash rounded-[.8rem]" aria-label="Grammar level">
+      <PageHeader title="Explore grammar" id="grammar-heading">
+        <nav className="page-levels" aria-label="Grammar level">
           {["A1", "A2", "B1"].map(id => (
             <Link key={id} href={`/grammar?level=${id}`} aria-current={id === level ? "page" : undefined}>
               {id}
             </Link>
           ))}
         </nav>
-      </div>
+      </PageHeader>
       <div className="grammar-catalogue-tools flex items-center justify-between flex-wrap gap-3 mb-4 text-muted">
         <p>{topics[0]?.count !== undefined ? `${tried} of ${topics.length} topics practised` : `${topics.length} topics`}</p>
         <label>

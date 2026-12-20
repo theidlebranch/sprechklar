@@ -5,7 +5,7 @@ import { loadCurriculum } from "../../server/curriculum";
 import Link from "next/link";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { CircleHelp } from "lucide-react";
-import { PageContainer } from "../../components/layout/page-container";
+import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
 import { getActivity } from "../../server/activity";
 import { Activity, Essentials, Growth } from "./charts";
@@ -37,7 +37,7 @@ export default async function Progress() {
   const activity = await getActivity();
   if (!activity) return (
     <PageContainer>
-      <h1>Your progress</h1>
+      <PageHeader title="Progress" />
       <p role="alert">Practice history is unavailable. Try reloading this page.</p>
     </PageContainer>
   );
