@@ -105,13 +105,39 @@ export type CoercedEnvSchema = {
    */
   ADMIN_EMAIL_HASH?: string;
   
+  /**
+   * **NEXT_PUBLIC_SENTRY_DSN**  
+   * Public ingestion endpoint for browser and server monitoring.  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M24%2021V9h-2v14h8v-2zm-4-6v-4c0-1.103-.897-2-2-2h-6v14h2v-6h1.48l2.335%206h2.145l-2.333-6H18c1.103%200%202-.897%202-2m-6-4h4v4h-4zM8%2023H4c-1.103%200-2-.897-2-2V9h2v12h4V9h2v12c0%201.103-.897%202-2%202%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  NEXT_PUBLIC_SENTRY_DSN?: string;
+  
+  /**
+   * **SENTRY_AUTH_TOKEN** 🔐 _sensitive_  
+   * Build-only token for uploading production source maps.  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  SENTRY_AUTH_TOKEN?: string;
+  
+  /**
+   * **SENTRY_ORG**  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  SENTRY_ORG?: string;
+  
+  /**
+   * **SENTRY_PROJECT**  
+   * ![icon](data:image/svg+xml;utf-8,%3Csvg%20xmlns%3D%22http%3A%2F%2Fwww.w3.org%2F2000%2Fsvg%22%20width%3D%2220%22%20height%3D%2220%22%20viewBox%3D%220%200%2032%2032%22%3E%3Cpath%20fill%3D%22%23808080%22%20d%3D%22M29%2022h-5a2.003%202.003%200%200%201-2-2v-6a2%202%200%200%201%202-2h5v2h-5v6h5ZM18%2012h-4V8h-2v14h6a2.003%202.003%200%200%200%202-2v-6a2%202%200%200%200-2-2m-4%208v-6h4v6Zm-6-8H3v2h5v2H4a2%202%200%200%200-2%202v2a2%202%200%200%200%202%202h6v-8a2%202%200%200%200-2-2m0%208H4v-2h4Z%22%2F%3E%3C%2Fsvg%3E)   
+   */
+  SENTRY_PROJECT?: string;
+  
 };
 
-type _CoercedEnvSchema_4fbe1b01 = CoercedEnvSchema;
+type _CoercedEnvSchema_f009f6ce = CoercedEnvSchema;
 
 declare module 'varlock/env' {
-  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_4fbe1b01> {}
-  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_4fbe1b01, 'MODEL_NAME' | 'DECISION_MODEL' | 'MODEL_REASONING_EFFORT' | 'DECISION_REASONING_EFFORT' | 'MODEL_SETTINGS_ID' | 'MODEL_ENDPOINT_NETWORK' | 'APP_MODE' | 'AUTH_GOOGLE_ID'>> {}
+  export interface TypedEnvSchema extends Readonly<_CoercedEnvSchema_f009f6ce> {}
+  export interface PublicTypedEnvSchema extends Readonly<Pick<_CoercedEnvSchema_f009f6ce, 'MODEL_NAME' | 'DECISION_MODEL' | 'MODEL_REASONING_EFFORT' | 'DECISION_REASONING_EFFORT' | 'MODEL_SETTINGS_ID' | 'MODEL_ENDPOINT_NETWORK' | 'APP_MODE' | 'AUTH_GOOGLE_ID' | 'NEXT_PUBLIC_SENTRY_DSN' | 'SENTRY_ORG' | 'SENTRY_PROJECT'>> {}
 }
 
 
@@ -121,17 +147,17 @@ export type EnvSchemaAsStrings = {
       : (NonNullable<CoercedEnvSchema[Property]> extends boolean ? ('true' | 'false') : string)
 };
 
-type _EnvSchemaAsStrings_4fbe1b01 = EnvSchemaAsStrings;
+type _EnvSchemaAsStrings_f009f6ce = EnvSchemaAsStrings;
 declare global {
 
   // add types for global import.meta.env
-  interface ImportMetaEnv extends _EnvSchemaAsStrings_4fbe1b01 {}
+  interface ImportMetaEnv extends _EnvSchemaAsStrings_f009f6ce {}
   interface ImportMeta {
     readonly env: ImportMetaEnv;
   }
 
   // add types for global process.env
   namespace NodeJS {
-    interface ProcessEnv extends _EnvSchemaAsStrings_4fbe1b01 {}
+    interface ProcessEnv extends _EnvSchemaAsStrings_f009f6ce {}
   }
 }

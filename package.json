@@ -21,6 +21,7 @@
     "@fontsource-variable/geist": "^5.3.1",
     "@fontsource-variable/geist-mono": "^5.3.1",
     "@fontsource-variable/source-serif-4": "^5.3.2",
+    "@sentry/nextjs": "^11.28.0",
     "@ui-sdk/core": "^0.1.0-beta.25",
     "@ui-sdk/react": "^0.1.0-beta.25",
     "@varlock/nextjs-integration": "2.0.1",
