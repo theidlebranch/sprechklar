@@ -1,0 +1,101 @@
+{
+  "id": "a2-u22-surprises",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 22,
+  "title": "Surprising facts",
+  "canDo": "Compare facts and say what surprises you",
+  "grammar": [
+    "Komparativ mit als, so … wie",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Surprising facts"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-snow-in-april",
+      "title": "Snow in April",
+      "partnerRole": "a local friend expecting snow in spring",
+      "learnerRole": "a visitor comparing forecasts",
+      "register": "du",
+      "partnerExample": "Morgen schneit es wieder. Wie warm ist es bei dir?",
+      "task": "React to the forecast and compare it with home. Listen for the final sounds in Tag and Grad.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor comparing forecasts",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a local friend expecting snow in spring",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-the-faster-route",
+      "title": "The faster route",
+      "partnerRole": "a friend who cycles faster than the bus",
+      "learnerRole": "a commuter checking a timetable",
+      "register": "du",
+      "partnerExample": "Mit dem Rad bin ich schneller. Glaubst du das?",
+      "task": "Ask how long each trip takes and say why the result surprises you.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a commuter checking a timetable",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a friend who cycles faster than the bus",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "bei",
+    "bin",
+    "das",
+    "dem",
+    "dir",
+    "du",
+    "es",
+    "gedacht",
+    "glaubst",
+    "grad",
+    "größer",
+    "höher",
+    "ich",
+    "ist",
+    "kalt",
+    "kurz",
+    "lang",
+    "mit",
+    "morgen",
+    "rad",
+    "schneit",
+    "schneller",
+    "temperatur",
+    "warm",
+    "wie",
+    "wieder",
+    "wirklich",
+    "überraschung"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "a2-u04-magazine",
+  "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 4,
+  "title": "A story for a magazine",
+  "canDo": "React to a short article and invent an ending",
+  "grammar": [
+    "dass für Meinungen, dann und plötzlich",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "A story for a magazine"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-the-missing-suitcase",
+      "title": "The missing suitcase",
+      "partnerRole": "a writer whose story stops at an empty luggage belt",
+      "learnerRole": "a reader in a writing club",
+      "register": "du",
+      "partnerExample": "Am Flughafen fehlt mein Koffer. Was passiert dann?",
+      "task": "Recap the opening and invent a surprising place for the suitcase.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reader in a writing club",
+          "part": "you"
+        },
+        {
+          "name": "Jonas",
+          "role": "a writer whose story stops at an empty luggage belt",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-letter-to-the-editor",
+      "title": "A letter to the editor",
+      "partnerRole": "an editor reporting that a library now opens at night",
+      "learnerRole": "a magazine reader",
+      "register": "Sie",
+      "partnerExample": "Die Bibliothek öffnet jetzt nachts. Wie finden Sie das?",
+      "task": "Say what you think of the news and suggest a headline for your response.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a magazine reader",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "an editor reporting that a library now opens at night",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "am",
+    "anfang",
+    "artikel",
+    "bibliothek",
+    "dann",
+    "das",
+    "die",
+    "ende",
+    "fehlt",
+    "finden",
+    "flughafen",
+    "gelesen",
+    "geschichte",
+    "jetzt",
+    "koffer",
+    "lesen",
+    "lustig",
+    "mein",
+    "nachts",
+    "passiert",
+    "plötzlich",
+    "schreiben",
+    "sie",
+    "spannend",
+    "was",
+    "wie",
+    "zeitung",
+    "öffnet"
+  ]
+}

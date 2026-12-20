@@ -1,0 +1,98 @@
+{
+  "id": "a2-u12-events",
+  "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 12,
+  "title": "What’s on in town",
+  "canDo": "Choose a reader suggestion for an event calendar",
+  "grammar": [
+    "Termine mit am, vom … bis zum und ab",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "What’s on in town"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-two-events-on-friday",
+      "title": "Two events on Friday",
+      "partnerRole": "a volunteer with reader tips for jazz and a flea market",
+      "learnerRole": "a calendar editor",
+      "register": "du",
+      "partnerExample": "Ein Leser empfiehlt das Jazzkonzert. Was nehmen wir?",
+      "task": "Compare the tips and dictate one listing with a time and place. Say Zeit and Konzert clearly.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a calendar editor",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a volunteer with reader tips for jazz and a flea market",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-change-of-venue",
+      "title": "A change of venue",
+      "partnerRole": "an organiser moving an outdoor show into the town hall",
+      "learnerRole": "a festival volunteer",
+      "register": "Sie",
+      "partnerExample": "Das Fest findet jetzt im Rathaus statt. Was fehlt noch?",
+      "task": "Confirm the change and rehearse a short public announcement.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a festival volunteer",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "an organiser moving an outdoor show into the town hall",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "beginn",
+    "bühne",
+    "das",
+    "ein",
+    "empfiehlt",
+    "fehlt",
+    "fest",
+    "findet",
+    "im",
+    "jazzkonzert",
+    "jetzt",
+    "kalender",
+    "konzert",
+    "kostenlos",
+    "leser",
+    "markt",
+    "nehmen",
+    "noch",
+    "rathaus",
+    "samstag",
+    "sonntag",
+    "statt",
+    "termin",
+    "was",
+    "wir"
+  ]
+}

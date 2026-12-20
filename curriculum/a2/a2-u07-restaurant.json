@@ -1,6 +1,8 @@
 {
   "id": "a2-u07-restaurant",
   "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 7,
   "title": "At the restaurant",
   "canDo": "Order food and drinks, ask about dishes, and ask for the bill politely",
   "grammar": [
@@ -42,7 +44,8 @@
           "role": "a waiter in a café restaurant",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Ask about a dish and order a meal and a drink."
     },
     {
       "id": "asking-for-the-bill",
@@ -62,7 +65,8 @@
           "role": "a waiter who brings the bill",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Request the bill, say how you want to split it and check the total."
     },
     {
       "id": "wrong-item",
@@ -82,7 +86,8 @@
           "role": "a waiter who brought a dish with meat to a vegetarian",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Explain what you ordered and politely ask for a replacement."
     }
   ],
   "limits": {

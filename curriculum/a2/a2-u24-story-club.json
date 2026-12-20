@@ -1,0 +1,98 @@
+{
+  "id": "a2-u24-story-club",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 24,
+  "title": "Creative storytelling",
+  "canDo": "Build a short story together and retell it",
+  "grammar": [
+    "Perfekt, Reihenfolge mit erst, dann und zum Schluss",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Creative storytelling"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-key-in-the-snow",
+      "title": "A key in the snow",
+      "partnerRole": "a classmate who found a key in the snow",
+      "learnerRole": "a writer inventing a mystery",
+      "register": "du",
+      "partnerExample": "Im Schnee lag ein Schlüssel. Wem gehört er?",
+      "task": "Invent an owner, explain the loss and retell the ending. Try Schlüssel and Schnee.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a writer inventing a mystery",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a classmate who found a key in the snow",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-letter-from-tomorrow",
+      "title": "A letter from tomorrow",
+      "partnerRole": "a friend opening a letter dated tomorrow",
+      "learnerRole": "a storyteller",
+      "register": "du",
+      "partnerExample": "Der Brief kommt aus der Zukunft. Was steht drin?",
+      "task": "Suggest what the letter says and tell what happens next. Contrast Brief, Bild and Tag.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a storyteller",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a friend opening a letter dated tomorrow",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "aus",
+    "brief",
+    "der",
+    "drin",
+    "ein",
+    "er",
+    "gefunden",
+    "gehört",
+    "geschichte",
+    "im",
+    "kommt",
+    "lag",
+    "nachts",
+    "passiert",
+    "plötzlich",
+    "schluss",
+    "schlüssel",
+    "schnee",
+    "steht",
+    "tasche",
+    "tür",
+    "verloren",
+    "was",
+    "wem",
+    "zukunft"
+  ]
+}

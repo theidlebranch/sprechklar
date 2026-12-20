@@ -1,0 +1,100 @@
+{
+  "id": "a2-u21-interviews",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 21,
+  "title": "A local interview",
+  "canDo": "Ask follow-up questions and report someone’s answers",
+  "grammar": [
+    "W-Fragen und indirekte Fragen mit ob",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "A local interview"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-the-football-volunteer",
+      "title": "The football volunteer",
+      "partnerRole": "a volunteer coaching children at a sports club",
+      "learnerRole": "a student reporter",
+      "register": "Sie",
+      "partnerExample": "Ich trainiere die Kinder beim FC. Was interessiert Sie?",
+      "task": "Ask about the job and hours, then check your summary. Stress the last letter of FC.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a student reporter",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a volunteer coaching children at a sports club",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-newspaper-profile",
+      "title": "A newspaper profile",
+      "partnerRole": "a musician interviewed about a first concert",
+      "learnerRole": "a reader checking a story",
+      "register": "Sie",
+      "partnerExample": "Mein erstes Konzert war in Köln. Was möchten Sie wissen?",
+      "task": "Ask about the first concert and repeat a detail for the article.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reader checking a story",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a musician interviewed about a first concert",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "antwort",
+    "arbeit",
+    "beim",
+    "berichtet",
+    "die",
+    "erstes",
+    "fc",
+    "frage",
+    "freiwillig",
+    "helfen",
+    "ich",
+    "in",
+    "interessiert",
+    "interview",
+    "kinder",
+    "konzert",
+    "köln",
+    "leute",
+    "mein",
+    "möchten",
+    "sie",
+    "trainiere",
+    "verein",
+    "war",
+    "was",
+    "wissen",
+    "zeitung"
+  ]
+}

@@ -1,6 +1,8 @@
 {
   "id": "a2-u08-doctor-appointment",
   "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 8,
   "title": "At the doctor",
   "canDo": "Make an appointment, say what hurts and understand simple advice",
   "grammar": [
@@ -42,7 +44,8 @@
           "role": "a receptionist at a doctor's office",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Explain why you need an appointment and confirm an available time."
     },
     {
       "id": "at-the-doctor",
@@ -62,7 +65,8 @@
           "role": "a doctor who asks simple questions",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Describe where it hurts, say when it started and ask what to do next."
     }
   ],
   "limits": {

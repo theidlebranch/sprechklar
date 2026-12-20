@@ -1,0 +1,98 @@
+{
+  "id": "a2-u15-meals",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 15,
+  "title": "Food and routines",
+  "canDo": "Discuss a meal plan and share a practical tip",
+  "grammar": [
+    "mehr und weniger, weil für Gründe",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Food and routines"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-lunch-on-the-go",
+      "title": "Lunch on the go",
+      "partnerRole": "a colleague who packs lunch",
+      "learnerRole": "a commuter",
+      "register": "du",
+      "partnerExample": "Was nimmst du morgen zur Arbeit mit?",
+      "task": "Describe your usual lunch and suggest a change for tomorrow.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a commuter",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a colleague who packs lunch",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-breakfast-forum",
+      "title": "A breakfast forum",
+      "partnerRole": "a reader asking for quick breakfast ideas",
+      "learnerRole": "a forum contributor",
+      "register": "du",
+      "partnerExample": "Ich habe morgens wenig Zeit. Was empfiehlst du?",
+      "task": "Rehearse a short post with ingredients, steps and a reason. Try Müsli and Früchte.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a forum contributor",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a reader asking for quick breakfast ideas",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "arbeit",
+    "brot",
+    "du",
+    "empfiehlst",
+    "essen",
+    "frühstück",
+    "gemüse",
+    "gesund",
+    "habe",
+    "ich",
+    "mehr",
+    "mit",
+    "mittagessen",
+    "morgen",
+    "morgens",
+    "nimmst",
+    "obst",
+    "plan",
+    "trinken",
+    "was",
+    "wasser",
+    "wenig",
+    "weniger",
+    "zeit",
+    "zur"
+  ]
+}

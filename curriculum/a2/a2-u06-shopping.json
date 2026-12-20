@@ -1,6 +1,8 @@
 {
   "id": "a2-u06-shopping",
   "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 6,
   "title": "Shopping for clothes and everyday things",
   "canDo": "Ask for an item, size and colour, compare two things and say whether you will buy it",
   "grammar": [
@@ -43,7 +45,8 @@
           "role": "a shop assistant in a clothes shop",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Ask for a jacket in your size, compare colours and choose one."
     },
     {
       "id": "too-small",
@@ -63,7 +66,8 @@
           "role": "a shop assistant who offers another size",
           "part": "partner"
         }
-      ]
+      ],
+      "task": "Explain what feels too tight and ask to try a larger size."
     }
   ],
   "limits": {

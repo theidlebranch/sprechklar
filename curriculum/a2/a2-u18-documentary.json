@@ -1,0 +1,92 @@
+{
+  "id": "a2-u18-documentary",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 18,
+  "title": "A documentary about town",
+  "canDo": "Report what happens in a film and give your opinion",
+  "grammar": [
+    "Präsens Passiv mit werden und Partizip II",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "A documentary about town"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-bridge-in-a-week",
+      "title": "A bridge in a week",
+      "partnerRole": "a friend who missed the bridge documentary",
+      "learnerRole": "a viewer in a film club",
+      "register": "du",
+      "partnerExample": "Was wird im Film gebaut?",
+      "task": "Describe what is built and how. Stress Brücke in Die Brücke wird gebaut.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a viewer in a film club",
+          "part": "you"
+        },
+        {
+          "name": "Jonas",
+          "role": "a friend who missed the bridge documentary",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-the-last-village-shop",
+      "title": "The last village shop",
+      "partnerRole": "a classmate who read that the village shop is closing",
+      "learnerRole": "a reader of a film review",
+      "register": "du",
+      "partnerExample": "Der Laden wird geschlossen. Was passiert mit dem Dorf?",
+      "task": "Summarise the news and explain why the shop matters.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reader of a film review",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a classmate who read that the village shop is closing",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "bericht",
+    "brücke",
+    "dem",
+    "der",
+    "dorf",
+    "film",
+    "gebaut",
+    "geschlossen",
+    "gezeigt",
+    "im",
+    "laden",
+    "mit",
+    "passiert",
+    "schule",
+    "stadt",
+    "straße",
+    "was",
+    "werden",
+    "wird"
+  ]
+}

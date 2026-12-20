@@ -1,0 +1,97 @@
+{
+  "id": "a2-u09-weekend",
+  "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 9,
+  "title": "Planning a weekend",
+  "canDo": "Divide up tasks and agree on a backup plan",
+  "grammar": [
+    "wenn für Bedingungen, können für Vorschläge",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Planning a weekend"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-picnic-in-the-park",
+      "title": "A picnic in the park",
+      "partnerRole": "a friend bringing lunch",
+      "learnerRole": "a picnic organiser",
+      "register": "du",
+      "partnerExample": "Ich bringe Salat mit. Was kaufst du ein?",
+      "task": "Divide up food and drinks and decide what to do if it rains.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a picnic organiser",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a friend bringing lunch",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-visitors-on-sunday",
+      "title": "Visitors on Sunday",
+      "partnerRole": "a housemate working until noon",
+      "learnerRole": "a host expecting guests",
+      "register": "du",
+      "partnerExample": "Was machen wir, wenn der Zug früher kommt?",
+      "task": "Plan two activities and agree who will meet the guests.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a host expecting guests",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a housemate working until noon",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "bringe",
+    "der",
+    "draußen",
+    "drinnen",
+    "du",
+    "ein",
+    "einkaufen",
+    "früher",
+    "getränke",
+    "grillen",
+    "ich",
+    "kaufst",
+    "kommt",
+    "machen",
+    "mit",
+    "mitbringen",
+    "park",
+    "plan",
+    "regen",
+    "salat",
+    "was",
+    "wenn",
+    "wir",
+    "zug"
+  ]
+}

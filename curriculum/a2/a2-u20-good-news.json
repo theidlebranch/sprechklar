@@ -1,0 +1,94 @@
+{
+  "id": "a2-u20-good-news",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 20,
+  "title": "Congratulations and thanks",
+  "canDo": "Congratulate someone and thank them for their help",
+  "grammar": [
+    "Dativ nach gratulieren und danken",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Congratulations and thanks"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-driving-licence-at-last",
+      "title": "A driving licence at last",
+      "partnerRole": "a classmate who passed the driving test",
+      "learnerRole": "a friend celebrating a pass",
+      "register": "du",
+      "partnerExample": "Ich habe endlich bestanden! Wohin fahren wir zuerst?",
+      "task": "Congratulate your classmate and ask about the first drive.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend celebrating a pass",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a classmate who passed the driving test",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-thank-you-card",
+      "title": "A thank-you card",
+      "partnerRole": "a teacher who helped with the application",
+      "learnerRole": "a scholarship winner",
+      "register": "Sie",
+      "partnerExample": "Herzlichen Glückwunsch! Wann beginnt Ihr Kurs?",
+      "task": "Share your news and rehearse two lines of thanks for a card.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a scholarship winner",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a teacher who helped with the application",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "beginnt",
+    "bestanden",
+    "danke",
+    "endlich",
+    "fahren",
+    "freude",
+    "geburtstag",
+    "geschafft",
+    "geschenk",
+    "glückwunsch",
+    "gratulieren",
+    "habe",
+    "herzlichen",
+    "hilfe",
+    "ich",
+    "ihr",
+    "kurs",
+    "wann",
+    "wir",
+    "wohin",
+    "zuerst"
+  ]
+}

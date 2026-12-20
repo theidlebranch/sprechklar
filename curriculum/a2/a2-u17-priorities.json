@@ -1,0 +1,97 @@
+{
+  "id": "a2-u17-priorities",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 17,
+  "title": "What matters most",
+  "canDo": "Explain which everyday choices matter to you",
+  "grammar": [
+    "wichtig sein, Gründe mit weil",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "What matters most"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-shorter-working-week",
+      "title": "A shorter working week",
+      "partnerRole": "a friend saving for a holiday",
+      "learnerRole": "a worker considering fewer hours",
+      "register": "du",
+      "partnerExample": "Was ist dir wichtiger, Zeit oder Geld?",
+      "task": "Choose between time and money and give an example from your week.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a worker considering fewer hours",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a friend saving for a holiday",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-phone-free-evening",
+      "title": "A phone-free evening",
+      "partnerRole": "a relative who wants to stay online",
+      "learnerRole": "a parent planning dinner",
+      "register": "du",
+      "partnerExample": "Darf mein Handy beim Essen auf dem Tisch liegen?",
+      "task": "Explain why shared time matters and agree on a phone rule.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a parent planning dinner",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a relative who wants to stay online",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "arbeit",
+    "auf",
+    "beim",
+    "darf",
+    "dem",
+    "dir",
+    "essen",
+    "familie",
+    "frei",
+    "freizeit",
+    "geld",
+    "glücklich",
+    "handy",
+    "ist",
+    "liegen",
+    "mein",
+    "oder",
+    "ruhig",
+    "tisch",
+    "was",
+    "wichtig",
+    "wichtiger",
+    "zeit",
+    "zusammen"
+  ]
+}

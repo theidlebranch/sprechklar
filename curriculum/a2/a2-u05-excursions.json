@@ -1,0 +1,102 @@
+{
+  "id": "a2-u05-excursions",
+  "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 5,
+  "title": "Choosing a day trip",
+  "canDo": "Compare holiday offers and say what you would prefer",
+  "grammar": [
+    "lieber und am liebsten, Wünsche mit würde gern",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Choosing a day trip"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-boat-or-cable-car",
+      "title": "Boat or cable car?",
+      "partnerRole": "a tourist adviser offering a lake cruise or mountain ride",
+      "learnerRole": "a visitor choosing a tour",
+      "register": "Sie",
+      "partnerExample": "Die Bootsfahrt kostet zwölf Euro. Was interessiert Sie noch?",
+      "task": "Ask about both fares and choose a trip for your family.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor choosing a tour",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a tourist adviser offering a lake cruise or mountain ride",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-weekend-without-a-car",
+      "title": "A weekend without a car",
+      "partnerRole": "a friend with a brochure for a lakeside hotel",
+      "learnerRole": "a traveller planning a break",
+      "register": "du",
+      "partnerExample": "Das Hotel liegt am See. Wie kommen wir dahin?",
+      "task": "Say where you would like to stay and check the bus connection. Try Hotel and Ticket.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a traveller planning a break",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a friend with a brochure for a lakeside hotel",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "am",
+    "angebot",
+    "ausflug",
+    "berge",
+    "bootsfahrt",
+    "buchen",
+    "dahin",
+    "das",
+    "die",
+    "eintritt",
+    "euro",
+    "fahrt",
+    "hotel",
+    "interessiert",
+    "kommen",
+    "kostet",
+    "lieber",
+    "liegt",
+    "meer",
+    "noch",
+    "preis",
+    "prospekt",
+    "see",
+    "sie",
+    "wandern",
+    "was",
+    "wie",
+    "wir",
+    "zwölf"
+  ]
+}

@@ -1,0 +1,97 @@
+{
+  "id": "a2-u10-travel-notes",
+  "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 10,
+  "title": "News from a trip",
+  "canDo": "Turn travel news into a postcard or email",
+  "grammar": [
+    "Perfekt mit Reiseverben, Ortsangaben mit in und an",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "News from a trip"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-postcard-from-the-coast",
+      "title": "A postcard from the coast",
+      "partnerRole": "a friend sharing the postcard",
+      "learnerRole": "a holidaymaker",
+      "register": "du",
+      "partnerExample": "Was schreiben wir über den Strand?",
+      "task": "Dictate a greeting, a highlight from yesterday and a closing line.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a holidaymaker",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a friend sharing the postcard",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-delayed-train",
+      "title": "A delayed train",
+      "partnerRole": "a hotel clerk checking a booking email",
+      "learnerRole": "a guest arriving late",
+      "register": "Sie",
+      "partnerExample": "In Ihrer Mail steht acht Uhr. Stimmt das noch?",
+      "task": "Explain what happened, give your new arrival time and confirm the email details.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest arriving late",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a hotel clerk checking a booking email",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "acht",
+    "angekommen",
+    "bahnhof",
+    "brief",
+    "das",
+    "den",
+    "grüße",
+    "hotel",
+    "ihrer",
+    "in",
+    "mail",
+    "noch",
+    "postkarte",
+    "reise",
+    "schreiben",
+    "steht",
+    "stimmt",
+    "strand",
+    "strandkorb",
+    "uhr",
+    "was",
+    "wetter",
+    "wir",
+    "über"
+  ]
+}

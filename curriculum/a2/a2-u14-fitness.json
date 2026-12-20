@@ -1,0 +1,100 @@
+{
+  "id": "a2-u14-fitness",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 14,
+  "title": "A fitness plan",
+  "canDo": "Adapt a weekly exercise plan to your routine",
+  "grammar": [
+    "Häufigkeit mit zweimal pro Woche, reflexive Verben",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "A fitness plan"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-back-to-the-pool",
+      "title": "Back to the pool",
+      "partnerRole": "a coach offering swimming on Tuesdays and Thursdays",
+      "learnerRole": "a new club member",
+      "register": "Sie",
+      "partnerExample": "Wir schwimmen zweimal pro Woche. Wann können Sie kommen?",
+      "task": "Check the schedule and ask to change one day. Practise öfter and müde.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a new club member",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a coach offering swimming on Tuesdays and Thursdays",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-running-buddy",
+      "title": "A running buddy",
+      "partnerRole": "a friend training every morning",
+      "learnerRole": "a beginner runner",
+      "register": "du",
+      "partnerExample": "Ich laufe jeden Morgen. Wie oft trainierst du?",
+      "task": "Compare routines and agree on a manageable first run.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a beginner runner",
+          "part": "you"
+        },
+        {
+          "name": "Jonas",
+          "role": "a friend training every morning",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "bewegen",
+    "du",
+    "ich",
+    "jeden",
+    "kommen",
+    "können",
+    "körper",
+    "laufe",
+    "laufen",
+    "morgen",
+    "müde",
+    "oft",
+    "plan",
+    "pro",
+    "schwimmen",
+    "sie",
+    "sport",
+    "trainierst",
+    "training",
+    "wann",
+    "wie",
+    "wir",
+    "woche",
+    "zweimal",
+    "öfter",
+    "übung",
+    "übungen"
+  ]
+}

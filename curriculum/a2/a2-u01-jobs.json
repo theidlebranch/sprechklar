@@ -1,0 +1,93 @@
+{
+  "id": "a2-u01-jobs",
+  "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 1,
+  "title": "Talking about jobs",
+  "canDo": "Explain what you do and compare shifts",
+  "grammar": [
+    "Zeitangaben mit von … bis, müssen und können",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Talking about jobs"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-before-the-bakery-opens",
+      "title": "Before the bakery opens",
+      "partnerRole": "a new colleague",
+      "learnerRole": "a baker on the early shift",
+      "register": "du",
+      "partnerExample": "Wann fängst du morgens an?",
+      "task": "Describe two morning jobs and say when you finish. Stress früh and spät.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a baker on the early shift",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a new colleague",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-weekend-shift-swap",
+      "title": "A weekend shift swap",
+      "partnerRole": "a coworker looking for cover",
+      "learnerRole": "a weekend worker",
+      "register": "du",
+      "partnerExample": "Kannst du am Samstag arbeiten?",
+      "task": "Compare your hours and explain which shift you can take.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a weekend worker",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a coworker looking for cover",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "am",
+    "an",
+    "arbeite",
+    "arbeiten",
+    "arbeitszeit",
+    "aufgaben",
+    "beruf",
+    "bäckerei",
+    "du",
+    "fleißig",
+    "freundlich",
+    "früh",
+    "fängst",
+    "kannst",
+    "morgens",
+    "samstag",
+    "schicht",
+    "schichten",
+    "spät",
+    "wann"
+  ]
+}

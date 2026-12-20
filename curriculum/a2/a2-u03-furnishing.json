@@ -1,0 +1,98 @@
+{
+  "id": "a2-u03-furnishing",
+  "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 3,
+  "title": "Furnishing a room",
+  "canDo": "Suggest where furniture should go and explain why",
+  "grammar": [
+    "Wechselpräpositionen mit stehen und stellen",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Furnishing a room"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-a-desk-by-the-window",
+      "title": "A desk by the window",
+      "partnerRole": "a student with a dark room",
+      "learnerRole": "a friend helping with a move",
+      "register": "du",
+      "partnerExample": "Wo soll ich den Schreibtisch hinstellen?",
+      "task": "Suggest a spot for the desk and explain why it works.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend helping with a move",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a student with a dark room",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-two-sofas-one-small-room",
+      "title": "Two sofas, one small room",
+      "partnerRole": "a flatmate comparing a cheap sofa and a cosy one",
+      "learnerRole": "a flatmate with a budget",
+      "register": "du",
+      "partnerExample": "Das rote Sofa ist gemütlich. Passt es hierhin?",
+      "task": "Compare the sofas and agree on a place for one. Try günstig and gemütlich.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a flatmate with a budget",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a flatmate comparing a cheap sofa and a cosy one",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "das",
+    "den",
+    "dunkel",
+    "es",
+    "fenster",
+    "gemütlich",
+    "günstig",
+    "hell",
+    "hierhin",
+    "hinstellen",
+    "ich",
+    "ist",
+    "neben",
+    "passt",
+    "praktisch",
+    "regal",
+    "rote",
+    "schreibtisch",
+    "sofa",
+    "soll",
+    "stellen",
+    "tisch",
+    "wand",
+    "wo",
+    "zwischen"
+  ]
+}

@@ -1,0 +1,92 @@
+{
+  "id": "a2-u19-reviews",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 19,
+  "title": "Reviewing a meal",
+  "canDo": "Describe the food and explain a rating",
+  "grammar": [
+    "zu und sehr, besser als",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Reviewing a meal"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-three-stars-for-dinner",
+      "title": "Three stars for dinner",
+      "partnerRole": "a friend who loved the service",
+      "learnerRole": "a diner posting a review",
+      "register": "du",
+      "partnerExample": "Der Service war schnell. Wie war dein Essen?",
+      "task": "Agree on a rating and dictate one good point and one criticism. Try Straße and Sterne.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a diner posting a review",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a friend who loved the service",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-the-new-lunch-menu",
+      "title": "The new lunch menu",
+      "partnerRole": "a manager asking about the new soup",
+      "learnerRole": "a regular guest",
+      "register": "Sie",
+      "partnerExample": "Wie schmeckt Ihnen die neue Suppe?",
+      "task": "Compare the menus and ask for one change.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a regular guest",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a manager asking about the new soup",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "bewertung",
+    "dein",
+    "der",
+    "die",
+    "essen",
+    "freundlich",
+    "ihnen",
+    "kalt",
+    "lecker",
+    "neue",
+    "salzig",
+    "schmeckt",
+    "schnell",
+    "service",
+    "sterne",
+    "suppe",
+    "war",
+    "warm",
+    "wie"
+  ]
+}

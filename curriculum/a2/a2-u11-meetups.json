@@ -1,0 +1,96 @@
+{
+  "id": "a2-u11-meetups",
+  "level": "A2",
+  "section": "Everyday plans & services",
+  "chapter": 11,
+  "title": "Making a date",
+  "canDo": "Suggest a meeting and politely turn down another time",
+  "grammar": [
+    "am und um, leider und stattdessen",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Making a date"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-too-late-for-the-cinema",
+      "title": "Too late for the cinema",
+      "partnerRole": "a friend suggesting the late show",
+      "learnerRole": "a film fan with an early shift",
+      "register": "du",
+      "partnerExample": "Gehen wir um zehn ins Kino?",
+      "task": "Decline the late show, explain why and propose another time. Let your voice rise on the question.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a film fan with an early shift",
+          "part": "you"
+        },
+        {
+          "name": "Jonas",
+          "role": "a friend suggesting the late show",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-coffee-between-trains",
+      "title": "Coffee between trains",
+      "partnerRole": "a friend near the station",
+      "learnerRole": "a traveller with a short stop",
+      "register": "du",
+      "partnerExample": "Ich habe nur zwanzig Minuten. Wo treffen wir uns?",
+      "task": "Suggest a café, check the time and agree where to meet.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a traveller with a short stop",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a friend near the station",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "abend",
+    "gehen",
+    "habe",
+    "ich",
+    "ins",
+    "kino",
+    "leider",
+    "lieber",
+    "minuten",
+    "morgen",
+    "nachmittag",
+    "nur",
+    "passt",
+    "sehen",
+    "treffen",
+    "um",
+    "uns",
+    "vorschlag",
+    "wir",
+    "wo",
+    "zehn",
+    "zeit",
+    "zwanzig"
+  ]
+}

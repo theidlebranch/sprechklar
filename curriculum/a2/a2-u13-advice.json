@@ -1,0 +1,99 @@
+{
+  "id": "a2-u13-advice",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 13,
+  "title": "Asking for advice",
+  "canDo": "Describe a problem and weigh two suggestions",
+  "grammar": [
+    "Konjunktiv II mit sollte und könnte",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Asking for advice"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-no-time-for-german",
+      "title": "No time for German",
+      "partnerRole": "a classmate who studies on the train",
+      "learnerRole": "a busy learner",
+      "register": "du",
+      "partnerExample": "Du könntest im Zug lernen. Passt das?",
+      "task": "Explain your schedule, ask for a tip and pick a time to try it.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a busy learner",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a classmate who studies on the train",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-noisy-neighbour",
+      "title": "A noisy neighbour",
+      "partnerRole": "a friend kept awake by music",
+      "learnerRole": "a neighbour offering advice",
+      "register": "du",
+      "partnerExample": "Die Musik ist nachts laut. Was soll ich tun?",
+      "task": "Suggest two ways to ask for quiet and choose the friendlier one.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a neighbour offering advice",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a friend kept awake by music",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "das",
+    "die",
+    "du",
+    "helfen",
+    "ich",
+    "im",
+    "ist",
+    "könntest",
+    "laut",
+    "lernen",
+    "lösung",
+    "musik",
+    "müde",
+    "nachts",
+    "passt",
+    "pause",
+    "problem",
+    "rat",
+    "ruhe",
+    "soll",
+    "tipp",
+    "tun",
+    "versuchen",
+    "vielleicht",
+    "was",
+    "zug"
+  ]
+}

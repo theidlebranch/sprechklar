@@ -1,0 +1,95 @@
+{
+  "id": "a2-u02-family-stories",
+  "level": "A2",
+  "section": "Work, home & travel",
+  "chapter": 2,
+  "title": "Family stories",
+  "canDo": "Tell a family story in the order it happened",
+  "grammar": [
+    "Perfekt mit haben und sein, zuerst und danach",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Family stories"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-an-old-wedding-photo",
+      "title": "An old wedding photo",
+      "partnerRole": "a cousin making an album",
+      "learnerRole": "a grandchild sorting photos",
+      "register": "du",
+      "partnerExample": "Wo haben sich die beiden kennengelernt?",
+      "task": "Identify the couple and tell how they met and later married.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a grandchild sorting photos",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a cousin making an album",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-the-year-we-moved",
+      "title": "The year we moved",
+      "partnerRole": "an uncle recording family memories",
+      "learnerRole": "a storyteller at a reunion",
+      "register": "du",
+      "partnerExample": "Was ist nach dem Umzug passiert?",
+      "task": "Describe your old home, the move and your first day there. Pronounce Haus and Heimat clearly.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a storyteller at a reunion",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "an uncle recording family memories",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "beiden",
+    "damals",
+    "danach",
+    "dem",
+    "die",
+    "eltern",
+    "geheiratet",
+    "haben",
+    "ist",
+    "kennengelernt",
+    "kindheit",
+    "nach",
+    "oma",
+    "opa",
+    "passiert",
+    "sich",
+    "später",
+    "umgezogen",
+    "umzug",
+    "was",
+    "wo",
+    "zuerst"
+  ]
+}

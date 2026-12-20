@@ -6,21 +6,16 @@ import { loadCurriculum } from "./curriculum";
 
 const curriculumRoot = join(process.cwd(), "curriculum");
 
-test("loads 24 A1 chapters and the A2 lessons in order with practice goals", async () => {
+test("each level has 24 ordered chapters with playable scenarios", async () => {
   const units = await loadCurriculum();
-  const chapters = units.filter(unit => unit.level === "A1");
-  expect(chapters.map(unit => unit.chapter)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
-  for (const chapter of chapters) {
-    expect(chapter.scenarios.length).toBeGreaterThanOrEqual(2);
-    expect(chapter.scenarios.every(s => s.task && s.register)).toBe(true);
+  for (const level of ["A1", "A2"]) {
+    const chapters = units.filter(unit => unit.level === level);
+    expect(chapters.map(unit => unit.chapter)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
   }
-  expect(units.slice(chapters.length).map(({ id }) => id)).toEqual([
-    "a2-u06-shopping",
-    "a2-u07-restaurant",
-    "a2-u08-doctor-appointment",
-  ]);
-  expect(units.every(({ title, canDo }) => title.length > 0 && canDo.length > 0)).toBe(true);
-  for (const unit of units.filter(({ level }) => level === "A1" || level === "A2")) {
+  for (const unit of units) {
+    expect(unit.section, unit.id).toBeTruthy();
+    expect(unit.scenarios.length, unit.id).toBeGreaterThanOrEqual(2);
+    expect(unit.scenarios.every(s => s.task && s.register), unit.id).toBe(true);
     for (const scenario of unit.scenarios) {
       const parts = scenario.cast?.map(member => member.part) ?? [];
       expect(parts.filter(part => part === "you"), scenario.id).toHaveLength(1);

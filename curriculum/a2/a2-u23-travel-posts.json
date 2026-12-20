@@ -1,0 +1,99 @@
+{
+  "id": "a2-u23-travel-posts",
+  "level": "A2",
+  "section": "News, stories & reactions",
+  "chapter": 23,
+  "title": "Travel tips online",
+  "canDo": "Check directions in a post and share a correction",
+  "grammar": [
+    "Imperativ und Wegangaben mit bis und durch",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Travel tips online"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-the-wrong-stop",
+      "title": "The wrong stop",
+      "partnerRole": "a guide who knows the bus stop has moved",
+      "learnerRole": "a visitor following a blog",
+      "register": "Sie",
+      "partnerExample": "Die Haltestelle ist jetzt vor der Schule. Wohin möchten Sie?",
+      "task": "Check the blog directions and repeat the corrected route. Contrast Kirche and Schule.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor following a blog",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a guide who knows the bus stop has moved",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-shortcut-to-the-castle",
+      "title": "A shortcut to the castle",
+      "partnerRole": "a friend testing a walking route",
+      "learnerRole": "a local writing a travel tip",
+      "register": "du",
+      "partnerExample": "Muss ich am Fluss entlanggehen?",
+      "task": "Explain the shortcut and dictate a correction for the post. Try Straße, Fuß and Fluss.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a local writing a travel tip",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a friend testing a walking route",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "am",
+    "bahnhof",
+    "bus",
+    "der",
+    "die",
+    "entlanggehen",
+    "falsch",
+    "fluss",
+    "fuß",
+    "haltestelle",
+    "ich",
+    "ist",
+    "jetzt",
+    "kirche",
+    "links",
+    "muss",
+    "möchten",
+    "rechts",
+    "richtig",
+    "schloss",
+    "schule",
+    "sie",
+    "straße",
+    "vor",
+    "weg",
+    "wohin"
+  ]
+}

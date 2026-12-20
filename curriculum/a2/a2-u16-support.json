@@ -1,0 +1,101 @@
+{
+  "id": "a2-u16-support",
+  "level": "A2",
+  "section": "Health, habits & opinions",
+  "chapter": 16,
+  "title": "Worry and hope",
+  "canDo": "Respond to worrying news with sympathy and hope",
+  "grammar": [
+    "dass nach hoffen, es tut mir leid",
+    "Präsens und Perfekt in kurzen Sätzen"
+  ],
+  "notYet": [
+    "nested clauses",
+    "complex passive constructions",
+    "Plusquamperfekt"
+  ],
+  "vocabThemes": [
+    "Worry and hope"
+  ],
+  "scenarios": [
+    {
+      "id": "a2-waiting-for-results",
+      "title": "Waiting for results",
+      "partnerRole": "a friend worried about an exam",
+      "learnerRole": "a supportive classmate",
+      "register": "du",
+      "partnerExample": "Ich habe Angst vor dem Ergebnis. Was meinst du?",
+      "task": "Acknowledge the worry and say what you hope will happen.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a supportive classmate",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a friend worried about an exam",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "a2-a-message-from-hospital",
+      "title": "A message from hospital",
+      "partnerRole": "a forum member whose brother is in hospital",
+      "learnerRole": "a friend replying online",
+      "register": "du",
+      "partnerExample": "Mein Bruder ist noch im Krankenhaus. Kannst du morgen kommen?",
+      "task": "Respond to the post with sympathy and offer one concrete way to help.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend replying online",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a forum member whose brother is in hospital",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 10,
+    "unknownWordBudget": 2
+  },
+  "sources": [
+    "Learner-provided A2 course outline"
+  ],
+  "practiceForms": [
+    "angst",
+    "bald",
+    "besser",
+    "bruder",
+    "dem",
+    "du",
+    "ergebnis",
+    "habe",
+    "helfen",
+    "hoffe",
+    "hoffen",
+    "ich",
+    "im",
+    "ist",
+    "kannst",
+    "kommen",
+    "krank",
+    "krankenhaus",
+    "mein",
+    "meinst",
+    "morgen",
+    "noch",
+    "prüfung",
+    "schade",
+    "sorge",
+    "sorgen",
+    "vor",
+    "was"
+  ]
+}
