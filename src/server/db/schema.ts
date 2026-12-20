@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { foreignKey, boolean, doublePrecision, index, integer, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { foreignKey, boolean, doublePrecision, index, integer, numeric, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { LearnerProfile } from "../../lib/schemas/profile";
 import type { CheckResult, LatencyMs, SessionSpec } from "../../lib/schemas/session";
 
@@ -132,4 +132,14 @@ export const modelUsage = pgTable("model_usage", {
   input: integer("input_tokens"),
   output: integer("output_tokens"),
   cached: integer("cached_tokens"),
-}, table => [index("model_usage_learner_time_idx").on(table.learnerId, table.recordedAt)]);
+  sessionId: text("session_id").references(() => sessions.id, { onDelete: "set null" }),
+  requestId: uuid("request_id"),
+  attempt: integer("attempt"),
+  durationMs: integer("duration_ms"),
+  costUsd: numeric("cost_usd"),
+  reasoningTokens: integer("reasoning_tokens"),
+  servedModel: text("served_model"),
+}, table => [
+  index("model_usage_learner_time_idx").on(table.learnerId, table.recordedAt),
+  uniqueIndex("model_usage_attempt_idx").on(table.learnerId, table.requestId, table.operation, table.attempt),
+]);
