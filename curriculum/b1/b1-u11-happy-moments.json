@@ -1,0 +1,99 @@
+{
+  "id": "b1-u11-happy-moments",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 11,
+  "title": "Small moments of joy",
+  "canDo": "Tell an emotional story with a clear timeline",
+  "grammar": [
+    "Plusquamperfekt mit haben und sein nach nachdem",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Small moments of joy"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-wallet-came-back",
+      "title": "The wallet came back",
+      "partnerRole": "a reader asking about the finder",
+      "learnerRole": "a blogger reunited with a wallet",
+      "register": "du",
+      "partnerExample": "Was hast du gemacht, nachdem du den Verlust bemerkt hattest?",
+      "task": "Explain what you had already tried, describe the return and express relief.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a blogger reunited with a wallet",
+          "part": "you"
+        },
+        {
+          "name": "Jonas",
+          "role": "a reader asking about the finder",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-surprise-at-the-station",
+      "title": "A surprise at the station",
+      "partnerRole": "a friend helping craft the opening",
+      "learnerRole": "a traveller writing a blog post",
+      "register": "du",
+      "partnerExample": "Wer hatte schon auf dich gewartet, als du angekommen bist?",
+      "task": "Describe who had arrived first and why the reunion moved you.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a traveller writing a blog post",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a friend helping craft the opening",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "als",
+    "angekommen",
+    "auf",
+    "bemerkt",
+    "bist",
+    "den",
+    "dich",
+    "du",
+    "erleichtert",
+    "gefreut",
+    "gefunden",
+    "geholfen",
+    "gemacht",
+    "gewartet",
+    "glück",
+    "hast",
+    "hatte",
+    "hattest",
+    "lächeln",
+    "nachdem",
+    "plötzlich",
+    "schon",
+    "verloren",
+    "verlust",
+    "was",
+    "wer"
+  ]
+}

@@ -1,0 +1,101 @@
+{
+  "id": "b1-u24-convictions",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 24,
+  "title": "Making a case for change",
+  "canDo": "Explain a purpose and respond to scepticism",
+  "grammar": [
+    "Ziele mit damit und um … zu, Vergleiche mit als ob",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Making a case for change"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-repair-instead-of-replace",
+      "title": "Repair instead of replace",
+      "partnerRole": "a friend doubtful about repair cafés",
+      "learnerRole": "a reader inspired by a magazine article",
+      "register": "du",
+      "partnerExample": "Du klingst, als ob jeder alles reparieren könnte. Wie soll das gehen?",
+      "task": "Explain why the café exists and counter the claim that only experts can help.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reader inspired by a magazine article",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a friend doubtful about repair cafés",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-library-of-things",
+      "title": "A library of things",
+      "partnerRole": "a sceptical housing manager",
+      "learnerRole": "a resident proposing a tool library",
+      "register": "Sie",
+      "partnerExample": "Was planen Sie, damit alle Geräte rechtzeitig zurückkommen?",
+      "task": "Argue for sharing tools, explain how to prevent losses and ask for a trial.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a resident proposing a tool library",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a sceptical housing manager",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "alle",
+    "alles",
+    "als",
+    "artikel",
+    "damit",
+    "das",
+    "du",
+    "gehen",
+    "geräte",
+    "helfen",
+    "idee",
+    "jeder",
+    "klingst",
+    "könnte",
+    "ob",
+    "planen",
+    "rechtzeitig",
+    "reparieren",
+    "sie",
+    "soll",
+    "sparen",
+    "teilen",
+    "verändern",
+    "was",
+    "wie",
+    "ziel",
+    "zurückkommen",
+    "überzeugt"
+  ]
+}

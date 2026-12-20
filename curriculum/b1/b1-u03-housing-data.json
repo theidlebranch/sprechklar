@@ -1,0 +1,104 @@
+{
+  "id": "b1-u03-housing-data",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 3,
+  "title": "Housing in numbers",
+  "canDo": "Explain a statistic and relate it to your neighbourhood",
+  "grammar": [
+    "Relativsätze mit Dativ und Präposition (in dem, denen)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Housing in numbers"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-who-lives-alone",
+      "title": "Who lives alone?",
+      "partnerRole": "a neighbour comparing two districts",
+      "learnerRole": "a reader discussing a housing survey",
+      "register": "du",
+      "partnerExample": "Hier wohnen vierzig Prozent allein, im Zentrum sechzig. Was überrascht dich?",
+      "task": "Compare the figures and describe the area in which you live.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reader discussing a housing survey",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a neighbour comparing two districts",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-rents-in-the-headlines",
+      "title": "Rents in the headlines",
+      "partnerRole": "a journalist reporting a ten percent rent increase",
+      "learnerRole": "a tenants’ representative",
+      "register": "Sie",
+      "partnerExample": "Die Mieten sind um zehn Prozent gestiegen. Wem macht das besonders zu schaffen?",
+      "task": "Explain who the increase affects and ask which flats the article covers.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a tenants’ representative",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a journalist reporting a ten percent rent increase",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "allein",
+    "anteil",
+    "besonders",
+    "das",
+    "dich",
+    "die",
+    "gestiegen",
+    "haushalte",
+    "hier",
+    "im",
+    "macht",
+    "miete",
+    "mieten",
+    "prozent",
+    "schaffen",
+    "sechzig",
+    "sind",
+    "statistik",
+    "um",
+    "umfrage",
+    "vergleich",
+    "viertel",
+    "vierzig",
+    "was",
+    "wem",
+    "wohnen",
+    "wohnungen",
+    "zehn",
+    "zentrum",
+    "zu",
+    "überrascht"
+  ]
+}

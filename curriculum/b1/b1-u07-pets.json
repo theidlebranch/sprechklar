@@ -1,0 +1,100 @@
+{
+  "id": "b1-u07-pets",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 7,
+  "title": "Choosing a pet",
+  "canDo": "Ask about care needs and recommend a suitable pet",
+  "grammar": [
+    "Infinitiv mit zu nach Zeit haben und empfehlen",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Choosing a pet"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-dog-and-a-full-time-job",
+      "title": "A dog and a full-time job",
+      "partnerRole": "an animal shelter adviser",
+      "learnerRole": "a prospective adopter",
+      "register": "Sie",
+      "partnerExample": "Haben Sie genug Zeit, täglich mit dem Hund spazieren zu gehen?",
+      "task": "Describe your schedule and ask what it takes to care for an older dog.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a prospective adopter",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "an animal shelter adviser",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-two-rabbits-or-one",
+      "title": "Two rabbits or one?",
+      "partnerRole": "a customer with limited space",
+      "learnerRole": "a pet adviser",
+      "register": "Sie",
+      "partnerExample": "Ist es möglich, zwei Kaninchen in der Wohnung zu halten?",
+      "task": "Ask about space, explain the work involved and recommend a next step.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a pet adviser",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a customer with limited space",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "dem",
+    "der",
+    "empfehlen",
+    "es",
+    "füttern",
+    "gehen",
+    "genug",
+    "haben",
+    "halten",
+    "hund",
+    "in",
+    "ist",
+    "kaninchen",
+    "katze",
+    "kosten",
+    "mit",
+    "möglich",
+    "pflege",
+    "sie",
+    "spazieren",
+    "tier",
+    "tierheim",
+    "täglich",
+    "wohnung",
+    "zeit",
+    "zu",
+    "zwei"
+  ]
+}

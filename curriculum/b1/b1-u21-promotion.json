@@ -1,0 +1,96 @@
+{
+  "id": "b1-u21-promotion",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 21,
+  "title": "Promoting a local event",
+  "canDo": "Give directions and persuade listeners to visit",
+  "grammar": [
+    "innerhalb, außerhalb, um … herum und entlang, Passiv mit Modalverb",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Promoting a local event"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-radio-spot-for-the-night-market",
+      "title": "A radio spot for the night market",
+      "partnerRole": "a radio host asking about access",
+      "learnerRole": "a market organiser",
+      "register": "Sie",
+      "partnerExample": "Wo muss außerhalb der Altstadt geparkt werden?",
+      "task": "Pitch the market, describe the route along the river and explain where cars must be parked.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a market organiser",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a radio host asking about access",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-walk-around-the-walls",
+      "title": "A walk around the walls",
+      "partnerRole": "a guide who requires advance booking",
+      "learnerRole": "a blogger promoting a tour",
+      "register": "Sie",
+      "partnerExample": "Die Plätze müssen innerhalb einer Woche gebucht werden. Was schreiben Sie darüber?",
+      "task": "Confirm the route and dictate an invitation with a booking deadline.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a blogger promoting a tour",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a guide who requires advance booking",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "altstadt",
+    "außerhalb",
+    "darüber",
+    "der",
+    "die",
+    "einer",
+    "entlang",
+    "fluss",
+    "gebucht",
+    "geparkt",
+    "innerhalb",
+    "markt",
+    "muss",
+    "müssen",
+    "plätze",
+    "schreiben",
+    "sie",
+    "stadtmauer",
+    "was",
+    "werbung",
+    "werden",
+    "wo",
+    "woche"
+  ]
+}

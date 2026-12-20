@@ -1,0 +1,105 @@
+{
+  "id": "b1-u17-biography",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 17,
+  "title": "An artist’s life",
+  "canDo": "Retell a biography around a turning point",
+  "grammar": [
+    "Ausdrücke mit es (es gab, es gelang, es fiel schwer)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "An artist’s life"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-from-the-factory-to-the-gallery",
+      "title": "From the factory to the gallery",
+      "partnerRole": "a curator whose fictional painter worked nights before her first exhibition",
+      "learnerRole": "a museum volunteer",
+      "register": "Sie",
+      "partnerExample": "Tagsüber malte sie, nachts arbeitete sie. Wie gelang ihr der Durchbruch?",
+      "task": "Retell the painter’s early years and explain how her first show changed her life.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a museum volunteer",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a curator whose fictional painter worked nights before her first exhibition",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-portrait-in-three-lines",
+      "title": "A portrait in three lines",
+      "partnerRole": "a painter who changed careers after a move",
+      "learnerRole": "a writer drafting a gallery label",
+      "register": "du",
+      "partnerExample": "Nach dem Umzug fiel es mir schwer, neu anzufangen. Was möchtest du wissen?",
+      "task": "Ask about the move and dictate a short biography in the third person.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a writer drafting a gallery label",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a painter who changed careers after a move",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "anzufangen",
+    "arbeitete",
+    "ausstellung",
+    "bild",
+    "biografie",
+    "dem",
+    "der",
+    "du",
+    "durchbruch",
+    "erfolg",
+    "es",
+    "fiel",
+    "galerie",
+    "gelang",
+    "ihr",
+    "kunst",
+    "leben",
+    "maler",
+    "malerin",
+    "malte",
+    "mir",
+    "möchtest",
+    "nach",
+    "nachts",
+    "neu",
+    "schwer",
+    "sie",
+    "tagsüber",
+    "umzug",
+    "was",
+    "wie",
+    "wissen"
+  ]
+}

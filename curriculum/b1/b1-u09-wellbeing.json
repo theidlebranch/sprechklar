@@ -1,0 +1,99 @@
+{
+  "id": "b1-u09-wellbeing",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 9,
+  "title": "Presenting a health programme",
+  "canDo": "Pitch a workplace activity and defend your choice",
+  "grammar": [
+    "Adjektivendungen im Komparativ und Superlativ (eine längere Pause, das beste Angebot)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Presenting a health programme"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-more-active-lunch-break",
+      "title": "A more active lunch break",
+      "partnerRole": "a manager with a limited budget",
+      "learnerRole": "a staff representative",
+      "register": "Sie",
+      "partnerExample": "Welche Aktivität bietet den größten Vorteil für unser Team?",
+      "task": "Present two activities, recommend the cheaper option and answer a cost question.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a staff representative",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a manager with a limited budget",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-healthier-canteen",
+      "title": "A healthier canteen",
+      "partnerRole": "a colleague concerned about waiting times",
+      "learnerRole": "a canteen committee member",
+      "register": "Sie",
+      "partnerExample": "Wie wollen Sie kürzere Wartezeiten erreichen?",
+      "task": "Pitch a faster lunch menu and compare its most popular dishes.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a canteen committee member",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a colleague concerned about waiting times",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "aktivität",
+    "angebot",
+    "beste",
+    "bewegung",
+    "bietet",
+    "den",
+    "ernährung",
+    "erreichen",
+    "für",
+    "gesundheit",
+    "gesünder",
+    "größten",
+    "kosten",
+    "kürzere",
+    "längere",
+    "pause",
+    "programm",
+    "sie",
+    "sport",
+    "team",
+    "unser",
+    "vorteil",
+    "wartezeiten",
+    "welche",
+    "wie",
+    "wollen"
+  ]
+}

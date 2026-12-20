@@ -1,0 +1,98 @@
+{
+  "id": "b1-u06-dinner",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 6,
+  "title": "Dinner invitations",
+  "canDo": "Invite someone politely and plan for a change",
+  "grammar": [
+    "Bedingungen mit falls",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Dinner invitations"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-dinner-with-the-new-neighbours",
+      "title": "Dinner with the new neighbours",
+      "partnerRole": "a neighbour who may work late",
+      "learnerRole": "a host inviting a neighbour",
+      "register": "Sie",
+      "partnerExample": "Falls ich länger arbeiten muss, kann ich später kommen?",
+      "task": "Offer a time, ask about food preferences and suggest a plan for late arrival.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a host inviting a neighbour",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a neighbour who may work late",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-what-should-i-bring",
+      "title": "What should I bring?",
+      "partnerRole": "a host planning a quiet dinner",
+      "learnerRole": "a guest checking etiquette",
+      "register": "Sie",
+      "partnerExample": "Falls Sie etwas mitbringen möchten, freuen wir uns über Nachtisch.",
+      "task": "Check advice about bringing flowers, offer a dish and confirm when to arrive.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest checking etiquette",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a host planning a quiet dinner",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abendessen",
+    "absagen",
+    "arbeiten",
+    "bescheid",
+    "einladung",
+    "etwas",
+    "falls",
+    "freuen",
+    "gäste",
+    "ich",
+    "kann",
+    "kommen",
+    "länger",
+    "mitbringen",
+    "muss",
+    "möchten",
+    "nachtisch",
+    "sie",
+    "später",
+    "uns",
+    "vegetarisch",
+    "vertragen",
+    "wir",
+    "zusagen",
+    "über"
+  ]
+}

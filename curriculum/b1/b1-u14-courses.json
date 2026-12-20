@@ -1,0 +1,96 @@
+{
+  "id": "b1-u14-courses",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 14,
+  "title": "Recommending a course",
+  "canDo": "Match a course to someone’s interests and pitch it",
+  "grammar": [
+    "Partizip I und II als Adjektive (spannende Kurse, versteckte Talente)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Recommending a course"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-hidden-talent",
+      "title": "A hidden talent",
+      "partnerRole": "a beginner torn between acting and painting",
+      "learnerRole": "a friend comparing evening classes",
+      "register": "du",
+      "partnerExample": "Welcher Kurs bietet spannende Einblicke für Anfänger?",
+      "task": "Compare the courses and explain which talent your friend could develop.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend comparing evening classes",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a beginner torn between acting and painting",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-new-workshop-listing",
+      "title": "A new workshop listing",
+      "partnerRole": "a programme editor looking for short descriptions",
+      "learnerRole": "a photographer offering a workshop",
+      "register": "Sie",
+      "partnerExample": "Was erwartet die Teilnehmenden in Ihrem geplanten Workshop?",
+      "task": "Dictate a course listing with a hook, an activity and the intended audience.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a photographer offering a workshop",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a programme editor looking for short descriptions",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "anfänger",
+    "angebot",
+    "bietet",
+    "die",
+    "einblicke",
+    "erwartet",
+    "für",
+    "geplanten",
+    "ihrem",
+    "in",
+    "kurs",
+    "lernen",
+    "malen",
+    "programm",
+    "spannend",
+    "spannende",
+    "talent",
+    "teilnehmenden",
+    "teilnehmer",
+    "versteckte",
+    "was",
+    "welcher",
+    "workshop"
+  ]
+}

@@ -1,0 +1,103 @@
+{
+  "id": "b1-u19-tourism",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 19,
+  "title": "Tourism and the landscape",
+  "canDo": "Present a tourism plan and handle press questions",
+  "grammar": [
+    "je … desto oder umso, Modalpartikeln denn, doch, eigentlich und ja",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Tourism and the landscape"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-crowded-valley",
+      "title": "A crowded valley",
+      "partnerRole": "a reporter concerned about traffic",
+      "learnerRole": "a tourism spokesperson",
+      "register": "Sie",
+      "partnerExample": "Je mehr Gäste kommen, desto voller wird die Straße. Was schlagen Sie vor?",
+      "task": "Present a shuttle plan and explain how visitor numbers affect the valley.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a tourism spokesperson",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a reporter concerned about traffic",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-questions-at-the-lake",
+      "title": "Questions at the lake",
+      "partnerRole": "a park director opening a lakeside path",
+      "learnerRole": "a reporter at a press conference",
+      "register": "Sie",
+      "partnerExample": "Der neue Weg führt direkt ans Wasser. Was interessiert Sie besonders?",
+      "task": "Ask how visitors will reach the path and follow up on wildlife protection.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a reporter at a press conference",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a park director opening a lakeside path",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "ans",
+    "besonders",
+    "besucher",
+    "der",
+    "desto",
+    "die",
+    "direkt",
+    "führt",
+    "gäste",
+    "interessiert",
+    "je",
+    "kommen",
+    "landschaft",
+    "mehr",
+    "natur",
+    "neue",
+    "saison",
+    "schlagen",
+    "schutz",
+    "see",
+    "sie",
+    "straße",
+    "tal",
+    "tourismus",
+    "voller",
+    "vor",
+    "was",
+    "wasser",
+    "weg",
+    "wird"
+  ]
+}

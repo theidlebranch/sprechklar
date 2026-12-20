@@ -1,0 +1,98 @@
+{
+  "id": "b1-u01-character",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 1,
+  "title": "Describing people",
+  "canDo": "Describe someone’s character through their actions",
+  "grammar": [
+    "Adjektive als Nomen und n-Deklination (der Neue, den Kollegen)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Describing people"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-who-should-welcome-the-new-team",
+      "title": "Who should welcome the new team?",
+      "partnerRole": "a colleague looking for a patient guide",
+      "learnerRole": "a team member choosing a mentor",
+      "register": "du",
+      "partnerExample": "Wie geht der Neue mit schwierigen Fragen um?",
+      "task": "Recommend a colleague, describe a helpful act and answer a doubt about your choice.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a team member choosing a mentor",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a colleague looking for a patient guide",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-someone-you-can-rely-on",
+      "title": "Someone you can rely on",
+      "partnerRole": "a local reporter collecting portraits",
+      "learnerRole": "a neighbour nominating a volunteer",
+      "register": "Sie",
+      "partnerExample": "Was schätzen Sie besonders an Ihrem Nachbarn?",
+      "task": "Describe a neighbour without naming them and explain how they earned your trust.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a neighbour nominating a volunteer",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a local reporter collecting portraits",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "an",
+    "bekannte",
+    "besonders",
+    "der",
+    "ehrlich",
+    "fragen",
+    "geduldig",
+    "geht",
+    "hilfsbereit",
+    "ihrem",
+    "kollege",
+    "kollegen",
+    "mit",
+    "mutig",
+    "nachbarn",
+    "neue",
+    "neuen",
+    "schwierigen",
+    "schätzen",
+    "schüchtern",
+    "sie",
+    "um",
+    "was",
+    "wie",
+    "zuverlässig"
+  ]
+}

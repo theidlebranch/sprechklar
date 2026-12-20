@@ -1,0 +1,96 @@
+{
+  "id": "b1-u20-hut-rules",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 20,
+  "title": "Mountain hut rules",
+  "canDo": "Explain a rule and negotiate how to follow it",
+  "grammar": [
+    "Mittel mit indem, Folgen mit sodass",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Mountain hut rules"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-last-water-tank",
+      "title": "The last water tank",
+      "partnerRole": "a hut keeper limiting water use",
+      "learnerRole": "a hiker staying overnight",
+      "register": "Sie",
+      "partnerExample": "Wir sparen Wasser, indem wir kürzer duschen. Wie groß ist Ihre Gruppe?",
+      "task": "Ask about the water rule and suggest how your group can save water.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a hiker staying overnight",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a hut keeper limiting water use",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-an-early-start",
+      "title": "An early start",
+      "partnerRole": "a roommate worried about noise",
+      "learnerRole": "a guest leaving at dawn",
+      "register": "du",
+      "partnerExample": "Wie packen wir, sodass niemand aufwacht?",
+      "task": "Agree on a quiet departure and compose a guestbook tip for future hikers.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest leaving at dawn",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a roommate worried about noise",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "aufwacht",
+    "berge",
+    "duschen",
+    "groß",
+    "gruppe",
+    "gäste",
+    "gästebuch",
+    "hütte",
+    "ihre",
+    "indem",
+    "ist",
+    "kürzer",
+    "müll",
+    "niemand",
+    "packen",
+    "regeln",
+    "ruhe",
+    "schuhe",
+    "sodass",
+    "sparen",
+    "wasser",
+    "wie",
+    "wir"
+  ]
+}

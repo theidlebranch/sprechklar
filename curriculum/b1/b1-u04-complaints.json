@@ -1,0 +1,102 @@
+{
+  "id": "b1-u04-complaints",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 4,
+  "title": "Customer complaints",
+  "canDo": "Explain a service failure and negotiate a remedy",
+  "grammar": [
+    "obwohl mit Verb am Ende, trotzdem mit Verb an zweiter Stelle",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Customer complaints"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-still-waiting-for-the-parcel",
+      "title": "Still waiting for the parcel",
+      "partnerRole": "a service agent whose system says delivered",
+      "learnerRole": "a customer calling again",
+      "register": "Sie",
+      "partnerExample": "Obwohl Sie nichts erhalten haben, steht hier zugestellt. Wann waren Sie zu Hause?",
+      "task": "Explain the contradiction, ask for a case number and confirm the next step.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a customer calling again",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a service agent whose system says delivered",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-the-repair-that-failed",
+      "title": "The repair that failed",
+      "partnerRole": "a repair manager requesting written details",
+      "learnerRole": "a customer drafting a complaint",
+      "register": "Sie",
+      "partnerExample": "Was funktioniert trotz der Reparatur immer noch nicht?",
+      "task": "Summarise the previous repair and dictate a request for a refund with a deadline.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a customer drafting a complaint",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a repair manager requesting written details",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "beschwerde",
+    "der",
+    "erhalten",
+    "ersatz",
+    "erstattung",
+    "funktioniert",
+    "haben",
+    "hause",
+    "hier",
+    "immer",
+    "kaputt",
+    "kundendienst",
+    "lieferung",
+    "nicht",
+    "nichts",
+    "noch",
+    "obwohl",
+    "reklamation",
+    "reparatur",
+    "sie",
+    "steht",
+    "trotz",
+    "trotzdem",
+    "versprochen",
+    "wann",
+    "waren",
+    "was",
+    "zu",
+    "zugestellt"
+  ]
+}

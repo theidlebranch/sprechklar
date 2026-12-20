@@ -1,0 +1,102 @@
+{
+  "id": "b1-u18-news",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 18,
+  "title": "Debating the news",
+  "canDo": "Discuss a news report and weigh alternatives",
+  "grammar": [
+    "weder … noch, entweder … oder, zwar … aber",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Debating the news"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-car-free-centre",
+      "title": "A car-free centre",
+      "partnerRole": "a presenter reporting that six in ten residents support a car ban",
+      "learnerRole": "a resident in a radio debate",
+      "register": "Sie",
+      "partnerExample": "Sechzig Prozent sind dafür. Was spricht Ihrer Meinung nach dagegen?",
+      "task": "Interpret the poll, acknowledge a drawback and defend your position.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a resident in a radio debate",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a presenter reporting that six in ten residents support a car ban",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-library-or-sports-hall",
+      "title": "Library or sports hall?",
+      "partnerRole": "a councillor with funding for only one building",
+      "learnerRole": "a voter at a public meeting",
+      "register": "Sie",
+      "partnerExample": "Wir können entweder die Halle oder die Bibliothek sanieren. Was hat Vorrang?",
+      "task": "Compare both proposals and challenge a claim about who benefits.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a voter at a public meeting",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a councillor with funding for only one building",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abstimmung",
+    "autos",
+    "bericht",
+    "bibliothek",
+    "dafür",
+    "dagegen",
+    "die",
+    "entweder",
+    "halle",
+    "hat",
+    "ihrer",
+    "innenstadt",
+    "können",
+    "meinung",
+    "nach",
+    "nachrichten",
+    "nachteil",
+    "oder",
+    "prozent",
+    "sanieren",
+    "sechzig",
+    "sind",
+    "spricht",
+    "umfrage",
+    "verkehr",
+    "vorrang",
+    "vorteil",
+    "was",
+    "wir"
+  ]
+}

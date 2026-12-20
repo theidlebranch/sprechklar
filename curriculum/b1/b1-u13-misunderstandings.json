@@ -1,0 +1,100 @@
+{
+  "id": "b1-u13-misunderstandings",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 13,
+  "title": "Clearing up confusion",
+  "canDo": "Check a word with two meanings and explain the mix-up",
+  "grammar": [
+    "Folgen mit darum, deswegen und daher, Gründe mit nämlich und wegen",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Clearing up confusion"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-wrong-bank",
+      "title": "The wrong bank",
+      "partnerRole": "a friend sitting on a park bench",
+      "learnerRole": "a friend waiting outside a bank",
+      "register": "du",
+      "partnerExample": "Ich sitze auf der Bank am Teich. Wo bist du?",
+      "task": "Clarify which Bank you meant, explain the delay and agree on a landmark.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a friend waiting outside a bank",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a friend sitting on a park bench",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-palace-or-a-lock",
+      "title": "A palace or a lock?",
+      "partnerRole": "an adviser who thinks the question concerns a castle",
+      "learnerRole": "a visitor calling a tourist office",
+      "register": "Sie",
+      "partnerExample": "Wegen des Schlosses rufen Sie an. Brauchen Sie eine Eintrittskarte?",
+      "task": "Explain that your bike lock broke, check the meaning of Schloss and ask for help.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor calling a tourist office",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "an adviser who thinks the question concerns a castle",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "am",
+    "an",
+    "auf",
+    "bank",
+    "bist",
+    "brauchen",
+    "daher",
+    "darum",
+    "der",
+    "des",
+    "deswegen",
+    "du",
+    "eine",
+    "eintrittskarte",
+    "gemeint",
+    "ich",
+    "missverständnis",
+    "nämlich",
+    "rufen",
+    "schloss",
+    "schlosses",
+    "sie",
+    "sitze",
+    "teich",
+    "verstanden",
+    "wegen",
+    "wo"
+  ]
+}

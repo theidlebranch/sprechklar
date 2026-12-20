@@ -1,0 +1,101 @@
+{
+  "id": "b1-u08-strengths",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 8,
+  "title": "Strengths and weaknesses",
+  "canDo": "Challenge a personality test with examples",
+  "grammar": [
+    "Begründung mit da, Zeit mit während und bevor",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Strengths and weaknesses"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-too-quiet-to-lead",
+      "title": "Too quiet to lead?",
+      "partnerRole": "a coworker who doubts quiet leaders",
+      "learnerRole": "a team member reviewing a test",
+      "register": "du",
+      "partnerExample": "Der Test nennt dich zurückhaltend. Wie leitest du eine Besprechung?",
+      "task": "Challenge the result and explain what you do before a meeting and during it.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a team member reviewing a test",
+          "part": "you"
+        },
+        {
+          "name": "Alex",
+          "role": "a coworker who doubts quiet leaders",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-choosing-project-roles",
+      "title": "Choosing project roles",
+      "partnerRole": "a project partner who enjoys planning",
+      "learnerRole": "a volunteer choosing a task",
+      "register": "du",
+      "partnerExample": "Ich organisiere gern, während du lieber Ideen entwickelst. Was übernimmst du?",
+      "task": "Compare your strengths, admit a weakness and propose a division of work.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a volunteer choosing a task",
+          "part": "you"
+        },
+        {
+          "name": "Kim",
+          "role": "a project partner who enjoys planning",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "besprechung",
+    "der",
+    "dich",
+    "du",
+    "eine",
+    "entwickelst",
+    "ergebnis",
+    "gern",
+    "ich",
+    "ideen",
+    "kreativ",
+    "leitest",
+    "lieber",
+    "nennt",
+    "organisiere",
+    "organisieren",
+    "planen",
+    "ruhig",
+    "schwächen",
+    "stärken",
+    "team",
+    "test",
+    "verantwortung",
+    "was",
+    "wie",
+    "während",
+    "zurückhaltend",
+    "übernimmst"
+  ]
+}

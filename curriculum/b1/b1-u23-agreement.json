@@ -1,0 +1,101 @@
+{
+  "id": "b1-u23-agreement",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 23,
+  "title": "Finding common ground",
+  "canDo": "Clarify a proposal and say where you are flexible",
+  "grammar": [
+    "(an)statt und ohne mit zu oder dass",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Finding common ground"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-another-meeting",
+      "title": "Another meeting?",
+      "partnerRole": "a teammate proposing written updates",
+      "learnerRole": "a colleague reviewing an interview about shorter meetings",
+      "register": "du",
+      "partnerExample": "Können wir uns einigen, ohne dass alle noch einmal zusammenkommen?",
+      "task": "Check the proposal, agree on one point and say what you can leave open.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a colleague reviewing an interview about shorter meetings",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a teammate proposing written updates",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-trip-without-a-vote",
+      "title": "A trip without a vote",
+      "partnerRole": "a friend booking tickets without consulting others",
+      "learnerRole": "a club member planning an outing",
+      "register": "du",
+      "partnerExample": "Mir ist der Termin egal. Was möchtest du vorher klären?",
+      "task": "Clarify what was decided, say which detail is unimportant and suggest a fair process.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a club member planning an outing",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a friend booking tickets without consulting others",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abstimmen",
+    "alle",
+    "dass",
+    "der",
+    "du",
+    "egal",
+    "einigen",
+    "einmal",
+    "einverstanden",
+    "entscheidung",
+    "gemeinsam",
+    "ist",
+    "klären",
+    "können",
+    "lieber",
+    "mir",
+    "möchtest",
+    "noch",
+    "ohne",
+    "statt",
+    "termin",
+    "uns",
+    "vorher",
+    "vorschlag",
+    "was",
+    "wir",
+    "zusammenkommen",
+    "zustimmen"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "b1-u15-applications",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 15,
+  "title": "Applying for a job",
+  "canDo": "Connect a job requirement to a concrete achievement",
+  "grammar": [
+    "nicht nur … sondern auch, sowohl … als auch",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Applying for a job"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-a-bilingual-reception-desk",
+      "title": "A bilingual reception desk",
+      "partnerRole": "a recruiter asking about difficult guests",
+      "learnerRole": "a hotel applicant",
+      "register": "Sie",
+      "partnerExample": "Wie helfen Sie Gästen, die weder Deutsch noch Englisch sprechen?",
+      "task": "Show how you combine language skills and service experience with a real example.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a hotel applicant",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a recruiter asking about difficult guests",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-stronger-opening-line",
+      "title": "A stronger opening line",
+      "partnerRole": "a careers adviser reviewing an advert for a team lead",
+      "learnerRole": "a candidate drafting a cover letter",
+      "register": "Sie",
+      "partnerExample": "Die Stelle verlangt sowohl Planung als auch Führung. Was bringen Sie mit?",
+      "task": "Identify two requirements and dictate an opening that connects them to your work.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a candidate drafting a cover letter",
+          "part": "you"
+        },
+        {
+          "name": "Herr Braun",
+          "role": "a careers adviser reviewing an advert for a team lead",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "als",
+    "anschreiben",
+    "anzeige",
+    "auch",
+    "aufgaben",
+    "bewerbung",
+    "bringen",
+    "deutsch",
+    "die",
+    "englisch",
+    "erfahrung",
+    "führung",
+    "gespräch",
+    "gästen",
+    "helfen",
+    "kenntnisse",
+    "kunden",
+    "mit",
+    "noch",
+    "planung",
+    "sie",
+    "sowohl",
+    "sprechen",
+    "stelle",
+    "team",
+    "verlangt",
+    "was",
+    "weder",
+    "wie"
+  ]
+}

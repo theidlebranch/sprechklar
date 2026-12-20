@@ -1,0 +1,99 @@
+{
+  "id": "b1-u05-media",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 5,
+  "title": "Tomorrow’s technology",
+  "canDo": "Predict how media habits will change",
+  "grammar": [
+    "Futur I mit werden und Infinitiv",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Tomorrow’s technology"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-last-printed-paper",
+      "title": "The last printed paper",
+      "partnerRole": "a journalist whose readers expect print to disappear",
+      "learnerRole": "a survey participant",
+      "register": "Sie",
+      "partnerExample": "Wer wird in zehn Jahren noch eine gedruckte Zeitung kaufen?",
+      "task": "Respond to the prediction and describe how you will get news in ten years.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a survey participant",
+          "part": "you"
+        },
+        {
+          "name": "Frau Weber",
+          "role": "a journalist whose readers expect print to disappear",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-home-without-screens",
+      "title": "A home without screens",
+      "partnerRole": "a sceptical flatmate",
+      "learnerRole": "a flatmate trying voice controls",
+      "register": "du",
+      "partnerExample": "Wird das Gerät dann jedes Gespräch aufnehmen?",
+      "task": "Predict two changes at home and address a concern about privacy.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a flatmate trying voice controls",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a sceptical flatmate",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "aufnehmen",
+    "bildschirm",
+    "dann",
+    "das",
+    "eine",
+    "gedruckte",
+    "gerät",
+    "geräte",
+    "gespräch",
+    "in",
+    "jahren",
+    "jedes",
+    "kaufen",
+    "medien",
+    "noch",
+    "nutzen",
+    "technik",
+    "umfrage",
+    "vermutlich",
+    "verschwinden",
+    "wer",
+    "werden",
+    "wird",
+    "zehn",
+    "zeitung",
+    "zukunft"
+  ]
+}

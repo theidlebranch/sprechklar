@@ -1,0 +1,98 @@
+{
+  "id": "b1-u10-mishaps",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 10,
+  "title": "When plans go wrong",
+  "canDo": "Express disappointment and respond to someone else’s regret",
+  "grammar": [
+    "Konjunktiv II der Vergangenheit (hätte gemacht, wäre gefahren)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "When plans go wrong"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-train-left-without-us",
+      "title": "The train left without us",
+      "partnerRole": "a friend who missed a concert",
+      "learnerRole": "a traveller who misread the timetable",
+      "register": "du",
+      "partnerExample": "Wären wir früher losgegangen, hätten wir den Zug geschafft.",
+      "task": "Acknowledge the disappointment, say what you should have done and offer a remedy.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a traveller who misread the timetable",
+          "part": "you"
+        },
+        {
+          "name": "Toni",
+          "role": "a friend who missed a concert",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-cancelled-workshop",
+      "title": "A cancelled workshop",
+      "partnerRole": "a disappointed classmate at the locked door",
+      "learnerRole": "a participant posting feedback",
+      "register": "du",
+      "partnerExample": "Ich bin echt enttäuscht. Was hätten sie anders machen können?",
+      "task": "Compare reactions and compose a comment explaining what the organiser could have done.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a participant posting feedback",
+          "part": "you"
+        },
+        {
+          "name": "Mira",
+          "role": "a disappointed classmate at the locked door",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "anders",
+    "bin",
+    "den",
+    "echt",
+    "enttäuscht",
+    "früher",
+    "geschafft",
+    "hätte",
+    "hätten",
+    "ich",
+    "kommentar",
+    "können",
+    "leider",
+    "losgegangen",
+    "machen",
+    "pech",
+    "schade",
+    "sie",
+    "verpasst",
+    "was",
+    "wir",
+    "wäre",
+    "wären",
+    "zug",
+    "ärgerlich"
+  ]
+}

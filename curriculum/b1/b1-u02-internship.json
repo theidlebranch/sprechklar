@@ -1,0 +1,100 @@
+{
+  "id": "b1-u02-internship",
+  "level": "B1",
+  "section": "People, work & society",
+  "chapter": 2,
+  "title": "Looking back on an internship",
+  "canDo": "Evaluate a placement and give evidence for your report",
+  "grammar": [
+    "Präteritum mit war, hatte, lernte und übernahm",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Looking back on an internship"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-last-day-in-the-office",
+      "title": "The last day in the office",
+      "partnerRole": "a supervisor collecting feedback",
+      "learnerRole": "an intern at a review",
+      "register": "Sie",
+      "partnerExample": "Welche Aufgabe fiel Ihnen am Anfang besonders schwer?",
+      "task": "Describe your first assignment, assess the support and suggest one improvement.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an intern at a review",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a supervisor collecting feedback",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-a-missing-week",
+      "title": "A missing week",
+      "partnerRole": "an administrator whose email confirms only three of four weeks",
+      "learnerRole": "an intern checking a certificate",
+      "register": "Sie",
+      "partnerExample": "In meiner Bestätigung stehen drei Wochen. Wann haben Sie angefangen?",
+      "task": "Explain the date discrepancy and summarise the missing week for your report.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an intern checking a certificate",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "an administrator whose email confirms only three of four weeks",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abteilung",
+    "am",
+    "anfang",
+    "angefangen",
+    "aufgabe",
+    "bericht",
+    "besonders",
+    "bestätigung",
+    "betreuung",
+    "betrieb",
+    "drei",
+    "erfahrung",
+    "fiel",
+    "gefiel",
+    "haben",
+    "ihnen",
+    "in",
+    "lernte",
+    "meiner",
+    "praktikum",
+    "schwer",
+    "sie",
+    "stehen",
+    "wann",
+    "welche",
+    "wochen",
+    "übernahm"
+  ]
+}

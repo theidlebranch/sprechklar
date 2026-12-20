@@ -1,0 +1,98 @@
+{
+  "id": "b1-u12-company-events",
+  "level": "B1",
+  "section": "Advice, experiences & events",
+  "chapter": 12,
+  "title": "Company celebrations",
+  "canDo": "Accept or decline an invitation with a reason",
+  "grammar": [
+    "Genitiv und Adjektivendungen nach trotz (trotz des schlechten Wetters)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Company celebrations"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-rain-at-the-summer-party",
+      "title": "Rain at the summer party",
+      "partnerRole": "an event planner offering an indoor backup",
+      "learnerRole": "a guest confirming attendance",
+      "register": "Sie",
+      "partnerExample": "Die Feier findet trotz des starken Regens statt. Sind Sie dabei?",
+      "task": "Accept despite the weather and ask about the new location in your reply.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a guest confirming attendance",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "an event planner offering an indoor backup",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-two-events-on-one-evening",
+      "title": "Two events on one evening",
+      "partnerRole": "a director inviting the department to dinner",
+      "learnerRole": "an employee with a conflict",
+      "register": "Sie",
+      "partnerExample": "Welchen Teil des gemeinsamen Abends können Sie mitmachen?",
+      "task": "Thank the director, decline the dinner and propose joining part of the evening.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an employee with a conflict",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a director inviting the department to dinner",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abends",
+    "absage",
+    "betriebsausflug",
+    "dabei",
+    "des",
+    "die",
+    "einladung",
+    "feier",
+    "findet",
+    "gemeinsamen",
+    "können",
+    "mitmachen",
+    "regens",
+    "sie",
+    "sind",
+    "starken",
+    "statt",
+    "teil",
+    "teilnahme",
+    "termin",
+    "trotz",
+    "veranstaltung",
+    "welchen",
+    "wetters",
+    "zusage"
+  ]
+}

@@ -1,0 +1,102 @@
+{
+  "id": "b1-u16-youth",
+  "level": "B1",
+  "section": "Language, careers & culture",
+  "chapter": 16,
+  "title": "Memories of growing up",
+  "canDo": "React to a childhood story and explain what mattered",
+  "grammar": [
+    "nicht oder nur brauchen mit zu und Infinitiv",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "Memories of growing up"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-first-day-alone",
+      "title": "The first day alone",
+      "partnerRole": "a friend remembering a lonely first day",
+      "learnerRole": "an old school friend",
+      "register": "du",
+      "partnerExample": "Damals kannte ich niemanden. Wie war dein erster Schultag?",
+      "task": "React to the memory and explain what helped you feel accepted.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "an old school friend",
+          "part": "you"
+        },
+        {
+          "name": "Lina",
+          "role": "a friend remembering a lonely first day",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-an-old-family-rule",
+      "title": "An old family rule",
+      "partnerRole": "a sibling remembering strict rules",
+      "learnerRole": "a sibling looking through photos",
+      "register": "du",
+      "partnerExample": "Wir brauchten sonntags nie früh aufzustehen. Was vermisst du von damals?",
+      "task": "Compare what you had to do as teenagers and say which freedom mattered most.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a sibling looking through photos",
+          "part": "you"
+        },
+        {
+          "name": "Sam",
+          "role": "a sibling remembering strict rules",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "aufzustehen",
+    "brauchte",
+    "brauchten",
+    "damals",
+    "dein",
+    "du",
+    "eltern",
+    "erinnerung",
+    "erster",
+    "freunde",
+    "früh",
+    "früher",
+    "ich",
+    "jugend",
+    "kannte",
+    "kindheit",
+    "nie",
+    "niemanden",
+    "schultag",
+    "sonntags",
+    "vermisst",
+    "vertrauen",
+    "von",
+    "war",
+    "was",
+    "wichtig",
+    "wie",
+    "wir",
+    "zusammen"
+  ]
+}

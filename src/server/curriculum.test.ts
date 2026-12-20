@@ -8,7 +8,7 @@ const curriculumRoot = join(process.cwd(), "curriculum");
 
 test("each level has 24 ordered chapters with playable scenarios", async () => {
   const units = await loadCurriculum();
-  for (const level of ["A1", "A2"]) {
+  for (const level of ["A1", "A2", "B1"]) {
     const chapters = units.filter(unit => unit.level === level);
     expect(chapters.map(unit => unit.chapter)).toEqual(Array.from({ length: 24 }, (_, i) => i + 1));
   }

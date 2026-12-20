@@ -1,0 +1,102 @@
+{
+  "id": "b1-u22-history",
+  "level": "B1",
+  "section": "Tourism, history & debate",
+  "chapter": 22,
+  "title": "History on an audio tour",
+  "canDo": "Summarise past changes and imagine a different outcome",
+  "grammar": [
+    "Passiv im Präteritum und Perfekt (wurde eröffnet, ist eröffnet worden)",
+    "Meinungen begründen und auf Rückfragen eingehen"
+  ],
+  "notYet": [
+    "dense nominal style",
+    "extended chains of subordinate clauses",
+    "specialist terminology"
+  ],
+  "vocabThemes": [
+    "History on an audio tour"
+  ],
+  "scenarios": [
+    {
+      "id": "b1-the-station-that-became-a-museum",
+      "title": "The station that became a museum",
+      "partnerRole": "a guide describing a station closed in 1980 and reopened as a museum in 2005",
+      "learnerRole": "a visitor drafting a tour summary",
+      "register": "Sie",
+      "partnerExample": "Der Bahnhof wurde 1980 geschlossen. Was möchten Sie zur Neueröffnung wissen?",
+      "task": "Check both dates and dictate a two-sentence summary of the changes.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor drafting a tour summary",
+          "part": "you"
+        },
+        {
+          "name": "Frau Klein",
+          "role": "a guide describing a station closed in 1980 and reopened as a museum in 2005",
+          "part": "partner"
+        }
+      ]
+    },
+    {
+      "id": "b1-if-the-wall-had-stayed",
+      "title": "If the wall had stayed",
+      "partnerRole": "a guide explaining why the old town wall was removed",
+      "learnerRole": "a visitor imagining a different town",
+      "register": "Sie",
+      "partnerExample": "Die Mauer ist für eine Straße abgerissen worden. Was hätten Sie erhalten?",
+      "task": "Ask what replaced the wall and describe what you wish had survived.",
+      "cast": [
+        {
+          "name": "You",
+          "role": "a visitor imagining a different town",
+          "part": "you"
+        },
+        {
+          "name": "Herr Roth",
+          "role": "a guide explaining why the old town wall was removed",
+          "part": "partner"
+        }
+      ]
+    }
+  ],
+  "limits": {
+    "maxSentenceWords": 14,
+    "unknownWordBudget": 3
+  },
+  "sources": [
+    "Learner-provided B1 course outline"
+  ],
+  "practiceForms": [
+    "abgerissen",
+    "bahn",
+    "bahnhof",
+    "damals",
+    "der",
+    "die",
+    "eine",
+    "eingeführt",
+    "erhalten",
+    "eröffnet",
+    "früher",
+    "für",
+    "gebaut",
+    "geschichte",
+    "geschlossen",
+    "geändert",
+    "hätten",
+    "ist",
+    "mauer",
+    "museum",
+    "möchten",
+    "neueröffnung",
+    "sie",
+    "straße",
+    "was",
+    "wissen",
+    "worden",
+    "wurde",
+    "zur"
+  ]
+}
