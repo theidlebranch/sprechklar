@@ -16,17 +16,17 @@ test("a saved repetition suggests a task with a removable focus", async ({ page 
     await db.query(`update sessions set started_at = now() - interval '37 hours',
       ended_at = now() - interval '36 hours' where id = $1`, [id]);
     await page.goto("/");
+    await page.getByRole("button", { name: "Words", exact: true }).click();
     await expect(page.getByText(/You used it right after your partner/)).toBeVisible();
     await page.setViewportSize({ width: 360, height: 740 });
     await page.emulateMedia({ colorScheme: "dark" });
-    const picker = page.getByLabel("Optional expression");
-    await expect(picker).toContainText("Practise freely");
+    await expect(page.getByRole("radio", { name: "Practise freely" })).toBeChecked();
     for (const name of ["Ich esse gern", "Practise freely", "Ich möchte"]) {
-      await picker.click();
-      await page.getByRole("option", { name: new RegExp(name) }).click();
-      await expect(picker).toContainText(name);
+      const choice = page.getByRole("radio", { name: new RegExp(name) });
+      await choice.check();
+      await expect(choice).toBeChecked();
     }
-    await expect(page.getByText("Ich möchte einen Kaffee.")).toBeVisible();
+    await expect(page.getByText(/Ich möchte einen Kaffee/)).toBeVisible();
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
     await page.getByRole("button", { name: "Start conversation" }).click();
     await expect(page.getByText(/Words to practise · 0 of 1/)).toBeVisible();

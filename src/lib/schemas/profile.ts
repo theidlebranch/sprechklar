@@ -19,7 +19,11 @@ export const Settings = z.object({
 });
 export type Settings = z.infer<typeof Settings>;
 
+export const WeeklyGoal = z.int().positive();
+export const defaultWeeklyGoal = 2;
+
 export const LearnerProfile = z.object({
+  weeklyGoal: WeeklyGoal.optional(),
   reportMode: z.enum(["Simple", "Nerd"]).optional(),
   level: Level,
   unitProgress: z.record(z.string(), UnitStatus),

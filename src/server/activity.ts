@@ -1,7 +1,7 @@
 import { and, desc, eq, isNotNull, isNull, sql } from "drizzle-orm";
 import { RecallResultSchema } from "../lib/recall";
 import { GrammarObservation } from "./conversation/report";
-import { LearnerProfile } from "../lib/schemas/profile";
+import { defaultWeeklyGoal, LearnerProfile } from "../lib/schemas/profile";
 import { z } from "zod";
 import { expressionEvidence } from "../lib/guidance";
 import { usage } from "../lib/essentials";
@@ -65,9 +65,9 @@ export async function getActivity() {
   try {
     return await usingDatabase(async db => {
       const [row] = await db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner));
-      const { dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
-        .pick({ dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
-      return { sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
+      const { weeklyGoal = defaultWeeklyGoal, dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
+        .pick({ weeklyGoal: true, dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
+      return { weeklyGoal, sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
     });
   } catch {
     return null;

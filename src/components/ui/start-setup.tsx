@@ -16,6 +16,7 @@ type Props = {
   grammar: Options;
   onStart: (setup: SessionSetup) => void;
   busy?: boolean;
+  startLabel?: string;
   lessonActions?: (editor: {
     setup: SessionSetup; words: React.ReactNode; remember: React.ReactNode;
     update: (change: Partial<SessionSetup>) => void;
@@ -75,7 +76,7 @@ export function StartSetup(props: Props) {
   return ready ? <Editor key={storageKey} {...props} storageKey={storageKey} /> : null;
 }
 
-function Editor({ storageKey, grammar, myWords, onStart, busy, lessonActions }: Props & { storageKey: string }) {
+function Editor({ storageKey, grammar, myWords, onStart, busy, startLabel, lessonActions }: Props & { storageKey: string }) {
   const [saved] = useState(() => restore(storageKey, grammar));
   const [setup, setSetup] = useState<SessionSetup>(saved.setup);
   const [remember, setRemember] = useState(saved.remember);
@@ -130,7 +131,7 @@ function Editor({ storageKey, grammar, myWords, onStart, busy, lessonActions }: 
   const rememberField = <label><input type="checkbox" checked={remember}
     onChange={event => update({}, event.target.checked)} />Remember for this scenario</label>;
   const start = <Button type="button" disabled={busy || words.length > limit}
-    onClick={() => onStart(setup)}>{busy ? "Starting…" : "Start"}</Button>;
+    onClick={() => onStart(setup)}>{busy ? "Starting…" : startLabel ?? "Start"}</Button>;
   const notice = warning && <StatusMessage>{warning}</StatusMessage>;
   if (lessonActions) return lessonActions({ setup, words: wordEditor, remember: rememberField, update, start, warning: notice });
 

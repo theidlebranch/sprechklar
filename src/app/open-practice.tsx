@@ -72,10 +72,10 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   return (
     <div className="mt-[1.15rem]">
       <details className="open-practice-create bg-surface rounded-2xl border border-solid border-line px-[clamp(1rem,_3vw,_1.45rem)]">
-        <summary><MessageCirclePlus size={18} aria-hidden />Create a conversation<ChevronDown size={17} aria-hidden /></summary>
-        <p>Pick a level and start with a suggested topic, or make it your own.</p>
+        <summary><MessageCirclePlus size={18} aria-hidden /><span>Want something different? <strong>Create your own</strong></span><ChevronDown size={17} aria-hidden /></summary>
+
         <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); if (!targets.invalid) void submit("start", undefined, targets.manualTargets); }}>
-          <div className="open-practice-fields grid grid-cols-[minmax(0,_1fr)_minmax(0,_2fr)] gap-4 my-[1rem_1.3rem]">
+          <div className="open-practice-fields grid grid-cols-[1fr_3fr_2fr] gap-4 my-[1rem_1.3rem]">
             <div>Level
               <Select label="Conversation level" disabled={busy} value={level}
                 options={levels.map(value => ({ value, label: value }))}
@@ -98,8 +98,12 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
                 required autoComplete="off" maxLength={setupTextLimit} value={customRole} disabled={busy}
                 onChange={event => setCustomRole(event.target.value)} placeholder="A friendly tour guide…" />}
             </div>
+          </div>
+          <details className="mb-5 text-sm">
+            <summary className="cursor-pointer text-muted">More options</summary>
+            <div className="open-practice-fields grid gap-3 mt-4">
             {!!grammar.length && (
-              <div>Grammar (optional)
+              <div>Grammar focus
                 <Select label="Optional grammar topic" value={grammarId} onChange={setGrammarId} disabled={busy}
                   options={[{ value: "", label: "No grammar focus" }, { value: "custom", label: "Custom" }, ...grammar]} />
                 {grammarId === "custom" && <Input aria-label="Custom grammar focus" name="customGrammar"
@@ -107,8 +111,9 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
                   onChange={event => setCustomGrammar(event.target.value)} placeholder="Questions with wo and wohin…" />}
               </div>
             )}
-          </div>
-          {targets.field}
+            </div>
+            {targets.field}
+          </details>
           <div className="open-practice-actions">
             <Button type="submit" disabled={busy || targets.invalid}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
             <Button type="button" disabled={busy} onClick={() => void submit("save")}>

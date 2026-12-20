@@ -227,7 +227,6 @@
   }
 
   /* today */
-  .today-completed a { @apply text-[.9rem]; }
   .today-page h1 { @apply text-balance; }
 
   .today-page h1 span { @apply mr-[.11em] text-accent italic; }
@@ -236,13 +235,9 @@
 
   .today-feature h2 { @apply [font-size:clamp(1.55rem,_2.5vw,_2.1rem)] tracking-[-.045em] my-[.6rem_.35rem]; }
 
-  .today-actions > button { @apply bg-accent text-on-accent border-none py-[.65rem] px-4 gap-3 text-[.95rem] rounded-[.8rem]; }
 
-  .today-actions > button:hover:not(:disabled) { @apply [background:color-mix(in_srgb,_var(--accent)_87%,_var(--ink))]; }
 
-  .today-actions a { @apply text-secondary [text-decoration-color:color-mix(in_srgb,_var(--ink)_36%,_transparent)]; }
 
-  .today-actions a:hover { @apply [text-decoration-color:currentColor]; }
 
   .today-heading h1 { @apply [font-size:clamp(1.5rem,_3vw,_1.95rem)]; }
 
@@ -272,7 +267,6 @@
   @media (max-width: 750px) {
     .today-list { @apply grid-cols-[minmax(0,_1fr)] gap-[.8rem]; }
     .today-group > summary { @apply gap-[.65rem]; }
-    .today-feature { @apply grid-cols-[1fr_36%]; }
   }
 
   @media (max-width: 580px) {
@@ -280,8 +274,6 @@
     .today-feature h2 { @apply grid items-center min-h-[5.3rem] mt-4 max-w-[52%] [font-size:clamp(1.65rem,_8.5vw,_2.2rem)] leading-[1.05] text-balance wrap-anywhere; }
     .today-art { @apply absolute top-[2.65rem] right-[2%] w-[46%] max-h-24; }
     .today-task { @apply mt-5 text-body text-pretty; }
-    .today-actions { @apply mt-[1.2rem] justify-center; }
-    .today-actions > button { @apply w-full; }
     .today-levels button { @apply px-[.7rem] min-h-[2.35rem]; }
   }
 
@@ -816,3 +808,30 @@
 .scenario-option button:first-child { gap:7px; font-weight:500; min-height:30px; }
 .scenario-option button:first-child:hover { color:var(--accent); }
 .scenario-mark { display:grid; place-items:center; width:16px; flex:none; color:var(--accent); }
+
+.today-home { max-width: 860px; }
+.today-home header h1 { font-size: 17px; color: var(--ink); letter-spacing: -.025em; }
+.today-home .today-feature { padding: clamp(18px, 3vw, 32px); }
+.today-feature .lesson-controls { grid-template-columns: minmax(0, 1fr) 23%; border: 0; padding: 0; gap: 0 16px; }
+.today-feature .lesson-controls > button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 22px; min-height: 40px; }
+.today-feature .lesson-controls > .ui-row { margin-top: 14px; }
+.today-feature .today-art { grid-column: 2; grid-row: 1/5; }
+.today-feature .today-task { font-size: 14px; line-height: 1.45; }
+.today-home .open-practice-create { border-radius: 14px; }
+.today-home .open-practice-create > summary { cursor: pointer; font-size: 15px; color: var(--muted); font-weight: 400; }
+.today-home .open-practice-create strong { color: var(--ink); font-weight: 550; }
+.week-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 20px 0; border-bottom: var(--card-border); font-size: 14px; color: var(--muted); }
+.week-strip strong { color: var(--ink); font-weight: 550; }
+.week-strip span { width: 9px; height: 9px; border-radius: 50%; }
+.week-strip a { margin-left: auto; text-decoration: none; }
+.week-strip a:hover { text-decoration: underline; }
+@media (max-width: 580px) {
+  .today-feature .lesson-controls { display: block; }
+  .today-feature .lesson-controls > button { width: 100%; }
+  .week-strip a { margin-left: 0; }
+  .today-home .open-practice-create > summary { font-size: 13px; gap: 6px; }
+  .today-home .open-practice-create > summary svg { flex: none; }
+}
+.today-home .open-practice-create strong { white-space: nowrap; }
+.today-home .open-practice-actions button:first-child { background: var(--surface); color: var(--ink); border: var(--card-border); }
+.today-home .open-practice-actions button:first-child:hover { background: var(--wash); }

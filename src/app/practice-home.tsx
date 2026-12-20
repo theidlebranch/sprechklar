@@ -5,16 +5,17 @@ import { OpenPractice } from "./open-practice";
 import { followUp } from "../lib/follow-up";
 import { draftHref } from "./follow-up";
 import { PracticeDraft } from "./practice-draft";
-import { CircleCheck, ChevronDown, Sunrise } from "lucide-react";
+import { ChevronDown } from "lucide-react";
 import { PageContainer } from "../components/layout/page-container";
 import { loadCurriculum } from "../server/curriculum";
 import { lessonProgress, scenarioProgress } from "./lesson-progress";
 import { resolveLearnerId } from "../server/access";
-import { FeaturedActions, LessonPicker, LevelBrowser } from "./lesson-picker";
+import { ScenarioPicker, LessonPicker, LevelBrowser } from "./lesson-picker";
 import { LessonArt } from "./art/lesson-art";
 import Link from "next/link";
 import { getActivity } from "../server/activity";
-import { todaySummary } from "./today";
+import { learningHistory } from "../server/memory";
+import { calendarWeek, recurringTopic, todaySummary } from "./today";
 import { grammarTopic, grammarTopics, practiceChoices } from "../lib/grammar";
 import { GrammarCatalogue } from "./grammar-catalogue";
 
@@ -42,7 +43,7 @@ export async function PracticeHome({ view, searchParams }: {
     </PageContainer>;
   }
   const { next, sequences } = followUp(activity?.sessions ?? [], units, activity?.dismissed);
-  const words = view !== "today" && <datalist id="lesson-words">
+  const words = <datalist id="lesson-words">
     {[...new Set(activity?.sessions.flatMap(session => session.words))].map(word => <option key={word} value={word} />)}
   </datalist>;
   if (view === "grammar") {
@@ -108,51 +109,60 @@ export async function PracticeHome({ view, searchParams }: {
   const summary = todaySummary(activity ?? {
     sessions: [], today: new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" }).format(new Date()),
   }, units);
-  const { featured, finished, next: scenario } = summary;
+  const { featured, next: scenario } = summary;
+  const finished = activity?.sessions.find(item => item.day === activity.today);
+  const userId = await resolveLearnerId();
+  const pattern = !draft && activity ? recurringTopic(await learningHistory(userId).catch(() => []), units) : undefined;
+  const week = activity && calendarWeek(activity.today, activity.sessions);
   return (
-    <PageContainer className="today-page">
-      <div className="flex items-center flex-wrap justify-between gap-y-3 gap-x-4">
-        <h1>{finished ? <span lang="de">Gut gemacht!</span> : <><span lang="de">Hallo!</span> Ready to practise?</>}</h1>
-      </div>
-      {!activity && <small>Practice history is unavailable. Showing the default suggestion.</small>}
-      {finished && (
-        <p className="today-completed flex items-center flex-wrap mt-3 text-sage gap-y-[.3rem] gap-x-[.6rem]">
-          <CircleCheck size={18} aria-hidden />
-          You finished {finished.title} today.
+    <PageContainer className="today-page today-home">
+      <header className="flex items-baseline flex-wrap gap-x-3 gap-y-1 text-muted text-sm">
+        <h1 lang="de">{finished ? "Gut gemacht!" : "Hallo!"}</h1>
+        {finished ? <p>You finished {finished.title} today.{" "}
           {(finished.hasReport || finished.transcriptDeleted) && (
             <Link href={`/session/${finished.id}/report`}>{finished.transcriptDeleted ? "View activity" : "View report"}</Link>
           )}
-        </p>
-      )}
+        </p> : activity ? "Ready to practise?" : "Practice history is unavailable. Showing the default suggestion."}
+      </header>
       {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}
-      {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : featured && (
-        <section className="today-feature grid grid-cols-[minmax(0,_1fr)_32%] items-center gap-4 p-[clamp(1rem,_2vw,_1.4rem)_clamp(1rem,_3vw,_2rem)] mt-[1.1rem] rounded-2xl bg-surface border border-solid border-line" aria-labelledby="suggestion">
-          <div>
-            <p className="today-eyebrow flex items-center gap-2 text-secondary font-[550] text-accent">
-              <Sunrise size={18} aria-hidden />
-              {!scenario ? "Today’s practice complete" : finished ? "Try next" : "Today’s conversation"}
-              <span>{featured.level}</span>
-            </p>
-            <h2 id="suggestion">{scenario?.title ?? featured.title}</h2>
-            <p className="today-task max-w-[62ch] text-balance text-[.97rem] [color:color-mix(in_srgb,_var(--ink)_80%,_var(--muted))]">{scenario ? scenario.task ?? featured.canDo
-              : "You finished every scenario in this lesson. Pick a different situation below or come back tomorrow."}</p>
-            {scenario ? (
-              <FeaturedActions key={scenario.id} unitId={featured.id} scenarioId={scenario.id}
-                suggestion={summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason }} />
-            ) : (
-              <div className="today-actions flex items-center flex-wrap gap-y-[.9rem] gap-x-[1.25rem] mt-[.9rem]">
-                <Link href="/lessons">Choose another lesson</Link>
-                <Link href="/preview/practice">Preview a conversation</Link>
-              </div>
-            )}
-          </div>
-          <LessonArt unit={featured.id} />
+      {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : featured && (scenario ?
+        <ul className="mt-4 list-none">
+          <ScenarioPicker key={scenario.id} userId={userId} title={scenario.title}
+            featured={{ suggestion: summary.suggestion && { label: summary.suggestion.label, reason: summary.suggestion.reason } }}
+            progress={{ ...scenarioProgress([{ id: scenario.id, title: scenario.title, unitId: featured.id }], []), tracking: false }}
+            grammar={grammarTopics.flatMap(({ level, practice, id, title }) =>
+              level === featured.level && practice?.scenarios.includes(scenario.id)
+                ? [{ id, label: title, scenarios: practice.scenarios }] : [])}>
+            <div className="today-eyebrow flex items-center gap-2 text-sm text-muted">
+              <span>{featured.level}</span> Try next
+            </div>
+            <h2 id="suggestion">{scenario.title}</h2>
+            <p className="today-task text-muted">{scenario.task ?? featured.canDo}</p>
+            <LessonArt unit={featured.id} />
+          </ScenarioPicker>
+        </ul> :
+        <section className="card-surface mt-4">
+          <h2>Today’s practice complete</h2>
+          <p>You finished every scenario in {featured.title}. <Link href="/lessons">Choose another lesson</Link></p>
         </section>
       )}
+      {words}
+      {pattern && <Link className="inline-block text-sm mt-4 text-muted" href={`/grammar?level=${pattern.level}&topic=${pattern.id}`}>
+        Want to practise {pattern.id === "A1-08" ? "the dative" : pattern.title} today?
+      </Link>}
       {!draft && next && <Link className="follow-up-continue inline-block mt-4 no-underline" href={draftHref(next)}>
         Continue practising · {next.title} <span> · {next.choices[0]?.title} →</span>
       </Link>}
       {!draft && <OpenPractice saved={activity?.saved ?? []} />}
+      {activity && week && <section className="week-strip" aria-label="This week">
+        <strong>This week</strong>
+        <div className="flex gap-2">
+          {week.map(({ day, count }) => <span key={day} role="img" aria-label={day + ": " + count}
+            title={day + ": " + count} className={count ? "bg-sage" : "bg-line"} />)}
+        </div>
+        <Link href="/settings#weekly">{week.reduce((sum, item) => sum + item.count, 0)} of {activity.weeklyGoal} {activity.weeklyGoal === 1 ? "conversation" : "conversations"} this week</Link>
+      </section>}
+      <Link className="inline-block mt-6 text-muted text-sm" href="/preview/practice">Preview the café demo</Link>
     </PageContainer>
   );
 }

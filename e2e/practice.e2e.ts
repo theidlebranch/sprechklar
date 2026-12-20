@@ -289,9 +289,10 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
 test("manual recall links a custom conversation to its report, progress and an editable retry", async ({ page }) => {
   attempt = 1;
   await page.goto("/");
-  await page.getByText("Create a conversation", { exact: true }).click();
+  await page.getByText("Create your own", { exact: true }).click();
   const form = page.getByRole("form", { name: "Create a conversation" });
   await form.getByLabel("Topic (optional)").fill("At the bookshop");
+  await form.getByText("More options").click();
   await form.getByText("Words to practise").click();
   await form.getByLabel("German words or phrases").fill("das Buch\nbezahlen\nlesen");
   await form.getByRole("button", { name: "Done" }).click();
@@ -320,9 +321,10 @@ test("rechecks corrections without changing messages and erases the transcript b
   await page.setViewportSize({ width: 360, height: 740 });
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
-  await page.getByText("Create a conversation", { exact: true }).click();
+  await page.getByText("Create your own", { exact: true }).click();
   const form = page.getByRole("form", { name: "Create a conversation" });
   await form.getByLabel("Topic (optional)").fill("A walk in the park");
+  await form.getByText("More options").click();
   await form.getByText("Words to practise").click();
   await form.getByLabel("German words or phrases").fill("gehen");
   await form.getByRole("button", { name: "Done" }).click();

@@ -1,7 +1,7 @@
 import { lessonEssentials } from "../lib/essentials";
 import { describe, expect, it } from "vitest";
 import { loadCurriculum } from "../server/curriculum";
-import { todaySummary } from "./today";
+import { calendarWeek, recurringTopic, todaySummary } from "./today";
 import { early } from "./art/early";
 import { late } from "./art/late";
 
@@ -51,4 +51,20 @@ it("revisits saved expressions after seven days and prioritises cues without cha
   expect(todaySummary({ today, sessions: [cue, older] }, units).next?.id).toBe("map");
   expect(todaySummary({ today, sessions: [{ ...cue, unit: "a2-u06-shopping" }] }, units).suggestion).toBeUndefined();
   expect(todaySummary({ today, sessions: [order, cue] }, units).suggestion).toBeUndefined();
+});
+
+it("counts repeated conversations on one day and resets on Monday", () => {
+  const sessions = ["2026-03-22", "2026-03-29", "2026-03-29", today].map(day => ({ day }));
+  expect(calendarWeek("2026-03-29", sessions).map(item => item.count)).toEqual([0,0,0,0,0,0,2]);
+  expect(calendarWeek(today, sessions).map(item => item.count)).toEqual([1,0,0,0,0,0,0]);
+});
+
+it("only suggests active, reviewed memory matches from separate conversations", () => {
+  const row = { patternId: "case", title: "Dative", outcome: "mistake" as const, sessionId: "a" };
+  const recurring = [row, { ...row, sessionId: "b" }];
+  expect(recurringTopic([row, row], units)).toBeUndefined();
+  expect(recurringTopic(recurring, units)?.id).toBe("A1-08");
+  expect(recurringTopic(recurring.map(item => ({ ...item, title: "unknown" })), units)).toBeUndefined();
+  expect(recurringTopic([...recurring, ...["c","d"].map(sessionId =>
+    ({ ...row, sessionId, outcome: "independent" as const }))], units)).toBeUndefined();
 });
