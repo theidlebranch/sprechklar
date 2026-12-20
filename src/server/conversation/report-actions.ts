@@ -58,7 +58,7 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
       const eligible = input.said ? feedback.dismissed.some(item => item.turnIndex === turnIndex
         && input.said === item.said && input.better === item.better) : feedback.edited.includes(turnIndex);
       if (!eligible || feedback.suggestion) throw stale();
-      return { input, rows: reportTranscript(rows), level: spec.lesson.level, generate: await activeModel(tx) };
+      return { input, rows: reportTranscript(rows), level: spec.lesson.level, generate: await activeModel(tx, { sessionId: id, operation: "recheck" }) };
     }
 
     const partner = rows.find(row => row.index === turnIndex + 1 && row.speaker === "partner");

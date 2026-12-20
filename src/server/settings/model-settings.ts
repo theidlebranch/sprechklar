@@ -9,6 +9,7 @@ import { OPENROUTER_BASE_URL, decisionMaxTokens, decisionModel, recommendedModel
 import { modelBaseUrl } from "../conversation/endpoint";
 import { ModelRequestError, modelClient } from "../conversation/model";
 import type { Database, Transaction } from "../db/client";
+import { recordUsage, type Operation, type UsageContext } from "../metrics";
 import { modelSettings } from "../db/schema";
 import { PracticeError } from "../errors";
 import { decryptCredential, encryptCredential, encryptionKey } from "./credentials";
@@ -22,6 +23,7 @@ async function deployment() {
   const learner = await resolveLearnerId();
   const publicOnly = privateBeta || ENV.MODEL_ENDPOINT_NETWORK !== "local";
   return {
+    learner,
     id: privateBeta ? JSON.stringify([id || "default", learner]) : id,
     encryption: encryptionKey(ENV.MODEL_SETTINGS_ENCRYPTION_KEY),
     baseUrl: privateBeta ? null : modelBaseUrl(ENV.MODEL_BASE_URL, publicOnly),
@@ -104,7 +106,7 @@ function requireKey(provider: string, key: string | undefined) {
 
 export async function activeModel(
   db: Database | Transaction,
-  options?: Pick<Parameters<typeof modelClient>[0], "seed" | "onUsage" | "maxTokens"> & { role?: "conversation" | "decision" },
+  options?: Pick<Parameters<typeof modelClient>[0], "seed" | "onUsage" | "maxTokens"> & UsageContext & { role?: "conversation" | "decision"; operation?: Operation },
 ) {
   const defaults = await deployment();
   const saved = await loadSaved(db, defaults.id);
@@ -122,6 +124,8 @@ export async function activeModel(
   if (baseUrl === OPENROUTER_BASE_URL && choice.model) requireKey("openrouter", key);
   const generate = modelClient({
     ...options,
+    onUsage: options?.onUsage ?? recordUsage(defaults.learner, baseUrl, choice.model,
+      decision ? "goals" : options?.operation ?? "reply", options),
     maxTokens: options?.maxTokens ?? (decision ? decisionMaxTokens : undefined),
     baseUrl, model: choice.model, key, publicOnly: defaults.publicOnly,
     reasoningEffort: choice.reasoning ?? undefined,
@@ -154,6 +158,7 @@ const failureMessages = {
 
 async function testModel(draft: Draft, defaults: Deployment, baseUrl: string, key: string | undefined) {
   const generate = modelClient({
+    onUsage: recordUsage(defaults.learner, baseUrl, draft.model, "test"),
     baseUrl, model: draft.model, key, publicOnly: defaults.publicOnly, reasoningEffort: draft.reasoning ?? undefined,
   });
   if (!generate) throw new PracticeError(400, "MODEL_NOT_CONFIGURED", "Choose a model and an approved endpoint.");

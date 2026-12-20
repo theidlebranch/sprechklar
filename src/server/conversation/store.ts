@@ -210,8 +210,9 @@ export async function submitTurn(learnerId: string, id: string, input: SubmitTur
     if (existing?.processingUntil && existing.processingUntil.getTime() > Date.now()) {
       throw requestError("TURN_IN_PROGRESS", "The model is still replying. Refresh or retry in a moment.");
     }
-    const generate = await activeModel(tx);
-    const decide = spec.plan ? await activeModel(tx, { role: "decision", maxTokens: decisionMaxTokens }) : undefined;
+    const context = { sessionId: id, requestId: randomUUID() };
+    const generate = await activeModel(tx, context);
+    const decide = spec.plan ? await activeModel(tx, { ...context, role: "decision", maxTokens: decisionMaxTokens }) : undefined;
     const lease = new Date(Date.now() + LEASE_MS);
     const index = existing?.index ?? (last?.index ?? -1) + 1;
     const learner = { sessionId: id, index, speaker: "learner", text: input.text } as const;
@@ -305,7 +306,7 @@ export async function simplifyPartnerTurn(learnerId: string, id: string, index: 
   if (!practice || !partner || partner.speaker !== "partner") {
     throw new PracticeError(404, "PARTNER_REPLY_NOT_FOUND", "This partner reply was not found.");
   }
-  const generate = await usingDatabase(activeModel);
+  const generate = await usingDatabase(db => activeModel(db, { sessionId: id, operation: "simplify" }));
   const priorLearnerTurns: Message[] = practice.turns.flatMap((turn) =>
     turn.index < index && turn.speaker === "learner" && !turn.disputed ? [{ role: "user", content: turn.text }] : []
   );
@@ -363,7 +364,7 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
   let fallback: number[] | undefined;
   let analysis: ReturnType<typeof parseAnalysis> = null;
   try {
-    const generate = await usingDatabase((db) => activeModel(db, { maxTokens: REPORT_OUTPUT_TOKENS }));
+    const generate = await usingDatabase((db) => activeModel(db, { sessionId: id, operation: "report", maxTokens: REPORT_OUTPUT_TOKENS }));
     const { level, goal, scenarioTitle, task, grammarNote, grammar, exclusions, register } = claim.lesson;
     const topics = reportTopics(level);
     const transcript = reportTranscript(claim.rows).filter(row => !claim.feedback.edited.includes(row.index));
