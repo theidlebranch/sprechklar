@@ -1,0 +1,41 @@
+.words { font-size:14px; }
+.words .word-card,.words details { padding:0; gap:0; overflow-wrap:anywhere; }
+.words summary,.word-line,.word-tools { display:flex; align-items:center; gap:12px; }
+.words summary,.word-batch { padding:14px 18px; }
+.words summary { cursor:pointer; list-style:none; }
+.words summary::-webkit-details-marker { display:none; }
+.words summary strong { flex:1; font-size:15px; }
+.words small { color:var(--muted); font-size:13px; display:block; font-weight:400; }
+.words summary small { white-space:nowrap; }
+.words details[open] > summary svg,.word-line button[aria-expanded=true] svg { transform:rotate(180deg); }
+.word-tools { justify-content:space-between; flex-wrap:wrap; }
+.word-tools > :first-child { flex:1; max-width:440px; min-width:190px; }
+.words .ui-chip[aria-pressed=true] { background:var(--ink); color:var(--surface); }
+.word-entry { border-top:var(--card-border); padding:0 16px; }
+.word-line { min-height:50px; }
+.word-line button { background:none; border:none; color:var(--muted); padding:5px; min-height:34px; }
+.word-line button:hover { color:var(--accent); }
+.word-line .word-name { flex:1; display:grid; grid-template-columns:45% 1fr; text-align:left; color:var(--ink); gap:8px; padding:10px 0; font-size:14px; }
+.words strong { font-weight:550; }
+.word-dot { width:9px; height:9px; border:1px solid; border-radius:50%; flex:none; }
+.word-detail { display:grid; gap:8px; padding:0 0 16px 21px; }
+.word-detail p { margin:0; }
+.words select { min-width:0; max-width:100%; border:var(--card-border); border-radius:7px; padding:6px; background:var(--surface); }
+.words .lesson-controls input { min-width:0; }
+.word-line input[type=checkbox] { margin:0; width:16px; height:16px; accent-color:var(--ink); }
+@media(max-width:640px) {
+  .word-line,.words summary { gap:8px; }
+  .word-line .word-name { grid-template-columns:1fr; gap:1px; }
+  .word-entry,.words summary,.word-batch { padding-inline:12px; }
+  .word-detail { padding-left:0; }
+  .words small { font-size:12px; }
+  .word-tools > :first-child { max-width:none; }
+  .words .lesson-controls > div:first-of-type { grid-column:1/-1; grid-row:3; margin-top:10px; }
+}
+
+.words .lesson-picker { padding:0; border-radius:0; }
+.words .word-name span { min-width:0; }
+.words .word-name { font-weight:400; }
+.words .word-detail a { color:var(--accent); }
+.words .word-detail small { white-space:normal; }
+.words .lesson-controls .ui-row { flex-wrap:wrap; }

@@ -4,11 +4,12 @@ import { notFound } from "next/navigation";
 import { z } from "zod";
 import { PageContainer } from "../../components/layout/page-container";
 import { getActivity } from "../../server/activity";
-import { decks, library, readDeck } from "../../server/vocabulary";
+import { decks, library, readDeck, situations } from "../../server/vocabulary";
+import { Words } from "./words";
 import { Browser } from "./browser";
 
 export const dynamic = "force-dynamic";
-export const metadata = { title: "Vocabulary · Sprechklar" };
+export const metadata = { title: "Words · Sprechklar" };
 const collections = z.enum(["Essentials", "My words", "A1", "A2", "B1"]);
 
 export default async function Vocabulary({ searchParams }: { searchParams: Promise<{ deck?: string }> }) {
@@ -20,11 +21,11 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
   const [activity, deck] = await Promise.all([
     getActivity(), source ? readDeck(source).catch(() => "invalid" as const) : null,
   ]);
-  const items = library(activity?.sessions ?? [], level, deck && deck !== "invalid" ? deck.entries : []);
+  const items = library(activity?.sessions ?? [], level, deck && deck !== "invalid" ? deck.entries : [], activity?.personalWords);
   return (
     <PageContainer className="vocabulary-page">
-      <h1>Vocabulary</h1>
-      <nav className="vocabulary-tabs m-[1rem_0_1.25rem] [border-bottom:var(--card-border)] gap-[clamp(.85rem,_3vw,_2rem)]" aria-label="Vocabulary collections">
+      <h1>Words</h1>
+      <nav className="vocabulary-tabs m-[1rem_0_1.25rem] [border-bottom:var(--card-border)] gap-[clamp(.85rem,_3vw,_2rem)]" aria-label="Word collections">
         {collections.options.filter(item => !hosted() || !(item in decks)).map(item => (
           <Link key={item} href={{ pathname: "/vocabulary", query: { deck: item } }}
             aria-current={item === level ? "page" : undefined}>{item}</Link>
@@ -33,13 +34,14 @@ export default async function Vocabulary({ searchParams }: { searchParams: Promi
       {!activity && <p role="alert">Your practice history is unavailable. Try reloading this page.</p>}
       <section>
         <div className="vocabulary-heading justify-between flex-wrap">
-          <h2>{source ? "Nicos Weg · " + source : level === "My words" ? "Words you’ve used" : "Everyday expressions"}</h2>
+          <h2>{source ? "Nicos Weg · " + source : level === "My words" ? "Personal collection" : "Everyday expressions"}</h2>
           {level === "Essentials" && <Link href="/about#essentials">How we chose them</Link>}
           {level === "My words" && <Link href="/about#word-forms">How words count</Link>}
           {source && <a href={"https://ankiweb.net/shared/info/" + decks[source]}>{deck && deck !== "invalid" && deck.source.startsWith("Local") ? "Alternative deck" : "View on AnkiWeb"} ↗</a>}
         </div>
         {source && !deck ? <p>This deck hasn’t been imported yet. You can still explore Essentials and My words.</p>
           : deck === "invalid" ? <p role="alert">The {source} deck could not be read. Check the imported file.</p>
+          : !source ? <Words key={level} personal={level === "My words"} items={items} groups={situations} tracking={!!activity} />
           : <Browser key={level} collection={level} items={items} tracking={!!activity} />}
       </section>
     </PageContainer>

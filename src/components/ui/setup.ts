@@ -1,8 +1,8 @@
 import { z } from "zod";
 import { tokens } from "../../lib/essentials";
-import { ManualTargets } from "../../lib/schemas/manual-targets";
+import { ManualTargets, wordLimit } from "../../lib/schemas/manual-targets";
 
-export const wordLimit = 5;
+export { wordLimit };
 export const wordKey = (word: string) => tokens(word).join(" ");
 export const setupSchema = z.strictObject({
   manualTargets: z.array(ManualTargets.element).max(wordLimit)

@@ -4,7 +4,7 @@ Anki is an optional source of target expressions. Any session can use manual tar
 
 ## Manual targets
 
-Open **Words to practise** before starting. Remove individual selections using their chips. During practice the checklist counts submitted matches, including prompted uses. The report distinguishes how each expression was used. Enter one expression per line, up to three including any chosen Essential. Each line allows up to 100 characters. Leaving the field empty is normal. Saved open setups keep the topic and role. Vocabulary belongs to the individual conversation.
+Open **Words to practise** before starting. Remove individual selections using their chips. During practice the checklist counts submitted matches, including prompted uses. The report distinguishes how each expression was used. The lesson and free-text forms accept three expressions, including any chosen Essential. Words opens an editable open conversation with up to five targets. Selecting a phrase uses its situation as the initial topic. Each line allows up to 100 characters. Leaving the field empty is normal. Saved open setups keep the topic and role. Vocabulary belongs to the individual conversation.
 
 The session freezes each selected label, its normalised token identity and reviewed forms in `recallTargets`. The legacy `targetWords` field identifies the curated focus. The offline lists in `src/lib/recall.ts` cover common examples. Other expressions match literally after normalisation. Verb–object patterns keep the object together and can miss intervening words. A changed article or a supported spelling repair can count as a correction. Unrelated rewrites should leave the target alone.
 
@@ -125,3 +125,9 @@ node --import tsx scripts/import-vocabulary.ts B1 data/B1.apkg
 The importer reads the collection only, leaving media and review schedules untouched. It reads German from Back for English-front notes, or GermanWord for named vocabulary notes. Translation may contain a German explanation. Separable-verb markers are removed and text after a Back line break becomes notes. It uses LessonTitle or tags as the topic and labels untagged entries General.
 
 Each run validates one record per source note ID and atomically replaces `data/<level>.json` on success. A malformed package, unknown field mapping or missing German label fails the import without replacing the existing file. Repeated labels from distinct notes are retained. Next.js reads these files on the host. They are excluded from hosted builds.
+
+## Words
+
+Essentials groups the 47 expressions by situation. An empty circle invites a first use. Amber, blue and green show use in one, two or at least three conversations. Replay uses browser speech synthesis.
+
+My words combines learner-added entries stored in the profile with forms from retained learner submissions. A matching correction on a turn marked for English fallback supplies a suggested expression. The correction itself never earns a use. Each entry counts distinct conversations containing its complete token sequence. Removing a transcript removes its evidence and derived entries. Explicit additions remain. Adding the same normalised expression updates its spelling and meaning.

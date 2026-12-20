@@ -111,3 +111,9 @@ test.each([
 ])("rejects invalid custom choices %o", choice => {
   expect(OpenSetup.safeParse({ level: "A1", ...choice }).success).toBe(false);
 });
+
+test("freezes all five Words selections for open practice", () => {
+  const manualTargets = ["der Bahnhof", "die Fahrkarte", "umsteigen", "Guten Tag", "Vielen Dank"];
+  const session = buildOpenSession({ ...base, open: OpenSetup.parse({ level: "A1" }), manualTargets });
+  expect(session?.recallTargets?.map(target => target.label)).toEqual(manualTargets);
+});

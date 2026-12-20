@@ -1,3 +1,4 @@
+import { PersonalWord } from "./manual-targets";
 import { OpenSetup } from "./open-practice";
 import { z } from "zod";
 import { Level } from "./common";
@@ -27,6 +28,7 @@ export const LearnerProfile = z.object({
   reportMode: z.enum(["Simple", "Nerd"]).optional(),
   level: Level,
   unitProgress: z.record(z.string(), UnitStatus),
+  personalWords: z.array(PersonalWord).optional(),
   savedConversations: z.array(OpenSetup).optional(),
   dismissedPractice: z.array(z.string()).optional(),
   interests: z.array(z.string()),

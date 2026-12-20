@@ -10,6 +10,7 @@ import { initialSetup, setupKey, setupSchema, wordKey, wordLimit, type SessionSe
 
 type Options = { id: string; label: string }[];
 type Props = {
+  initialWords?: string[];
   userId: string;
   scenarioId: string;
   myWords: string[];
@@ -76,15 +77,17 @@ export function StartSetup(props: Props) {
   return ready ? <Editor key={storageKey} {...props} storageKey={storageKey} /> : null;
 }
 
-function Editor({ storageKey, grammar, myWords, onStart, busy, startLabel, lessonActions }: Props & { storageKey: string }) {
-  const [saved] = useState(() => restore(storageKey, grammar));
+function Editor({ initialWords, storageKey, grammar, myWords, onStart, busy, startLabel, lessonActions }: Props & { storageKey: string }) {
+  const [saved] = useState(() => initialWords
+    ? { setup: { ...initialSetup, manualTargets: initialWords }, remember: false, warning: undefined }
+    : restore(storageKey, grammar));
   const [setup, setSetup] = useState<SessionSetup>(saved.setup);
   const [remember, setRemember] = useState(saved.remember);
   const [warning, setWarning] = useState(saved.warning);
   const [input, setInput] = useState("");
   const list = useId();
   const words = setup.manualTargets;
-  const limit = lessonActions ? targetLimit : wordLimit;
+  const limit = lessonActions && !initialWords ? targetLimit : wordLimit;
   const full = words.length >= limit;
   const pending = input.trim();
   const result = setupSchema.safeParse(pending ? { ...setup, manualTargets: [...words, pending] } : setup);
@@ -117,7 +120,7 @@ function Editor({ storageKey, grammar, myWords, onStart, busy, startLabel, lesso
         <span lang="de">{word}</span> ×
       </Chip>)}</div>}
     {!full && <div className="ui-input">
-      <input aria-label="Words to practise" lang="de" list={lessonActions ? "lesson-words" : list} placeholder="German word or phrase"
+      <input aria-label="Words to practise" lang="de" list={lessonActions && !initialWords ? "lesson-words" : list} placeholder="German word or phrase"
         value={input} onChange={event => setInput(event.target.value)}
         onKeyDown={event => {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
@@ -130,7 +133,7 @@ function Editor({ storageKey, grammar, myWords, onStart, busy, startLabel, lesso
   </>;
   const rememberField = <label><input type="checkbox" checked={remember}
     onChange={event => update({}, event.target.checked)} />Remember for this scenario</label>;
-  const start = <Button type="button" disabled={busy || words.length > limit}
+  const start = <Button type="button" disabled={busy || words.length > limit || (!!initialWords && (!words.length || !!pending))}
     onClick={() => onStart(setup)}>{busy ? "Starting…" : startLabel ?? "Start"}</Button>;
   const notice = warning && <StatusMessage>{warning}</StatusMessage>;
   if (lessonActions) return lessonActions({ setup, words: wordEditor, remember: rememberField, update, start, warning: notice });

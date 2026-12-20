@@ -1,6 +1,6 @@
 import { Speaking } from "./speaking";
 import { z } from "zod";
-import { ManualTargets, validSelection, selectionError } from "./manual-targets";
+import { ManualTargets, validSelection, wordLimit, selectionError } from "./manual-targets";
 import { NewSetup } from "./open-practice";
 import { GrammarId } from "./session";
 
@@ -16,8 +16,10 @@ export const StartPractice = z.strictObject({
   focus: z.string().min(1).max(100).optional(),
   unitId: z.string().min(1).max(100),
   scenarioId: z.string().min(1).max(100),
-}).or(z.strictObject({ ...selection, open: NewSetup }))
-  .refine(validSelection, selectionError);
+}).refine(value => validSelection(value), selectionError).or(z.strictObject({
+  ...selection, open: NewSetup, partnerFirst: z.boolean().optional(),
+  manualTargets: z.array(ManualTargets.element).max(wordLimit).optional(),
+}).refine(value => validSelection(value, wordLimit), "Choose different expressions."));
 
 const MessageText = z.string().max(2_000).refine((value) => value.trim().length > 0);
 

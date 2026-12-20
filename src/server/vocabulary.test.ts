@@ -1,6 +1,6 @@
 import { expect, test } from "vitest";
 import { usage } from "../lib/essentials";
-import { library, matchForms } from "./vocabulary";
+import { library, matchForms, situations } from "./vocabulary";
 
 test("matches normalized tokens within a sentence, keeping umlauts and ß", () => {
   const result = usage(["ICH MO\u0308CHTE einen Kaffee. Ich möchte Milch.", "Ich", "heiße Lisa", "Die Straße. Strasse."]);
@@ -34,4 +34,23 @@ test("keeps same-day order across plurals, deduplicates variants and omits learn
   const [item] = library([newer, older], "A1", [entry]);
   expect(item?.conversations).toEqual([{ id: "2", ...shared }, { id: "1", ...shared, hasReport: false }]);
   expect(item?.count).toBe(2);
+});
+
+test("every Essential has one situation and an example", () => {
+  const phrases = library([], "Essentials", []);
+  expect(Object.values(situations).flat().sort()).toEqual(phrases.map(item => item.label).sort());
+  expect(phrases.filter(item => !item.example)).toEqual([]);
+});
+
+test("personal entries preserve spelling, deduplicate and count only actual uses", () => {
+  const session = { id: "1", title: "Test", day: "2026-03-01", hasReport: true,
+    fallbackWords: ["die Rechnung"], ...usage(["Kaffee, Kaffee. Ich möchte Kaffee."]) };
+  const saved = [{ label: "Kaffee", meaning: "coffee" }, { label: "Ich möchte", meaning: "I'd like" }];
+  const items = library([session], "My words", [], saved);
+  expect(items.filter(item => item.label.toLowerCase() === "kaffee")).toMatchObject([
+    { label: "Kaffee", source: "Added by me", count: 1 },
+  ]);
+  expect(items.find(item => item.label === "Ich möchte")?.count).toBe(1);
+  expect(items.find(item => item.label === "die Rechnung")).toMatchObject({ source: "English fallback", count: 0 });
+  expect(library([], "My words", [], saved)).toHaveLength(2);
 });

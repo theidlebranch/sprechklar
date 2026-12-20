@@ -12,7 +12,7 @@ import { profiles, sessions, sessionAnalytics, turns } from "./db/schema";
 
 const days = new Intl.DateTimeFormat("sv-SE", { timeZone: "Europe/Berlin" });
 const messages = z.array(z.object({
-  index: z.int(), speaker: z.enum(["partner", "learner"]), text: z.string(),
+  fallback: z.boolean().nullable(), index: z.int(), speaker: z.enum(["partner", "learner"]), text: z.string(),
 }));
 const findings = z.object({
   grammar: z.array(GrammarObservation).optional(),
@@ -27,7 +27,7 @@ export async function learnerActivity(db: Database, learner: string) {
     analysis: sessionAnalytics.analysis,
     recall: sql<unknown>`${sessionAnalytics.metrics}->'recall'`,
     lines: sql<unknown>`coalesce(json_agg(json_build_object(
-      'index', ${turns.index}, 'speaker', ${turns.speaker}, 'text', ${turns.text}
+      'fallback', ${turns.usedEnglishFallback}, 'index', ${turns.index}, 'speaker', ${turns.speaker}, 'text', ${turns.text}
     ) order by ${turns.index}) filter (where ${turns.index} is not null), '[]'::json)`,
   }).from(sessions)
     .leftJoin(sessionAnalytics, eq(sessionAnalytics.sessionId, sessions.id))
@@ -54,6 +54,9 @@ export async function learnerActivity(db: Database, learner: string) {
       id: row.id, level: spec.lesson?.level, grammarId: spec.grammarId, unit: spec.unit, scenario: spec.scenario, day: days.format(end),
       title: spec.lesson?.scenarioTitle ?? spec.scenario, hasReport: !row.deleted && !!spec.lesson,
       minutes: Math.max(0, end.getTime() - Date.parse(row.start)) / 60_000,
+      fallbackWords: analysis?.mistakes.filter(m => dialogue.some(t =>
+        t.fallback && t.speaker === "learner" && t.index === m.turnIndex && t.text.includes(m.said)))
+        .map(m => m.better) ?? [],
       ...usage(lines),
       evidence: expressionEvidence(dialogue, analysis?.mistakes ?? []),
     }];
@@ -65,9 +68,9 @@ export async function getActivity() {
   try {
     return await usingDatabase(async db => {
       const [row] = await db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner));
-      const { weeklyGoal = defaultWeeklyGoal, dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
-        .pick({ weeklyGoal: true, dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
-      return { weeklyGoal, sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
+      const { personalWords = [], weeklyGoal = defaultWeeklyGoal, dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
+        .pick({ personalWords: true, weeklyGoal: true, dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
+      return { personalWords, weeklyGoal, sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
     });
   } catch {
     return null;

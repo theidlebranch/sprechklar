@@ -16,7 +16,7 @@ test("starts with zero to three optional German expressions alongside a lesson, 
 
 test("rejects malformed, duplicate or excessive targets including an optional suggested expression", () => {
   for (const manualTargets of [[""], [" "], ["..."], ["ⅰ"], ["<script>"], ["ein\nTee"], ["a".repeat(101)],
-    ["eins", "zwei", "drei", "vier"], ["Tee!", "tee"], ["Äpfel", "a\u0308pfel"], [{ label: "Tee" }]]) {
+    ["eins", "zwei", "drei", "vier", "fünf", "sechs"], ["Tee!", "tee"], ["Äpfel", "a\u0308pfel"], [{ label: "Tee" }]]) {
     expect(StartPractice.safeParse({ ...conversation, manualTargets }).success).toBe(false);
   }
   const selected = { ...lesson, focus: "Ich möchte" };
@@ -28,4 +28,10 @@ test("rejects malformed, duplicate or excessive targets including an optional su
 test("accepts a follow-up key beside an open setup but keeps vocabulary out of the setup", () => {
   expect(StartPractice.safeParse({ ...conversation, followUpKey: "manual:tee", manualTargets: ["Tee"] }).success).toBe(true);
   expect(StartPractice.safeParse({ open: { ...conversation.open, manualTargets: ["Tee"] } }).success).toBe(false);
+});
+
+test("allows five targets from Words without raising the lesson limit", () => {
+  const manualTargets = ["eins", "zwei", "drei", "vier", "fünf"];
+  expect(StartPractice.parse({ ...conversation, manualTargets, partnerFirst: true }).manualTargets).toEqual(manualTargets);
+  expect(StartPractice.safeParse({ ...lesson, manualTargets: manualTargets.slice(0, 4) }).success).toBe(false);
 });

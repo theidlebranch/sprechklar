@@ -9,7 +9,7 @@ import { Button } from "../ui/controls";
 
 const links = [
   ["/", "Today", House], ["/lessons", "Browse lessons", BookMarked],
-  ["/grammar", "Browse grammar", GraduationCap], ["/vocabulary", "Vocabulary", BookOpen],
+  ["/grammar", "Browse grammar", GraduationCap], ["/vocabulary", "Words", BookOpen],
   ["/progress", "Progress", ChartNoAxesColumn], ["/history", "History", History],
 ] as const;
 
