@@ -1,4 +1,4 @@
-import { AudioLines } from "lucide-react";
+import { Landing } from "./landing";
 import { redirect } from "next/navigation";
 import { auth, signIn } from "../../server/auth";
 import { googleConfigured, hosted } from "../../server/beta";
@@ -10,13 +10,12 @@ export default async function SignIn({ searchParams }: {
   searchParams: Promise<{ error?: string }>;
 }) {
   const ready = googleConfigured();
-  if (!hosted() || (ready && (await auth())?.user?.id)) redirect("/");
+  if (hosted() && ready && (await auth())?.user?.id) redirect("/");
   const { error } = await searchParams;
   return (
-    <main className="signin-page grid min-h-[100svh] place-items-center p-5">
+    <Landing local={!hosted()} failed={Boolean(error)}>
       <section>
-        <div className="signin-brand flex gap-[.55rem] items-center text-[1.2rem] font-[650] tracking-[-.04em]"><AudioLines aria-hidden /> Sprechklar</div>
-        <h1>Practise speaking German.</h1>
+        <h2 id="login-title">Practise speaking German.</h2>
         <p>Pick a conversation, speak or type your reply, and get feedback you can revisit.</p>
         <form action={async () => {
           "use server";
@@ -38,6 +37,6 @@ export default async function SignIn({ searchParams }: {
         {ready && error && <p role="alert">We couldn’t sign you in. Please try again.</p>}
         <small>You’ll need your own OpenRouter API key for practice. Your provider may charge for usage. The site owner can see your email, first sign-in and last activity time.</small>
       </section>
-    </main>
+    </Landing>
   );
 }

@@ -1,0 +1,127 @@
+.scene {
+  position: relative;
+  isolation: isolate;
+  overflow: hidden;
+  height: 100dvh;
+  min-height: 34rem;
+  padding: 0;
+  background: #281774 url('../../../public/passau-dawn.png') center / 100% 100% no-repeat;
+  image-rendering: pixelated;
+  color: #fff9eb;
+}
+.scene::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background: linear-gradient(#14094444, #21145a55 34%, transparent 57%);
+}
+.intro {
+  position: absolute;
+  top: 26%;
+  transform: translateY(-50%);
+  width: 100%;
+  text-align: center;
+}
+.intro h1 {
+  width: min(80%, 75svh, 46rem);
+  margin: auto;
+  filter: drop-shadow(0 5px #44226f) drop-shadow(0 4px #251451);
+}
+.intro p {
+  margin: clamp(14px, 2.5svh, 32px) auto;
+  font-size: clamp(1rem, 2.45svh, 1.6rem);
+  font-weight: 550;
+  text-shadow: 0 2px 3px #241755;
+  width: 90%;
+  text-wrap: balance;
+}
+.intro :is(a,button) {
+  display: inline-flex;
+  align-items: center;
+  gap: 1rem;
+  padding: .8rem 1.6rem;
+  font: 750 1.1rem "Geist Variable", sans-serif;
+  color: #28164f;
+  background: #ffd372;
+  border: 3px solid #291853;
+  border-radius: 9px;
+  box-shadow: inset 0 4px #fff0ab, 0 4px #c46a42, 0 7px #291853;
+  text-decoration: none;
+  cursor: pointer;
+}
+.intro :is(a,button):hover { background: #ffe599; transform: translateY(-2px); }
+.intro :is(a,button):active { transform: translateY(3px); }
+.scene dialog { margin: auto; padding: 0; border: none; background: transparent; color: var(--color-ink); border-radius: 1.25rem; }
+.scene dialog::backdrop { background: #170a40aa; }
+.scene .close, .motion {
+  position: absolute;
+  right: 1rem;
+  top: 1rem;
+  margin: 0;
+  width: 44px;
+  height: 44px;
+  min-height: 0;
+  padding: 0;
+  border-radius: 50%;
+  cursor: pointer;
+}
+.motion { background: #21154d80; border: 1px solid #ffffff55; color: white; }
+.motion svg { width: 18px; fill: currentColor; }
+.sky i {
+  position: absolute;
+  width: clamp(110px, 21vw, 42svh);
+  aspect-ratio: 1;
+  translate: -50% -50%;
+  background: url('./clouds.png') 0 0 / 300% 200%;
+  opacity: .8;
+  animation: drift 24s ease-in-out infinite alternate;
+}
+.sky i:nth-child(1) { left: 12%; top: 9%; animation-delay: -12s; }
+.sky i:nth-child(2) { left: 4%; top: 34%; background-position: 50% 0; animation-duration: 33s; }
+.sky i:nth-child(3) { left: 90%; top: 14%; background-position: 100% 0; animation-direction: alternate-reverse; }
+.sky i:nth-child(4) { left: 96%; top: 39%; background-position: 0 100%; }
+.sky i:nth-child(5) { left: 68%; top: 45%; background-position: 50% 100%; animation-delay: -9s; }
+.sky i:nth-child(6) { left: 42%; top: 51%; background-position: 100% 100%; animation-duration: 38s; }
+@keyframes drift { from { transform: translateX(-6vw); } to { transform: translateX(6vw); } }
+.bank { position: absolute; inset: 0; pointer-events: none; }
+.learner {
+  position: absolute;
+  left: 81%;
+  bottom: 3%;
+  translate: -50%;
+  height: 25%;
+  aspect-ratio: 1/2;
+  background: url('./learner.png') 0 0 / 400% 100%;
+  animation: greet 9s steps(1) infinite;
+}
+@keyframes greet {
+  0%, 25%, 62%, 100% { background-position-x: 0; }
+  4%, 10%, 16% { background-position-x: calc(200% / 3); }
+  7%, 13%, 19% { background-position-x: 100%; }
+  43%, 80% { background-position-x: calc(100% / 3); }
+}
+.bank::before {
+  content: "";
+  position: absolute;
+  left: 77%;
+  top: 82%;
+  width: 2%;
+  height: .35%;
+  background: #fffad1;
+  box-shadow: -2vw 1vh #ffdf97, 1vw 2vh #fffad1, -3vw 4vh #ffdf97, 3vw 3vh #fffad1;
+  animation: sparkle 2.6s steps(5) infinite alternate;
+}
+@keyframes sparkle { from { opacity: .1; } to { opacity: 1; transform: translateX(-2vw); } }
+@media (max-aspect-ratio: 4/3) {
+  .scene { background-size: auto 100%; background-position: 74% center; }
+  .learner { left: 78%; height: 21%; }
+  .sky i:nth-child(2), .sky i:nth-child(4) { top: 46%; }
+  .sky i:nth-child(5), .sky i:nth-child(6) { display: none; }
+  .sky i:nth-child(3) { top: 8%; left: 70%; }
+  .intro { top: 28%; }
+}
+.scene[data-paused=true] *, .scene[data-paused=true] *::before { animation-play-state: paused; }
+@media (prefers-reduced-motion: reduce) {
+  .scene *, .scene *::before { animation: none; }
+  .motion { display: none; }
+}
