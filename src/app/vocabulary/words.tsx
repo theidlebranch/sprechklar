@@ -2,7 +2,7 @@
 
 import { useRouter } from "next/navigation";
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { ChevronDown, Plus, Volume2 } from "lucide-react";
 import { z } from "zod";
 import { Button, IconButton, Input, StatusMessage } from "../../components/ui/controls";
@@ -11,6 +11,7 @@ import { tokens } from "../../lib/essentials";
 import { PersonalWord, wordLimit } from "../../lib/schemas/manual-targets";
 import type { library } from "../../server/vocabulary";
 import { postPractice } from "../practice-request";
+import { Pagination } from "./pagination";
 import { Practice } from "./practice";
 import "./words.css";
 
@@ -18,7 +19,7 @@ type Item = ReturnType<typeof library>[number];
 const filters = ["All", "Not used yet", "Used"];
 const colours = ["new", "tried", "beaten", "confident"];
 const normal = (text: string) => tokens(text).join(" ");
-const pageSize = 30;
+const personalPageSize = 15;
 
 function AddWord({ close }: { close: () => void }) {
   const router = useRouter();
@@ -110,9 +111,14 @@ export function Words({ personal, items, groups, tracking }: {
   const [adding, add] = useState(false);
   const [selected, select] = useState<string[]>([]);
   const [practice, start] = useState(false);
-  const [limit, more] = useState(pageSize);
-  const matches = items.filter(item => normal(item.label + " " + item.meaning).includes(normal(query))
+  const [requestedPage, setPage] = useState(1);
+  const results = useRef<HTMLDivElement>(null);
+  const term = normal(query);
+  const matches = items.filter(item => normal(item.label + " " + item.meaning).includes(term)
     && (filter === "All" || (filter === "Used") === !!item.count));
+  const pages = Math.ceil(matches.length / personalPageSize);
+  const page = Math.min(requestedPage, pages || 1);
+  const offset = (page - 1) * personalPageSize;
   const row = (item: Item, topic = "") => <Entry topic={topic} key={item.id} {...{ item, tracking, personal, selected }} toggle={() => {
     start(false);
     select(selected.includes(item.label) ? selected.filter(word => word !== item.label) : [...selected, item.label]);
@@ -122,23 +128,27 @@ export function Words({ personal, items, groups, tracking }: {
   }}>
     <div className="word-tools">
       <Input type="search" aria-label="Search words" autoComplete="off" placeholder={personal ? "Search my words" : "Search German or English"}
-        value={query} onChange={event => { search(event.target.value); more(pageSize); }} />
+        value={query} onChange={event => { search(event.target.value); setPage(1); }} />
       {personal ? tracking && <Button aria-expanded={adding} onClick={() => add(!adding)}><Plus size={15} />Add a word</Button>
         : tracking && <div className="flex gap-1">{filters.map(value =>
           <Chip key={value} aria-pressed={filter === value} onClick={() => choose(value)}>{value}</Chip>)}</div>}
     </div>
-    {adding && <AddWord close={() => { add(false); search(""); }} />}
+    {adding && <AddWord close={() => { add(false); search(""); setPage(1); }} />}
     {personal && tracking && <Card className="word-card">
-      <div className="word-batch">
+      <div className="word-batch scroll-mt-4" ref={results} tabIndex={-1}>
         <div className="flex items-center justify-between gap-2 flex-wrap">
           <small>{selected.length} of {wordLimit} selected</small>
           <Button disabled={!selected.length} aria-expanded={practice} onClick={() => start(!practice)}>Practise these words</Button>
         </div>
         {practice && <Practice targets={selected} topic="Plans for the weekend" suggestions={items.map(item => item.label)} />}
       </div>
-      {matches.slice(0, limit).map(item => row(item))}
-      {matches.length > limit && <Button onClick={() => more(limit + pageSize)}>Show more</Button>}
+      {matches.slice(offset, offset + personalPageSize).map(item => row(item))}
     </Card>}
+    {personal && tracking && <Pagination page={page} pages={pages} change={next => {
+      setPage(next);
+      results.current?.focus({ preventScroll: true });
+      results.current?.scrollIntoView({ block: "start" });
+    }} />}
     {!personal && Object.entries(groups).map(([name, labels], index) => {
       const rows = labels.flatMap(label => matches.filter(item => item.label === label));
       if (!rows.length) return null;

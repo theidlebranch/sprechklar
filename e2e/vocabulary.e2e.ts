@@ -60,3 +60,29 @@ test("added words survive reload and reach the conversation checklist", async ({
   await page.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("list", { name: "Vocabulary targets" }).getByRole("listitem")).toHaveText(targets);
 });
+
+test("My words paginates search results and retains selections across pages", async ({ page }) => {
+  const words = ["Haus", "Baum", "Garten", "Blume", "Wind", "Wolke", "Himmel", "Erde",
+    "Sonne", "Wasser", "Tal", "Berg", "Wald", "Wiese", "Fluss", "See"];
+  for (const label of words) {
+    const response = await page.request.post("/api/words", { data: { label, meaning: "nature" } });
+    expect(response.ok()).toBe(true);
+  }
+  await page.goto("/vocabulary?deck=My%20words");
+  const search = page.getByRole("searchbox");
+  await search.fill("nature");
+  await expect(page.getByRole("checkbox")).toHaveCount(15);
+  const first = page.getByRole("checkbox").first();
+  await first.check();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await expect(page.getByRole("checkbox")).toHaveCount(1);
+  await expect(page.getByRole("button", { name: "Next page" })).toBeDisabled();
+  await page.getByRole("checkbox").check();
+  await page.getByRole("button", { name: "Previous page" }).click();
+  await expect(first).toBeChecked();
+  await expect(page.getByText(/2 of 5 selected/)).toBeVisible();
+  await page.getByRole("button", { name: "Next page" }).click();
+  await search.fill("Wiese");
+  await expect(page.getByRole("checkbox", { name: "Select Wiese", exact: true })).toBeVisible();
+  await expect(page.getByRole("navigation", { name: "Vocabulary pages" })).toHaveCount(0);
+});
