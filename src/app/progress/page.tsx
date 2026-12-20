@@ -48,48 +48,8 @@ export default async function Progress() {
   const timed = sessions.filter(s => s.activeMs !== null);
   const active = timed.length ? timed.reduce((n,s) => n + s.activeMs!, 0) : null;
   const goal = activity.weeklyGoal;
-  const history = <>
-      <div className="flex items-center justify-between"><h2>Recent conversations</h2><Link href="/history">Full history →</Link></div>
-      {!sessions.length && <EmptyState title="No conversations yet" description="Finish a conversation to see your report here."/>}
-      <ul className="progress-sessions">
-        {sessions.slice(0, 5).map(session => <li key={session.id}>
-          <time>{session.day}</time>
-          {session.hasReport || session.transcriptDeleted ? <Link href={`/session/${session.id}/report`}>
-            {session.title}{session.transcriptDeleted && " · Transcript deleted"} →
-          </Link> : <span>{session.title} · Report unavailable</span>}
-          <small>{durationLabel(session.activeMs)} active</small>
-        </li>)}
-      </ul>
-      <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
-        {targets.length > 0 && (
-          <section className="progress-recall [grid-column:1_/_-1]" aria-labelledby="recall">
-            <h2 id="recall">Vocabulary recall</h2>
-            <p className="progress-caption mt-[.45rem]">
-              Each target counts once per conversation.{" "}
-              <Link href="/about#reuse-and-recall">How recall works</Link>
-            </p>
-            <ul>
-              {targets.map(({ id, label, latest, counts }) => (
-                <li key={id}>
-                  <Link href={`/session/${latest}/report#transcript`} title="View the latest report for this target">
-                    <span lang="de">{label}</span> →
-                  </Link>
-                  <dl>
-                    {outcomeOrder.map(outcome => counts[outcome] > 0 && (
-                      <div key={outcome} data-outcome={outcome}>
-                        <dt>{outcomes[outcome]}</dt>
-                        <dd>{counts[outcome]}</dd>
-                      </div>
-                    ))}
-                  </dl>
-                </li>
-              ))}
-            </ul>
-          </section>
-        )}
-  </>;
   return <PageContainer className="progress-page">
-    <Dashboard initial={activity.reportMode} history={history} nerd={<>
+    <Dashboard initial={activity.reportMode} nerd={<>
       <Nerd sessions={sessions} exposure={summary.exposure}/>
       <LearningPatterns table/>
     </>}>
@@ -117,5 +77,32 @@ export default async function Progress() {
         <Activity days={summary.days}/>
       </div>
     </Dashboard>
+    <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
+    {targets.length > 0 && (
+      <section className="progress-recall [grid-column:1_/_-1]" aria-labelledby="recall">
+        <h2 id="recall">Vocabulary recall</h2>
+        <p className="progress-caption mt-[.45rem]">
+          Each target counts once per conversation.{" "}
+          <Link href="/about#reuse-and-recall">How recall works</Link>
+        </p>
+        <ul>
+          {targets.map(({ id, label, latest, counts }) => (
+            <li key={id}>
+              <Link href={`/session/${latest}/report#transcript`} title="View the latest report for this target">
+                <span lang="de">{label}</span> →
+              </Link>
+              <dl>
+                {outcomeOrder.map(outcome => counts[outcome] > 0 && (
+                  <div key={outcome} data-outcome={outcome}>
+                    <dt>{outcomes[outcome]}</dt>
+                    <dd>{counts[outcome]}</dd>
+                  </div>
+                ))}
+              </dl>
+            </li>
+          ))}
+        </ul>
+      </section>
+    )}
   </PageContainer>;
 }

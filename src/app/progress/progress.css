@@ -4,9 +4,6 @@
 .progress-page .ui-segments { border:var(--card-border); padding:3px; border-radius:8px; gap:0; background:var(--paper); }
 .progress-page .ui-segments label { font-size:13px; border-radius:6px; }
 .progress-page .ui-segments label:has(:checked) { color:var(--ink); box-shadow:0 0 0 1px var(--line); }
-.progress-tabs { display:flex; gap:22px; border-bottom:var(--card-border); }
-.progress-tabs button { border:0; border-bottom:2px solid transparent; background:none; border-radius:0; color:var(--muted); padding:0 0 8px; min-height:30px; }
-.progress-tabs button[aria-pressed=true] { border-color:currentColor; color:var(--ink); }
 .insights { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px; align-items:start; }
 .insights > section,.overview-stats,.pattern-table { min-width:0; background:var(--surface); border:var(--card-border); border-radius:12px; padding:14px 18px; font-size:13px; }
 .progress-page .progress-stats { margin:0; }

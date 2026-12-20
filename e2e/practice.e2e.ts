@@ -308,7 +308,7 @@ test("manual recall links a custom conversation to its report, progress and an e
   await expect(page.locator("#recall")).toHaveCount(0);
   const recall = page.locator("#recall").locator("..");
   await page.goto("/progress");
-  await page.getByRole("button", { name: "History", exact: true }).click();
+  await expect(page.getByRole("button", { name: /^(Overview|History)$/ })).toHaveCount(0);
   await expect(recall.getByRole("link", { name: /das Buch/ })).toHaveCount(1);
   await page.getByRole("link", { name: /Practise this/ }).click();
   await expect(page.locator("#draft").getByLabel("German words or phrases")).toHaveValue("bezahlen");
