@@ -15,7 +15,7 @@ export default function Preview() {
     const turns = (i * 17 + 13) % 29;
     if (!turns || i % 9 === 4) return [];
     function sample(operation: string, input: number, output: number, model = recommendedModel.id as string) {
-      return { operation, input, output, cached: Math.floor(input * .35), model,
+      return { operation, calls: turns, durations: Array.from({length: turns}, (_, n) => 320 + n * 45), input, output, cached: Math.floor(input * .35), model,
         provider: model.split("/")[0]!, day: date.toISOString().slice(0, 10) };
     }
     return [

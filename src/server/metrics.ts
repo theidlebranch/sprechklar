@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { and, eq, gte, isNotNull, or, sql, sum } from "drizzle-orm";
 import { OPENROUTER_BASE_URL } from "../lib/settings/model-options";
 import { resolveLearnerId } from "./access";
@@ -33,6 +34,7 @@ export function recordUsage(learnerId: string, base: string | undefined, model: 
         cached: usage.prompt_tokens_details?.cached_tokens ?? usage.prompt_cache_hit_tokens,
       }).onConflictDoNothing());
     } catch {
+      Sentry.logger.warn("Model usage write failed");
       console.warn("Could not save model usage.");
     }
   };
@@ -49,6 +51,8 @@ export async function getMetrics() {
   const since = sql`${start.toISOString().slice(0, 10)}::date::timestamp at time zone 'Europe/Berlin'`;
   const rows = await usingDatabase(db => db.select({
     day, operation, provider, model,
+    calls: sql<number>`count(*)::int`,
+    durations: sql<number[]>`array_remove(array_agg(${events.durationMs}), null)`,
     input: sum(events.input), output: sum(events.output), cached: sum(events.cached),
   }).from(events).where(and(
     eq(events.learnerId, learner), gte(events.recordedAt, since),

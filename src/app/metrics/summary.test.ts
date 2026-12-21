@@ -15,3 +15,9 @@ test("includes both boundary days, fills gaps and breaks down the same usage in 
   expect(operations.breakdown[0]).toMatchObject({ label: "reply", input: 40, output: 10, cached: 10 });
   expect(operations.breakdown[0]?.details.map(d => d.label)).toEqual(["a · one", "b · two"]);
 });
+
+test("uses individual timed attempts for latency and counts untimed calls", () => {
+  const row = {day:"2026-01-03", operation:"goals", provider:"a", model:"one", input:1, output:2, cached:null};
+  expect(summarize([{...row, calls: 4, durations:[900, 100, 200]}], row.day, 7, false).breakdown[0])
+    .toMatchObject({calls:4, median:200, p95:900});
+});

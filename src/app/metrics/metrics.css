@@ -1,16 +1,16 @@
 .metrics { font-variant-numeric: tabular-nums; grid-template-columns: minmax(0, 1fr); }
-.metrics h2 { font-size: 1.1rem; margin: 0; }
+.metrics h2 { font-size: 1rem; margin: 0; }
 .metrics dt i { display: inline-block; width: .55rem; height: .55rem; margin-right: .4rem; border-radius: 2px; }
 .metrics button { background: transparent; color: inherit; font: inherit; cursor: pointer; border: 0; padding: 0; }
 .metric-switch { display: flex; padding: 3px; border-radius: .65rem; background: var(--wash); font-size: .8125rem; color: var(--muted); }
 .metric-switch button { padding: .4rem .65rem; border-radius: .5rem; }
 .metric-switch [aria-pressed=true] { background: var(--surface); color: var(--ink); box-shadow: 0 1px 3px #0002; }
-.metric-plot { display: flex; flex: 1; height: 12rem; background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 50%); border-bottom: 1px solid var(--line); }
+.metric-plot { display: flex; flex: 1; height: clamp(5rem, 12vh, 8rem); background: repeating-linear-gradient(var(--line) 0 1px, transparent 1px 50%); border-bottom: 1px solid var(--line); }
 .metric-plot button { flex: 1; min-width: 0; display: flex; flex-direction: column; justify-content: end; align-items: center; }
 .metric-plot button:is(:hover,:focus) { background: var(--wash); }
 .metric-plot span { width: min(78%, 3rem); }
 .metrics table { width: 100%; border-collapse: collapse; text-align: right; font-size: .875rem; }
-.metrics :is(th,td) { padding: .85rem .55rem; border-bottom: 1px solid var(--line); }
+.metrics :is(th,td) { padding: .55rem .4rem; border-bottom: 1px solid var(--line); }
 .metrics th:first-child { text-align: left; min-width: 11rem; overflow-wrap: anywhere; }
 .metrics thead { color: var(--muted); font-size: .8125rem; }
 .metrics tbody th { font-weight: 400; }
@@ -19,3 +19,6 @@
 .metrics th svg { flex: none; }
 .metrics [aria-expanded=true] svg { transform: rotate(90deg); }
 .metrics tfoot { font-weight: 600; }
+
+.metrics .card-surface { padding: 1rem 1.15rem; min-width: 0; }
+.metrics thead th { white-space: nowrap; }

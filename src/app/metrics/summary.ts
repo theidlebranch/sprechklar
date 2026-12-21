@@ -1,5 +1,5 @@
 type Counts = { input: number; output: number; cached: number | null };
-export type Row = Counts & { day: string; operation: string; provider: string; model: string };
+export type Row = Counts & { day: string; calls?: number; durations?: number[]; operation: string; provider: string; model: string };
 
 export function total(rows: Counts[]) {
   return rows.reduce<Counts>((a, b) => ({
@@ -18,14 +18,20 @@ export function summarize(rows: Row[], today: string, period: number, byProvider
   const selected = rows.filter(row => row.day >= dates[0]! && row.day <= today);
   const daily = Map.groupBy(selected, row => row.day);
   const days = dates.map(day => ({ day, ...total(daily.get(day) ?? []) }));
-  const provider = (row: Row) => row.provider + " · " + row.model;
+  const provider = (row: Row) => row.model.startsWith(row.provider + "/") ? row.model : row.provider + " · " + row.model;
   const operation = (row: Row) => row.operation;
   function groups(items: Row[], key: (row: Row) => string) {
     return Array.from(Map.groupBy(items, key), ([label, entries]) => ({ label, entries, ...total(entries) }))
       .sort((a, b) => b.input + b.output - a.input - a.output || a.label.localeCompare(b.label));
   }
+  function performance(group: ReturnType<typeof groups>[number]) {
+    const times = group.entries.flatMap(row => row.durations ?? []).sort((a,b) => a - b);
+    const percentile = (fraction: number) => times[Math.ceil(times.length * fraction) - 1] ?? null;
+    return { ...group, calls: group.entries.reduce((sum,row) => sum + (row.calls ?? 1), 0),
+      median: percentile(.5), p95: percentile(.95) };
+  }
   const breakdown = groups(selected, byProvider ? provider : operation).map(group => ({
-    ...group, details: groups(group.entries, byProvider ? operation : provider),
+    ...performance(group), details: groups(group.entries, byProvider ? operation : provider).map(performance),
   }));
   return { days, breakdown, totals: total(selected) };
 }

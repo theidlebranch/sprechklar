@@ -29,7 +29,7 @@ test.skipIf(process.env.RUN_DATABASE_TESTS !== "1")("aggregates retries for the 
       ...details, requestId, costUsd: "0.00000032", reasoningTokens: 2, learnerId: learner,
     }));
     const { rows, today } = await getMetrics();
-    expect(rows).toEqual([{ day: today, input: 80, output: 6, cached: 20,
+    expect(rows).toEqual([{ day: today, calls: 2, durations: [456, 456], input: 80, output: 6, cached: 20,
       model: "example/model", provider: "example", operation: "Goal checks" }]);
   } finally {
     await usingDatabase(db => db.delete(modelUsage).where(inArray(modelUsage.learnerId, [learner, other])));
@@ -38,6 +38,7 @@ test.skipIf(process.env.RUN_DATABASE_TESTS !== "1")("aggregates retries for the 
 
 test.skipIf(process.env.RUN_DATABASE_TESTS !== "1")("links reply and goal calls to one session and detaches on deletion", async () => {
   vi.stubEnv("APP_MODE", "local");
+  vi.stubEnv("MODEL_ENDPOINT_NETWORK", "local");
   vi.stubEnv("MODEL_BASE_URL", "https://example.test/v1");
   vi.stubEnv("MODEL_NAME", "test-model");
   vi.stubEnv("DECISION_MODEL", "decision-test");
