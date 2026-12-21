@@ -5,6 +5,7 @@ test("vocabulary search and collections are usable without private exports", asy
   await page.goto("/");
   await page.getByRole("link", {name: "Words", exact: true}).click();
   await expect(page.getByRole("heading", { name: "Everyday expressions (47)" })).toBeVisible();
+  await expect(page.getByText("3+ conversations", {exact: true})).toBeVisible();
   await page.getByRole("searchbox").fill("möchte");
   await expect(page.getByText("Ich möchte", {exact:true})).toBeVisible();
   for (const deck of ["A1","A2","B1"]) {

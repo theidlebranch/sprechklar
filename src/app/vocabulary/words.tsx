@@ -133,6 +133,13 @@ export function Words({ personal, items, groups, tracking }: {
         : tracking && <div className="flex gap-1">{filters.map(value =>
           <Chip key={value} aria-pressed={filter === value} onClick={() => choose(value)}>{value}</Chip>)}</div>}
     </div>
+    {!personal && tracking && <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Usage by conversation">
+      {["Not used yet", "1 conversation", "2 conversations", "3+ conversations"].map((label, index) =>
+        <span key={label} className="inline-flex items-center gap-1.5">
+          <span aria-hidden className="word-dot" style={{color: "var(--state-" + colours[index] + ")", background: index ? "currentColor" : undefined}} />
+          {label}
+        </span>)}
+    </div>}
     {adding && <AddWord close={() => { add(false); search(""); setPage(1); }} />}
     {personal && tracking && <Card className="word-card">
       <div className="word-batch scroll-mt-4" ref={results} tabIndex={-1}>
