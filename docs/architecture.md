@@ -66,7 +66,7 @@ Browser speech runs in the browser, so its adapter lives in client code and talk
 
 1. The browser uses dictation to fill the editor. On submission it posts the final wording, request ID and optional speaking measurements to `POST /api/sessions/:id/turns`.
 2. Server stores the learner turn with the exact submitted text.
-3. Server loads the saved session limits, builds the reply prompt and calls the conversation model. A separate cheap decision model judges the learner turn at the same time.
+3. Server loads the saved session limits, builds the reply prompt and calls the conversation model. A separate decision model judges the learner turn at the same time.
 4. Checker tests the reply. On failure: one retry with the offending words named. Still failing: use it and mark the turn. A failed decision call keeps that reply and adds no goals.
 5. Server stores the partner turn and returns text plus an optional hint for the learner's previous line.
 6. Browser speaks the reply and reports speech delay.
@@ -122,4 +122,29 @@ The page groups by Berlin calendar day, configured model and operation over 7, 3
 
 Migration `0011_usage_details` adds optional session links and request metadata. Each server generation gets a fresh UUID shared by the reply and goal check. Each operation counts attempts from one, including internal retries. A unique index on learner, request, operation and attempt makes repeated inserts idempotent. A new generation after an interrupted turn gets a fresh UUID. Session deletion clears the foreign key. Settings tests have no session.
 
-Duration measures elapsed milliseconds through response consumption, excluding the usage insert. The configured model and the model ID returned by the endpoint are separate. Reasoning tokens are already part of completion counts. Only OpenRouter's reported cost is stored as decimal USD. Other compatible endpoints have no assumed currency. Missing details and historical fields remain null. The dashboard continues to show token counts only. The development-only /metrics/preview route renders synthetic usage without writing any records.
+Duration measures elapsed milliseconds through response consumption, excluding the usage insert. The configured model and the model ID returned by the endpoint are separate. Reasoning tokens are already part of completion counts. Only OpenRouter's reported cost is stored as decimal USD. Other compatible endpoints have no assumed currency. Missing details and historical fields remain null. The dashboard shows reported token counts, timed call percentiles and attempt counts. The development-only /metrics/preview route renders synthetic usage without writing any records.
+
+## Sentry monitoring
+
+Set NEXT_PUBLIC_SENTRY_DSN in .env.local or in the Vercel environment before building.
+Without it, the browser and server skip SDK initialization. Use a public project DSN,
+never an auth token. The Vercel environment and Git commit identify deployments.
+Development samples every trace. Production and preview sample 10% of traces.
+Errors are independent of trace sampling.
+
+For readable production stacks set SENTRY_ORG and SENTRY_PROJECT to the Sentry
+slugs and add SENTRY_AUTH_TOKEN as a sensitive build secret in Vercel. Redeploy
+after changing these settings. The build uploads source maps only with a token
+and removes generated client maps. Keep the token out of source control.
+
+Check Issues for unhandled failures and caught server failures. In Logs, search
+for "Turn stream failed" or "Practice request failed" and inspect status and
+application code. Request and stream completion logs include durationMs.
+Speech recognition failures carry no recording or transcript. Trace spans keep
+operation categories and timing, dropping SQL, URLs and input. Exceptions keep
+stack locations and replace free-form messages. Console forwarding, breadcrumbs
+and Session Replay are intentionally omitted to protect learner content.
+
+### Structured model requests
+
+OpenRouter goal checks and reports use the Vercel AI SDK with an OpenAI-compatible provider and a task-specific JSON schema. The SDK retry count is zero. Only the decision caller retries malformed output once. Report validation can salvage individual grounded findings without issuing another report request. Spoken replies retain the streaming adapter. Custom compatible endpoints continue using their existing JSON contract. Public requests use the fetch implementation and DNS-checking dispatcher from the same Undici version, with redirects disabled.
