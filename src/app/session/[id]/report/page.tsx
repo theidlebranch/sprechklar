@@ -1,3 +1,4 @@
+import { goalSource } from "../../../../lib/schemas/session";
 import { CircleCheck, Crosshair, ArrowRight, ChevronDown } from "lucide-react";
 import { correctionKey } from "../../../../server/conversation/learning";
 import { Trends } from "./trends";
@@ -44,12 +45,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const { plan, unit, scenario, open, grammarId, targetWords, recallTargets } = practice.spec;
   const { evidence, measurements, current } = detail;
   const goals = new Map<number, number>();
-  for (const turn of trusted) {
-    const reply = practice.turns.find(t => t.index === turn.index + 1);
-    if (reply?.speaker === "partner") {
-      for (const goal of reply.check.achieved ?? []) {
-        if (plan?.goals[goal] && !goals.has(goal)) goals.set(goal, turn.index);
-      }
+  for (const reply of practice.turns) {
+    if (reply.speaker !== "partner") continue;
+    for (const goal of reply.check.achieved ?? []) {
+      const index = goalSource(reply.check, reply.index, goal);
+      if (plan?.goals[goal] && !goals.has(goal) && trusted.some(turn => turn.index === index)) goals.set(goal, index);
     }
   }
   const all = [...corrections].flatMap(([turnIndex, items]) => items.map(item => {
@@ -151,7 +151,11 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </section>
       {deleted ? <section><h2>Transcript deleted</h2><p>Your activity counts are saved. These words no longer count towards your vocabulary.</p></section> : <>
         <ReportStatus id={id} revision={revision} status={report.status} />
-        {analysis?.memoryIncomplete && <p>Some learning patterns could not be saved.</p>}
+        {analysis?.memoryIncomplete && <p>Your report is saved. {analysis.memoryIssue === "evidence"
+          ? "Memory skipped examples that couldn’t be verified against your messages."
+          : analysis.memoryIssue === "classification"
+            ? "Some examples couldn’t be matched to a learning pattern."
+            : "Some examples couldn’t be saved to Memory."}</p>}
         <div className="report-summary">
         {!!highlights.length && <section className="report-wins"><h2><CircleCheck size={17} aria-hidden/>Nice work</h2>
           {highlights.map(w => <div key={w.said} className="mt-3">

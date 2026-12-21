@@ -59,7 +59,7 @@ test("Memory opens from the sidebar and offers an icon download", async ({ page 
   const memory = page.getByRole("navigation", { name: "Main" }).getByRole("link", { name: "Memory" });
   await memory.click();
   await expect(memory).toHaveAttribute("aria-current", "page");
-  await expect(page.getByRole("heading", { level: 1 })).toHaveText("What Sprechklar remembers about your German");
+  await expect(page.getByRole("heading", { level: 1 })).toHaveText("Memory");
   const download = page.getByRole("link", { name: "Export learning memory" });
   await expect(download.locator("svg")).toBeVisible();
   await expect(download).toHaveText("");

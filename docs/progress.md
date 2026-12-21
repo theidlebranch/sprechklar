@@ -87,7 +87,7 @@ Apply migration `0009_learning_memory` before deploying. It adds shared categori
 
 The conversation and transcript show the same background review state. You can open a report during analysis. A failed or expired review can be retried. Missing or invalid memory data leaves the report available with a notice. A stale report revision cannot publish new observations.
 
-Progress groups lesson-sized patterns by category after corrections in two separate conversations. Settings → Memory includes single observations too. Both show up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
+Progress groups lesson-sized patterns by category after corrections in two separate conversations. Memory includes single observations too. Both show up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
 
 - **Observed** means there is evidence but fewer than two conversations with corrections.
 - **Recurring** means corrections occurred in at least two conversations.
@@ -98,3 +98,15 @@ Progress groups lesson-sized patterns by category after corrections in two separ
 These are estimates based on model interpretations of actual quotes. The thresholds live in `learningRules`. The current session level does not limit the learning catalogue.
 
 Dismissing a correction removes its linked observation. Editing or disputing a message removes its observations. Rechecks only contribute after acceptance and with validated lesson information. Transcript or session deletion cascades to source-linked observations. Forgetting a pattern or all memory removes the learner's observations while keeping reports and shared definitions. A timestamp prevents old sessions from repopulating forgotten evidence on retry. The private JSON download contains all retained observations with dates and lesson names.
+
+### Memory evidence and diagnostics
+
+The single report call selects existing patterns by numeric references scoped to its catalogue, using meaning across different phrasings. The catalogue includes reviewed curriculum titles even on first use. Corrections can carry pattern IDs directly, validated against the retained correction. New shared titles must pass the generic language-term check. Verified grammar findings also contribute under reviewed curriculum titles, even if the learning array is malformed. Each example must be grounded in submitted learner text. Writing-only changes, dismissed feedback and disputed evidence stay out. A failed pattern insert rolls back its own group. Sentry receives stage, issue counts and safe database codes without model or transcript text.
+
+Memory prioritises recurring corrections, links evidence to reports and offers mapped grammar practice. A correction is resolved against its retained turn, exact wording and replacement key. Two replacements for the same quote can be dismissed independently. Ambiguous historic titles do not select a lesson. Reports distinguish missing evidence, classification problems and failed saves. Only this learner’s previously corrected skills receive a revisit flag. Prior examples never supply evidence for a new report.
+
+The Essentials legend counts conversations (zero, one, two or three and above). Metrics count token-bearing attempts and calculate nearest-rank P50 and P95 from recorded durations in the selected range.
+
+Memory also shows retained spoken corrections without a linked pattern under “Corrections from reports”. They do not affect trends or modify saved reports. Disputed or dismissed evidence is excluded. Because unlinked corrections cannot be attributed to a forgotten pattern, only corrections after the latest forget or reset appear here.
+
+The reviewed catalogue also covers spoken vocabulary and conversation skills. Select their numeric IDs when applicable. When proposing a new shared skill, omit the ID and provide both restricted labels. Missing titles and rejected labels have separate diagnostic counts.
