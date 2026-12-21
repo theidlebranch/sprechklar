@@ -40,7 +40,7 @@ test("retries a bad decision once and keeps only grounded goals", async () => {
   expect(speak).toHaveBeenCalledTimes(1);
   const failed = vi.fn().mockResolvedValue("invalid");
   const kept = await converse(lesson, history, async () => "Gern.", undefined, coaching, failed);
-  expect(kept).toMatchObject({ text: "Gern.", check: { achieved: [], closed: false } });
+  expect(kept).toMatchObject({ text: "Gern.", check: { achieved: [], closed: false, goalCheckFailed: true } });
   expect(failed).toHaveBeenCalledTimes(2);
 });
 
@@ -62,20 +62,19 @@ test("a finished content goal keeps the partner's answer", async () => {
   expect(result?.text).toBe("Was noch?");
 });
 
-test("the farewell closes in role even if the model asks another question", async () => {
+test("goal closure never replaces the spoken reply", async () => {
   const result = await converse(lesson, [{ role: "user", content: "Tschüss!" }], async () => "Was noch?", undefined,
     { done: [0, 1], previous: [] }, async () => JSON.stringify({ achieved: [{ goal: 2, said: "Tschüss!" }] }));
   expect(result?.check.closed).toBe(true);
-  expect(result?.text).toMatch(/Tschüss|Auf Wiedersehen/u);
-  expect(result?.text).not.toContain("?");
+  expect(result?.text).toBe("Was noch?");
 });
 
-test("goodbye in the same message as another goal stays open", async () => {
+test("goodbye can complete alongside another goal", async () => {
   const result = await converse(lesson, [{ role: "user", content: "Ich möchte Tee. Tschüss!" }], async () => "Gerne!",
     undefined, { done: [1], previous: [] }, async () => JSON.stringify({
       achieved: [{ goal: 0, said: "Ich möchte Tee" }, { goal: 2, said: "Tschüss!" }],
     }));
-  expect(result?.check).toMatchObject({ achieved: [0], closed: false });
+  expect(result?.check).toMatchObject({ achieved: [0, 2], closed: true });
   expect(result?.text).toBe("Gerne!");
 });
 
@@ -159,18 +158,18 @@ test("two named relatives count when the decision quotes the learner", async () 
   expect(result).toMatchObject({ text: "Schön.", check: { achieved: [0], closed: false } });
 });
 
-test("goodbye counts after the other goals and stays open while one is missing", async () => {
+test("goodbye counts independently but missing goals keep the session open", async () => {
   const mixed = "Okay, sehr gut! Danke und Tschüss.";
   const blocked = await converse(family, [{ role: "user", content: mixed }], async () => "Tschüss! Bis bald!",
     undefined, { done: [1], previous: [] }, async () => JSON.stringify({ achieved: [{ goal: 2, said: "Danke und Tschüss" }] }));
-  expect(blocked).toMatchObject({ text: "Tschüss! Bis bald!", check: { achieved: [], closed: false } });
+  expect(blocked).toMatchObject({ text: "Tschüss! Bis bald!", check: { achieved: [2], closed: false } });
   const thanks = await converse(family, [{ role: "user", content: mixed }], async () => "Tschüss! Bis bald!",
     undefined, { done: [0, 1], previous: [] }, async () => JSON.stringify({ achieved: [{ goal: 2, said: "Danke und Tschüss" }] }));
   expect(thanks?.check).toMatchObject({ achieved: [2], closed: true });
   const clean = await converse(family, [{ role: "user", content: "Auf wiedersehen!" }], async () => "Ok.",
     undefined, { done: [0, 1], previous: [] }, async () => JSON.stringify({ achieved: [{ goal: 2, said: "Auf wiedersehen!" }] }));
   expect(clean?.check).toMatchObject({ achieved: [2], closed: true });
-  expect(clean?.text).toMatch(/Tschüss|Auf Wiedersehen/u);
+  expect(clean?.text).toBe("Ok.");
 });
 
 test("a quote missing from the learner message does not count", async () => {
@@ -196,7 +195,7 @@ test("a missed comparison can be recognised on the next exchange", async () => {
   expect(result?.check.achieved).toEqual([1]);
 });
 
-test("a late comparison and a separate goodbye close together, without moving corrections", async () => {
+test("a late comparison cannot imply an unjudged goodbye or move corrections", async () => {
   const dialogue: Message[] = [
     { role: "user", content: "Ich spreche Englisch und ein bisschen Deutsch." },
     { role: "assistant", content: "Ich spreche Spanisch." },
@@ -204,7 +203,7 @@ test("a late comparison and a separate goodbye close together, without moving co
   ];
   const check = async (said: string) => (await converse(family, dialogue, spoken(), undefined,
     { ...coaching, done: [0] }, async () => JSON.stringify({ achieved: [{ goal: 1, said, better: "Andere Form" }] })))?.check;
-  expect(await check("englisch und ein bisschen deutsch")).toMatchObject({ achieved: [1, 2], closed: true, goalCorrections: [] });
+  expect(await check("englisch und ein bisschen deutsch")).toMatchObject({ achieved: [1], closed: false, goalCorrections: [] });
   for (const invalid of ["Spanisch", "Engl", "Deutsch Okay", "Deutsch und Englisch"]) {
     expect(await check(invalid)).toMatchObject({ achieved: [], closed: false });
   }
@@ -219,4 +218,35 @@ test("an earlier goodbye or a mention of the phrase does not close the scene", a
   const result = await converse(family, dialogue, spoken(), undefined, { ...coaching, done: [0, 1] },
     async () => JSON.stringify({ achieved: [{ goal: 2, said: "Tschüss!" }] }));
   expect(result?.check).toMatchObject({ achieved: [], closed: false });
+});
+
+test("only open IDs reach the judge and a finished plan skips it", async () => {
+  const decide = vi.fn(async (messages: Message[]) => {
+    expect(messages[0]?.content).toContain('"goal":2');
+    expect(messages[0]?.content).not.toContain("Order a drink");
+    return '{"achieved":[]}';
+  });
+  await judged(decide, "Danke!", [0, 1]);
+  await judged(decide, "Danke!", [0, 1, 2]);
+  expect(decide).toHaveBeenCalledOnce();
+});
+
+test("the judge can recover evidence outside the reply window", async () => {
+  const full: Message[] = [...history, ...Array.from({length: 9}, () => [
+    {role: "assistant" as const, content: "Noch etwas?"}, {role: "user" as const, content: "Nein."},
+  ]).flat()];
+  const decide = vi.fn(async () => JSON.stringify({achieved: [{goal: 0, said: "Ich möchte Tee."}]}));
+  const result = await converse(lesson, full.slice(-15), spoken(), undefined, coaching, decide, full);
+  expect(result?.check.goalSources).toEqual([{goal: 0, turnIndex: 0}]);
+  expect(decide).toHaveBeenCalledWith([expect.objectContaining({role: "system"}),
+    {role: "user", content: JSON.stringify({transcript: full.map(m => ({
+      speaker: m.role === "user" ? "learner" : "partner", text: m.content,
+    }))})}]);
+});
+
+test("a provider failure preserves the dialogue without a second transport attempt", async () => {
+  const decide = vi.fn().mockRejectedValue(new Error("network"));
+  const result = await judged(decide, "Danke!");
+  expect(result).toMatchObject({text:"Danke!", check:{achieved:[], goalCheckFailed:true}});
+  expect(decide).toHaveBeenCalledOnce();
 });

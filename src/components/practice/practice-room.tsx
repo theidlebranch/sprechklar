@@ -1,3 +1,4 @@
+import { goalSource } from "../../lib/schemas/session";
 import { GoalPreview } from "./goal-preview";
 import { scoreRecall, freezeTargets, type RecallTarget } from "../../lib/recall";
 import { sceneCast } from "../../lib/cast";
@@ -109,8 +110,9 @@ export function GoalList({ plan, turns, report }: {
         const correction = corrections.find(item => item.goal === i);
         const Icon = done ? CircleCheck : Circle;
         const status = correction ? "Reached with a correction" : done ? "Reached" : "Open";
-        const reply = turns.findIndex(turn => turn.speaker === "partner" && turn.check.achieved?.includes(i));
-        const source = turns[reply - 1];
+        const reply = turns.find(turn => turn.speaker === "partner" && turn.check.achieved?.includes(i));
+        const source = reply?.speaker === "partner"
+          ? turns.find(turn => turn.index === goalSource(reply.check, reply.index, i)) : undefined;
         const evidence = !report && source?.speaker === "learner" && source.text;
         return <li key={goal} data-later={!done && !visible.includes(i)} data-done={done} data-corrected={!!correction}>
           <Icon size={16} role="img" aria-label={status} />

@@ -1,3 +1,5 @@
+import { goalSource } from "../../lib/schemas/session";
+import { reportLearningFailure } from "../monitoring";
 import { goalProgress } from "./goals";
 import { publishMemory } from "../memory";
 import { acceptedFinding, correctionKey } from "./learning";
@@ -74,13 +76,17 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
       turn.disputed = input.action === "dispute";
       if (input.action === "edit") turn.text = input.text;
       await tx.update(turns).set({ text: turn.text, disputed: turn.disputed }).where(at(id, turnIndex));
-      // Live goal evidence is stored on the immediately following partner reply.
-      if (check) {
-        check.achieved = [];
-        check.goalCorrections = [];
+      for (const reply of rows) {
+        if (reply.speaker !== "partner" || !reply.check) continue;
+        const saved = CheckResult.parse(reply.check);
+        const affected = new Set(saved.achieved?.filter(goal => goalSource(saved, reply.index, goal) === turnIndex));
+        if (!affected.size) continue;
+        saved.achieved = saved.achieved?.filter(goal => !affected.has(goal));
+        saved.goalSources = saved.goalSources?.filter(item => !affected.has(item.goal));
+        saved.goalCorrections = saved.goalCorrections?.filter(item => !affected.has(item.goal));
+        await tx.update(turns).set({check: saved}).where(at(id, reply.index));
       }
-    }
-    if (check && partner) await tx.update(turns).set({ check }).where(at(id, partner.index));
+    } else if (check && partner) await tx.update(turns).set({ check }).where(at(id, partner.index));
 
     const next = applyFeedback(analysis, feedback, input);
     const source = and(eq(observations.sessionId,id),eq(observations.turnIndex,turnIndex));
@@ -92,8 +98,12 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
       if (ended && findings.length) {
         try {
           await tx.transaction(inner=>publishMemory(inner,learner,id,ended,findings,"append"));
-        } catch {
-          if (next.analysis) next.analysis.memoryIncomplete = true;
+        } catch (error) {
+          reportLearningFailure("persistence", { attempted: findings.length }, error);
+          if (next.analysis) {
+            next.analysis.memoryIncomplete = true;
+            next.analysis.memoryIssue = "storage";
+          }
         }
       }
       const items = await tx.select().from(observations).where(source);

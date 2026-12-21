@@ -31,10 +31,11 @@ const generate = active
     reasoningEffort: process.env.MODEL_REASONING_EFFORT,
   });
 const decide = active
-  ? await usingDatabase((db) => activeModel(db, { ...options, role: "decision", maxTokens: decisionMaxTokens }))
+  ? await usingDatabase((db) => activeModel(db, { ...options, role: "decision" }))
   : modelClient({
     ...options,
-    maxTokens: decisionMaxTokens,
+    structuredTask: "goals",
+    maxTokens: decisionMaxTokens(process.env.DECISION_REASONING_EFFORT || "none"),
     baseUrl: process.env.MODEL_BASE_URL,
     model: process.env.DECISION_MODEL || process.env.MODEL_NAME,
     key: process.env.MODEL_API_KEY,

@@ -149,6 +149,7 @@ export function TextPractice({ id, review, ended, turns, savedPending, partnerNa
             text={turn.text}>
             {turn.speaker === "partner" && <>
               {(turn.check.needsRetry ?? !turn.check.passed) && <small>This reply may be above the lesson’s level.</small>}
+              {turn.check.goalCheckFailed && <small role="status">Goal check unavailable. Your next message will recheck open goals.</small>}
               <ButtonGroup label="Reply actions">
                 <PlayGerman allowOnline={allowOnline} onAllow={enableOnline} id={`${id}:${turn.index}`} text={turn.text} onEnded={turn === turns.at(-1) ? () => activity.heard() : undefined} />
                 <SimplerReply sessionId={id} index={turn.index} onUsed={turn === turns.at(-1) ? () => activity.simplified() : undefined} />

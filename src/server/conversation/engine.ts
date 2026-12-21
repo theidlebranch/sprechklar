@@ -1,6 +1,6 @@
 import { sceneCast } from "../../lib/cast";
 import { freezeTargets } from "../../lib/recall";
-import { closeReply, decisionMessages, generateReply, judgeGoals } from "./coached-reply";
+import { decisionMessages, generateReply, judgeGoals } from "./coached-reply";
 import { coachingPrompt, type Coaching } from "./goals";
 import { opportunities } from "../../lib/guidance";
 import { grammarTopic } from "../../lib/grammar";
@@ -159,10 +159,10 @@ function introducedNames(history: Message[]) {
     : []);
 }
 
-export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate, context: Coaching = { done: [], previous: [] }, decide?: Generate): Promise<{ text: string; check: CheckResult } | null> {
+export async function converse(spec: LessonSession, history: Message[], generate: Generate, onDelta?: DraftUpdate, context: Coaching = { done: [], previous: [] }, decide?: Generate, decisionHistory = history): Promise<{ text: string; check: CheckResult } | null> {
   const learnerNames = introducedNames(history);
   const prompt = buildPrompt(spec, context);
-  const judging = decisionMessages(spec, history, context);
+  const judging = decisionMessages(spec, decisionHistory, context);
   const decision = judging
     ? judgeGoals(spec, judging, decide, context.done)
     : Promise.resolve(null);
@@ -198,8 +198,7 @@ export async function converse(spec: LessonSession, history: Message[], generate
     }
     const progress = await decision;
     if (!text) return null;
-    const spoken = progress ? closeReply(text, progress, spec) : text;
-    return { text: spoken, check: { ...progress, ...level, regenerations } };
+    return { text, check: { ...progress, ...level, regenerations } };
   } catch (error) {
     await decision;
     throw error;

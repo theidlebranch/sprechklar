@@ -16,7 +16,9 @@ const model = createServer(async (req, res) => {
   }).parse(JSON.parse(body));
   if (!stream) {
     if (messages[0]?.content.startsWith("Zielprüfung")) {
-      const text = messages.at(-1)?.content ?? "";
+      const {transcript} = z.object({transcript: z.array(z.object({text: z.string()}))})
+        .parse(JSON.parse(messages.at(-1)!.content));
+      const text = transcript.at(-1)?.text;
       const achieved = text === "Ich möchtet Tee." ? [{ goal: 0, said: text, better: "Ich möchte Tee." }]
         : text === "Ich esse gern Kuchen." ? [{ goal: 1, said: text }]
         : text === "Tschüss!" ? [{ goal: 2, said: text }]
@@ -258,7 +260,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.locator("#turn-0 mark")).toHaveText("Ich möchtet Tee.");
   await page.evaluate(() => { Reflect.deleteProperty(Window.prototype,"speechSynthesis"); Reflect.deleteProperty(window,"speechSynthesis"); });
   await page.getByRole("button", { name:"Play reply", exact:true }).click();
-  await expect(page.getByText("This browser can’t play speech. Try desktop Chrome or Edge.")).toBeVisible();
+  await expect(page.getByText("Playback isn’t available in this browser.")).toBeVisible();
   await expect(page.locator("#turn-0")).toContainText("Ich möchte Tee.");
   await expect(page.locator("#turn-1 mark")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Corrections" })).toHaveCount(0);

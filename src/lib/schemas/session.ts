@@ -57,6 +57,8 @@ export type SessionSpec = z.infer<typeof SessionSpec>;
 
 export const CheckResult = z.object({
   achieved: z.array(z.int().nonnegative()).optional(),
+  goalSources: z.array(z.object({ goal: z.int().nonnegative(), turnIndex: z.int().nonnegative() })).optional(),
+  goalCheckFailed: z.boolean().optional(),
   goalCorrections: z.array(z.object({
     goal: z.int().nonnegative(), said: z.string().min(1), better: z.string().min(1),
   })).optional(),
@@ -99,3 +101,9 @@ export const LearnerTurn = z.object({
 
 export const Turn = z.discriminatedUnion("speaker", [PartnerTurn, LearnerTurn]);
 export type Turn = z.infer<typeof Turn>;
+
+
+// Legacy checks credited the immediately preceding submission.
+export function goalSource(check: CheckResult, replyIndex: number, goal: number) {
+  return check.goalSources?.find(item => item.goal === goal)?.turnIndex ?? replyIndex - 1;
+}

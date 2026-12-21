@@ -1,3 +1,5 @@
+import { unwrapJson } from "./structured";
+import { reportLearningFailure } from "../monitoring";
 import { z } from "zod";
 import type { DraftUpdate, Generate, LessonSession, Message } from "./engine";
 import { decisionPrompt, isFarewellGoal, type Coaching } from "./goals";
@@ -12,6 +14,7 @@ const Decision = z.object({
 
 type GoalProgress = {
   achieved: number[];
+  goalSources?: { goal: number; turnIndex: number }[];
   goalCorrections: { goal: number; said: string; better: string }[];
   closed: boolean;
 };
@@ -30,8 +33,7 @@ export async function generateReply(messages: Message[], generate: Generate, upd
 }
 
 function parseDecision(raw: string) {
-  const json = raw.trim().replace(/^```(?:json)?\s*/iu, "").replace(/\s*```$/u, "");
-  return Decision.parse(JSON.parse(json));
+  return Decision.parse(JSON.parse(unwrapJson(raw)));
 }
 
 function tokens(text: string) {
@@ -43,12 +45,7 @@ function supports(message: string, quote: string) {
   return phrase !== "" && ` ${tokens(message)} `.includes(` ${phrase} `);
 }
 
-function clearGoodbye(text: string) {
-  const last = text.normalize("NFC").toLocaleLowerCase("de").trim().replace(/[.!]+$/u, "").split(/[.!]/u).at(-1)?.trim();
-  return !!last && /^(?:(?:okay|gut|danke|vielen dank|also|und|dann)[, ]+)*(?:tschüss|auf wiedersehen|auf wiederhören|bis bald|bis später|bis dann)$/u.test(last);
-}
-
-function acceptDecision(goals: string[], learner: string, earlier: string[], raw: string, done: number[]): GoalProgress | null {
+function acceptDecision(goals: string[], learner: string, earlier: Message[], raw: string, done: number[]): GoalProgress | null {
   let result: z.infer<typeof Decision>;
   try {
     result = parseDecision(raw);
@@ -56,20 +53,19 @@ function acceptDecision(goals: string[], learner: string, earlier: string[], raw
     return null;
   }
   const achieved: number[] = [];
+  const goalSources: NonNullable<GoalProgress["goalSources"]> = [];
   const goalCorrections: GoalProgress["goalCorrections"] = [];
-  const recovered = new Set<number>();
   for (const [goal, label] of goals.entries()) {
     if (done.includes(goal)) continue;
     const farewell = isFarewellGoal(label);
     const candidates = result.achieved.filter(item => item.goal === goal);
     const current = candidates.find(item => supports(learner, item.said));
-    if (farewell) {
-      // A late decision may recover earlier work, but never bundle a new task with goodbye.
-      if (!goals.every((_, index) => index === goal || done.includes(index) || recovered.has(index))) continue;
-      if (!current && !clearGoodbye(learner)) continue;
-    } else if (!current) {
-      if (!candidates.some(item => earlier.some(text => supports(text, item.said)))) continue;
-      recovered.add(goal);
+    if (!current) {
+      if (farewell) continue;
+      const turnIndex = earlier.findLastIndex(message => message.role === "user" &&
+        candidates.some(item => supports(message.content, item.said)));
+      if (turnIndex < 0) continue;
+      goalSources.push({goal, turnIndex});
     }
     achieved.push(goal);
     // Report corrections belong to the immediately preceding submission.
@@ -78,15 +74,7 @@ function acceptDecision(goals: string[], learner: string, earlier: string[], raw
     }
   }
   const closed = goals.every((_, index) => done.includes(index) || achieved.includes(index));
-  return { achieved, goalCorrections, closed };
-}
-
-async function ask(generate: Generate, messages: Message[]) {
-  try {
-    return await generate(messages);
-  } catch {
-    return null;
-  }
+  return { achieved, goalCorrections, closed, ...(goalSources.length && {goalSources}) };
 }
 
 export async function judgeGoals(spec: LessonSession, messages: Message[], generate: Generate | undefined, done: number[]) {
@@ -95,30 +83,27 @@ export async function judgeGoals(spec: LessonSession, messages: Message[], gener
   const blank = emptyProgress(goals, done);
   const learner = messages.at(-1);
   if (!generate || learner?.role !== "user") return blank;
-  const earlier = messages.slice(0, -1).flatMap(message => message.role === "user" ? [message.content] : []);
+  const earlier = messages.slice(1, -1);
   const read = async (dialogue: Message[]) => {
-    const raw = await ask(generate, dialogue);
+    const raw = await generate(dialogue);
     return raw ? acceptDecision(goals, learner.content, earlier, raw, done) : null;
   };
-  return await read(messages)
-    ?? await read([...messages, { role: "user", content: "Antworte nur mit dem JSON-Objekt. Kein anderer Text." }])
-    ?? blank;
+  const transcript = messages.slice(1).map(({role, content}) => ({
+    speaker: role === "user" ? "learner" : "partner", text: content,
+  }));
+  const request: Message[] = [messages[0]!, {role: "user", content: JSON.stringify({transcript})}];
+  try {
+    const result = await read(request)
+      ?? await read([{role: "system", content: messages[0]!.content + "\nReturn a valid JSON object only."}, request[1]!]);
+    if (result) return result;
+    reportLearningFailure("decision", { invalidOutput: 1 });
+  } catch {
+    reportLearningFailure("decision", { requestFailed: 1 });
+  }
+  return { ...blank, goalCheckFailed: true };
 }
 
 export function decisionMessages(spec: LessonSession, history: Message[], context: Coaching): Message[] | null {
-  if (!spec.plan) return null;
+  if (!spec.plan || spec.plan.goals.every((_, i) => context.done.includes(i))) return null;
   return [{ role: "system", content: decisionPrompt(spec.plan, context) }, ...history];
-}
-
-export function closeReply(text: string, progress: GoalProgress, spec: LessonSession) {
-  const goals = spec.plan?.goals ?? [];
-  const farewellIndex = goals.findIndex(label => isFarewellGoal(label));
-  const closing = farewellIndex >= 0 ? progress.achieved.includes(farewellIndex) : progress.closed;
-  if (!closing || !/\p{L}/u.test(text)) return text;
-  const farewellText = spec.lesson.register === "du" ? "Tschüss!" : "Auf Wiedersehen!";
-  if (text.includes("?")) return farewellText;
-  if (!/(tschüss|auf wiedersehen|bis (bald|dann|morgen|später)|schönen (tag|abend)|mach.s gut|auf wiederhören)/iu.test(text)) {
-    return `${text} ${farewellText}`;
-  }
-  return text;
 }

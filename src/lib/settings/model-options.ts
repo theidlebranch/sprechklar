@@ -6,11 +6,14 @@ export const recommendedModel = {
   reasoning: "none",
 } as const;
 
-/** Cheap, fast classifier for live goal checks. The conversation model stays separate. */
+/** Independent default for live, multi-label goal evaluation. */
 export const decisionModel = {
-  id: "google/gemini-2.5-flash-lite",
-  label: "Gemini 2.5 Flash Lite",
+  id: "google/gemini-3-flash-preview",
+  label: "Gemini 3 Flash Preview",
   reasoning: "none",
 } as const;
 
-export const decisionMaxTokens = 256;
+// Some providers count reasoning against the generated JSON allowance.
+export function decisionMaxTokens(reasoning: string | null | undefined) {
+  return reasoning === "none" ? 256 : 1024;
+}

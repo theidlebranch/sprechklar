@@ -124,9 +124,10 @@ export async function activeModel(
   if (baseUrl === OPENROUTER_BASE_URL && choice.model) requireKey("openrouter", key);
   const generate = modelClient({
     ...options,
+    structuredTask: decision ? "goals" : options?.operation === "report" ? "report" : undefined,
     onUsage: options?.onUsage ?? recordUsage(defaults.learner, baseUrl, choice.model,
       decision ? "goals" : options?.operation ?? "reply", options),
-    maxTokens: options?.maxTokens ?? (decision ? decisionMaxTokens : undefined),
+    maxTokens: options?.maxTokens ?? (decision ? decisionMaxTokens(choice.reasoning) : undefined),
     baseUrl, model: choice.model, key, publicOnly: defaults.publicOnly,
     reasoningEffort: choice.reasoning ?? undefined,
   });
