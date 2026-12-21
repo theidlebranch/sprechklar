@@ -129,3 +129,37 @@ test("times each attempt and keeps reasoning, reported price and safe served mod
   ]);
   expect(Number.isInteger(onUsage.mock.calls[1]?.[1].durationMs)).toBe(true);
 });
+
+test("uses constrained SDK output for OpenRouter checks and retains actual usage", async () => {
+  const usage = {prompt_tokens: 80, completion_tokens: 12, prompt_tokens_details: {cached_tokens: 40}};
+  const content = JSON.stringify({achieved: [{goal: 2, said: "Mach’s gut!", better: null}]});
+  const fetch = vi.fn().mockResolvedValue(Response.json({
+    model: "actual/model", choices: [{message: {role:"assistant", content}, finish_reason:"stop"}], usage,
+  }));
+  vi.stubGlobal("fetch", fetch);
+  const onUsage = vi.fn();
+  const generate = modelClient({model:"test", baseUrl:OPENROUTER_BASE_URL, key:"fake", structuredTask:"goals",
+    reasoningEffort:"none", onUsage})!;
+  expect(await generate([{role:"system",content:"Judge goals"}, {role:"user", content:"Mach’s gut!"}])).toBe(content);
+  expect(fetch).toHaveBeenCalledOnce();
+  const request = fetch.mock.calls[0]![1];
+  expect(request.redirect).toBe("error");
+  expect(request.body).toContain('"type":"json_schema"');
+  expect(request.body).toContain('"allow_fallbacks":false');
+  expect(request.body).toContain('"reasoning":{"enabled":false}');
+  expect(onUsage).toHaveBeenCalledWith(usage, expect.objectContaining({attempt:1, servedModel:"actual/model"}));
+});
+
+test("the SDK does not retry transport errors or expose provider messages", async () => {
+  const fetch = vi.fn().mockResolvedValue(Response.json({error: {message:"private"}}, {status:429}));
+  vi.stubGlobal("fetch", fetch);
+  const generate = modelClient({model:"test", baseUrl:OPENROUTER_BASE_URL, structuredTask:"report"})!;
+  await expect(generate([{role:"user",content:"Hallo"}])).rejects.toMatchObject({kind:"rate_limit"});
+  expect(fetch).toHaveBeenCalledOnce();
+});
+
+test("reasoning-enabled decisions reserve space for both reasoning and structured output", async () => {
+  const {decisionMaxTokens} = await import("../../lib/settings/model-options");
+  expect(decisionMaxTokens("minimal")).toBeGreaterThan(decisionMaxTokens("none"));
+  expect(decisionMaxTokens(null)).toBe(decisionMaxTokens("minimal"));
+});

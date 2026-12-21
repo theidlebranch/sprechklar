@@ -1,3 +1,5 @@
+import { generateStructured, type StructuredTask } from "./structured-model";
+import { fetch as publicFetch } from "undici";
 import { createParser } from "eventsource-parser";
 import { z } from "zod";
 import { OPENROUTER_BASE_URL } from "../../lib/settings/model-options";
@@ -32,7 +34,24 @@ export class ModelRequestError extends Error {
   }
 }
 
+function rejectStatus(status: number): never {
+  switch (status) {
+    case 401:
+    case 403:
+      throw new ModelRequestError("credential");
+    case 400:
+    case 404:
+      throw new ModelRequestError("model");
+    case 402:
+    case 429:
+      throw new ModelRequestError("rate_limit");
+    default:
+      throw new ModelRequestError("unavailable");
+  }
+}
+
 export function modelClient(configuration: {
+  structuredTask?: StructuredTask;
   baseUrl?: string;
   model?: string;
   key?: string;
@@ -48,10 +67,10 @@ export function modelClient(configuration: {
   const model = configuration.model;
   const isOpenRouter = base === OPENROUTER_BASE_URL;
   const effort = configuration.reasoningEffort;
-  const providerOptions = isOpenRouter
-    ? { provider: { allow_fallbacks: false }, reasoning: effort === "none" ? { enabled: false } : effort ? { effort } : undefined }
-    : { reasoning_effort: effort };
+  const routing = { provider: { allow_fallbacks: false }, reasoning: effort === "none" ? { enabled: false } : effort ? { effort } : undefined };
+  const providerOptions = isOpenRouter ? routing : { reasoning_effort: effort };
 
+  const maxTokens = configuration.maxTokens ?? 256;
   let attempts = 0;
   return async (messages, onDelta) => {
     const attempt = ++attempts;
@@ -71,36 +90,37 @@ export function modelClient(configuration: {
     const headers: Record<string, string> = { "Content-Type": "application/json" };
     if (configuration.key) headers.Authorization = `Bearer ${configuration.key}`;
     const signal = AbortSignal.timeout(45_000);
+    if (isOpenRouter && configuration.structuredTask && !onDelta) {
+      const result = await generateStructured(configuration.structuredTask, {
+        messages, model, key: configuration.key, routing, signal, publicOnly: configuration.publicOnly,
+        maxTokens, seed: configuration.seed,
+      }).catch(() => { throw new ModelRequestError(signal.aborted ? "timeout" : "unavailable"); });
+      if (result.status !== undefined) rejectStatus(result.status);
+      observeModel(z.object({model: z.unknown().optional()}).safeParse(result.response).data?.model);
+      const usage = parseUsage(result.response);
+      if (usage) await report(usage);
+      return result.text;
+    }
     const options = {
       method: "POST",
       headers,
-      body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: configuration.maxTokens ?? 256, stream: Boolean(onDelta),
+      body: JSON.stringify({ model, messages, temperature: 0.3, max_tokens: maxTokens, stream: Boolean(onDelta),
         stream_options: onDelta && configuration.onUsage ? { include_usage: true } : undefined, seed: configuration.seed, ...providerOptions }),
       signal,
       redirect: "error" as const,
       cache: "no-store" as const,
       dispatcher: configuration.publicOnly ? publicModelDispatcher : undefined,
     };
-    let response: Response;
+    let response: Response | Awaited<ReturnType<typeof publicFetch>>;
     try {
-      response = await fetch(endpoint, options);
+      // Node's bundled fetch may speak an older dispatcher protocol than the
+      // installed Undici agent. Keep DNS validation on the matching client.
+      response = configuration.publicOnly ? await publicFetch(endpoint, options) : await fetch(endpoint, options);
     } catch {
       throw new ModelRequestError(signal.aborted ? "timeout" : "unavailable");
     }
     if (!response.ok) {
-      switch (response.status) {
-        case 401:
-        case 403:
-          throw new ModelRequestError("credential");
-        case 400:
-        case 404:
-          throw new ModelRequestError("model");
-        case 402:
-        case 429:
-          throw new ModelRequestError("rate_limit");
-        default:
-          throw new ModelRequestError("unavailable");
-      }
+      rejectStatus(response.status);
     }
     if (onDelta && response.headers.get("content-type")?.startsWith("text/event-stream")) {
       if (!response.body) throw new ModelRequestError("unavailable");
@@ -135,7 +155,7 @@ const StreamChunk = z.object({
   usage: z.unknown().optional(),
 });
 
-async function readCompletion(body: ReadableStream<Uint8Array<ArrayBuffer>>, append: (delta: string) => void,
+async function readCompletion(body: ReadableStream<Uint8Array<ArrayBuffer>> | import("node:stream/web").ReadableStream<Uint8Array>, append: (delta: string) => void,
   onUsage: (usage: Usage) => void, observeModel: (value: unknown) => void) {
   let text = "";
   let done = false;
@@ -161,12 +181,16 @@ async function readCompletion(body: ReadableStream<Uint8Array<ArrayBuffer>>, app
       }
     },
   });
-  const reader = body.pipeThrough(new TextDecoderStream("utf-8", { fatal: true })).getReader();
+  const reader = body.getReader();
+  const decoder = new TextDecoder("utf-8", { fatal: true });
   try {
     while (!done) {
       const part = await reader.read();
-      if (part.done) break;
-      parser.feed(part.value);
+      if (part.done) {
+        parser.feed(decoder.decode());
+        break;
+      }
+      parser.feed(decoder.decode(part.value, {stream: true}));
     }
     if (!done && !finished) throw new ModelRequestError("unavailable");
     return text;
