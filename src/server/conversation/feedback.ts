@@ -1,3 +1,4 @@
+import { unwrapJson } from "./structured";
 import { z } from "zod";
 import { tokens } from "../../lib/essentials";
 import { Correction, type Feedback, type FeedbackAction } from "../../lib/schemas/feedback";
@@ -30,7 +31,7 @@ function withoutEvidence(
   removeChange: (item: Change) => boolean = remove,
 ): Analysis {
   return {
-    ...(analysis.memoryIncomplete && { memoryIncomplete: true }),
+    ...(analysis.memoryIncomplete && { memoryIncomplete: true, memoryIssue: analysis.memoryIssue }),
     mistakes: analysis.mistakes.filter(item => !removeChange(item)),
     strength: analysis.strength && !remove(analysis.strength) ? analysis.strength : null,
     focus: analysis.focus && !remove(analysis.focus) ? analysis.focus : null,
@@ -141,7 +142,7 @@ export async function recheck(rows: ReportTurn[], level: string, input: Recheck,
     if (!raw) continue;
     let result: z.infer<typeof Result>;
     try {
-      result = Result.parse(JSON.parse(raw));
+      result = Result.parse(JSON.parse(unwrapJson(raw)));
     } catch {
       continue;
     }

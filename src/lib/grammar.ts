@@ -56,3 +56,23 @@ export function practiceChoices(units: CurriculumUnit[]) {
     ...openSituations,
   ];
 }
+
+// A shared heading can cover different skills at different levels. Keep historic
+// ambiguous labels readable without guessing which lesson produced them.
+const ambiguousTitles = new Set(grammarTopics.filter(t =>
+  grammarTopics.some(other => other.id !== t.id && other.title === t.title)).map(t => t.title));
+
+export function memoryTitle(topic: GrammarTopic) {
+  return ambiguousTitles.has(topic.title) && topic.practice ? topic.practice.point : topic.title;
+}
+
+export function memoryTopic(title: string) {
+  const normalize = (value: string) => value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
+  const name = normalize(title);
+  const exact = grammarTopics.filter(item => item.practice && normalize(memoryTitle(item)) === name);
+  if (exact.length === 1) return exact[0];
+  const matches = grammarTopics.filter(item => item.practice &&
+    [item.title, item.german, item.practice.point].some(label => normalize(label) === name ||
+      (label === "Dative basics" && /^(the )?(dative|dativ)( case)?$/.test(name))));
+  return matches.length === 1 ? matches[0] : undefined;
+}

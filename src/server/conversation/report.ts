@@ -71,6 +71,7 @@ type Analysis = {
   strength: z.infer<typeof Finding> | null;
   focus: z.infer<typeof Finding> | null;
   memoryIncomplete?: boolean;
+  memoryIssue?: "storage" | "classification" | "evidence";
 };
 
 export function parseAnalysis(reply: string | null, turns: ReportTurn[], level?: string): Analysis | null {

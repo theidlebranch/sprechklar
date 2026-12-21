@@ -1,7 +1,7 @@
 import { familiarity, opportunities, type Evidence } from "../lib/guidance";
 import type { CurriculumUnit } from "../lib/schemas/unit";
 import { progression } from "../lib/learning-progress";
-import { grammarTopics, practiceChoices } from "../lib/grammar";
+import { memoryTopic, practiceChoices } from "../lib/grammar";
 
 type Practice = { unit: string; scenario: string; day: string; minutes: number; evidence?: Evidence[] };
 
@@ -56,13 +56,9 @@ export function recurringTopic(rows: (Parameters<typeof progression>[0][number] 
   patternId: string; title: string;
 })[], units: CurriculumUnit[]) {
   const groups = Map.groupBy(rows, row => row.patternId);
-  const normalize = (value: string) => value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
   for (const history of groups.values()) {
     if (!["Recurring", "Needs attention again"].includes(progression(history).state)) continue;
-    const name = normalize(history[0]!.title);
-    const topic = grammarTopics.find(item => item.practice &&
-      [item.title, item.german, item.practice.point].some(label => normalize(label) === name ||
-        (label === "Dative basics" && /^(the )?(dative|dativ)( case)?$/.test(name))));
+    const topic = memoryTopic(history[0]!.title);
     if (topic && practiceChoices(units).some(choice => choice.level === topic.level &&
       topic.practice?.scenarios.includes(choice.scenarioId))) return topic;
   }
