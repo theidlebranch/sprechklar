@@ -13,7 +13,7 @@ const tasks: Record<string, [string[], string, string]> = {
   label: [["Describe the blue glass bottle in sentences", "Check the product name", "Thank your colleague"], "Ask for the article", "Ask about another colour"],
   phone: [["Mention the printer", "Check two possible times", "Confirm one appointment"], "Ask for the address", "Change the day"],
   email: [["Suggest a different day in writing", "Confirm a time"], "Give a reason", "Ask for confirmation"],
-  music: [["Compliment the guitarist", "Say what you can and can’t play", "Ask for a demonstration", "Say thanks"], "Name a favourite song", "Ask about another instrument"],
+  music: [["Compliment the guitarist", "Say what you can play", "Say what you can’t play", "Ask for a demonstration", "Say thanks"], "Name a favourite song", "Ask about another instrument"],
   studio: [["Thank them for the compliment", "Describe your skills", "Ask for help with kannst du"], "Say what you can’t do yet", "Ask to try again"],
   cinema: [["Respond to the suggestion", "Start a sentence with a time", "Suggest where to meet"], "Change the time", "Suggest a different film"],
   invite: [["Invite someone with a time and place", "Offer an alternative starting Am Sonntag"], "Ask who else can come", "Suggest something to eat"],
@@ -197,6 +197,7 @@ export function coachingPrompt(plan: ReturnType<typeof practicePlan>, context: C
     ] : []),
     "Private Ziele für dein Gegenüber (Nummer ab 0). Bereits erledigt bleibt erledigt.",
     ...plan.goals.map((goal, i) => `${i} [${context.done.includes(i) ? "erledigt" : "offen"}] ${goal}`),
+    "Wenn dein Gegenüber schon einen Teil genannt hat, frage gezielt nach dem fehlenden Teil. Verwechsle eigene Aussagen nicht mit denen deines Gegenübers.",
     "Das letzte Ziel ist der Abschied und gehört deinem Gegenüber. Verabschiede dich nicht zuerst. Erfülle kein offenes Ziel selbst und stelle nicht die Frage, die dein Gegenüber stellen soll. Solange der Abschied offen ist, beantworte die letzte Nachricht. Wenn noch ein anderes Ziel offen ist, schaffe dafür höchstens eine Gelegenheit. Wenn nur noch der Abschied offen ist, antworte ohne dich zu verabschieden. Wenn dein Gegenüber sich verabschiedet, antworte mit einem Abschied ohne neue Frage.",
     "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels, Ziele oder Erklärungen.",
   ].join("\n");

@@ -250,3 +250,10 @@ test("a provider failure preserves the dialogue without a second transport attem
   expect(result).toMatchObject({text:"Danke!", check:{achieved:[], goalCheckFailed:true}});
   expect(decide).toHaveBeenCalledOnce();
 });
+
+test("music tracks playing ability and limitations separately across visits", () => {
+  for (const attempt of [1, 2, 3]) {
+    const { goals } = practicePlan("music", attempt);
+    expect(goals.slice(1, 3)).toEqual(["Say what you can play", "Say what you can’t play"]);
+  }
+});
