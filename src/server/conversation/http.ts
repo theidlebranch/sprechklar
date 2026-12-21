@@ -1,10 +1,16 @@
+import { logger } from "@sentry/nextjs";
+import { reportFailure } from "../monitoring";
 import type { z } from "zod";
 import { PracticeError } from "../errors";
 
 export async function practiceResponse(work: () => Promise<Response>) {
   try {
-    return await work();
+    const start = Date.now();
+    const response = await work();
+    logger.info("Practice request completed", { status: response.status, durationMs: Date.now() - start });
+    return response;
   } catch (error) {
+    reportFailure(error, "Practice request failed");
     if (error instanceof PracticeError) {
       return Response.json({ code: error.code, message: error.message }, { status: error.status });
     }

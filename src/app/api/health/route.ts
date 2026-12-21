@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { sql } from "drizzle-orm";
 import { ENV } from "varlock/env";
 import { connectDatabase } from "../../../server/db/client";
@@ -12,7 +13,9 @@ export async function GET() {
   try {
     await connection.db.execute(sql`select 1 from sessions limit 1`);
     return Response.json({ status: "ok", database: "ready" });
-  } catch {
+  } catch (error) {
+    Sentry.logger.error("Database health check failed");
+    Sentry.captureException(error);
     return Response.json(
       {
         status: "unavailable",

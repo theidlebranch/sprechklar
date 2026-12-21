@@ -1,3 +1,4 @@
+import * as Sentry from "@sentry/nextjs";
 import { z } from "zod";
 
 export class PracticeRequestError extends Error {
@@ -12,6 +13,12 @@ export async function postPractice<T>(path: string, input: unknown, schema: z.Zo
     signal,
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify(input),
+  }).catch((error: unknown) => {
+    if (!signal?.aborted) {
+      Sentry.logger.error("Practice network request failed");
+      Sentry.captureException(error);
+    }
+    throw error;
   });
   const result: unknown = await response.json().catch(() => undefined);
   if (!response.ok) {
