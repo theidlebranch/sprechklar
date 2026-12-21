@@ -340,6 +340,17 @@ export async function loadReport(learnerId: string, id: string) {
   }));
 }
 
+export async function prepareReport(learnerId: string, id: string) {
+  const [generate, known] = await Promise.all([
+    usingDatabase(db => activeModel(db, { sessionId: id, operation: "report", maxTokens: REPORT_OUTPUT_TOKENS })),
+    catalogue(learnerId).catch(error => {
+      reportLearningFailure("catalogue", {}, error);
+      return undefined;
+    }),
+  ]);
+  return { generate, choices: memoryChoices(known?.patterns ?? []) };
+}
+
 export async function analyzePractice(learnerId: string, id: string, retry: boolean, revision?: number) {
   const claim = await usingDatabase((db) => db.transaction(async (tx) => {
     const session = await lockSession(tx, learnerId, id);
@@ -364,14 +375,9 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
   let fallback: number[] | undefined;
   let analysis: ReturnType<typeof parseAnalysis> = null;
   try {
-    const generate = await usingDatabase((db) => activeModel(db, { sessionId: id, operation: "report", maxTokens: REPORT_OUTPUT_TOKENS }));
+    const { generate, choices } = await prepareReport(learnerId, id);
     const { level } = claim.lesson;
     const transcript = reportTranscript(claim.rows).filter(row => !claim.feedback.edited.includes(row.index));
-    const known = await catalogue(learnerId).catch(error => {
-      reportLearningFailure("catalogue", {}, error);
-      return undefined;
-    });
-    const choices = memoryChoices(known?.patterns ?? []);
     const reply = await generate(reportMessages(claim, transcript, choices));
     const document = reply ? unwrapJson(reply) : "";
     const parsed = parseAnalysis(document, transcript, level);

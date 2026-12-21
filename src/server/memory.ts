@@ -74,23 +74,43 @@ export async function publishMemory(
   if (reset && Date.parse(ended) <= Date.parse(reset)) return;
   const forgotten = await tx.select().from(patternSettings).where(eq(patternSettings.learnerId, learner));
   if (mode === "replace") await tx.delete(observations).where(eq(observations.sessionId, sessionId));
-  let failed = 0;
-  // Resolve a title once and insert its observations together. A bad pattern must
-  // not discard unrelated skills from the same report.
   const groups = Map.groupBy(findings, item => item.pattern);
-  for (const title of Array.from(groups.keys()).sort()) {
+  const titles = Array.from(groups.keys()).sort();
+  const save = (batch: string[]) => tx.transaction(async inner => {
+    const rows: (typeof observations.$inferInsert)[] = [];
+    const known = new Map<string, string>();
+    if (batch.length > 1) {
+      const existing = await inner.select({ title: patterns.title, id: patterns.id })
+        .from(patterns).where(inArray(patterns.title, batch));
+      for (const pattern of existing) known.set(pattern.title, pattern.id);
+    }
+    for (const title of batch) {
+      const items = groups.get(title)!;
+      // Preserve case-insensitive lookup and creation for any misses.
+      const patternId = known.get(title) ?? await resolvePattern(inner, items[0]!);
+      if (forgotten.some(f => f.patternId === patternId && Date.parse(ended) <= Date.parse(f.forgottenBefore))) continue;
+      for (const item of items) rows.push({
+        sessionId, patternId, turnIndex: item.turnIndex, outcome: item.outcome,
+        evidence: item.said, correctionKey: item.correctionKey,
+      });
+    }
+    if (rows.length) await inner.insert(observations).values(rows).onConflictDoNothing();
+  });
+
+  if (!titles.length) return 0;
+  try {
+    await save(titles);
+    return 0;
+  } catch (error) {
+    if (mode === "append" || titles.length === 1) throw error;
+    // The savepoint rolled back. Isolate bad patterns so valid evidence survives.
+  }
+  let failed = 0;
+  for (const title of titles) {
     const items = groups.get(title)!;
     try {
-      await tx.transaction(async inner => {
-        const patternId = await resolvePattern(inner, items[0]!);
-        if (forgotten.some(f => f.patternId === patternId && Date.parse(ended) <= Date.parse(f.forgottenBefore))) return;
-        await inner.insert(observations).values(items.map(item => ({
-          sessionId, patternId, turnIndex: item.turnIndex, outcome: item.outcome,
-          evidence: item.said, correctionKey: item.correctionKey,
-        }))).onConflictDoNothing();
-      });
+      await save([title]);
     } catch (error) {
-      if (mode === "append" || groups.size === 1) throw error;
       failed += items.length;
       reportLearningFailure("persistence", { attempted: items.length }, error);
     }

@@ -88,10 +88,13 @@ export async function getActivity() {
   const learner = await resolveLearnerId();
   try {
     return await usingDatabase(async db => {
-      const [row] = await db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner));
+      const [[row], sessions] = await Promise.all([
+        db.select({ profile: profiles.profile }).from(profiles).where(eq(profiles.id, learner)),
+        learnerActivity(db, learner),
+      ]);
       const { reportMode = "Simple", personalWords = [], weeklyGoal = defaultWeeklyGoal, dismissedPractice: dismissed = [], savedConversations: saved = [] } = LearnerProfile
         .pick({ reportMode: true, personalWords: true, weeklyGoal: true, dismissedPractice: true, savedConversations: true }).parse(row?.profile ?? {});
-      return { reportMode, personalWords, weeklyGoal, sessions: await learnerActivity(db, learner), dismissed, saved, today: days.format(new Date()) };
+      return { reportMode, personalWords, weeklyGoal, sessions, dismissed, saved, today: days.format(new Date()) };
     });
   } catch {
     return null;
