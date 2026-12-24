@@ -1,8 +1,6 @@
 "use client";
 
 import { useId, useState, useSyncExternalStore } from "react";
-import { BookOpen, MessagesSquare, SpellCheck } from "lucide-react";
-import { targetLimit } from "../../lib/schemas/manual-targets";
 import { Button, StatusMessage } from "./controls";
 import { Chip } from "./foundations";
 import { Popover } from "./popover";
@@ -10,37 +8,18 @@ import { initialSetup, setupKey, setupSchema, wordKey, wordLimit, type SessionSe
 
 type Options = { id: string; label: string }[];
 type Props = {
-  initialWords?: string[];
   userId: string;
   scenarioId: string;
   myWords: string[];
   grammar: Options;
   onStart: (setup: SessionSetup) => void;
   busy?: boolean;
-  startLabel?: string;
-  lessonActions?: (editor: {
-    setup: SessionSetup; words: React.ReactNode; remember: React.ReactNode;
-    update: (change: Partial<SessionSetup>) => void;
-    start: React.ReactNode; warning: React.ReactNode;
-  }) => React.ReactNode;
 };
 
-type Disclosure = Pick<React.ComponentProps<"button">, "onClick" | "aria-expanded" | "aria-controls">;
-
-export function SetupChips({ setup, grammar, target, actions, fixedFocus }: {
-  setup: SessionSetup; grammar: Options; target?: string; fixedFocus?: boolean;
-  actions?: { words: Disclosure; grammar: Disclosure; speaker: Disclosure };
+function SetupChips({ setup, grammar, target }: {
+  setup: SessionSetup; grammar: Options; target: string;
 }) {
   const topic = grammar.find(item => item.id === setup.grammarId);
-  if (actions) return <div className="ui-row flex-wrap">
-    <Chip {...actions.words}><BookOpen size={14} aria-hidden />
-      {setup.manualTargets.length ? "Words: " + setup.manualTargets.length : "Words"}
-    </Chip>
-    <Chip {...actions.grammar}><SpellCheck size={14} aria-hidden />{fixedFocus ? "Rule and examples" : topic?.label ?? "Grammar focus"}</Chip>
-    <Chip {...actions.speaker}>
-      <MessagesSquare size={14} aria-hidden />{setup.partnerFirst ? "Partner starts" : "You start"}
-    </Chip>
-  </div>;
   const labels = [
     setup.manualTargets.length && "Words: " + setup.manualTargets.length,
     topic && "Grammar: " + topic.label,
@@ -55,7 +34,7 @@ export function SetupChips({ setup, grammar, target, actions, fixedFocus }: {
   </div>;
 }
 
-export function restore(key: string, grammar: Options) {
+function restore(key: string, grammar: Options) {
   try {
     const raw = localStorage.getItem(key);
     if (raw === null) return { setup: initialSetup, remember: false };
@@ -77,17 +56,15 @@ export function StartSetup(props: Props) {
   return ready ? <Editor key={storageKey} {...props} storageKey={storageKey} /> : null;
 }
 
-function Editor({ initialWords, storageKey, grammar, myWords, onStart, busy, startLabel, lessonActions }: Props & { storageKey: string }) {
-  const [saved] = useState(() => initialWords
-    ? { setup: { ...initialSetup, manualTargets: initialWords }, remember: false, warning: undefined }
-    : restore(storageKey, grammar));
+function Editor({ storageKey, grammar, myWords, onStart, busy }: Props & { storageKey: string }) {
+  const [saved] = useState(() => restore(storageKey, grammar));
   const [setup, setSetup] = useState<SessionSetup>(saved.setup);
   const [remember, setRemember] = useState(saved.remember);
   const [warning, setWarning] = useState(saved.warning);
   const [input, setInput] = useState("");
   const list = useId();
   const words = setup.manualTargets;
-  const limit = lessonActions && !initialWords ? targetLimit : wordLimit;
+  const limit = wordLimit;
   const full = words.length >= limit;
   const pending = input.trim();
   const result = setupSchema.safeParse(pending ? { ...setup, manualTargets: [...words, pending] } : setup);
@@ -120,7 +97,7 @@ function Editor({ initialWords, storageKey, grammar, myWords, onStart, busy, sta
         <span lang="de">{word}</span> ×
       </Chip>)}</div>}
     {!full && <div className="ui-input">
-      <input aria-label="Words to practise" lang="de" list={lessonActions && !initialWords ? "lesson-words" : list} placeholder="German word or phrase"
+      <input aria-label="Words to practise" lang="de" list={list} placeholder="German word or phrase"
         value={input} onChange={event => setInput(event.target.value)}
         onKeyDown={event => {
           if (event.key === "Enter" && !event.nativeEvent.isComposing) { event.preventDefault(); add(); }
@@ -133,10 +110,9 @@ function Editor({ initialWords, storageKey, grammar, myWords, onStart, busy, sta
   </>;
   const rememberField = <label><input type="checkbox" checked={remember}
     onChange={event => update({}, event.target.checked)} />Remember for this scenario</label>;
-  const start = <Button type="button" disabled={busy || words.length > limit || (!!initialWords && (!words.length || !!pending))}
-    onClick={() => onStart(setup)}>{busy ? "Starting…" : startLabel ?? "Start"}</Button>;
+  const start = <Button type="button" disabled={busy || words.length > limit}
+    onClick={() => onStart(setup)}>{busy ? "Starting…" : "Start"}</Button>;
   const notice = warning && <StatusMessage>{warning}</StatusMessage>;
-  if (lessonActions) return lessonActions({ setup, words: wordEditor, remember: rememberField, update, start, warning: notice });
 
   return <div className="ui-row flex-wrap">
     <Popover label="Session setup" onDismiss={() => setInput("")} trigger={target =>

@@ -20,9 +20,6 @@
 .word-dot { width:9px; height:9px; border:1px solid; border-radius:50%; flex:none; }
 .word-detail { display:grid; gap:8px; padding:0 0 16px 21px; }
 .word-detail p { margin:0; }
-.words select { min-width:0; max-width:100%; border:var(--card-border); border-radius:7px; padding:6px; background:var(--surface); }
-.words .lesson-controls input { min-width:0; }
-.word-line input[type=checkbox] { margin:0; width:16px; height:16px; accent-color:var(--ink); }
 @media(max-width:640px) {
   .word-line,.words summary { gap:8px; }
   .word-line .word-name { grid-template-columns:1fr; gap:1px; }
@@ -30,12 +27,9 @@
   .word-detail { padding-left:0; }
   .words small { font-size:12px; }
   .word-tools > :first-child { max-width:none; }
-  .words .lesson-controls > div:first-of-type { grid-column:1/-1; grid-row:3; margin-top:10px; }
 }
 
-.words .lesson-picker { padding:0; border-radius:0; }
 .words .word-name span { min-width:0; }
 .words .word-name { font-weight:400; }
 .words .word-detail a { color:var(--accent); }
 .words .word-detail small { white-space:normal; }
-.words .lesson-controls .ui-row { flex-wrap:wrap; }
