@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowRight, Bookmark, ChevronDown, MessageCirclePlus } from "lucide-react";
+import { ArrowRight, Bookmark } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState, useTransition } from "react";
@@ -19,7 +19,6 @@ type Action = "start" | "save" | "remove";
 export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const router = useRouter();
   const [level, setLevel] = useState<OpenSetup["level"]>("A1");
-  const [role, setRole] = useState("Conversation partner");
   const [customRole, setCustomRole] = useState("");
   const [customGrammar, setCustomGrammar] = useState("");
   const [topic, setTopic] = useState("");
@@ -31,7 +30,8 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const [error, setError] = useState<{ message: string; settings?: boolean }>();
   const busy = refreshing || !!pending;
   const targets = useManualTargets(busy);
-  const partner = role === "custom" ? { customRole } : { role };
+  const role = roles.find(value => value.toLowerCase() === customRole.trim().toLowerCase());
+  const partner = role ? { role } : { customRole: customRole.trim() || undefined };
   const suggested = OpenSetup.parse({ level, role: partner.role }).topic;
   const grammar = grammarTopics.flatMap(item => item.level === level && item.practice
     ? [{ value: item.id, label: item.practice.point }] : []);
@@ -71,11 +71,9 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
 
   return (
     <div className="mt-[1.15rem]">
-      <details className="open-practice-create bg-surface rounded-2xl border border-solid border-line px-[clamp(1rem,_3vw,_1.45rem)]">
-        <summary><MessageCirclePlus size={18} aria-hidden /><span>Want something different? <strong>Create your own</strong></span><ChevronDown size={17} aria-hidden /></summary>
-
+      <section className="open-practice-create bg-surface rounded-2xl border border-solid border-line px-[clamp(1rem,_3vw,_1.45rem)]">
         <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); if (!targets.invalid) void submit("start", undefined, targets.manualTargets); }}>
-          <div className="open-practice-fields grid grid-cols-[1fr_3fr_2fr] gap-4 my-[1rem_1.3rem]">
+          <div className="open-practice-fields grid grid-cols-[1fr_2fr_2fr] gap-4 my-[1rem_1.3rem]">
             <div>Level
               <Select label="Conversation level" disabled={busy} value={level}
                 options={levels.map(value => ({ value, label: value }))}
@@ -91,17 +89,12 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
               <Input name="topic" autoComplete="off" maxLength={setupTextLimit} value={topic} disabled={busy} onChange={event => setTopic(event.target.value)}
                 placeholder={suggested} />
             </label>
-            <div>Conversation partner
-              <Select label="Conversation partner" value={role} onChange={setRole} disabled={busy}
-                options={[...roles.map(value => ({ value, label: value })), { value: "custom", label: "Custom" }]} />
-              {role === "custom" && <Input aria-label="Custom conversation partner" name="customRole"
-                required autoComplete="off" maxLength={setupTextLimit} value={customRole} disabled={busy}
-                onChange={event => setCustomRole(event.target.value)} placeholder="A friendly tour guide…" />}
-            </div>
+            <label>Conversation partner (optional)
+              <Input name="customRole" autoComplete="off" maxLength={setupTextLimit} value={customRole} disabled={busy}
+                onChange={event => setCustomRole(event.target.value)} placeholder="A friendly tour guide…" />
+            </label>
           </div>
-          <details className="mb-5 text-sm">
-            <summary className="cursor-pointer text-muted">More options</summary>
-            <div className="open-practice-fields grid gap-3 mt-4">
+          <div className="open-practice-fields grid gap-3 mb-4">
             {!!grammar.length && (
               <div>Grammar focus
                 <Select label="Optional grammar topic" value={grammarId} onChange={setGrammarId} disabled={busy}
@@ -111,9 +104,8 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
                   onChange={event => setCustomGrammar(event.target.value)} placeholder="Questions with wo and wohin…" />}
               </div>
             )}
-            </div>
-            {targets.field}
-          </details>
+          </div>
+          <div className="mb-5">{targets.field}</div>
           <div className="open-practice-actions">
             <Button type="submit" disabled={busy || targets.invalid}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
             <Button type="button" disabled={busy} onClick={() => void submit("save")}>
@@ -121,7 +113,7 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
             </Button>
           </div>
         </form>
-      </details>
+      </section>
       <p className="open-practice-status" role="status">{pending === "start" ? "Starting conversation…" : status}</p>
       {error && <StatusMessage>{error.message}{error.settings && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
       {!!saved.length && (
