@@ -1,17 +1,17 @@
-import { LearningPatterns } from "../learning-patterns";
+import { abilities } from "../../lib/abilities";
 import { PracticeHistory } from "../follow-up";
 import { followUp } from "../../lib/follow-up";
 import { loadCurriculum } from "../../server/curriculum";
-import Link from "next/link";
+
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { CircleHelp } from "lucide-react";
 import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
 import { getActivity } from "../../server/activity";
-import { Activity, Growth } from "./charts";
+import { Activity, Speaking } from "./charts";
 import { Dashboard } from "./dashboard";
-import { Nerd } from "./nerd";
-import { EmptyState } from "../../components/ui/foundations";
+import { speakingDetails } from "./speaking";
+
 import "./progress.css";
 import { durationLabel, progressSummary } from "./progress";
 
@@ -44,12 +44,15 @@ export default async function Progress() {
   const summary = progressSummary(today, sessions, essentials);
   const timed = sessions.filter(s => s.activeMs !== null);
   const active = timed.length ? timed.reduce((n,s) => n + s.activeMs!, 0) : null;
-  const goal = activity.weeklyGoal;
+  const unlocked = new Set(sessions.flatMap(s => s.abilities));
+  const skills = Object.entries(abilities);
+  const groups = [
+    [summary.exposure[2], "familiar", "3+ conversations"],
+    [summary.exposure[1], "growing", "2 conversations"],
+    [summary.exposure[0], "new", "1 conversation"],
+  ] as const;
   return <PageContainer className="progress-page">
-    <Dashboard initial={activity.reportMode} nerd={<>
-      <Nerd sessions={sessions} exposure={summary.exposure}/>
-      <LearningPatterns table/>
-    </>}>
+    <Dashboard details={<Speaking {...speakingDetails(sessions)}/>}>
       <section className="overview-stats">
         <dl className="progress-stats grid grid-cols-4" aria-label="All time">
           <div><MetricLabel name="Speaking time" description={`Active speaking and typing time from ${timed.length} timed conversations. Older sessions without timing are excluded.`}/>
@@ -60,18 +63,25 @@ export default async function Progress() {
           <div><MetricLabel name="Words used" description="Each spelling counts once: gehe and ging are two forms of gehen."/>
             <dd>{summary.words}</dd></div>
         </dl>
-        <Link href="/settings#weekly" className="weekly-goal">
-          {summary.week} of {goal} {goal === 1 ? "conversation" : "conversations"} this week
-          <progress aria-label="Weekly goal" value={Math.min(goal,summary.week)} max={goal}/>
-        </Link>
       </section>
-      <div className="insights">
-        {summary.wordDays >= 2 ? <Growth daily={summary.daily}/> :
-          <section><h2>Vocabulary growth</h2><EmptyState title="Watch your vocabulary grow"
-            description="Practise on two different days to see how many words you use and reuse."/></section>}
-        <Activity days={summary.days}/>
-      </div>
+      <section>
+        <h2>How well you know your words</h2>
+        <div className="word-bar" aria-hidden>{groups.map(([count,label]) =>
+          count ? <span key={label} data-group={label} style={{flex: count}}/> : null)}</div>
+        <div className="word-legend">{groups.map(([count,label,detail]) =>
+          <span key={label}><strong>{count} {label}</strong> · {detail}</span>)}</div>
+      </section>
+      <Activity days={summary.days}/>
+      <section>
+        <h2>What you can do · {skills.filter(([id]) => unlocked.has(id)).length} of {skills.length}</h2>
+        <ul className="skills">{skills.map(([id,text]) =>
+          <li key={id} className={unlocked.has(id) ? "" : "text-muted"}>
+            <span aria-hidden>{unlocked.has(id) ? "✓" : "○"}</span>
+            <span className="sr-only">{unlocked.has(id) ? "Demonstrated" : "Not observed"} </span>
+            {text.replace(/^I can (.)/, (_, letter: string) => letter.toUpperCase())}
+          </li>)}</ul>
+      </section>
+      <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
     </Dashboard>
-    <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
   </PageContainer>;
 }

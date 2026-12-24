@@ -3,25 +3,15 @@
 import { useState, type ReactNode } from "react";
 import { PageHeader } from "../../components/layout/page-container";
 import { SegmentedControl } from "../../components/ui/foundations";
-import { StatusMessage } from "../../components/ui/controls";
-import { saveReportMode } from "../session/[id]/report/preference";
 
-export function Dashboard({initial, children, nerd}: {
-  initial: "Simple" | "Nerd"; children: ReactNode; nerd: ReactNode;
-}) {
-  const [mode, setMode] = useState(initial);
-  const [error, fail] = useState(false);
+const views = ["Overview", "Speaking details"] as const;
+
+export function Dashboard({ children, details }: { children: ReactNode; details: ReactNode }) {
+  const [view, setView] = useState<typeof views[number]>("Overview");
   return <>
     <PageHeader title="Progress">
-      <SegmentedControl label="Progress detail" options={["Simple","Nerd"] as const}
-        value={mode} onChange={choice => {
-          setMode(choice);
-          fail(false);
-          void saveReportMode(choice).catch(() => fail(true));
-        }}/>
+      <SegmentedControl label="Progress view" options={views} value={view} onChange={setView}/>
     </PageHeader>
-    {error && <StatusMessage>Couldn’t save your preference. Try switching again.</StatusMessage>}
-    {children}
-    {mode === "Nerd" && nerd}
+    {view === "Overview" ? children : details}
   </>;
 }

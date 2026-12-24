@@ -2,70 +2,80 @@
 
 import Link from "next/link";
 import { useState } from "react";
-import { ArrowUpRight } from "lucide-react";
-import { Button } from "../../components/ui/controls";
-import { growthSeries, ranges, formatMinutes, type Summary } from "./progress";
+import { formatMinutes, type Summary } from "./progress";
+import type { speakingDetails } from "./speaking";
 
-export function Growth({ daily }: Pick<Summary, "daily">) {
-  const [period, setPeriod] = useState<typeof ranges[number]>(7);
-  const [mode, setMode] = useState<"count" | "reused">("count");
+type Details = ReturnType<typeof speakingDetails>;
+type Metric = Details["metrics"][number];
+const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
+function reading(metric: Metric, point = metric.points.at(-1)) {
+  return point ? Number(point.value.toFixed(2)) + metric.unit : "—";
+}
+
+export function Speaking({metrics, note}: Details) {
+  const [selected, select] = useState(0);
+  const metric = metrics[selected]!;
+  return <section className="speaking">
+    <p className="text-muted">How you speak, over your recent sessions. Pick a number to see its trend.</p>
+    <div className="metric-options" role="group" aria-label="Speaking trends">
+      {metrics.map((item,i) => <button key={item.title} aria-pressed={i === selected} onClick={() => select(i)}>
+        {item.title}<strong>{reading(item)}</strong>
+      </button>)}
+    </div>
+    <Trend key={metric.title} metric={metric}/>
+    {note && <p className="speaking-note">{note}</p>}
+    <Link href="/memory">See your mistakes in Memory →</Link>
+  </section>;
+}
+
+function Trend({metric}: {metric: Metric}) {
   const [index, setIndex] = useState<number | null>(null);
-  const { points, gained, total } = growthSeries(daily, period, mode);
-  const current = points[index ?? period - 1]!;
+  const period = metric.points.length;
+  const max = Math.max(...metric.points.map(p => p.value)) || 1;
+  const points = metric.points.map((p,i) => ({
+    ...p, date: date.format(new Date(p.day)),
+    x: period === 1 ? 50 : 100 * i / (period - 1), y: 96 - 87 * p.value / max,
+  }));
+  const current = points[index ?? period - 1];
   const path = points.map(p => p.x + "," + p.y).join(" ");
-  return (
-    <section aria-labelledby="growth">
-      <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
-        <h2 id="growth">Vocabulary growth</h2>
-        <div className="progress-ranges bg-wash rounded-[.65rem] p-[.2rem] flex gap-[.1rem]" role="group" aria-label="Chart period">
-          {ranges.map(n => (
-            <Button key={n} aria-label={n + " days"} aria-pressed={period === n}
-              onClick={() => { setPeriod(n); setIndex(null); }}>{n}D</Button>
-          ))}
-        </div>
-      </div>
-      <div className="progress-modes flex flex-wrap gap-y-[.35rem] gap-x-[.85rem] mt-[.8rem]" role="group" aria-label="Word form usage">
-        <Button aria-pressed={mode === "count"} onClick={() => { setMode("count"); setIndex(null); }}>All forms</Button>
-        <Button aria-pressed={mode === "reused"} onClick={() => { setMode("reused"); setIndex(null); }}>Used in 2+ conversations</Button>
-      </div>
-      <p className="growth-readout" aria-live="polite">
-        <strong>{total} {mode === "count" ? "words" : "reused forms"}</strong>
-        <span className="text-sage inline-flex items-center">{gained > 0 && <ArrowUpRight size={14} aria-hidden/>}{gained} new in {period} days</span>
-      </p>
-      {mode === "reused" && <small>Reuse alone doesn’t prove mastery.</small>}
-      <div className="progress-plot flex-1 text-accent m-[1.25rem_.22rem_.7rem] min-h-32 max-h-56 relative [background:linear-gradient(var(--line)_1px,_transparent_1px)_0_0/100%_33.333%] [border-bottom:var(--card-border)]">
+  const label = current?.date + " · " + reading(metric,current);
+  return <section className="trend" aria-label={metric.title}>
+    <div className="trend-heading"><p>{metric.caption}</p><strong>{reading(metric,current)}</strong></div>
+    {period < 2 ? <p className="text-muted mt-4">{period ? points[0]!.date + " · " : ""}
+      {metric.unit === " min" ? "Practise on two timed days to see a trend." : "Two measured conversations are needed to see a trend."}</p> :
+      <>
+      <div className="progress-plot">
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
           <defs>
             <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
               <stop stopColor="currentColor" stopOpacity=".22" />
-              <stop offset="1" stopColor="currentColor" stopOpacity="0" />
+              <stop offset="1" stopColor="currentColor" stopOpacity=".09" />
             </linearGradient>
           </defs>
-          <polygon points={`0,100 ${path} 100,100`} fill="url(#wash)" />
+          <polygon points={`${points[0]!.x},100 ${path} ${points.at(-1)!.x},100`} fill="url(#wash)" />
           <polyline points={path} fill="none" stroke="currentColor" strokeWidth="2.5"
             vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
         </svg>
-        <span className="absolute w-[.9rem] h-[.9rem] bg-accent [border:2px_solid_var(--surface)] rounded-full [transform:translate(-50%,_-50%)] [box-shadow:0_0_0_4px_color-mix(in_srgb,_var(--accent)_15%,_transparent)]" style={{ left: current.x + "%", top: current.y + "%" }} />
+        {index !== null && <i className="guide" style={{left: current!.x + "%"}}/>}
+        <span className="absolute w-[.9rem] h-[.9rem] bg-accent [border:2px_solid_var(--surface)] rounded-full [transform:translate(-50%,_-50%)] [box-shadow:0_0_0_4px_color-mix(in_srgb,_var(--accent)_15%,_transparent)]" style={{ left: current!.x + "%", top: current!.y + "%" }} />
         {index !== null && <span className="absolute [transform:translate(-50%,_calc(-100%_-_.8rem))] py-[.3rem] px-[.6rem] bg-ink text-surface text-secondary rounded-[.4rem] whitespace-nowrap" aria-hidden
-          style={{ left: `clamp(4rem, ${current.x}%, 100% - 4rem)`, top: current.y + "%" }}>
-          {current.date} · {current.count} (+{current.added})
+          style={{ left: `clamp(6rem, ${current!.x}%, 100% - 6rem)`, top: current!.y + "%" }}>
+          {label}
         </span>}
-        <input type="range" min={0} max={period - 1} value={index ?? period - 1} aria-label="Explore daily growth"
-          aria-valuetext={current.date + ", " + current.count + (mode === "count" ? " word forms" : " reused word forms") + ", gained " + current.added}
+        <input type="range" min={0} max={period - 1} value={index ?? period - 1} aria-label={"Explore " + metric.title}
+          aria-valuetext={label}
           onChange={event => setIndex(event.target.valueAsNumber)}
           onPointerMove={event => {
             const { left, width } = event.currentTarget.getBoundingClientRect();
             setIndex(Math.max(0, Math.min(period - 1, Math.round((event.clientX - left) / width * (period - 1)))));
           }}
-          onFocus={() => setIndex(period - 1)} onBlur={() => setIndex(null)}
+          onFocus={() => setIndex(i => i ?? period - 1)} onBlur={() => setIndex(null)}
           onPointerLeave={event => { if (!event.currentTarget.matches(":focus-visible")) setIndex(null); }}
         />
       </div>
-      <div aria-hidden className="flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.1rem]">
-        {[0, 0.25, 0.5, 0.75, 1].map(f => <span key={f}>{points[Math.round(f * (period - 1))]!.date}</span>)}
-      </div>
-    </section>
-  );
+      <div className="flex justify-between text-muted text-sm"><span>{points[0]!.date}</span>{points.at(-1)!.date}</div>
+      </>}
+  </section>;
 }
 
 const movement = new Map([["ArrowUp", -1], ["ArrowDown", 1], ["ArrowLeft", -7], ["ArrowRight", 7]]);
@@ -85,12 +95,10 @@ export function Activity({ days }: Pick<Summary, "days">) {
     <section className="progress-activity [grid-column:1_/_-1]" aria-labelledby="activity">
       <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
         <h2 id="activity">Practice activity</h2>
-        <p>{active} active {active === 1 ? "day" : "days"} · {days[0]!.label} – {days.at(-1)!.label}</p>
+        <p>{active} active {active === 1 ? "day" : "days"}</p>
       </div>
-      <div className="text-secondary text-muted flex gap-[.8rem] m-[1.2rem_0_.6rem]">
-        <div className="flex flex-col justify-between p-[1.7rem_0_.65rem]" aria-hidden><span>Mon</span><span>Wed</span><span>Fri</span><span>Sun</span></div>
-        <div className="flex-1 min-w-0 overflow-x-auto [direction:rtl]">
-          <div className="progress-grid [direction:ltr] grid grid-rows-[repeat(7,_1.5rem)] [grid-auto-flow:column] [grid-auto-columns:minmax(1.5rem,_1fr)] p-[1.5rem_0_.5rem] w-[max(60rem,_100%)]" role="group" aria-label="Daily practice, use arrows to explore">
+      <div className="calendar-scroll">
+          <div className="progress-grid" role="group" aria-label="Daily practice, use arrows to explore">
             {days.map((day, i) => (
               <button key={day.key} aria-label={describeDay(day)} title={describeDay(day)}
                 tabIndex={day === selected ? 0 : -1} aria-pressed={day === selected}
@@ -102,20 +110,16 @@ export function Activity({ days }: Pick<Summary, "days">) {
                   const next = event.currentTarget.parentElement?.children[i + delta];
                   if (next instanceof HTMLButtonElement) next.focus();
                 }}>
-                {day.month && <span aria-hidden>{day.month}</span>}
+
                 <i data-count={Math.min(day.sessions.length, 3)} />
               </button>
             ))}
           </div>
         </div>
-      </div>
-      <div className="progress-row flex items-center justify-between gap-[.6rem] flex-wrap">
-        <p aria-live="polite">{describeDay(selected)} {single && (single.hasReport || single.transcriptDeleted ?
+      <p className="calendar-caption" aria-live="polite">{!picked ? "One square per day, last 52 weeks." : <>{describeDay(selected)} {single && (single.hasReport || single.transcriptDeleted ?
           <Link className="ml-2" href={`/session/${single.id}/report`}>{single.title}{single.transcriptDeleted && " · Transcript deleted"} →</Link> :
-          <span>{single.title} · Report unavailable</span>)}</p>
-        <div className="progress-key flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.28rem]">Less{[0, 1, 2, 3].map(n => <i key={n} data-count={n} />)}More</div>
-      </div>
-      {selected.sessions.length > 1 && <details key={selected.key} className="mt-1">
+          <span>{single.title} · Report unavailable</span>)}</>}</p>
+      {picked && selected.sessions.length > 1 && <details key={selected.key} className="mt-1">
         <summary className="cursor-pointer">View reports</summary>
         <ul className="progress-sessions mt-4" aria-label="Sessions on selected date">
           {selected.sessions.map(session => (

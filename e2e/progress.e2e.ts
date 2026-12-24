@@ -14,20 +14,23 @@ test("personal progress supports keyboard exploration and a narrow screen", asyn
   await expect(page.getByRole("tooltip")).toContainText("Essentials collection");
   await page.keyboard.press("Escape");
   await expect(page.getByRole("tooltip")).toHaveCount(0);
-  if (await page.getByRole("slider").count()) {
-    await page.getByRole("button", { name: "14 days" }).click();
-    const chart = page.getByRole("slider");
-    await expect(chart).toHaveAttribute("max", "13");
-    await chart.press("ArrowLeft");
-    await expect(chart).toHaveValue("12");
-    await page.getByRole("button", { name: "Used in 2+ conversations" }).click();
-    await expect(chart).toHaveAttribute("aria-valuetext", /reused word forms/);
-    await expect(page.getByText(/Reuse alone/)).toBeVisible();
-    await page.getByRole("button", { name: "All forms" }).click();
-    await expect(chart).toHaveAttribute("max", "13");
-  } else {
-    await expect(page.getByText("Watch your vocabulary grow")).toBeVisible();
+  await expect(page.getByText("How well you know your words")).toBeVisible();
+  await page.getByRole("radio", { name: "Speaking details" }).check();
+  for (const name of ["Words per reply", "Pause before speaking", "Edits before sending", "Speaking time per day"]) {
+    const option = page.getByRole("button", { name: new RegExp(name) });
+    await option.click();
+    await expect(option).toHaveAttribute("aria-pressed", "true");
+    const chart = page.getByRole("slider", { name: "Explore " + name });
+    if (await chart.count()) {
+      const last = Number(await chart.getAttribute("max"));
+      await chart.press("ArrowLeft");
+      await expect(chart).toHaveValue(String(last - 1));
+    } else {
+      await expect(page.locator(".trend")).toContainText("to see a trend");
+    }
   }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
+  await page.getByRole("radio", { name: "Overview" }).check();
   await expect(page.locator(".progress-list, #essentials, #recall")).toHaveCount(0);
   const calendar = page.getByRole("group", { name: /Daily practice/ });
   const selected = calendar.getByRole("button", { pressed: true });
