@@ -46,5 +46,5 @@ export function useManualTargets(busy: boolean, focus?: string, initial = "") {
       </dialog>
     </div>
   );
-  return { field, manualTargets, invalid: !!error, setText };
+  return { field, manualTargets, invalid: !!error, setText, text, error };
 }

@@ -1,14 +1,16 @@
 "use client";
 
-import { ArrowRight, Bookmark } from "lucide-react";
+import { ArrowRight, Bookmark, CalendarDays, ChevronDown, Coffee, MapPin, MessageCircle, UserRound } from "lucide-react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
-import { useRef, useState, useTransition } from "react";
+import { useRef, useState, useTransition, type ReactNode } from "react";
 import { z } from "zod";
-import { Button, Input, Select, StatusMessage } from "../components/ui/controls";
+import { Button, Input, StatusMessage } from "../components/ui/controls";
 import { grammarTopic, grammarTopics } from "../lib/grammar";
 import { OpenSetup, roles, setupTextLimit } from "../lib/schemas/open-practice";
 import { postPractice, PracticeRequestError } from "./practice-request";
+import { targetLimit } from "../lib/schemas/manual-targets";
+import styles from "./open-practice.module.css";
 import { useManualTargets } from "./manual-targets";
 
 const started = z.object({ id: z.uuid() });
@@ -16,13 +18,21 @@ const updated = z.object({ ok: z.literal(true) });
 const levels = ["A1", "A2", "B1"] as const;
 type Action = "start" | "save" | "remove";
 
-export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
+const topics = [
+  ["Ordering a coffee", Coffee], ["Asking for directions", MapPin], ["Planning the weekend", CalendarDays],
+] as const;
+const partners = ["Friend", "Colleague", "Shop assistant", "Landlord", "Doctor"];
+
+function singleLine(text: string) {
+  return text.replace(/[\r\n\t]+/g, " ").trim();
+}
+
+export function OpenPractice({ saved, children }: { saved: OpenSetup[]; children?: ReactNode }) {
   const router = useRouter();
   const [level, setLevel] = useState<OpenSetup["level"]>("A1");
   const [customRole, setCustomRole] = useState("");
   const [customGrammar, setCustomGrammar] = useState("");
   const [topic, setTopic] = useState("");
-  const [grammarId, setGrammarId] = useState("");
   const [pending, setPending] = useState<Action>();
   const [refreshing, refresh] = useTransition();
   const submitting = useRef(false);
@@ -30,19 +40,20 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   const [error, setError] = useState<{ message: string; settings?: boolean }>();
   const busy = refreshing || !!pending;
   const targets = useManualTargets(busy);
-  const role = roles.find(value => value.toLowerCase() === customRole.trim().toLowerCase());
-  const partner = role ? { role } : { customRole: customRole.trim() || undefined };
-  const suggested = OpenSetup.parse({ level, role: partner.role }).topic;
+  const role = roles.find(value => value.toLowerCase() === singleLine(customRole).toLowerCase());
+  const partner = role ? { role } : { customRole: singleLine(customRole) || undefined };
   const grammar = grammarTopics.flatMap(item => item.level === level && item.practice
     ? [{ value: item.id, label: item.practice.point }] : []);
+
+  const grammarId = grammar.find(item => item.label === customGrammar.trim())?.value;
 
   async function submit(action: Action, existing?: OpenSetup, manualTargets?: string[]) {
     if (submitting.current || busy) return;
     setError(undefined);
     setStatus("");
     const parsed = OpenSetup.safeParse(existing ?? {
-      level, topic, ...partner,
-      ...(grammarId === "custom" ? { customGrammar } : { grammarId: grammarId || undefined }),
+      level, topic: singleLine(topic), ...partner,
+      ...(grammarId ? { grammarId } : { customGrammar: customGrammar.trim() || undefined }),
     });
     if (!parsed.success) {
       setError({ message: parsed.error.issues[0]?.message ?? "Check your conversation settings." });
@@ -70,52 +81,78 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
   }
 
   return (
-    <div className="mt-[1.15rem]">
-      <section className="open-practice-create bg-surface rounded-2xl border border-solid border-line px-[clamp(1rem,_3vw,_1.45rem)]">
-        <form aria-label="Create a conversation" onSubmit={event => { event.preventDefault(); if (!targets.invalid) void submit("start", undefined, targets.manualTargets); }}>
-          <div className="open-practice-fields grid grid-cols-[1fr_2fr_2fr] gap-4 my-[1rem_1.3rem]">
-            <div>Level
-              <Select label="Conversation level" disabled={busy} value={level}
-                options={levels.map(value => ({ value, label: value }))}
-                onChange={value => {
-                  const next = levels.find(item => item === value);
-                  if (next && level !== next) {
-                    setLevel(next);
-                    setGrammarId("");
-                  }
-                }} />
+    <>
+      <form className={styles.setup} aria-label="Create a conversation" onSubmit={event => {
+        event.preventDefault();
+        if (!targets.invalid) void submit("start", undefined, targets.manualTargets);
+      }}>
+        <div>
+          <label htmlFor="topic"><MessageCircle size={16} aria-hidden />Topic</label>
+          <textarea id="topic" name="topic" rows={2} maxLength={setupTextLimit} value={topic}
+            disabled={busy} onChange={event => setTopic(event.target.value)}
+            placeholder="e.g. Returning a jacket that doesn’t fit" />
+          <div className={styles.chips} role="group" aria-label="Topic suggestions">
+            {topics.map(([title, Icon]) => <button key={title} type="button" disabled={busy}
+              aria-pressed={topic === title} onClick={() => setTopic(topic === title ? "" : title)}>
+              <Icon size={15} aria-hidden />{title}
+            </button>)}
+          </div>
+        </div>
+        <div>
+          <label htmlFor="partner"><UserRound size={16} aria-hidden />Talking to</label>
+          <textarea id="partner" name="customRole" rows={2} maxLength={setupTextLimit} value={customRole}
+            disabled={busy} onChange={event => setCustomRole(event.target.value)}
+            placeholder="e.g. A friendly shop assistant in Berlin" />
+          <div className={styles.chips} role="group" aria-label="Partner suggestions">
+            {partners.map(name => <button key={name} type="button" disabled={busy}
+              aria-pressed={customRole === name} onClick={() => setCustomRole(customRole === name ? "" : name)}>
+              {name}
+            </button>)}
+          </div>
+        </div>
+        <details open className={styles.options}>
+          <summary><ChevronDown size={16} aria-hidden />Words and grammar <span>{targets.invalid ? "(check words)" : "(optional)"}</span></summary>
+          <div className={styles.fields}>
+            <div>
+              <label htmlFor="words">Words to practise</label>
+              <textarea id="words" rows={2} lang="de" disabled={busy} value={targets.text}
+                onChange={event => targets.setText(event.target.value)} aria-invalid={targets.invalid}
+                aria-describedby="words-hint" placeholder={"der Umtausch\ndie Quittung"} />
+              <small id="words-hint" role={targets.invalid ? "alert" : undefined}>
+                {targets.error ?? `Up to ${targetLimit} words or phrases for this session, one per line.`}
+              </small>
             </div>
-            <label>Topic (optional)
-              <Input name="topic" autoComplete="off" maxLength={setupTextLimit} value={topic} disabled={busy} onChange={event => setTopic(event.target.value)}
-                placeholder={suggested} />
-            </label>
-            <label>Conversation partner (optional)
-              <Input name="customRole" autoComplete="off" maxLength={setupTextLimit} value={customRole} disabled={busy}
-                onChange={event => setCustomRole(event.target.value)} placeholder="A friendly tour guide…" />
-            </label>
+            <div>
+              <label htmlFor="grammar">Grammar to practise</label>
+              <Input id="grammar" list="grammar-points" name="customGrammar" autoComplete="off"
+                maxLength={setupTextLimit} value={customGrammar} disabled={busy}
+                onChange={event => setCustomGrammar(event.target.value)} placeholder="e.g. Separable verbs" />
+              <datalist id="grammar-points">
+                {grammar.map(item => <option key={item.value} value={item.label} />)}
+              </datalist>
+              <small>Type your own focus or choose from {level} suggestions.</small>
+            </div>
           </div>
-          <div className="open-practice-fields grid gap-3 mb-4">
-            {!!grammar.length && (
-              <div>Grammar focus
-                <Select label="Optional grammar topic" value={grammarId} onChange={setGrammarId} disabled={busy}
-                  options={[{ value: "", label: "No grammar focus" }, { value: "custom", label: "Custom" }, ...grammar]} />
-                {grammarId === "custom" && <Input aria-label="Custom grammar focus" name="customGrammar"
-                  required autoComplete="off" maxLength={setupTextLimit} value={customGrammar} disabled={busy}
-                  onChange={event => setCustomGrammar(event.target.value)} placeholder="Questions with wo and wohin…" />}
-              </div>
-            )}
+        </details>
+        <div className={styles.footer}>
+          <div className={styles.levels} role="group" aria-label="Conversation level">
+            {levels.map(value => <button type="button" key={value} aria-pressed={level === value}
+              disabled={busy} onClick={() => {
+                if (level !== value && grammarId) setCustomGrammar("");
+                setLevel(value);
+              }}>{value}</button>)}
           </div>
-          <div className="mb-5">{targets.field}</div>
-          <div className="open-practice-actions">
-            <Button type="submit" disabled={busy || targets.invalid}>Start conversation <ArrowRight size={16} aria-hidden /></Button>
-            <Button type="button" disabled={busy} onClick={() => void submit("save")}>
-              <Bookmark size={15} aria-hidden />Save setup
-            </Button>
-          </div>
-        </form>
-      </section>
+          <Button type="button" className={styles.save} disabled={busy} onClick={() => void submit("save")}>
+            <Bookmark size={16} aria-hidden />Save setup
+          </Button>
+          <Button type="submit" disabled={busy || targets.invalid}>
+            Start conversation <ArrowRight size={16} aria-hidden />
+          </Button>
+        </div>
+      </form>
       <p className="open-practice-status" role="status">{pending === "start" ? "Starting conversation…" : status}</p>
       {error && <StatusMessage>{error.message}{error.settings && <> <Link href="/settings">Open Settings</Link></>}</StatusMessage>}
+      {children}
       {!!saved.length && (
         <section className="open-practice-saved mt-[1.45rem]" aria-labelledby="my-conversations">
           <h2 id="my-conversations">My conversations</h2>
@@ -126,7 +163,7 @@ export function OpenPractice({ saved }: { saved: OpenSetup[] }) {
           </ul>
         </section>
       )}
-    </div>
+    </>
   );
 }
 

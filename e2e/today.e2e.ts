@@ -13,6 +13,6 @@ test("Today switches lesson levels and opens custom practice directly", async ({
 
   await page.getByRole("link", { name: "Today", exact: true }).click();
   await expect(page.getByRole("form", { name: "Create a conversation" })).toBeVisible();
-  await expect(page.getByRole("textbox", { name: /Conversation partner/ })).toBeEditable();
+  await expect(page.getByRole("textbox", { name: /Talking to/ })).toBeEditable();
   await expect(page.locator(".today-feature")).toHaveCount(0);
 });

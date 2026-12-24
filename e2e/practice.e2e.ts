@@ -290,11 +290,9 @@ test("manual recall links a custom conversation to its report, progress and an e
   attempt = 1;
   await page.goto("/");
   const form = page.getByRole("form", { name: "Create a conversation" });
-  await form.getByLabel("Topic (optional)").fill("At the bookshop");
-  await form.getByText("Words to practise").click();
-  await form.getByLabel("German words or phrases").fill("das Buch\nbezahlen\nlesen");
-  await form.getByRole("button", { name: "Done" }).click();
-  await form.getByRole("button", { name: "Remove lesen" }).click();
+  await form.getByLabel("Topic", { exact: true }).fill("At the bookshop");
+  await form.getByLabel("Words to practise").fill("das Buch\nbezahlen\nlesen");
+  await form.getByLabel("Words to practise").fill("das Buch\nbezahlen");
   await form.getByRole("button", { name: "Start conversation" }).click();
   const field = page.getByRole("textbox", { name: "Your message" });
   await field.fill("Ich suche zwei Bücher.");
@@ -319,10 +317,8 @@ test("rechecks corrections without changing messages and erases the transcript b
   await page.emulateMedia({ colorScheme: "dark" });
   await page.goto("/");
   const form = page.getByRole("form", { name: "Create a conversation" });
-  await form.getByLabel("Topic (optional)").fill("A walk in the park");
-  await form.getByText("Words to practise").click();
-  await form.getByLabel("German words or phrases").fill("gehen");
-  await form.getByRole("button", { name: "Done" }).click();
+  await form.getByLabel("Topic", { exact: true }).fill("A walk in the park");
+  await form.getByLabel("Words to practise").fill("gehen");
   await form.getByRole("button", { name: "Start conversation" }).click();
   const field = page.getByLabel("Your message");
   await field.fill("Ich gehen.");
