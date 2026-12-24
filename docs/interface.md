@@ -33,3 +33,7 @@ Signed-out visitors arrive at `/signin`. Start practising begins Google sign-in 
 German dictation and playback are independent. Practice prefers installed German voices. If the browser offers only online German voices, the learner can allow the browser’s speech provider to receive playback text for this conversation. Reloading clears permission. Preview and report playback ask for each online replay. With no German voice, the app suggests installing one in device speech settings.
 
 Speech controls use muted icon hints. Dictation checks for an existing download in the background. Downloads and recording start only on request. Playback retries a failed start once, preferring another installed German voice. Online playback still requires permission. Technical failures go to Sentry as fixed codes without speech content.
+
+### Memory
+
+Memory groups patterns by recent use. Struggling covers corrections and examples that still need help, including recurring issues until they meet the improvement threshold. Improving shows independent use. Solid requires the configured consistent streak, even for patterns with no prior mistakes. These display groups leave Progress scoring unchanged. The detail card counts saved examples of the selected pattern across all conversations. Each outcome expands to show its latest examples linked to the exact report turns. Question marks explain how the partner’s preceding wording distinguishes assisted from independent use. Practice links appear when a unique grammar topic matches. Unmatched report corrections remain separate.

@@ -1,4 +1,5 @@
-import { ChevronRight } from "lucide-react";
+import { MemoryBrowser, type MemoryItem } from "./memory/browser";
+import { memoryBand } from "./memory/band";
 import { memoryTopic } from "../lib/grammar";
 import { EmptyState } from "../components/ui/foundations";
 import Link from "next/link";
@@ -19,63 +20,27 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
     .filter((group) => manage || table && group.affected > 0 || group.affected >= learningRules.recurring);
   if (manage) {
     const corrections = await reportCorrections(learner, rows).catch(() => null);
-    if (!groups.length && corrections?.length === 0) return <EmptyState title="No examples saved yet"
-      description="After a conversation, your report can add corrections and examples of German you used independently or with help." />;
-    const needsPractice = (state: string) => state === "Recurring" || state === "Needs attention again";
-    const sections = [
-      { title: "Worth revisiting", items: groups.filter(group => needsPractice(group.state)) },
-      { title: "Recent corrections", items: groups.filter(group => !needsPractice(group.state) && group.affected && !group.streak) },
-      { title: "Used independently", items: groups.filter(group => !needsPractice(group.state) && group.streak) },
-      { title: "Used with help", items: groups.filter(group => !group.affected && !group.streak) },
-    ];
-    return <section aria-label="Learning patterns" className="grid gap-6 mt-6">
-      {sections.map(({title, items}) => items.length > 0 && <div key={title}>
-        <h2 className="mb-2 text-base font-medium">{title} <span className="text-muted">{items.length}</span></h2>
-        <div className="rounded-xl border border-line bg-surface divide-y divide-line">
-          {items.sort((a,b) => (b.history.at(-1)?.date ?? "").localeCompare(a.history.at(-1)?.date ?? "")).map(({history, state, counts, streak}) => {
-            const last = history.at(-1)!;
-            const topic = memoryTopic(last.title);
-            const sessions = new Set(history.map(item => item.sessionId)).size;
-            const example = needsPractice(state) || (counts.mistake && !streak)
-              ? history.findLast(item => item.outcome === "mistake") ?? last
-              : history.findLast(item => item.outcome === "independent") ?? last;
-            return <details key={last.patternId} className="group">
-              <summary className="flex items-center gap-3 cursor-pointer px-4 py-3 list-none hover:bg-wash">
-                <ChevronRight className="shrink-0 text-muted group-open:rotate-90" size={16} aria-hidden />
-                <span className="grid gap-1 min-w-0 flex-1">
-                  <strong className="font-medium wrap-anywhere">{last.title}</strong>
-                  <span lang="de" className="text-sm wrap-anywhere">
-                    {example.correction ? <><del className="text-muted">{example.evidence}</del>
-                      {" → "}<strong className="text-accent font-medium">{example.correction.better}</strong></> : example.evidence}
-                  </span>
-                </span>
-                <span className="text-right text-[13px] max-w-32">
-                  <span className="inline-block rounded-md bg-wash px-2 py-0.5">{state === "Observed"
-                    ? sessions + (sessions === 1 ? " session" : " sessions")
-                    : state}</span>
-                  <span className="hidden sm:block text-muted mt-1">{sessionDate(last.date!)}</span>
-                </span>
-              </summary>
-              <div className="grid gap-3 px-4 sm:pl-11 pb-4 text-sm">
-                <p className="text-muted">{counts.mistake} corrected · {counts.independent} independent · {counts.prompted} with help</p>
-                {example.correction ? <p>{example.correction.explanation}</p> :
-                  topic?.practice && <p>{topic.practice.rule}</p>}
-                <ul className="grid gap-2">
-                  {history.slice(-learningRules.examples).reverse().map((row, i) =>
-                    <li key={i} className="flex flex-wrap justify-between gap-x-3 border-t border-line pt-2">
-                      <span lang="de" className="wrap-anywhere">{row.evidence}{row.correction && <> → {row.correction.better}</>}</span>
-                      <Link className="text-muted underline" href={`/session/${row.sessionId}/report#turn-${row.turn}`}>{labels[row.outcome]} · {sessionDate(row.date!)}</Link>
-                    </li>)}
-                </ul>
-                <div className="flex flex-wrap justify-between gap-3">
-                  {topic && <Link className="font-medium text-accent" href={`/practice?tab=grammar&level=${topic.level}&topic=${topic.id}`}>Practise this topic →</Link>}
-                  <Forget pattern={last.patternId} />
-                </div>
-              </div>
-            </details>;
-          })}
-        </div>
-      </div>)}
+    const items = groups.map<MemoryItem>(group => {
+      const { history, counts } = group;
+      const last = history.at(-1)!;
+      const band = memoryBand(group);
+      const topic = memoryTopic(last.title);
+      const example = history.findLast(row => row.outcome === (band === "Struggling" ? "mistake" : "independent")) ?? last;
+      const recent = Map.groupBy(history.slice().reverse(), row => row.outcome);
+      return {
+        id: last.patternId, title: last.title, band, counts, date: last.date!,
+        evidence: example.evidence, better: example.correction?.better, outcome: example.outcome,
+        explanation: example.correction?.explanation ?? topic?.practice?.rule,
+        href: topic && `/practice?tab=grammar&level=${topic.level}&topic=${topic.id}`,
+        examples: Array.from(recent.values()).flatMap(rows => rows.slice(0, learningRules.examples).map(row => ({
+          title: row.conversation || "Conversation", date: sessionDate(row.date!), outcome: row.outcome,
+          evidence: row.evidence, better: row.correction?.better,
+          href: `/session/${row.sessionId}/report#turn-${row.turn}`,
+        }))),
+      };
+    }).sort((a,b) => Date.parse(b.date) - Date.parse(a.date));
+    return <section aria-label="Learning patterns" className="grid gap-5 mt-5">
+      {(items.length > 0 || !corrections?.length) && <MemoryBrowser items={items} />}
       {corrections === null ? <p role="alert">Report corrections are unavailable. Try again later.</p> :
         corrections.length > 0 && <details open={!groups.length} className="rounded-xl border border-line bg-surface">
           <summary className="cursor-pointer px-4 py-3 font-medium">Corrections from reports ({corrections.length})</summary>
@@ -86,7 +51,7 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
             <Link className="text-muted underline" href={`/session/${item.sessionId}/report#turn-${item.turnIndex}`}>Report · {sessionDate(item.date)}</Link>
           </div>)}
         </details>}
-      <div className="text-muted"><Forget /></div>
+      {(items.length > 0 || !!corrections?.length) && <div className="text-muted"><Forget /></div>}
     </section>;
   }
   if (table) return <section className="pattern-table">

@@ -154,6 +154,9 @@ export async function learningHistory(learner: string, includeCorrections = fals
         category: categories.name,
         sessionId: sessions.id,
         date: sessions.endedAt,
+        ...(includeCorrections ? {
+          conversation: sql<string | null>`${sessions.spec} #>> '{lesson,scenarioTitle}'`,
+        } : {}),
         turn: observations.turnIndex,
         evidence: observations.evidence,
         outcome: observations.outcome,

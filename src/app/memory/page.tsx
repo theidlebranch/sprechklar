@@ -15,7 +15,7 @@ export default function MemoryPage() {
         </a>
       </PageHeader>
       <p className="text-muted">
-        Review examples from your conversations. Forgetting a pattern keeps your reports intact.
+        See what needs practice and what you’re using independently.
       </p>
       <LearningPatterns manage />
     </PageContainer>
