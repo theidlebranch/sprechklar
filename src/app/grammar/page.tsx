@@ -1,8 +1,10 @@
-import { PracticeHome, type PracticeQuery } from "../practice-home";
+import { redirect } from "next/navigation";
+import type { PracticeQuery } from "../practice-home";
 
-export const dynamic = "force-dynamic";
-export const metadata = { title: "Grammar · Sprechklar" };
-
-export default async function Grammar({ searchParams }: { searchParams: PracticeQuery }) {
-  return <PracticeHome view="grammar" searchParams={searchParams} />;
+export default async function LegacyPage({ searchParams }: { searchParams: PracticeQuery }) {
+  const { level, topic } = await searchParams;
+  const params = new URLSearchParams({ tab: "grammar" });
+  if (typeof level === "string") params.set("level", level);
+  if (typeof topic === "string") params.set("topic", topic);
+  redirect(params.size ? `/practice?${params}` : "/practice");
 }
