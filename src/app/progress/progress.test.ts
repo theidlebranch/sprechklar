@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { suggested, durationLabel, formatMinutes, growthSeries, progressSummary, ranges } from "./progress";
+import { durationLabel, formatMinutes, growthSeries, progressSummary, ranges } from "./progress";
 
 const today = "2026-03-30";
 const essentials = ["ich möchte", "hallo", "danke", "wie bitte"].map(label => ({ label, meaning: label }));
@@ -12,10 +12,10 @@ describe("Real progress", () => {
     expect(summary.minutes).toBe(0.6);
     expect(summary.days.at(-1)?.sessions[1]).toMatchObject({ id: "removed", transcriptDeleted: true, hasReport: false });
     expect(summary.daily.at(-1)).toMatchObject({ count: 2, reused: 0 });
-    expect(summary.groups[2]?.items).toHaveLength(3);
+    expect(summary.used).toBe(3);
   });
 
-  it("counts unique forms and groups repeated expressions by conversation", () => {
+  it("counts unique forms and counts repeated expressions once", () => {
     const summary = progressSummary(today, [
       base,
       { ...base, id: "2", expressions: ["hallo", "hallo", "danke"], words: ["ich", "gehe"] },
@@ -23,9 +23,6 @@ describe("Real progress", () => {
     ], essentials);
     expect(summary.words).toBe(4);
     expect(summary.used).toBe(3);
-    expect(summary.groups.map(group => group.items.map(item => item.label))).toEqual([
-      ["danke"], ["hallo"], ["ich möchte"], ["wie bitte"],
-    ]);
     expect(summary.daily[0]?.count).toBe(2);
     expect(summary.daily.at(-1)?.count).toBe(4);
     expect(formatMinutes(summary.minutes)).toBe("<1");
@@ -91,11 +88,4 @@ it("counts the Monday week, 52 calendar columns and exposure once per conversati
   expect(durationLabel(null)).toBe("—");
   expect(durationLabel(0)).toBe("0 s");
   expect(durationLabel(62000)).toBe("1m 2s");
-});
-
-it("prioritises unused scenario phrases and fills remaining slots without duplicates", () => {
-  const list = ["Vielen Dank","Noch einmal","Ich möchte","Ich esse gern","Nein danke"].map(label => ({label,meaning:label}));
-  const { groups } = progressSummary(today, [{...base, expressions:["Ich möchte"]}], list);
-  expect(suggested(groups,{scenario:"order-coffee",unit:"open"}).map(item => item.label))
-    .toEqual(["Ich esse gern","Nein danke","Noch einmal"]);
 });

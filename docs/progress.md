@@ -10,13 +10,11 @@ Today and Progress count ended sessions with a learner submission. Empty session
 
 The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. Manual targets use the recall rules below. Opportunity scoring remains future work.
 
-### Essentials guidance
+### Practice entry points
 
-Progress shows a curated example, last Berlin date and the number of conversations with at least one use without an immediate cue. A partner phrase in the immediately preceding turn counts as a cue. A saved correction counts when its quote matches the submitted turn, includes the phrase and the revision removes it. A later uncued use can still count in that session. For mixed evidence we show uncued use first, then an unchanged echo, then a revised use. This estimates familiarity only. Hints outside the transcript, missing analysis and corrections to fragments limit what can be inferred.
+Today opens **Create your own conversation** with level, optional topic, a free-text partner, grammar focus and words to practise. Lesson and grammar cards offer scenario selection and starting only. Grammar starts keep the catalogue topic. Cards ignore previously saved setup preferences.
 
-Before the first completion of the day, Today looks for a matching scenario at the last practised level. It prioritises expressions last echoed or revised, then expressions last seen outside the rolling seven days. Within each group it favours fewer uncued conversations, then older dates, then catalogue order. An unseen expression never triggers a recommendation. With no match the daily rotation remains. After completion the existing lesson continues.
-
-The learner can practise freely (default) or select one of up to three expressions for the scenario. The session freezes that selection and asks the partner to create a natural opening in the existing turn request. Only curated text enters the prompt. No review dates are assigned. Deleting a transcript removes its evidence on the next read.
+Progress shows aggregate counts, vocabulary growth, practice activity and one **Try next** card when supported by evidence. Phrase lists and target histories stay off the dashboard. Dismissed suggestions can be restored. History keeps conversations grouped by week.
 
 ## What to measure
 

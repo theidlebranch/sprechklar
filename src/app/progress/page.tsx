@@ -8,13 +8,12 @@ import { CircleHelp } from "lucide-react";
 import { PageContainer, PageHeader } from "../../components/layout/page-container";
 import { essentials } from "../../lib/essentials";
 import { getActivity } from "../../server/activity";
-import { Activity, Essentials, Growth } from "./charts";
+import { Activity, Growth } from "./charts";
 import { Dashboard } from "./dashboard";
 import { Nerd } from "./nerd";
 import { EmptyState } from "../../components/ui/foundations";
 import "./progress.css";
-import { durationLabel, suggested, progressSummary } from "./progress";
-import { outcomeOrder, outcomes, recallSummary } from "./recall";
+import { durationLabel, progressSummary } from "./progress";
 
 export const metadata = { title: "Progress · Sprechklar" };
 export const dynamic = "force-dynamic";
@@ -43,8 +42,6 @@ export default async function Progress() {
   );
   const { sessions, today } = activity;
   const summary = progressSummary(today, sessions, essentials);
-  const targets = recallSummary(sessions);
-  const last = sessions[0];
   const timed = sessions.filter(s => s.activeMs !== null);
   const active = timed.length ? timed.reduce((n,s) => n + s.activeMs!, 0) : null;
   const goal = activity.weeklyGoal;
@@ -69,8 +66,6 @@ export default async function Progress() {
         </Link>
       </section>
       <div className="insights">
-        <Essentials groups={summary.groups} used={summary.used} choices={suggested(summary.groups,last)}
-          level={last?.level ?? "A1"} topic={last?.title ?? "Getting to know someone"} suggestions={activity.personalWords.map(w => w.label)}/>
         {summary.wordDays >= 2 ? <Growth daily={summary.daily}/> :
           <section><h2>Vocabulary growth</h2><EmptyState title="Watch your vocabulary grow"
             description="Practise on two different days to see how many words you use and reuse."/></section>}
@@ -78,31 +73,5 @@ export default async function Progress() {
       </div>
     </Dashboard>
     <PracticeHistory {...followUp(sessions, await loadCurriculum(), activity.dismissed)} dismissed={activity.dismissed} />
-    {targets.length > 0 && (
-      <section className="progress-recall [grid-column:1_/_-1]" aria-labelledby="recall">
-        <h2 id="recall">Vocabulary recall</h2>
-        <p className="progress-caption mt-[.45rem]">
-          Each target counts once per conversation.{" "}
-          <Link href="/about#reuse-and-recall">How recall works</Link>
-        </p>
-        <ul>
-          {targets.map(({ id, label, latest, counts }) => (
-            <li key={id}>
-              <Link href={`/session/${latest}/report#transcript`} title="View the latest report for this target">
-                <span lang="de">{label}</span> →
-              </Link>
-              <dl>
-                {outcomeOrder.map(outcome => counts[outcome] > 0 && (
-                  <div key={outcome} data-outcome={outcome}>
-                    <dt>{outcomes[outcome]}</dt>
-                    <dd>{counts[outcome]}</dd>
-                  </div>
-                ))}
-              </dl>
-            </li>
-          ))}
-        </ul>
-      </section>
-    )}
   </PageContainer>;
 }

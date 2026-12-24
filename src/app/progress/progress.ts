@@ -1,5 +1,3 @@
-import { lessonEssentials } from "../../lib/essentials";
-import { familiarity, opportunities, type Evidence } from "../../lib/guidance";
 type Session = {
   id: string;
   title: string;
@@ -8,7 +6,6 @@ type Session = {
   hasReport: boolean;
   transcriptDeleted?: boolean;
   words: readonly string[];
-  evidence?: Evidence[];
   expressions: readonly string[];
 };
 type Expression = { label: string; meaning: string };
@@ -31,7 +28,7 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
   const exposure = new Map<string, number>();
   const firstUse = new Map<string, string>();
   const secondUse = new Map<string, string>();
-  const uses = new Map<string, number>();
+  const used = new Set<string>();
   const sessionsByDate = new Map<string, Pick<Session, "id" | "title" | "minutes" | "hasReport" | "transcriptDeleted">[]>();
   let minutes = 0;
   // Process in date order so each form enters each series on the correct day.
@@ -43,21 +40,12 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
       if (!firstUse.has(word)) firstUse.set(word, session.day);
       else if (!secondUse.has(word)) secondUse.set(word, session.day);
     }
-    for (const label of new Set(session.expressions)) uses.set(label, (uses.get(label) ?? 0) + 1);
+    for (const label of session.expressions) used.add(label);
     const list = sessionsByDate.get(session.day) ?? [];
     const { id, title, hasReport, minutes: elapsed, transcriptDeleted } = session;
     list.push({ id, title, hasReport, minutes: elapsed, transcriptDeleted });
     sessionsByDate.set(session.day, list);
   }
-
-  const history = familiarity(sessions);
-  const expressions = essentials.map(({ label, meaning }) => ({
-    label, meaning, count: uses.get(label) ?? 0, last: history.get(label),
-    example: opportunities.find(item => item[1] === label)?.[2],
-  }));
-  const groups = ["3+ conversations", "2 conversations", "1 conversation", "Still to try"].map((title, i) => ({
-    title, items: expressions.filter(item => Math.min(item.count, 3) === 3 - i),
-  }));
 
   const weekday = (new Date(today).getUTCDay() + 6) % weekLength;
   const length = (calendarWeeks - 1) * weekLength + weekday + 1;
@@ -90,8 +78,8 @@ export function progressSummary(today: string, sessions: readonly Session[], ess
     week: days.slice(-weekday - 1).reduce((n,d) => n + d.sessions.length, 0),
     exposure: [1,2,3].map(n => [...exposure.values()].filter(count => Math.min(count, 3) === n).length),
     wordDays: new Set(sessions.filter(s => s.words.length).map(s => s.day)).size,
-    minutes, days, daily, groups, words: firstUse.size,
-    used: expressions.filter(item => item.count > 0).length,
+    minutes, days, daily, words: firstUse.size,
+    used: essentials.filter(item => used.has(item.label)).length,
   };
 }
 
@@ -111,17 +99,6 @@ export function growthSeries(daily: Summary["daily"], period: typeof ranges[numb
 
 export function formatMinutes(minutes: number) {
   return minutes > 0 && minutes < 1 ? "<1" : String(Math.round(minutes));
-}
-
-export function suggested(groups: Summary["groups"], last?: { scenario: string; unit: string }) {
-  const priority: string[] = [
-    ...opportunities.filter(([id]) => id === last?.scenario).map(([,label]) => label),
-    ...lessonEssentials(last?.unit ?? "").map(item => item.label),
-    "Noch einmal", "Ich habe eine Frage", "Vielen Dank",
-  ];
-  const unused = groups.at(-1)!.items;
-  return [...new Set([...priority, ...unused.map(item => item.label)])]
-    .flatMap(label => unused.find(item => item.label === label) ?? []).slice(0, 3);
 }
 
 export function durationLabel(ms: number | null) {

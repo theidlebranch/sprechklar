@@ -22,38 +22,20 @@ export function TryNext({ item, progress = false }: { item: Sequence; progress?:
   );
 }
 
-function Entries({ entries }: Pick<Sequence, "entries">) {
-  return <ul>{entries.map(entry =>
-    <li key={entry.id}>
-      <Link href={`/session/${entry.id}/report`}>{entry.title}</Link>
-      <span>{entry.status}</span>
-      <time dateTime={entry.day}>{entry.day}</time>
-    </li>)}</ul>;
-}
-
 export function PracticeHistory({ next, sequences, dismissed }: {
   next?: Sequence; sequences: Sequence[]; dismissed: string[];
 }) {
-  if (!next && !sequences.length) return null;
+  const hidden = sequences.filter(item => dismissed.includes(item.key));
+  if (!next && !hidden.length) return null;
   return (
     <section id="practice" className="follow-up-history mt-[1.6rem] [scroll-margin-top:2rem]">
-      <h2>What you’re practising</h2>
       {next && <TryNext item={next} progress />}
-      {sequences.map(item =>
-        <details key={item.key} open={item.key === next?.key}>
-          <summary>{item.title} · {item.entries.length} {item.entries.length === 1 ? "conversation" : "conversations"}</summary>
-          <Entries entries={item.entries.slice(0, 3)} />
-          {item.entries.length > 3 && <details>
-            <summary>Earlier conversations</summary>
-            <Entries entries={item.entries.slice(3)} />
-          </details>}
-          <div className="follow-up-actions mt-2">
-            {!!item.choices.length && item !== next && <Link href={draftHref(item)}>Practise again →</Link>}
-            {dismissed.includes(item.key) && <form action={setDismissed.bind(null, item.key, false)}>
-              <button>Allow suggestions again</button>
-            </form>}
-          </div>
-        </details>)}
+      {!!hidden.length && <details>
+        <summary>Dismissed suggestions</summary>
+        {hidden.map(item => <form key={item.key} action={setDismissed.bind(null, item.key, false)}>
+          {item.title} <button>Allow suggestions again</button>
+        </form>)}
+      </details>}
     </section>
   );
 }

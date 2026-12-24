@@ -1,9 +1,8 @@
 "use client";
 
 import Link from "next/link";
-import { Practice } from "../vocabulary/practice";
 import { useState } from "react";
-import { ArrowUpRight, ChevronRight } from "lucide-react";
+import { ArrowUpRight } from "lucide-react";
 import { Button } from "../../components/ui/controls";
 import { growthSeries, ranges, formatMinutes, type Summary } from "./progress";
 
@@ -65,60 +64,6 @@ export function Growth({ daily }: Pick<Summary, "daily">) {
       <div aria-hidden className="flex items-center justify-between gap-[.6rem] flex-wrap text-secondary text-muted gap-[.1rem]">
         {[0, 0.25, 0.5, 0.75, 1].map(f => <span key={f}>{points[Math.round(f * (period - 1))]!.date}</span>)}
       </div>
-    </section>
-  );
-}
-
-export function Essentials({ groups, used, choices, topic, suggestions, level }: Pick<Summary, "groups" | "used"> & {
-  choices: {label:string; meaning:string}[]; topic:string; suggestions:string[]; level?:string;
-}) {
-  const [selected, select] = useState("");
-  const total = groups.reduce((sum, group) => sum + group.items.length, 0);
-  return (
-    <section aria-labelledby="essentials" onKeyDown={event => {
-      if (event.key === "Escape" && selected) {
-        event.currentTarget.querySelector<HTMLButtonElement>(".phrase [aria-expanded=true]")?.focus({preventScroll:true});
-        select("");
-      }
-    }}>
-      <div className="flex justify-between items-center flex-wrap gap-2">
-        <h2 id="essentials">Your toolkit: {used} of {total} used</h2>
-        <Link className="text-muted" href="/vocabulary">Words ↗</Link>
-      </div>
-      <p className="text-muted my-2">{choices.length ? "Still to try" : "You’ve used every phrase."}</p>
-      {choices.map(({label,meaning}) => <div key={label}>
-        <div className="phrase">
-          <strong lang="de">{label}</strong><span>{meaning}</span>
-          <Button aria-expanded={selected === label} onClick={() => select(selected === label ? "" : label)}>Practise</Button>
-        </div>
-        {selected === label && <Practice targets={[label]} topic={topic} suggestions={suggestions} initialLevel={level}/>}
-      </div>)}
-      <details className="all-phrases">
-        <summary>All {total} phrases</summary>
-      <div className="progress-list m-[0_-.5rem_.75rem]">
-        {groups.map(group => (
-          <details key={group.title} name="usage">
-            <summary><span />{group.title}<b>{group.items.length}</b><ChevronRight size={15} aria-hidden /></summary>
-            {group.items.length ?
-              <ul>
-                {group.items.map(item => (
-                  <li key={item.label}>
-                    <span lang="de">{item.label}</span>
-                    <small>{item.meaning}</small>
-                    <small lang="de">{item.example}</small>
-                    {item.count > 0 && <small>{item.count} {item.count === 1 ? "conversation" : "conversations"}
-                      {item.last && <> · {item.last.uncued} without a cue · Last used {item.last.day}
-                        {item.last.kind === "echo" ? " after your partner" : item.last.kind === "corrected" ? " with a correction" : ""}
-                      </>}
-                    </small>}
-                  </li>
-                ))}
-              </ul>
-              : <p>No expressions in this group yet.</p>}
-          </details>
-        ))}
-      </div>
-      </details>
     </section>
   );
 }

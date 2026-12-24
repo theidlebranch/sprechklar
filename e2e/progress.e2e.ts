@@ -3,7 +3,6 @@ import { expect, test } from "@playwright/test";
 test("personal progress supports keyboard exploration and a narrow screen", async ({ page }) => {
   await page.setViewportSize({ width: 360, height: 740 });
   await page.goto("/progress");
-  await expect(page.getByRole("navigation", { name: "Progress", exact: true }).getByRole("button")).toHaveText(["Overview", "History"]);
   await expect(page.getByText("Words used", { exact: true })).toBeVisible();
   await expect(page.getByText("How we count your practice")).toHaveCount(0);
   await expect(page.getByRole("link", { name: "Choose a grammar topic" })).toHaveCount(0);
@@ -29,10 +28,7 @@ test("personal progress supports keyboard exploration and a narrow screen", asyn
   } else {
     await expect(page.getByText("Watch your vocabulary grow")).toBeVisible();
   }
-  await page.getByText("All 47 phrases").click();
-  const unseen = page.locator(".progress-list details").filter({ hasText: "Still to try" });
-  await unseen.locator("summary").click();
-  await expect(unseen).toHaveAttribute("open", "");
+  await expect(page.locator(".progress-list, #essentials, #recall")).toHaveCount(0);
   const calendar = page.getByRole("group", { name: /Daily practice/ });
   const selected = calendar.getByRole("button", { pressed: true });
   const day = await selected.getAttribute("aria-label");
