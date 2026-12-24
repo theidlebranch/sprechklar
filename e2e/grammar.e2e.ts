@@ -29,16 +29,13 @@ test("grammar search filters the available conversations by level", async ({ pag
   await expect(page.getByRole("heading", { name: "Explore lessons" })).toBeVisible();
 });
 
-test("bookmark a topic, check its examples and start the chosen conversation", async ({ page }) => {
+test("bookmark a topic, start the chosen conversation", async ({ page }) => {
   await page.goto("/?tab=grammar&level=A1#lessons");
   await page.getByRole("link", { name: "Nominative and accusative" }).click();
   await expect(page).toHaveURL(/topic=A1-07$/);
   await page.reload();
   const catalogue = page.getByRole("region", { name: "Explore grammar" });
   await expect(catalogue.getByRole("searchbox")).toHaveValue("A1-07");
-  await expect(catalogue.getByText("Gibt es hier einen Park?")).toBeHidden();
-  await catalogue.getByText("Rule and examples").click();
-  await expect(catalogue.getByText("Gibt es hier einen Park?")).toBeVisible();
   await catalogue.getByRole("button", { name: /All scenarios/ }).click();
   await catalogue.getByRole("button", { name: "A local recommendation" }).click();
   await catalogue.getByRole("button", { name: "Start", exact: true }).click();
@@ -53,21 +50,11 @@ test("A2 adjective endings use an open topic without the shopping lesson exclusi
   await catalogue.getByRole("searchbox").fill("A2-20");
   await catalogue.getByRole("button", { name: /All scenarios/ }).click();
   await catalogue.getByRole("button", { name: "Picking a winter coat" }).click();
-  await catalogue.getByRole("button", { name: "Words", exact: true }).click();
-  const field = catalogue.getByLabel("Words to practise");
-  for (const word of ["der Mantel", "warm", "tragen"]) {
-    await field.fill(word);
-    await field.press("Enter");
-  }
-  await expect(field).toBeHidden();
-  await expect(catalogue.getByText("3 / 3")).toBeVisible();
   await catalogue.getByRole("button", { name: "Start", exact: true }).click();
   await expect(page.getByRole("heading", { name: "Picking a winter coat" })).toBeVisible();
   await expect(page.getByText("Focus · Describing clothes after einen")).toBeVisible();
   await page.reload();
-  await expect(page.getByText("Words to practise · 0 of 3")).toBeVisible();
-  await expect(page.getByRole("list", { name: "Vocabulary targets" }).getByRole("listitem"))
-    .toHaveText(["der Mantel", "warm", "tragen"]);
+  await expect(page.getByRole("list", { name: "Vocabulary targets" })).toHaveCount(0);
 });
 
 test("start a B1 situation from a bookmarked topic on a narrow screen", async ({ page }) => {
@@ -82,7 +69,7 @@ test("start a B1 situation from a bookmarked topic on a narrow screen", async ({
   await expect(page.getByText("Focus · Describing things after mit dem or mit der")).toBeVisible();
 });
 
-test("grammar panels stay inside the card and direct starts use the selected scenario’s saved setup", async ({ page }) => {
+test("grammar panels stay inside the card and direct starts use only the selected scenario and grammar topic", async ({ page }) => {
   await page.setViewportSize({ width: 1440, height: 900 });
   await page.goto("/grammar?level=A1");
   const cards = page.locator(".lesson-picker");
@@ -100,27 +87,12 @@ test("grammar panels stay inside the card and direct starts use the selected sce
   await scenarios.click();
   await expect(panel).toHaveCount(0);
   await scenarios.click();
-  await panel.getByText("A family photo").click();
-  await card.getByText("Words", { exact: true }).click();
-  await panel.getByLabel("Words to practise").fill("Familie");
-  await panel.getByRole("button", { name: "Add", exact: true }).click();
-  await card.getByText("Rule and examples").click();
-  await expect(panel.getByText("Meine Mutter spricht Deutsch.")).toBeVisible();
-  await page.keyboard.press("Escape");
-  await expect(card.getByText("Rule and examples")).toBeFocused();
-  await card.getByText(/^(You start|Partner starts)$/).click();
-  await panel.getByLabel("Partner", { exact: true }).check();
-  await panel.getByLabel("Remember for this scenario").check();
-  await page.reload();
-  await scenarios.click();
-  await panel.getByText("Who can translate?").click();
-  await expect(card.getByText("You start")).toBeVisible();
-  await scenarios.click();
+  await expect(card.getByText(/Suggested for you|You start|Grammar focus/)).toHaveCount(0);
   await page.route("**/api/sessions", route => route.fulfill({ status: 503, json: { message: "Unavailable" } }));
   const request = page.waitForRequest("**/api/sessions");
   await panel.locator(".scenario-option").filter({ hasText: "A family photo" }).getByText("Start").click();
   expect((await request).postDataJSON()).toEqual({
-    unitId: "a1-u03-family", scenarioId: "photo", grammarId: "A1-01", partnerFirst: true, manualTargets: ["Familie"],
+    unitId: "a1-u03-family", scenarioId: "photo", grammarId: "A1-01",
   });
   await expect(card.getByText(/Unavailable/)).toBeVisible();
 });

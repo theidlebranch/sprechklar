@@ -32,7 +32,8 @@ test("two reports lead to one editable follow-up and a reversible dismissal", as
     await expect(page.getByLabel("Grammar focus", { exact: true })).toContainText("No grammar focus");
     await page.getByRole("link", { name: /Back to today/ }).click();
     await expect(page.getByRole("heading", { name: "Your next conversation" })).toHaveCount(0);
-    await page.getByRole("link", { name: /Continue practising/ }).click();
+    await page.goto("/progress");
+    await page.getByRole("link", { name: /Practise this/ }).click();
     await expect(page.getByLabel("Grammar focus", { exact: true })).toContainText("Asking what’s nearby");
     await page.getByRole("button", { name: "Start conversation", exact: true }).click();
     await expect(page.getByText("Focus · Asking what’s nearby with es gibt")).toBeVisible();
@@ -43,7 +44,7 @@ test("two reports lead to one editable follow-up and a reversible dismissal", as
     await page.goto("/progress");
     await expect(page.getByRole("button", { name: /^(Overview|History)$/ })).toHaveCount(0);
     const area = page.locator("#practice");
-    await expect(area.getByText("Suggested correction")).toHaveCount(2);
+    await expect(area.getByText("Suggested correction")).toHaveCount(0);
     await area.getByRole("button", { name: "Dismiss suggestion" }).click();
     await expect(area.getByRole("button", { name: "Dismiss suggestion" })).toHaveCount(0);
     await area.locator("summary").first().click();

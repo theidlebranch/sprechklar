@@ -2,8 +2,6 @@
 
 import { PageHeader } from "../components/layout/page-container";
 import { useManualTargets } from "./manual-targets";
-import { validSelection, selectionError } from "../lib/schemas/manual-targets";
-import { opportunities } from "../lib/guidance";
 import { Button, StatusMessage } from "../components/ui/controls";
 import Link from "next/link";
 
@@ -16,8 +14,6 @@ import type { CurriculumUnit } from "../lib/schemas/unit";
 import { PracticeRequestError, postPractice } from "./practice-request";
 
 import { ProgressDots } from "../components/ui/foundations";
-import { SetupChips, StartSetup, restore } from "../components/ui/start-setup";
-import { setupKey, type SessionSetup } from "../components/ui/setup";
 import type { lessonProgress, scenarioProgress } from "./lesson-progress";
 
 const StartedPractice = z.object({ id: z.uuid() });
@@ -68,7 +64,6 @@ export function useStartPractice({ unitId, scenarioId, open, focus, grammarId, f
   return { busy, start, message, targets, retained };
 }
 
-type Panel = "scenarios" | "words" | "grammar" | "speaker";
 type LessonLevel = { level: CurriculumUnit["level"]; content: ReactNode };
 
 export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
@@ -91,15 +86,11 @@ export function LevelBrowser({ levels }: { levels: LessonLevel[] }) {
 
 type Lesson = ReturnType<typeof lessonProgress> & { id: string; title: string; chapter: number; tracking: boolean; goal: string };
 
-export function LessonPicker({ lesson, userId, grammar, recommended }: {
-  lesson: Lesson; userId: string; recommended: boolean;
-  grammar: { id: string; label: string; scenarios: string[] }[];
-}) {
-  return <ScenarioPicker progress={lesson} userId={userId} grammar={grammar} title={lesson.title}>
+export function LessonPicker({ lesson }: { lesson: Lesson }) {
+  return <ScenarioPicker progress={lesson} title={lesson.title}>
     <div className="flex items-center gap-3">
       <span className="font-mono text-muted text-sm">{String(lesson.chapter).padStart(2, "0")}</span>
       <h3>{lesson.title}</h3>
-      {recommended && <small className="lesson-badge">Recommended</small>}
     </div>
     <p title={lesson.goal} className="truncate text-muted text-sm">{lesson.goal}</p>
   </ScenarioPicker>;
@@ -107,34 +98,24 @@ export function LessonPicker({ lesson, userId, grammar, recommended }: {
 
 type Scenario = ReturnType<typeof scenarioProgress>["next"];
 
-export function ScenarioPicker({ progress, userId, grammar = [], title, focus, featured, children }: {
+export function ScenarioPicker({ progress, title, grammarId, children }: {
   progress: ReturnType<typeof scenarioProgress> & { tracking: boolean };
-  userId: string;
   title: string;
-  grammar?: { id: string; label: string; scenarios: string[] }[];
-  focus?: { id: string; rule: string; examples: string[] };
-  featured?: { suggestion?: { label: string; reason: string } };
+  grammarId?: string;
   children: ReactNode;
 }) {
   const router = useRouter();
-  const [expression, setExpression] = useState("");
   const [selected, select] = useState(progress.next);
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState("");
-  const key = (item: Scenario) => [focus?.id, item.unitId, item.id].filter(Boolean).join("/");
-  const options = (id: string) => grammar.filter(topic => topic.scenarios.includes(id));
 
-  async function start(item: Scenario, setup: SessionSetup) {
-    if (!validSelection({ focus: expression, manualTargets: setup.manualTargets })) {
-      setError(selectionError);
-      return;
-    }
+  async function start(item: Scenario) {
+    if (busy) return;
     setBusy(true);
     setError("");
     try {
-      const { manualTargets, grammarId, partnerFirst } = setup;
       const session = await postPractice("/api/sessions", {
-        unitId: item.unitId, scenarioId: item.id, focus: expression || undefined, manualTargets, grammarId: focus?.id ?? grammarId, partnerFirst,
+        unitId: item.unitId, scenarioId: item.id, grammarId,
       }, StartedPractice);
       router.push("/session/" + session.id);
     } catch (failure) {
@@ -143,97 +124,43 @@ export function ScenarioPicker({ progress, userId, grammar = [], title, focus, f
     }
   }
 
-  const [panel, setPanel] = useState<Panel | null>(null);
+  const [expanded, setExpanded] = useState(false);
   const panelId = useId();
-  const container = useRef<HTMLLIElement>(null);
-  const choices = options(selected.id);
+  const trigger = useRef<HTMLButtonElement>(null);
   function close() {
-    container.current?.querySelector<HTMLButtonElement>('[aria-expanded="true"]')?.focus({ preventScroll: true });
-    setPanel(null);
+    setExpanded(false);
+    trigger.current?.focus({ preventScroll: true });
   }
 
-  function disclosure(name: Panel) {
-    return {
-      "aria-expanded": panel === name,
-      "aria-controls": panel === name ? panelId : undefined,
-      onClick: () => setPanel(panel === name ? null : name),
-    };
-  }
-
-  return <li className={featured ? "lesson-picker card-surface today-feature" : "lesson-picker card-surface"} ref={container} onKeyDown={event => {
-    if (panel && event.key === "Escape") close();
+  return <li className="lesson-picker card-surface" onKeyDown={event => {
+    if (expanded && event.key === "Escape") close();
   }}>
-    <StartSetup startLabel={featured ? "Start conversation" : undefined} userId={userId} scenarioId={key(selected)} myWords={[]} grammar={choices}
-      busy={busy} onStart={setup => start(selected, setup)}
-      lessonActions={({ setup, words, remember, update, start: startButton, warning }) => <>
-        {!featured && children}
-        <div className="lesson-controls">
-          {featured ? <>{children}{startButton}</> : <>
-          <strong>{selected.title}</strong>
-          <div className="lesson-links">
-            {progress.tracking && <ProgressDots progress={progress.scenarios.map(item => item.count ? "tried" : "new")} />}
-            <button type="button" {...disclosure("scenarios")}>
-              All scenarios ({progress.scenarios.length}) <ChevronDown size={14} aria-hidden />
-            </button>
-          </div>
-          </>}
-          <SetupChips setup={setup} grammar={choices} fixedFocus={!!focus} actions={{
-            words: disclosure("words"), grammar: disclosure("grammar"),
-            speaker: disclosure("speaker"),
-          }} />
-          {!featured && startButton}
-        </div>
-        {warning}
-        {error && <StatusMessage>{error} <Link href="/settings">Open Settings</Link></StatusMessage>}
-        {panel && <section id={panelId} className="lesson-panel"
-          aria-label={title + " " + panel}>
-          {panel === "scenarios" && progress.scenarios.map(item =>
-            <div className="scenario-option" key={item.id}>
-              <button disabled={busy} aria-pressed={item === selected} onClick={() => {
-                close();
-                select(item);
-                requestAnimationFrame(() => container.current?.querySelector<HTMLButtonElement>(".lesson-links button")?.focus({ preventScroll: true }));
-              }}>
-                <span className="scenario-mark">{item === selected && <ArrowRight size={16} aria-hidden />}</span>
-                <span>{item.title}</span>
-              </button>
-              {progress.tracking && <small>{item.count ? item.count + "×" : "New"}</small>}
-              <Button disabled={busy} onClick={() => {
-                close();
-                const saved = item === selected ? { setup } : restore(setupKey(userId, key(item)), options(item.id));
-                if ("warning" in saved && saved.warning) { select(item); return; }
-                void start(item, saved.setup);
-              }}>Start</Button>
-            </div>)}
-          {panel === "words" && <div className="grid gap-3 max-w-xl">
-            {featured?.suggestion && <fieldset>
-              <legend>{featured.suggestion.label} · {featured.suggestion.reason}</legend>
-              {[["", "Practise freely"], ...opportunities.filter(([id]) => id === selected.id)
-                .map(([, label, example]) => [label, label + " · " + example])].map(([value, label]) =>
-                <label key={value}><input type="radio" name={panelId} checked={expression === value}
-                  onChange={() => setExpression(value ?? "")} />{label}</label>)}
-            </fieldset>}
-            {words}</div>}
-          {panel === "speaker" && <fieldset>
-            <legend>Who speaks first?</legend>
-            <label><input type="radio" name={panelId} checked={!setup.partnerFirst}
-              onChange={() => update({ partnerFirst: false })} />You</label>
-            <label><input type="radio" name={panelId} checked={setup.partnerFirst}
-              onChange={() => update({ partnerFirst: true })} />Partner</label>
-          </fieldset>}
-          {panel === "grammar" && focus && <div className="grid gap-2">
-            <p>{focus.rule}</p>
-            {focus.examples.map(example => <p className="italic" lang="de" key={example}>{example}</p>)}
-          </div>}
-          {panel === "grammar" && !focus && <fieldset>
-            <legend>Grammar focus</legend>
-            {choices.length ? [{ id: "", label: "No focus" }, ...choices].map(item =>
-              <label key={item.id}><input type="radio" name={panelId} checked={(setup.grammarId ?? "") === item.id}
-                onChange={() => update({ grammarId: item.id || undefined })} />{item.label}</label>
-            ) : <p>No grammar focus is available for this scenario.</p>}
-          </fieldset>}
-          {panel !== "scenarios" && !(focus && panel === "grammar") && remember}
-        </section>}
-      </>} />
+    {children}
+    <div className="lesson-controls">
+      <strong>{selected.title}</strong>
+      <div className="lesson-links">
+        {progress.tracking && <ProgressDots progress={progress.scenarios.map(item => item.count ? "tried" : "new")} />}
+        <button type="button" ref={trigger} aria-expanded={expanded} aria-controls={expanded ? panelId : undefined}
+          onClick={() => setExpanded(!expanded)}>
+          All scenarios ({progress.scenarios.length}) <ChevronDown size={14} aria-hidden />
+        </button>
+      </div>
+      <Button disabled={busy} onClick={() => start(selected)}>{busy ? "Starting…" : "Start"}</Button>
+    </div>
+    {error && <StatusMessage>{error} <Link href="/settings">Open Settings</Link></StatusMessage>}
+    {expanded && <section id={panelId} className="lesson-panel" aria-label={title + " scenarios"}>
+      {progress.scenarios.map(item =>
+        <div className="scenario-option" key={item.id}>
+          <button disabled={busy} aria-pressed={item === selected} onClick={() => {
+            close();
+            select(item);
+          }}>
+            <span className="scenario-mark">{item === selected && <ArrowRight size={16} aria-hidden />}</span>
+            <span>{item.title}</span>
+          </button>
+          {progress.tracking && <small>{item.count ? item.count + "×" : "New"}</small>}
+          <Button disabled={busy} onClick={() => start(item)}>Start</Button>
+        </div>)}
+    </section>}
   </li>;
 }

@@ -9,14 +9,14 @@ import type { GrammarTopic } from "../lib/grammar";
 import { ScenarioPicker } from "./lesson-picker";
 
 import type { scenarioProgress } from "./lesson-progress";
-type Topic = GrammarTopic & { suggested: boolean; count?: number; progress?: ReturnType<typeof scenarioProgress> };
+type Topic = GrammarTopic & { count?: number; progress?: ReturnType<typeof scenarioProgress> };
 
 function normalise(text: string) {
   return text.normalize("NFC").toLocaleLowerCase("de").replace(/[^\p{L}\p{N}]+/gu, " ").trim();
 }
 
-export function GrammarCatalogue({ topics, level, selected, userId }: {
-  userId: string; topics: Topic[]; level: GrammarTopic["level"]; selected?: string;
+export function GrammarCatalogue({ topics, level, selected }: {
+  topics: Topic[]; level: GrammarTopic["level"]; selected?: string;
 }) {
   const [search, setSearch] = useState(selected ?? "");
   const query = normalise(search);
@@ -51,7 +51,7 @@ export function GrammarCatalogue({ topics, level, selected, userId }: {
         <details key={group} className="grammar-catalogue-group [border-top:var(--card-border)]" open>
           <summary>{group}<ChevronDown size={17} aria-hidden /></summary>
           <ul className="today-list grid items-start grid-cols-2 gap-4 pb-6">
-            {items.map(item => <TopicCard key={item.id} topic={item} userId={userId} />)}
+            {items.map(item => <TopicCard key={item.id} topic={item} />)}
           </ul>
         </details>
       ))}
@@ -60,7 +60,7 @@ export function GrammarCatalogue({ topics, level, selected, userId }: {
           <summary>Upcoming conversations ({upcoming.length})<ChevronDown size={17} aria-hidden /></summary>
           <p>These topics have examples to explore. Speaking practice is coming later.</p>
           <ul className="today-list grid items-start grid-cols-2 gap-4 pb-6">
-            {upcoming.map(item => <TopicCard key={item.id} topic={item} userId={userId} />)}
+            {upcoming.map(item => <TopicCard key={item.id} topic={item} />)}
           </ul>
         </details>
       )}
@@ -68,7 +68,7 @@ export function GrammarCatalogue({ topics, level, selected, userId }: {
   );
 }
 
-function TopicCard({ topic, userId }: { topic: Topic; userId: string }) {
+function TopicCard({ topic }: { topic: Topic }) {
   const { id, title, german, level, practice, count, progress } = topic;
   const heading = <>
     <div className="flex items-baseline gap-3">
@@ -81,15 +81,14 @@ function TopicCard({ topic, userId }: { topic: Topic; userId: string }) {
     </div>
     <div className="flex flex-wrap items-center gap-2 mt-1 text-sm text-sage">
       <span lang="de">{german}</span>
-      {topic.suggested && <small className="lesson-badge">Suggested for you</small>}
     </div>
     <p className="text-sm text-muted">{practice?.point ?? topic.objective}</p>
   </>;
   if (!progress || !practice) return <li className="lesson-picker card-surface">
     {heading}<p lang="de">{topic.example}</p>
   </li>;
-  return <ScenarioPicker title={title} userId={userId} progress={{ ...progress, tracking: count !== undefined }}
-    focus={{ id, rule: practice.rule, examples: practice.examples }}>
+  return <ScenarioPicker title={title} progress={{ ...progress, tracking: count !== undefined }}
+    grammarId={id}>
     {heading}
   </ScenarioPicker>;
 }
