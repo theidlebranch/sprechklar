@@ -176,21 +176,15 @@
   .manual-targets-chips span { @apply wrap-anywhere [white-space:normal]; }
 
   /* open-practice */
-  .open-practice-create p, .open-practice-status { @apply text-muted text-[.9rem]; }
-  .open-practice-fields > * { @apply flex flex-col gap-[.35rem] text-secondary font-medium min-w-0; }
-  .open-practice-fields input, .open-practice-fields button { @apply min-w-0 w-full font-normal; }
-  .open-practice-fields .select-trigger span { @apply [white-space:normal] wrap-anywhere; }
   .open-practice-actions, .open-practice-saved li { @apply flex items-center flex-wrap gap-y-[.5rem] gap-x-[.85rem]; }
-  .open-practice-create .open-practice-actions { @apply mb-[1.3rem]; }
   .open-practice-actions button:last-child { @apply text-muted [border-color:transparent] px-[.4rem]; }
-  .open-practice-status:not(:empty) { @apply mt-[.65rem]; }
+
   .open-practice-saved h2 { @apply mb-[.35rem]; }
   .open-practice-saved li { @apply py-[.8rem] [border-bottom:var(--card-border)] justify-between; }
   .open-practice-saved li > div:first-child { @apply [flex:1_1_15rem] min-w-0 wrap-anywhere; }
   .open-practice-saved button:first-child { @apply text-sage [background:color-mix(in_srgb,_currentColor_8%,_var(--surface))] [border-color:transparent]; }
   .open-practice-saved button:first-child:hover { @apply [background:color-mix(in_srgb,_currentColor_15%,_var(--surface))]; }
   @media (max-width: 660px) {
-    .open-practice-fields { @apply grid-cols-[minmax(0,_1fr)]; }
     .open-practice-actions { @apply gap-2; }
   }
 
@@ -685,17 +679,17 @@
   .report-trends li:last-child .trend-track span { @apply bg-accent; }
 }
 
-.today-home .open-practice-create { border-radius: 14px; }
-.week-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 20px 0; border-bottom: var(--card-border); font-size: 14px; color: var(--muted); }
-.week-strip strong { color: var(--ink); font-weight: 550; }
-.week-strip span { width: 9px; height: 9px; border-radius: 50%; }
-.week-strip a { margin-left: auto; text-decoration: none; }
-.week-strip a:hover { text-decoration: underline; }
-@media (max-width: 580px) {
-  .week-strip a { margin-left: 0; }
+.today-home:has(.open-practice-status) .page-heading h1 { font-size:clamp(23px,2.6vw,30px); line-height:1.2; letter-spacing:-.04em; font-weight:650; }
+.today-home:has(.open-practice-status) .page-heading { margin:8px 0 18px; }
+.open-practice-status:not(:empty) { margin-top:10px; color:var(--muted); }
+.week-strip { display:flex; flex-wrap:wrap; align-items:center; gap:12px 6px; margin:22px 0; color:var(--muted); font-weight:500; }
+.week-strip div { width:100%; display:flex; gap:8px; }
+.week-strip div span { flex:1; height:6px; border-radius:6px; }
+.week-strip a { margin-left:auto; text-decoration:none; }
+.week-strip a:hover { text-decoration:underline; }
+@media (max-width: 480px) {
+  .week-strip { font-size:12px; }
 }
-.today-home .open-practice-actions button:first-child { background: var(--surface); color: var(--ink); border: var(--card-border); }
-.today-home .open-practice-actions button:first-child:hover { background: var(--wash); }
 
 .speech-note { @apply flex items-start gap-2 text-muted text-sm leading-snug; }
 .speech-note > svg { @apply shrink-0 mt-0.5; }

@@ -68,20 +68,30 @@ export async function PracticeHome({ view, searchParams }: {
     ? followUp(activity?.sessions ?? [], units, activity?.dismissed).sequences.find(item => item.key === query.practise)
     : undefined;
   const week = activity && calendarWeek(activity.today, activity.sessions);
+  const completed = week?.reduce((sum, item) => sum + item.count, 0) ?? 0;
+  const weeklyProgress = activity && week && (
+    <section className="week-strip" aria-label="This week">
+      <span>{week.filter(day => day.count).length} of {week.length} days this week</span>
+      <Link href="/settings#weekly">
+        {completed > activity.weeklyGoal
+          ? `${completed} conversations · Goal ${activity.weeklyGoal}`
+          : `${completed} of ${activity.weeklyGoal} ${activity.weeklyGoal === 1 ? "conversation" : "conversations"}`}
+      </Link>
+      <div>
+        {week.map(({ day, count }) => <span key={day} role="img" aria-label={day + ": " + count}
+          title={day + ": " + count} className={count ? "bg-sage" : "bg-line"} />)}
+      </div>
+    </section>
+  );
   return (
     <PageContainer className="today-page today-home">
-      <PageHeader title={draft ? "Today" : "Create your own conversation"} />
+      <PageHeader title={draft ? "Today" : "What do you want to talk about?"} />
       {!activity && <p role="alert">Practice history is unavailable.</p>}
       {query.practise && !draft && <p role="status">This suggestion is no longer available. Choose another conversation below.</p>}
-      {draft ? <div id="draft"><PracticeDraft sequence={draft} units={units} /></div> : <OpenPractice saved={activity?.saved ?? []} />}
-      {activity && week && <section className="week-strip" aria-label="This week">
-        <strong>This week</strong>
-        <div className="flex gap-2">
-          {week.map(({ day, count }) => <span key={day} role="img" aria-label={day + ": " + count}
-            title={day + ": " + count} className={count ? "bg-sage" : "bg-line"} />)}
-        </div>
-        <Link href="/settings#weekly">{week.reduce((sum, item) => sum + item.count, 0)} of {activity.weeklyGoal} {activity.weeklyGoal === 1 ? "conversation" : "conversations"} this week</Link>
-      </section>}
+      {draft ? <>
+        <div id="draft"><PracticeDraft sequence={draft} units={units} /></div>
+        {weeklyProgress}
+      </> : <OpenPractice saved={activity?.saved ?? []}>{weeklyProgress}</OpenPractice>}
     </PageContainer>
   );
 }

@@ -81,6 +81,10 @@ test("sidebar pages align their titles and content at wide and narrow widths", a
     const [today, lessons, grammar, ...others] = layouts;
     expect(lessons).toEqual(grammar);
     expect(lessons?.width).toEqual(today?.width);
-    for (const layout of others) expect(layout).toEqual(today);
+    for (const layout of others) {
+      expect(layout).toEqual(others[0]);
+      expect(layout.width).toEqual(today?.width);
+      expect(layout.x).toEqual(today?.x);
+    }
   }
 });
