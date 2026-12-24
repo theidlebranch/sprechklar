@@ -58,7 +58,7 @@ export function PracticeDraftForm({ suggestion, initial, situations, level, gram
   }
 
   return (
-    <section className="today-feature grid grid-cols-[minmax(0,_1fr)_32%] items-center gap-4 p-[clamp(1rem,_2vw,_1.4rem)_clamp(1rem,_3vw,_2rem)] mt-[1.1rem] rounded-2xl bg-surface border border-solid border-line practice-draft" aria-labelledby="suggestion">
+    <section className="grid grid-cols-[minmax(0,_1fr)_32%] items-center gap-4 p-[clamp(1rem,_2vw,_1.4rem)_clamp(1rem,_3vw,_2rem)] mt-[1.1rem] rounded-2xl bg-surface border border-solid border-line practice-draft" aria-labelledby="suggestion">
       <div>
         <p className="today-eyebrow flex items-center gap-2 text-secondary font-[550] text-accent"><Sunrise size={18} aria-hidden />Try next <span>{level}</span></p>
         <h2 id="suggestion">Your next conversation</h2>

@@ -151,17 +151,12 @@
   /* follow-up */
   .follow-up-card small { @apply text-sage font-[550] text-[.9rem]; }
   .follow-up-card h3 { @apply [font:500_1.55rem/1.2_var(--serif)]; }
-  .follow-up-actions, .follow-up-history li { @apply flex gap-y-[.45rem] gap-x-4 flex-wrap items-baseline text-[.92rem]; }
+  .follow-up-actions { @apply flex gap-y-[.45rem] gap-x-4 flex-wrap items-baseline text-[.92rem]; }
   .follow-up-actions a:first-child, .follow-up-continue { @apply text-accent font-[550]; }
   .follow-up-actions button { @apply text-muted [font:inherit] [background:none] border-0 cursor-pointer py-[.35rem] px-0; }
   .follow-up-actions button:hover { @apply [text-decoration:underline]; }
   .follow-up-history > details { @apply [border-bottom:var(--card-border)] py-[.9rem]; }
   .follow-up-history summary { @apply cursor-pointer font-medium; }
-  .follow-up-history ul { @apply py-1 px-0; }
-  .follow-up-history li { @apply my-[.6rem] text-muted; }
-  .follow-up-history li a { @apply text-ink; }
-  .follow-up-history time { @apply ml-auto; }
-  .follow-up-history > p { @apply mt-[.65rem] text-muted; }
   .follow-up-continue:hover { @apply [text-decoration:underline]; }
   .follow-up-continue span { @apply text-muted font-normal; }
 
@@ -195,11 +190,6 @@
   .manual-targets-chips span { @apply wrap-anywhere [white-space:normal]; }
 
   /* open-practice */
-  .open-practice-create > summary { @apply flex gap-[.65rem] items-center py-4 list-none font-[550]; }
-  .open-practice-create > summary::-webkit-details-marker { @apply hidden; }
-  .open-practice-create > summary:hover, .open-practice-create > summary svg:first-child { @apply text-accent; }
-  .open-practice-create > summary svg:last-child { @apply ml-auto; }
-  .open-practice-create[open] > summary svg:last-child { @apply [transform:rotate(180deg)]; }
   .open-practice-create p, .open-practice-status { @apply text-muted text-[.9rem]; }
   .open-practice-fields > * { @apply flex flex-col gap-[.35rem] text-secondary font-medium min-w-0; }
   .open-practice-fields input, .open-practice-fields button { @apply min-w-0 w-full font-normal; }
@@ -236,7 +226,6 @@
 
   .today-eyebrow span { @apply [font:500_var(--text-secondary)/1.5_var(--mono)] py-[.08rem] px-[.42rem] rounded-[.4rem] [background:color-mix(in_srgb,_currentColor_9%,_transparent)]; }
 
-  .today-feature h2 { @apply [font-size:clamp(1.25rem,_2vw,_1.5rem)] tracking-[-.045em] my-[.6rem_.35rem]; }
 
   .page-levels { @apply flex p-[3px] bg-wash rounded-lg; }
   .page-levels :is(button, a) { @apply flex items-center px-3 py-1 min-h-[30px] border-0 text-[13px] text-muted font-medium no-underline rounded-md; }
@@ -271,8 +260,6 @@
   }
 
   @media (max-width: 580px) {
-    .today-feature { @apply block relative mt-[1.15rem]; }
-    .today-feature h2 { @apply grid items-center min-h-[5.3rem] mt-4 max-w-[52%] [font-size:clamp(1.25rem,_6vw,_1.5rem)] leading-[1.05] text-balance wrap-anywhere; }
     .today-art { @apply absolute top-[2.65rem] right-[2%] w-[46%] max-h-24; }
     .today-task { @apply mt-5 text-body text-pretty; }
   }
@@ -287,7 +274,6 @@
   .today-lesson .select-trigger span { @apply [white-space:normal] wrap-anywhere leading-[1.35]; }
   .today-setup p { @apply my-4 mx-0 text-muted; }
   .today-setup a { @apply inline-block py-3 px-4 rounded-control bg-accent text-on-accent no-underline font-semibold; }
-  .today-feature h2 { @apply font-[650]; }
 
   /* about */
   .about-page > p { @apply text-muted mt-2; }
@@ -315,24 +301,10 @@
   .progress-plot svg, .progress-plot input { @apply absolute inset-0 w-full h-full p-0 m-0; }
   .progress-plot input { @apply cursor-crosshair opacity-0; }
   .progress-plot:has(:focus-visible) { @apply [outline:2px_solid_var(--ink)] [outline-offset:4px]; }
-  .progress-strip span:first-child, .progress-list details:first-child summary span { @apply bg-sage; }
-  .progress-strip span:nth-child(2), .progress-list details:nth-child(2) summary span { @apply [background:var(--light-green)]; }
-  .progress-strip span:nth-child(3), .progress-list details:nth-child(3) summary span { @apply [background:var(--gold)]; }
-  .progress-strip span:last-child, .progress-list details:last-child summary span { @apply bg-line; }
-  .progress-list summary { @apply flex items-center rounded-[.55rem] w-full border-0 bg-transparent py-[.45rem] px-2 gap-[.6rem] text-secondary font-[450] text-ink min-h-[2.2rem]; }
-  .progress-list details[open] summary, .progress-list summary:hover { @apply bg-wash; }
-  .progress-list summary span { @apply rounded-full w-[.6rem] h-[.6rem]; }
-  .progress-list b { @apply ml-auto font-[550]; }
-  .progress-list svg { @apply text-muted; }
-  .progress-recall ul { @apply mt-3 max-h-80 overflow-auto; }
-  .progress-recall li, .progress-recall dl, .progress-recall dl div { @apply flex flex-wrap items-baseline gap-y-[.45rem] gap-x-4; }
-  .progress-recall li { @apply py-[.8rem] px-1 justify-between [border-top:var(--card-border)]; }
-  .progress-recall li a { @apply font-medium [text-decoration-color:var(--line)]; }
-  .progress-recall li a:hover { @apply text-accent; }
-  .progress-recall dl { @apply text-secondary text-muted; }
-  .progress-recall dl div { @apply gap-[.35rem]; }
-  .progress-recall dd { @apply font-semibold; }
-  .progress-recall [data-outcome=independent] { @apply text-sage; }
+  .progress-strip span:first-child { @apply bg-sage; }
+  .progress-strip span:nth-child(2) { @apply [background:var(--light-green)]; }
+  .progress-strip span:nth-child(3) { @apply [background:var(--gold)]; }
+  .progress-strip span:last-child { @apply bg-line; }
   .progress-activity .progress-row p { @apply text-secondary text-muted; }
   .progress-grid button { @apply relative block min-h-0 border-none p-[2px] [background:none]; }
   .progress-grid button span { @apply absolute left-[2px] bottom-full pb-1 text-secondary text-muted font-normal whitespace-nowrap; }
@@ -346,7 +318,6 @@
   .progress-key i { @apply w-[.82rem] h-[.82rem] rounded-[.18rem]; }
   @media (max-width: 800px) {
     .progress-panels { @apply grid-cols-[minmax(0,_1fr)] gap-4; }
-    .progress-list summary { @apply min-h-[2.7rem]; }
   }
   @media (max-width: 440px) {
     .progress-panels h2 { @apply text-[1.3rem]; }
@@ -360,12 +331,6 @@
   .progress-stats small { @apply tracking-[0]; font: 400 .93rem "Geist Variable", sans-serif; }
   .progress-stats dt { @apply min-h-[1.65rem] flex items-center gap-[.1rem]; }
   .progress-help:is(:hover, :focus-visible) { @apply text-accent bg-wash; }
-  .progress-list summary::-webkit-details-marker { @apply hidden; }
-  .progress-list details[open] svg { @apply [transform:rotate(90deg)]; }
-  .progress-list ul { @apply max-h-48 overflow-auto py-0 px-[.65rem]; }
-  .progress-list p { @apply text-muted text-secondary p-[.6rem]; }
-  .progress-list li { @apply grid py-[.55rem] px-0 gap-[.15rem]; }
-  .progress-list li + li { @apply [border-top:var(--card-border)]; }
   .progress-sessions li { @apply flex gap-3 justify-between items-center [border-top:var(--card-border)] py-[.7rem] px-0; }
   .progress-sessions small { @apply flex-none; }
   @media (max-width: 680px) {
@@ -737,7 +702,6 @@
 .lesson-picker { padding: 18px 20px; border-radius: 14px; }
 .lesson-picker h3 { font-size:15px; line-height:1.35; font-weight:550; }
 .lesson-picker > p { margin: 5px 0 16px; }
-.lesson-badge { margin-left:auto; background:var(--wash); color:var(--sage); padding:3px 8px; border-radius:20px; font-size:12px; }
 .lesson-controls { display:grid; grid-template-columns:minmax(0,1fr) auto; align-items:center; gap:4px 10px; border-top:var(--card-border); padding-top:14px; }
 .lesson-controls > strong { font-size:15px; font-weight:550; }
 .lesson-controls > button { grid-column:2; grid-row:1/3; background:var(--ink); color:var(--surface); border-radius:8px; min-height:36px; padding:0 18px; }
@@ -746,68 +710,39 @@
 .lesson-links .ui-row { gap:4px; }
 .lesson-links .ui-dot { width:8px; height:8px; color:var(--ink); }
 .lesson-links .ui-dot[data-state=new] { background:transparent; border:1px solid var(--muted); }
-.lesson-controls > .ui-row { grid-column:1/-1; margin-top:12px; gap:6px; }
-.lesson-controls .ui-chip { font-size:13px; min-height:30px; padding:3px 9px; border:var(--card-border); border-radius:7px; background:transparent; }
 .scenario-option { display:flex; align-items:center; gap:10px; padding:7px 0; font-size:14px; line-height:1.35; }
 .scenario-option button:first-child { text-align:left; flex:1; }
 .scenario-option button:last-child { background:var(--wash); color:var(--ink); font-size:13px; min-height:30px; padding:3px 12px; }
 @media(max-width:600px) {
   .lesson-picker { padding:15px; }
   .lesson-picker > p { white-space:normal; }
-  .lesson-controls .ui-chip { font-size:12px; padding-inline:7px; }
 }
 .lesson-links button, .scenario-option button:first-child {
   border:0; background:transparent; min-height:0; padding:0; color:inherit; font-size:inherit;
   text-align:left; justify-content:flex-start; font-weight:450;
 }
 .lesson-links button { min-height:28px; }
-.lesson-controls .ui-chip svg { flex:none; }
 .scenario-option small { color:var(--muted); font-weight:450; }
-@media(max-width:400px) {
-  .lesson-controls .ui-chip { padding-inline:5px; }
-  .lesson-controls .ui-chip svg { display:none; }
-}
+
 
 .lesson-controls [aria-expanded=true] { color:var(--accent); }
-.lesson-controls .ui-chip[aria-expanded=true] { background:var(--wash); border-color:currentColor; }
 .lesson-links [aria-expanded=true] svg { transform:rotate(180deg); }
 .lesson-panel { margin-top:14px; padding-top:14px; border-top:var(--card-border); font-size:14px; }
-.lesson-panel label { display:flex; align-items:center; gap:7px; cursor:pointer; font-size:13px; }
-.lesson-panel > label { margin-top:14px; color:var(--muted); }
-.lesson-panel input:is([type=checkbox],[type=radio]) { width:15px; height:15px; min-height:0; margin:0; accent-color:var(--accent); }
-.lesson-panel h3, .lesson-panel legend { font-size:14px; font-weight:550; }
-.lesson-panel fieldset { display:flex; flex-wrap:wrap; gap:7px; padding:0; border:none; margin:0; min-width:0; }
-.lesson-panel legend { margin-bottom:10px; }
-.lesson-panel fieldset label { border:var(--card-border); padding:6px 9px; border-radius:8px; }
-.lesson-panel fieldset label:has(:checked) { border-color:var(--accent); color:var(--accent); }
 .scenario-option:first-child { padding-top:0; }
 .scenario-option:last-child { padding-bottom:0; }
 .scenario-option button:first-child { gap:7px; font-weight:500; min-height:30px; }
 .scenario-option button:first-child:hover { color:var(--accent); }
 .scenario-mark { display:grid; place-items:center; width:16px; flex:none; color:var(--accent); }
 
-.today-home .today-feature { padding: clamp(16px, 2vw, 24px); }
-.today-feature .lesson-controls { grid-template-columns: minmax(0, 1fr) 23%; border: 0; padding: 0; gap: 0 16px; }
-.today-feature .lesson-controls > button { grid-column: 1; grid-row: auto; justify-self: start; margin-top: 22px; min-height: 40px; }
-.today-feature .lesson-controls > .ui-row { margin-top: 14px; }
-.today-feature .today-art { grid-column: 2; grid-row: 1/5; }
-.today-feature .today-task { font-size: 14px; line-height: 1.45; }
 .today-home .open-practice-create { border-radius: 14px; }
-.today-home .open-practice-create > summary { cursor: pointer; font-size: 15px; color: var(--muted); font-weight: 400; }
-.today-home .open-practice-create strong { color: var(--ink); font-weight: 550; }
 .week-strip { display: flex; flex-wrap: wrap; align-items: center; gap: 8px 16px; padding: 20px 0; border-bottom: var(--card-border); font-size: 14px; color: var(--muted); }
 .week-strip strong { color: var(--ink); font-weight: 550; }
 .week-strip span { width: 9px; height: 9px; border-radius: 50%; }
 .week-strip a { margin-left: auto; text-decoration: none; }
 .week-strip a:hover { text-decoration: underline; }
 @media (max-width: 580px) {
-  .today-feature .lesson-controls { display: block; }
-  .today-feature .lesson-controls > button { width: 100%; }
   .week-strip a { margin-left: 0; }
-  .today-home .open-practice-create > summary { font-size: 13px; gap: 6px; }
-  .today-home .open-practice-create > summary svg { flex: none; }
 }
-.today-home .open-practice-create strong { white-space: nowrap; }
 .today-home .open-practice-actions button:first-child { background: var(--surface); color: var(--ink); border: var(--card-border); }
 .today-home .open-practice-actions button:first-child:hover { background: var(--wash); }
 
@@ -816,3 +751,4 @@
 .playback-note { @apply mt-2 max-w-sm rounded-xl bg-wash p-3; }
 .playback-note > svg { @apply text-accent; }
 .playback-note button { @apply flex mt-2 bg-surface text-accent rounded-full; }
+.practice-draft h2 { font-size:clamp(1.25rem,2vw,1.5rem); font-weight:650; letter-spacing:-.045em; margin:.6rem 0 .35rem; }
