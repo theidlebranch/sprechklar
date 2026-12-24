@@ -10,7 +10,7 @@ export default async function Today({ searchParams }: { searchParams: PracticeQu
     const params = new URLSearchParams();
     if (typeof level === "string") params.set("level", level);
     if (typeof topic === "string") params.set("topic", topic);
-    redirect(`/grammar?${params}`);
+    redirect(`/practice?tab=grammar&${params}`);
   }
   return <PracticeHome view="today" searchParams={searchParams} />;
 }

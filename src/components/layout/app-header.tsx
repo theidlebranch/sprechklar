@@ -5,12 +5,11 @@ import { signOut } from "next-auth/react";
 import { usePathname } from "next/navigation";
 import { useCallback, useEffect, useState, useSyncExternalStore } from "react";
 import { ActivityTracker } from "./activity";
-import { Activity, Brain, Ellipsis, UserRound, PanelLeftClose, PanelLeftOpen, BookMarked, GraduationCap, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
+import { Activity, Brain, Ellipsis, UserRound, PanelLeftClose, PanelLeftOpen, BookMarked, Info, Users, LogOut, Moon, Settings, Sun, BookOpen, ChartNoAxesColumn, House, History } from "lucide-react";
 
 
 const links = [
-  ["/", "Today", House], ["/lessons", "Browse lessons", BookMarked],
-  ["/grammar", "Browse grammar", GraduationCap], ["/vocabulary", "Words", BookOpen],
+  ["/", "Today", House], ["/practice", "Practice", BookMarked], ["/vocabulary", "Words", BookOpen],
   ["/progress", "Progress", ChartNoAxesColumn], ["/history", "History", History],
   ["/memory", "Memory", Brain], ["/metrics", "Metrics", Activity],
 ] as const;

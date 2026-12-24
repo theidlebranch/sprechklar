@@ -206,7 +206,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       {!deleted && <div className="actions gap-4">
           <Repeat unitId={unit} scenarioId={scenario} open={open} grammarId={grammarId} focus={targetWords[0]}
             manualTarget={recallTargets?.filter(t => !targetWords.includes(t.label)).map(t => t.label).join("\n")}/>
-          {next ? <Link href={draftHref(next)}>Practise this →</Link> : <Link href="/lessons">Choose a scenario →</Link>}
+          {next ? <Link href={draftHref(next)}>Practise this →</Link> : <Link href="/practice">Choose a scenario →</Link>}
         </div>}
     </ReportView>
     <DeleteControls id={id} revision={revision} deleted={deleted}/>

@@ -35,7 +35,7 @@ export function Browser({ collection, items, tracking }: {
     views.set(collection, next);
     setView(next);
   }
-  if (!items.length) return tracking && <p>After your first conversation, your words will appear here. <Link href="/lessons">Choose a lesson</Link></p>;
+  if (!items.length) return tracking && <p>After your first conversation, your words will appear here. <Link href="/practice">Choose a lesson</Link></p>;
   return <>
     <div className="vocabulary-tools justify-between flex-wrap m-[1rem_0_.5rem]">
       <label><Search size={17} aria-hidden />

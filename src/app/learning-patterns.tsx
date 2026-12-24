@@ -68,7 +68,7 @@ export async function LearningPatterns({ manage = false, table = false }: { tabl
                     </li>)}
                 </ul>
                 <div className="flex flex-wrap justify-between gap-3">
-                  {topic && <Link className="font-medium text-accent" href={`/grammar?level=${topic.level}&topic=${topic.id}`}>Practise this topic →</Link>}
+                  {topic && <Link className="font-medium text-accent" href={`/practice?tab=grammar&level=${topic.level}&topic=${topic.id}`}>Practise this topic →</Link>}
                   <Forget pattern={last.patternId} />
                 </div>
               </div>

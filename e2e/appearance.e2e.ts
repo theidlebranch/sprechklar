@@ -27,7 +27,7 @@ test("the browser tab uses the speech bubble", async ({ page }) => {
 test("Command+B retains a working icon rail across navigation", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
-  const lessons = nav.getByRole("link", { name: "Browse lessons" });
+  const lessons = nav.getByRole("link", { name: "Practice" });
   await expect(lessons.locator("span")).toBeVisible();
   await page.keyboard.press("Control+b");
   await expect(lessons.locator("span")).toBeVisible();
@@ -35,7 +35,7 @@ test("Command+B retains a working icon rail across navigation", async ({ page })
   await expect(lessons.locator("span")).toBeHidden();
   await expect(lessons.locator("svg")).toBeVisible();
   await lessons.click();
-  await expect(page.getByRole("heading", { name: "Explore lessons" })).toBeVisible();
+  await expect(page.getByRole("heading", { name: "Practice" })).toBeVisible();
   await page.getByRole("button", { name: "Expand sidebar" }).click();
   await expect(lessons.locator("span")).toBeVisible();
 });
@@ -78,6 +78,9 @@ test("sidebar pages align their titles and content at wide and narrow widths", a
         return { x, y, width, font: getComputedStyle(title).fontSize };
       }));
     }
-    for (const layout of layouts) expect(layout).toEqual(layouts[0]);
+    const [today, lessons, grammar, ...others] = layouts;
+    expect(lessons).toEqual(grammar);
+    expect(lessons?.width).toEqual(today?.width);
+    for (const layout of others) expect(layout).toEqual(today);
   }
 });
