@@ -11,7 +11,7 @@ import { Activity, Brain, Ellipsis, UserRound, PanelLeftClose, PanelLeftOpen, Bo
 const links = [
   ["/", "Today", House], ["/practice", "Practice", BookMarked], ["/vocabulary", "Words", BookOpen],
   ["/progress", "Progress", ChartNoAxesColumn], ["/history", "History", History],
-  ["/memory", "Memory", Brain], ["/metrics", "Metrics", Activity],
+  ["/memory", "Memory", Brain], ["/usage", "Usage", Activity],
 ] as const;
 
 function darkMode() {
