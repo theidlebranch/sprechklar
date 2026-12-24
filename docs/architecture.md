@@ -141,8 +141,11 @@ Check Issues for unhandled failures and caught server failures. In Logs, search
 for "Turn stream failed" or "Practice request failed" and inspect status and
 application code. Request and stream completion logs include durationMs.
 Speech recognition failures carry no recording or transcript. Trace spans keep
-operation categories and timing, dropping SQL, URLs and input. Exceptions keep
-stack locations and replace free-form messages. Console forwarding, breadcrumbs
+operation categories and timing, dropping SQL, URLs and input. Exceptions keep stack locations and replace free-form messages. Caught failures
+also retain an allowlisted operation, HTTP status, failure code, and safe PostgreSQL
+SQLSTATE or network error code when present in the cause chain. Learning failures
+retain their stage and allowlisted numeric counts. No SQL, request bodies, learner
+text, or raw provider messages are sent. Console forwarding, breadcrumbs
 and Session Replay are intentionally omitted to protect learner content.
 
 ### Structured model requests

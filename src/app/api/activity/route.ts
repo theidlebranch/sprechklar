@@ -5,7 +5,7 @@ import { usingDatabase } from "../../../server/db/client";
 import { practiceResponse } from "../../../server/conversation/http";
 
 export async function POST() {
-  return practiceResponse(async () => {
+  return practiceResponse("activity", async () => {
     if (hosted()) {
       const learner = await resolveLearnerId();
       await usingDatabase(db => recordInteraction(db, learner));

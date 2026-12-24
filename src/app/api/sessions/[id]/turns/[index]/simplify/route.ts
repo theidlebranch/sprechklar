@@ -7,7 +7,7 @@ import { simplifyPartnerTurn } from "../../../../../../../server/conversation/st
 const TurnIndex = z.string().regex(/^(0|[1-9]\d*)$/).transform(Number).pipe(z.int().nonnegative().max(2147483647));
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string; index: string }> }) {
-  return practiceResponse(async () => {
+  return practiceResponse("sessions.turns.simplify", async () => {
     await parseRequest(request, z.strictObject({}));
     const { id, index } = await params;
     const turnIndex = TurnIndex.safeParse(index);

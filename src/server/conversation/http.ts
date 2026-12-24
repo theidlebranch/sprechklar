@@ -3,14 +3,14 @@ import { reportFailure } from "../monitoring";
 import type { z } from "zod";
 import { PracticeError } from "../errors";
 
-export async function practiceResponse(work: () => Promise<Response>) {
+export async function practiceResponse(operation: string, work: () => Promise<Response>) {
   try {
     const start = Date.now();
     const response = await work();
     logger.info("Practice request completed", { status: response.status, durationMs: Date.now() - start });
     return response;
   } catch (error) {
-    reportFailure(error, "Practice request failed");
+    reportFailure(error, "Practice request failed", operation);
     if (error instanceof PracticeError) {
       return Response.json({ code: error.code, message: error.message }, { status: error.status });
     }

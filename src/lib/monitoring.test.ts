@@ -25,3 +25,31 @@ test("drop arbitrary logs and strip SQL and dynamic paths from spans", () => {
   expect(JSON.stringify(span)).not.toContain("private");
   expect(span.name).toContain("http.server");
 });
+
+
+test("keeps only safe diagnostics through the final privacy filter", () => {
+  const event = monitoring.beforeSend({
+    type: undefined,
+    tags: { failureCode: "PRACTICE_UNAVAILABLE", operation: "sessions.turns", status: 500,
+      sqlState: "23505", systemCode: "ECONNRESET", secret: "private" },
+    extra: { attempted: 2, private: "private", missingLabel: 1 },
+    request: { url: "/session/private", data: "private" },
+    exception: { values: [{ type: "Error", value: "private" }] },
+  });
+  expect(event.tags).toEqual({ failureCode: "PRACTICE_UNAVAILABLE", operation: "sessions.turns", status: 500,
+    sqlState: "23505", systemCode: "ECONNRESET" });
+  expect(event.extra).toEqual({ attempted: 2, missingLabel: 1 });
+  expect(JSON.stringify(event)).not.toContain("private");
+});
+
+test("rejects unsafe diagnostic values and groups learning failures by safe stage", () => {
+  const event = monitoring.beforeSend({ type: undefined,
+    tags: { operation: "private", stage: "persistence", sqlState: "private", systemCode: "private", status: 999 },
+    extra: { attempted: 2, missingQuote: "private" },
+    exception: { values: [{ type: "Error", value: "private" }] },
+  });
+  expect(event.tags).toEqual({ stage: "persistence" });
+  expect(event.extra).toEqual({ attempted: 2 });
+  expect(event.fingerprint).toEqual(["learning", "persistence", "attempted"]);
+  expect(JSON.stringify(event)).not.toContain("private");
+});

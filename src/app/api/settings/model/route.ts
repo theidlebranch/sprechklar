@@ -5,7 +5,7 @@ import { PracticeError } from "../../../../server/errors";
 import { changeModelSettings } from "../../../../server/settings/model-settings";
 
 export async function POST(request: Request) {
-  return practiceResponse(async () => {
+  return practiceResponse("settings.model", async () => {
     if (request.headers.get("sec-fetch-site") === "cross-site") {
       throw new PracticeError(403, "SETTINGS_FORBIDDEN", "Open Settings from the Sprechklar app.");
     }

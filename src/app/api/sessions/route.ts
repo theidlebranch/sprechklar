@@ -4,7 +4,7 @@ import { parseRequest, practiceResponse } from "../../../server/conversation/htt
 import { startPractice } from "../../../server/conversation/store";
 
 export async function POST(request: Request) {
-  return practiceResponse(async () => {
+  return practiceResponse("sessions", async () => {
     const id = await startPractice(await resolveLearnerId(), await parseRequest(request, StartPractice));
     return Response.json({ id }, { status: 201 });
   });

@@ -21,7 +21,7 @@ export function turnStream(run: (update: DraftUpdate) => Promise<unknown>) {
         writer.write({ type: "finish", finishReason: "stop" });
         logger.info("Turn stream completed", { durationMs: Date.now() - start });
       } catch (error) {
-        reportFailure(error, "Turn stream failed");
+        reportFailure(error, "Turn stream failed", "turn.stream");
         const failure = error instanceof PracticeError ? error :
           new PracticeError(500, "PRACTICE_UNAVAILABLE", "Practice is temporarily unavailable. Try again.");
         writer.write({ type: "data-failure", transient: true, data: { code: failure.code, message: failure.message } });

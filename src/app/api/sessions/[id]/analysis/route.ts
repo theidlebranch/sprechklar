@@ -6,7 +6,7 @@ import { PracticeError } from "../../../../../server/errors";
 import { analyzePractice, loadReport } from "../../../../../server/conversation/store";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  return practiceResponse(async () => {
+  return practiceResponse("sessions.analysis", async () => {
     const { revision } = await parseRequest(request, z.strictObject({ revision: z.int().nonnegative() }));
     const { id } = await params;
     const learner = await resolveLearnerId();

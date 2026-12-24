@@ -8,7 +8,7 @@ import { usingDatabase } from "../../../server/db/client";
 import { profiles } from "../../../server/db/schema";
 
 export async function POST(request: Request) {
-  return practiceResponse(async () => {
+  return practiceResponse("conversations", async () => {
     const learner = await resolveLearnerId();
     const change = await parseRequest(request, EditSetup, "Check the topic, partner and level.");
     await usingDatabase(db => db.transaction(async tx => {

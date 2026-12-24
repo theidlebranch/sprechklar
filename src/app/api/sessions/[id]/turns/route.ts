@@ -7,7 +7,7 @@ import { parseRequest, practiceResponse } from "../../../../../server/conversati
 import { analyzePractice, submitTurn } from "../../../../../server/conversation/store";
 
 export async function POST(request: Request, { params }: { params: Promise<{ id: string }> }) {
-  return practiceResponse(async () => {
+  return practiceResponse("sessions.turns", async () => {
     const { id } = await params;
     const learner = await resolveLearnerId();
     const input = await parseRequest(request, SubmitTurn);

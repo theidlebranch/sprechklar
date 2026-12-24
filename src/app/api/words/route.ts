@@ -9,7 +9,7 @@ import { usingDatabase } from "../../../server/db/client";
 import { profiles } from "../../../server/db/schema";
 
 export async function POST(request: Request) {
-  return practiceResponse(async () => {
+  return practiceResponse("words", async () => {
     const learner = await resolveLearnerId();
     const word = await parseRequest(request, PersonalWord, "Check the German expression and meaning.");
     await usingDatabase(db => db.transaction(async tx => {

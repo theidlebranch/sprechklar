@@ -7,7 +7,7 @@ import { usingDatabase } from "../../../../server/db/client";
 import { profiles } from "../../../../server/db/schema";
 
 export async function POST(request: Request) {
-  return practiceResponse(async () => {
+  return practiceResponse("settings.weekly", async () => {
     const learner = await resolveLearnerId();
     const weeklyGoal = await parseRequest(request, WeeklyGoal, "Enter a positive whole number.");
     await usingDatabase(db => db.transaction(async tx => {
