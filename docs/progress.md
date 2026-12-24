@@ -6,7 +6,7 @@ Progress gives short definitions for Words used, Speaking time and Phrases used 
 
 ## Current counting rules
 
-Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The chart shows daily cumulative distinct word forms over the last 7 (default), 14 or 21 days, including today. The prior day supplies the baseline. Each point shows the total and gain for its day. The reuse view starts counting each form on the day of its second distinct conversation. See the [glossary](glossary.md). The calendar lists sessions on the selected day.
+Today and Progress count ended sessions with a learner submission. Empty sessions can still appear in History. Dates use the Berlin completion day. Elapsed minutes use the session start and end, including thinking time and delays. The calendar lists sessions on the selected day.
 
 The first version derives matches on demand from retained submissions. It ignores case and punctuation and preserves umlauts and ß. Essentials require contiguous tokens within one sentence and message. Each matching conversation counts once per entry. Word forms may match several notes with different meanings. There is no automatic sense disambiguation. Grouping by one, two or three or more conversations describes frequency only. Manual targets use the recall rules below. Opportunity scoring remains future work.
 
@@ -14,7 +14,7 @@ The first version derives matches on demand from retained submissions. It ignore
 
 Today opens **Create your own conversation** with level, optional topic, a free-text partner, grammar focus and words to practise. Lesson and grammar cards offer scenario selection and starting only. Grammar starts keep the catalogue topic. Cards ignore previously saved setup preferences.
 
-Progress shows aggregate counts, vocabulary growth, practice activity and one **Try next** card when supported by evidence. Phrase lists and target histories stay off the dashboard. Dismissed suggestions can be restored. History keeps conversations grouped by week.
+Progress shows aggregate counts, word familiarity, demonstrated abilities, practice activity and one **Try next** card when supported by evidence. Phrase lists and target histories stay off the dashboard. Dismissed suggestions can be restored. History keeps conversations grouped by week.
 
 ## What to measure
 
@@ -48,7 +48,7 @@ Keep derived metrics rebuildable from retained session data. Keep analytics in t
 
 ## Applying a suggested focus
 
-Put a small **Try next** card on Progress and surface the latest recommendation on the session report. The card explains the suggestion with a short example. **Practise this** opens Today with an editable focus already selected, such as **Past tense · describe what you did yesterday**. The learner can change the topic, remove the focus or start. Opening Today normally leaves the focus empty.
+Put a small **Try next** card on Progress and surface the latest recommendation on the session report. The Progress card names the suggested focus and situation. **Practise this** opens Today with an editable focus already selected, such as **Past tense · describe what you did yesterday**. The learner can change the topic, remove the focus or start. Opening Today normally leaves the focus empty.
 
 ## When the learner disputes feedback
 
@@ -69,9 +69,9 @@ Deleting a transcript keeps session setup, dates and numeric counts. History sti
 
 ## Progress dashboard
 
-Overview shares the report detail preference and defaults to Simple. Speaking time adds active speech and typing intervals only for timed sessions. Missing times display as a dash. Calendar minutes remain elapsed time. The 52 Monday-first weeks include the current week through today. Vocabulary growth requires words on two Berlin dates. Toolkit suggestions prioritise unused scenario opportunities, then lesson starters and general expressions. History contains recent reports, follow-ups and recall.
+Progress opens on Overview independently of report preferences. Speaking time adds active speech and typing intervals only for timed sessions. Missing times display as a dash. Calendar minutes remain elapsed time. The 52 Monday-first weeks include the current week through today. New, growing and familiar indicate use in one, two or at least three conversations respectively. Toolkit suggestions prioritise unused scenario opportunities, then lesson starters and general expressions. History contains recent reports, follow-ups and recall.
 
-Nerd shows up to 14 measured points per series. Daily active time requires two dates and compares active and elapsed totals over the same timed sessions. Other trends need three measured sessions. Count mixed turns as spoken, edited dictations once per turn, hints once per assisted turn and English fallbacks once per flagged turn. Time to start speaking averages nonnegative intervals from partner playback end to speech onset. Exclude missing measurements. Exposure counts each spelling once per conversation.
+Speaking details shows the latest value and up to 14 measured points per metric. Trends require two measured sessions or two timed dates for daily active time. Hover, touch or use arrow keys to inspect values. The summary uses the latest 14 conversations and omits counts with missing evidence. Count mixed turns as spoken, edited dictations once per turn, hints once per assisted turn and English fallbacks once per flagged turn. Time to start speaking averages nonnegative intervals from partner playback end to speech onset. Exclude missing measurements. Exposure counts each spelling once per conversation.
 
 The mistake table maps learning memory’s Improving and Consistent to improving and beaten. Other patterns with corrections are active. Arrows show recurrence or recovery according to those states. The can-do checklist uses quoted learner evidence from the existing report call. Older reports receive no backfill.
 
@@ -85,7 +85,7 @@ Apply migration `0009_learning_memory` before deploying. It adds shared categori
 
 The conversation and transcript show the same background review state. You can open a report during analysis. A failed or expired review can be retried. Missing or invalid memory data leaves the report available with a notice. A stale report revision cannot publish new observations.
 
-Progress groups lesson-sized patterns by category after corrections in two separate conversations. Memory includes single observations too. Both show up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
+Progress links to Memory, which includes single observations and shows up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
 
 - **Observed** means there is evidence but fewer than two conversations with corrections.
 - **Recurring** means corrections occurred in at least two conversations.
