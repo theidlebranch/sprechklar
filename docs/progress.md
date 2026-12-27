@@ -108,3 +108,5 @@ The Essentials legend counts conversations (zero, one, two or three and above). 
 Memory also shows retained spoken corrections without a linked pattern under “Corrections from reports”. They do not affect trends or modify saved reports. Disputed or dismissed evidence is excluded. Because unlinked corrections cannot be attributed to a forgotten pattern, only corrections after the latest forget or reset appear here.
 
 The reviewed catalogue also covers spoken vocabulary and conversation skills. Select their numeric IDs when applicable. When proposing a new shared skill, omit the ID and provide both restricted labels. Missing titles and rejected labels have separate diagnostic counts.
+
+Speaking details shows each of the last 14 Berlin dates through today. The smooth curve reaches the baseline on days without practice. Missing measurements appear as gaps marked with a dash. Daily words and pauses average measured conversation averages. Edits and active time are daily totals. Metric buttons show the latest measured value within the window.
