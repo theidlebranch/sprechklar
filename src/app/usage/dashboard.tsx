@@ -1,6 +1,6 @@
 "use client";
 
-import { ArrowDownLeft, ArrowUpRight, Database, Cpu, Layers, ChevronDown } from "lucide-react";
+import { ArrowDownLeft, ArrowUpRight, Database, Cpu, Layers, ChevronRight, MessageSquare, Target, ClipboardList, Clock, Timer, type LucideIcon } from "lucide-react";
 import { Tooltip, TooltipContent, TooltipTrigger } from "@ui-sdk/react/tooltip";
 import { dailyCurve } from "./curve";
 import { useState } from "react";
@@ -67,39 +67,62 @@ function DailyTokens({days}: Pick<Summary, "days">) {
   </>;
 }
 
-function TokenCounts({data}: {data: Pick<Group, "input" | "output" | "cached">}) {
+const taskIcons: Record<string, LucideIcon> = {
+  "Chat replies": MessageSquare,
+  "Goal checks": Target,
+  "Session feedback & memory": ClipboardList,
+};
+
+function UsageIcon({label, model}: {label: string; model: boolean}) {
+  const Icon = model ? Cpu : taskIcons[label] ?? Layers;
+  return <span className="usage-icon" data-model={model}><Icon size={16} aria-hidden/></span>;
+}
+
+function TokenCounts({data}: {data: Group}) {
   return <dl className="token-counts">
     <div><dt><ArrowDownLeft aria-hidden/>Input</dt><dd>{format(data.input)}</dd></div>
     <div><dt><ArrowUpRight aria-hidden/>Output</dt><dd>{format(data.output)}</dd></div>
     <div><dt><Database aria-hidden/>Cached input</dt><dd>{format(data.cached)}</dd></div>
+    <div><dt><Clock aria-hidden/>Typical (median)</dt><dd>{seconds(data.median)}</dd></div>
+    <div><dt><Timer aria-hidden/>Slow (95th pct.)</dt><dd>{seconds(data.p95)}</dd></div>
   </dl>;
 }
 
 function UsageRow({group, total, byModel, first}: {group: Group; total: number; byModel: boolean; first: boolean}) {
   const tokens = group.input + group.output;
-  const single = group.details.length === 1;
   return <details open={first}>
-    <summary>
-      <span className="usage-row">
-        <b><ChevronDown size={16} aria-hidden/>{group.label}</b>
-        <span><strong>{format(tokens)}</strong> · {share(tokens,total)}</span>
+    <summary className="usage-grid">
+      <span className="usage-name"><ChevronRight size={13} aria-hidden/>
+        <UsageIcon label={group.label} model={byModel}/>{group.label}
       </span>
-      <span className="usage-bar"><i style={{width: (total ? 100 * tokens / total : 0) + "%"}}/></span>
-      <span className="usage-time">{timing(group)}</span>
+      <span><span className="sr-only">Calls </span>{format(group.calls)}</span>
+      <span><span className="sr-only">Tokens </span>{format(tokens)}</span>
+      <span className="usage-share">
+        <span className="usage-bar"><i style={{width: (total ? 100 * tokens / total : 0) + "%"}}/></span>
+        {share(tokens,total)}
+      </span>
     </summary>
     <div className="usage-expanded">
       <TokenCounts data={group}/>
-      {single ? <div className="usage-badge">
-        {byModel ? <Layers aria-hidden/> : <Cpu aria-hidden/>}
-        {byModel ? "Task" : "Model"} <b>{group.details[0]!.label}</b>
-      </div> : <details className="usage-detail">
-        <summary>{byModel ? "View tasks" : "View models"} ({group.details.length})</summary>
-        {group.details.map(item => <div key={item.label}>
-          <b>{item.label}</b>
-          <TokenCounts data={item}/>
-          <span>{timing(item)}</span>
-        </div>)}
-      </details>}
+      {group.details.length === 1 ? <p>{byModel ? "Task" : "Model"} <b>{group.details[0]!.label}</b></p>
+        : <div className="usage-detail">
+          <p>{byModel ? "Tasks using this model" : "Models used for this task"}</p>
+          {group.details.map(item => {
+            const subtotal = item.input + item.output;
+            return <div key={item.label}>
+              <UsageIcon label={item.label} model={!byModel}/>
+              <div>
+                <div className="usage-row"><b>{item.label}</b><span><b>{format(subtotal)}</b> · {share(subtotal,tokens)}</span></div>
+                <span>{timing(item)}</span>
+                <div className="usage-io">
+                  <span>Input <b>{format(item.input)}</b></span>
+                  <span>Output <b>{format(item.output)}</b></span>
+                  <span>Cached <b>{format(item.cached)}</b></span>
+                </div>
+              </div>
+            </div>;
+          })}
+        </div>}
     </div>
   </details>;
 }
@@ -127,7 +150,7 @@ export function Dashboard({ today, periods, rows }: Awaited<ReturnType<typeof ge
     {calls ? <>
       <section className="usage-card" aria-label="Token usage">
         <div className="usage-total">
-          <p><strong>{format(total)}</strong> <UsageHint label="total tokens" description="Tokens sent to the model and tokens it generated. Cached input counts once."/> · <UsageHint label={callsLabel(calls)} description="Model requests with reported tokens, including retries."/></p>
+          <div><strong>{format(total)}</strong> <UsageHint label="total tokens" description="Tokens sent to the model and tokens it generated. Cached input counts once."/> · <UsageHint label={callsLabel(calls)} description="Model requests with reported tokens, including retries."/></div>
           <p>{share(totals.input,total)} input · {share(totals.output,total)} output · {share(totals.cached,totals.input)} of input cached</p>
         </div>
         <DailyTokens key={period} days={days}/>
@@ -137,9 +160,14 @@ export function Dashboard({ today, periods, rows }: Awaited<ReturnType<typeof ge
           <h2>Where tokens go</h2>
           <SegmentedControl label="Breakdown" options={modes} value={mode} onChange={setMode}/>
         </div>
-        {breakdown.map((group,i) => <UsageRow key={period + mode + group.label}
-          group={group} total={total} byModel={byModel} first={i === 0}/>)}
-        <footer>Typical = median (P50). Slow = 95th percentile (P95). Calls include retries. A dash means unavailable.</footer>
+        <div className="usage-table">
+          <div className="usage-grid usage-columns">
+            <span>{byModel ? "Model" : "Task"}</span><span>Calls</span><span>Tokens</span><span>Share</span>
+          </div>
+          {breakdown.map((group,i) => <UsageRow key={period + mode + group.label}
+            group={group} total={total} byModel={byModel} first={i === 0}/>)}
+        </div>
+        <footer>Calls include retries. A dash means unavailable.</footer>
       </section>
     </> : <p role="status">No token usage reported in the last {period} days.</p>}
   </>;

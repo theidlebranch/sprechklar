@@ -5,7 +5,7 @@ test("Usage supports date ranges, keyboard exploration and model details", async
   await page.goto("/metrics/preview");
   await expect(page).toHaveURL(/\/usage\/preview$/);
   await expect(page.getByRole("heading",{name:"Usage"})).toBeVisible();
-  await expect(page.locator(".usage-total")).toContainText(/total tokens · [\d,]+ calls/);
+  await expect(page.locator(".usage-total")).toContainText(/total tokens · [\d,]+ calls/, {useInnerText:true});
   await page.getByRole("button",{name:"total tokens"}).hover();
   await expect(page.getByRole("tooltip")).toContainText("Cached input counts once");
   await page.getByRole("button",{name:"total tokens"}).focus();
@@ -24,7 +24,9 @@ test("Usage supports date ranges, keyboard exploration and model details", async
   await page.getByRole("radio",{name:"By model"}).check();
   const first = page.locator(".usage-list details").first();
   await expect(first.locator(".token-counts").first()).toContainText("Cached input");
-  await first.locator(".usage-detail summary").click();
+  await expect(page.locator(".usage-columns")).toHaveText("ModelCallsTokensShare");
+  await expect(first.locator(".token-counts")).toContainText("Typical (median)");
+  await expect(first.locator(".usage-detail")).toContainText("Tasks using this model");
   await expect(first.locator(".usage-detail div").first()).toBeVisible();
   await first.locator(":scope > summary").click();
   await expect(first.locator(".token-counts").first()).toBeHidden();
