@@ -7,7 +7,7 @@ import { useRef, useState, useTransition } from "react";
 import { z } from "zod";
 import { postPractice } from "../practice-request";
 import { durationLabel } from "../progress/progress";
-import { sessionWeek } from "./session-time";
+import { sessionDate, sessionTime } from "./session-time";
 
 type Session = {
   id: string;
@@ -85,15 +85,15 @@ export function HistoryList({ sessions }: { sessions: Session[] }) {
       {filters.map(name => <button key={name} aria-pressed={name === filter} onClick={() => select(name)}>{name}</button>)}
     </div>
     {!visible.length && <p role="status">No {filter.toLowerCase()} conversations.</p>}
-    {Array.from(Map.groupBy(visible, row => sessionWeek(row.endedAt)), ([week, rows]) =>
-      <section key={week}>
-        <h2>Week of {week} <span>{rows.length} {rows.length === 1 ? "session" : "sessions"}</span></h2>
+    {Array.from(Map.groupBy(visible, row => sessionDate(row.endedAt)), ([day, rows]) =>
+      <section key={day}>
+        <h2>{day} <span>{rows.length} {rows.length === 1 ? "session" : "sessions"}</span></h2>
         <ul>{rows.map(row => <li key={row.id}>
           <div className="session-title">
             <strong>{row.title}</strong><span>{row.level}</span>
             {row.detail && <small>{row.detail}</small>}
           </div>
-          <time dateTime={row.endedAt}>{date.format(new Date(row.endedAt))}</time>
+          <time dateTime={row.endedAt}>{sessionTime(row.endedAt)}</time>
           <span title="Active speaking and typing time"><Clock3 size={14} aria-hidden />
             <span className="sr-only">Speaking time</span>{durationLabel(row.activeMs)}</span>
           <span><Target size={14} aria-hidden /><span className="sr-only">Goals completed</span>
