@@ -3,20 +3,21 @@
 import Link from "next/link";
 import { useState } from "react";
 import { formatMinutes, type Summary } from "./progress";
-import type { speakingDetails } from "./speaking";
+import { dailyCurve } from "../usage/curve";
+import { dailyPlot, type speakingDetails } from "./speaking";
 
 type Details = ReturnType<typeof speakingDetails>;
 type Metric = Details["metrics"][number];
 const date = new Intl.DateTimeFormat("en-GB", { day: "numeric", month: "short", timeZone: "UTC" });
-function reading(metric: Metric, point = metric.points.at(-1)) {
-  return point ? Number(point.value.toFixed(2)) + metric.unit : "—";
+function reading(metric: Metric, point = metric.points.findLast(p => p.value !== null)) {
+  return point?.value != null ? Number(point.value.toFixed(2)) + metric.unit : "—";
 }
 
 export function Speaking({metrics, note}: Details) {
   const [selected, select] = useState(0);
   const metric = metrics[selected]!;
   return <section className="speaking">
-    <p className="text-muted">How you speak, over your recent sessions. Pick a number to see its trend.</p>
+    <p className="text-muted">Last {metric.points.length} days · Each number shows the latest recorded value.</p>
     <div className="metric-options" role="group" aria-label="Speaking trends">
       {metrics.map((item,i) => <button key={item.title} aria-pressed={i === selected} onClick={() => select(i)}>
         {item.title}<strong>{reading(item)}</strong>
@@ -31,38 +32,37 @@ export function Speaking({metrics, note}: Details) {
 function Trend({metric}: {metric: Metric}) {
   const [index, setIndex] = useState<number | null>(null);
   const period = metric.points.length;
-  const max = Math.max(...metric.points.map(p => p.value)) || 1;
-  const points = metric.points.map((p,i) => ({
-    ...p, date: date.format(new Date(p.day)),
-    x: period === 1 ? 50 : 100 * i / (period - 1), y: 96 - 87 * p.value / max,
-  }));
-  const current = points[index ?? period - 1];
-  const path = points.map(p => p.x + "," + p.y).join(" ");
-  const label = current?.date + " · " + reading(metric,current);
+  const {ticks, segments} = dailyPlot(metric.points);
+  const selected = index ?? period - 1;
+  const current = metric.points[selected]!;
+  const label = date.format(new Date(current.day)) + " · " +
+    (!current.practiced ? "No practice" : current.value === null ? "No measurement" : reading(metric,current));
   return <section className="trend" aria-label={metric.title}>
-    <div className="trend-heading"><p>{metric.caption}</p><strong>{reading(metric,current)}</strong></div>
-    {period < 2 ? <p className="text-muted mt-4">{period ? points[0]!.date + " · " : ""}
-      {metric.unit === " min" ? "Practise on two timed days to see a trend." : "Two measured conversations are needed to see a trend."}</p> :
-      <>
-      <div className="progress-plot">
-        <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
-          <defs>
-            <linearGradient id="wash" x1="0" x2="0" y1="0" y2="1">
-              <stop stopColor="currentColor" stopOpacity=".22" />
-              <stop offset="1" stopColor="currentColor" stopOpacity=".09" />
-            </linearGradient>
-          </defs>
-          <polygon points={`${points[0]!.x},100 ${path} ${points.at(-1)!.x},100`} fill="url(#wash)" />
-          <polyline points={path} fill="none" stroke="currentColor" strokeWidth="2.5"
-            vectorEffect="non-scaling-stroke" strokeLinejoin="round" />
-        </svg>
-        {index !== null && <i className="guide" style={{left: current!.x + "%"}}/>}
-        <span className="absolute w-[.9rem] h-[.9rem] bg-accent [border:2px_solid_var(--surface)] rounded-full [transform:translate(-50%,_-50%)] [box-shadow:0_0_0_4px_color-mix(in_srgb,_var(--accent)_15%,_transparent)]" style={{ left: current!.x + "%", top: current!.y + "%" }} />
-        {index !== null && <span className="absolute [transform:translate(-50%,_calc(-100%_-_.8rem))] py-[.3rem] px-[.6rem] bg-ink text-surface text-secondary rounded-[.4rem] whitespace-nowrap" aria-hidden
-          style={{ left: `clamp(6rem, ${current!.x}%, 100% - 6rem)`, top: current!.y + "%" }}>
-          {label}
-        </span>}
-        <input type="range" min={0} max={period - 1} value={index ?? period - 1} aria-label={"Explore " + metric.title}
+    <p>{metric.caption}</p>
+    <strong className="block mt-2">{label}</strong>
+    <div className="progress-plot">
+      <svg viewBox="0 0 100 100" preserveAspectRatio="none" aria-hidden>
+        <defs>
+          <linearGradient id="trend-fill" x1="0" x2="0" y1="0" y2="1">
+            <stop stopColor="currentColor" stopOpacity=".25"/>
+            <stop offset="1" stopColor="currentColor" stopOpacity=".04"/>
+          </linearGradient>
+        </defs>
+        {segments.map(segment => {
+          const path = dailyCurve(segment);
+          const start = segment[0]!.x;
+          return <g key={start}>
+            <path d={`${path} L${segment.at(-1)!.x},100 L${start},100 Z`} fill="url(#trend-fill)"/>
+            <path d={path} fill="none" stroke="currentColor" strokeWidth="2.2" vectorEffect="non-scaling-stroke"/>
+          </g>;
+        })}
+      </svg>
+      {ticks.map(({day, x, y}, i) =>
+        <div className="daily-tick" key={day} style={{left: x + "%"}} data-selected={i === selected} aria-hidden>
+          {y === null ? <span>–</span> : <i style={{top: y + "%"}}/>}
+          <time dateTime={day}>{Number(day.slice(-2))}</time>
+        </div>)}
+      <input type="range" min={0} max={period - 1} value={selected} aria-label={"Explore " + metric.title}
           aria-valuetext={label}
           onChange={event => setIndex(event.target.valueAsNumber)}
           onPointerMove={event => {
@@ -70,11 +70,13 @@ function Trend({metric}: {metric: Metric}) {
             setIndex(Math.max(0, Math.min(period - 1, Math.round((event.clientX - left) / width * (period - 1)))));
           }}
           onFocus={() => setIndex(i => i ?? period - 1)} onBlur={() => setIndex(null)}
-          onPointerLeave={event => { if (!event.currentTarget.matches(":focus-visible")) setIndex(null); }}
+          onPointerLeave={event => { if (event.pointerType === "mouse" && !event.currentTarget.matches(":focus-visible")) setIndex(null); }}
         />
       </div>
-      <div className="flex justify-between text-muted text-sm"><span>{points[0]!.date}</span>{points.at(-1)!.date}</div>
-      </>}
+    <div className="flex flex-wrap gap-2 justify-between text-muted text-sm">
+      <span>{date.format(new Date(metric.points[0]!.day))} – {date.format(new Date(metric.points.at(-1)!.day))}</span>
+      {ticks.some(t => t.y === null) && <span>A dash means no measurement.</span>}
+    </div>
   </section>;
 }
 

@@ -52,7 +52,7 @@ export default async function Progress() {
     [summary.exposure[0], "new", "1 conversation"],
   ] as const;
   return <PageContainer className="progress-page">
-    <Dashboard details={<Speaking {...speakingDetails(sessions)}/>}>
+    <Dashboard details={<Speaking {...speakingDetails(sessions, summary.days)}/>}>
       <section className="overview-stats">
         <dl className="progress-stats grid grid-cols-4" aria-label="All time">
           <div><MetricLabel name="Speaking time" description={`Active speaking and typing time from ${timed.length} timed conversations. Older sessions without timing are excluded.`}/>

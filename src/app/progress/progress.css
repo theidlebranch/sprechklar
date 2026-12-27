@@ -46,10 +46,8 @@
 .metric-options button { border:var(--card-border); border-radius:13px; color:var(--muted); font-size:15px; padding:14px 17px; text-align:left; display:flex; flex-direction:column; align-items:flex-start; gap:0; justify-content:space-between; }
 .metric-options button:hover,.metric-options button[aria-pressed=true] { border-color:var(--accent); background:var(--wash); }
 .metric-options strong { font-size:clamp(20px,2.4vw,27px); line-height:1.35; letter-spacing:-.02em; }
-.trend-heading { display:flex; justify-content:space-between; flex-wrap:wrap; gap:6px; }
-.progress-plot { position:relative; height:clamp(170px,24vw,240px); margin:16px 5px; color:var(--accent); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%; border-bottom:var(--card-border); }
+.progress-plot { position:relative; height:clamp(170px,24vw,240px); margin:20px 8px 36px; color:var(--accent); background:linear-gradient(var(--line) 1px,transparent 1px) 0 0/100% 50%; border-bottom:var(--card-border); }
 .progress-plot input { touch-action:pan-y; }
-.guide { position:absolute; inset-block:0; border-left:1px solid var(--muted); }
 .speaking a { color:var(--accent); text-decoration:none; justify-self:start; }
 .progress-page a:hover { text-decoration:underline; }
 @media(max-width:850px) {
@@ -66,3 +64,10 @@
   .metric-options strong { font-size:18px; }
   .speaking { gap:16px; }
 }
+.daily-tick { position:absolute; inset-block:0; }
+.daily-tick i { position:absolute; transform:translate(-50%,-50%); background:currentColor; width:5px; height:5px; border-radius:50%; }
+.daily-tick time,.daily-tick span { position:absolute; transform:translateX(-50%); color:var(--muted); }
+.daily-tick span { bottom:0; }
+.daily-tick time { width:max-content; white-space:nowrap; top:calc(100% + 6px); font-size:clamp(11px,2vw,14px); font-variant-numeric:tabular-nums; }
+.daily-tick[data-selected=true] time { color:var(--ink); font-weight:600; }
+.daily-tick[data-selected=true] i { width:11px; height:11px; }
