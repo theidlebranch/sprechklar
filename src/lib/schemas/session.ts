@@ -35,6 +35,13 @@ export const SessionSpec = z.object({
     attempt: z.int().positive(),
     goals: z.array(z.string().min(1)).min(1),
     previous: z.array(z.string()),
+    // Frozen on new A1 sessions. Older snapshots keep their original checklist.
+    scene: z.object({
+      setting: z.string().min(1),
+      setup: z.string().min(1),
+      written: z.boolean(),
+      direction: z.string().min(1),
+    }).optional(),
   }).optional(),
   lesson: z.object({
     level: Level,
