@@ -29,11 +29,11 @@
       "learnerRole": "a new team member on the first day",
       "register": "du",
       "partnerExample": "Hallo, ich bin Alex. Wie geht es dir?",
-      "task": "Introduce yourself and Lea to Alex. Ask how Alex is, answer, and say goodbye using du.",
+      "task": "Lea introduces you to Alex. Give your name, talk about your new team and ask how Alex is using du.",
       "cast": [
         { "name": "You", "role": "a new team member on the first day", "part": "you" },
         { "name": "Alex", "role": "a colleague who already works here", "part": "partner" },
-        { "name": "Lea", "role": "a teammate who arrived with you", "part": "present" }
+        { "name": "Lea", "role": "a teammate showing you around", "part": "present" }
       ]
     },
     {
@@ -43,7 +43,7 @@
       "learnerRole": "a student at a German course",
       "register": "du",
       "partnerExample": "Hallo, ich heiße Alex. Ich bin heute auch neu hier.",
-      "task": "Greet Alex, exchange names, say where you come from, and ask how they are using du. Say goodbye.",
+      "task": "Accept a seat from a stranger, exchange names and talk about where you come from using du.",
       "cast": [
         { "name": "You", "role": "a student at a German course", "part": "you" },
         { "name": "Alex", "role": "another student at a German course", "part": "partner" }
@@ -55,7 +55,7 @@
       "partnerRole": "a receptionist",
       "learnerRole": "a visitor",
       "register": "Sie",
-      "task": "Introduce yourself with ich bin and Jonas with das ist. Ask how Frau Berg is and say goodbye politely.",
+      "task": "Use ich bin and das ist to introduce yourself and Jonas. Explain your appointment and speak politely using Sie.",
       "cast": [
         { "name": "You", "role": "a visitor", "part": "you" },
         { "name": "Frau Berg", "role": "a receptionist", "part": "partner" },

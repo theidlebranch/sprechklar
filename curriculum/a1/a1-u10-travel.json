@@ -21,7 +21,7 @@
     {
       "id": "station",
       "title": "A platform change",
-      "partnerRole": "a station agent announcing a change of platform and time",
+      "partnerRole": "a clerk at the train station",
       "learnerRole": "a passenger buying a ticket",
       "register": "Sie",
       "partnerExample": "Ihr Zug ist jetzt auf Gleis vier. Abfahrt ist um acht Uhr.",
@@ -34,7 +34,7 @@
         },
         {
           "name": "Frau Albrecht",
-          "role": "a station agent announcing a change of platform and time",
+          "role": "a clerk at the train station",
           "part": "partner"
         }
       ]

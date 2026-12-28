@@ -20,10 +20,10 @@
     {
       "id": "repair",
       "title": "A leaking tap",
-      "partnerRole": "a plumber apologising for a delay",
+      "partnerRole": "a plumber who missed an appointment",
       "learnerRole": "a tenant needing help",
       "register": "Sie",
-      "task": "Ask for help, acknowledge the apology and move the appointment to a time after work.",
+      "task": "Remind Herr Koch about the missed repair, respond to his apology and reschedule after work.",
       "cast": [
         {
           "name": "You",
@@ -32,7 +32,7 @@
         },
         {
           "name": "Herr Koch",
-          "role": "a plumber apologising for a delay",
+          "role": "a plumber who missed an appointment",
           "part": "partner"
         }
       ]
@@ -43,7 +43,7 @@
       "partnerRole": "a colleague apologising for a missed meeting",
       "learnerRole": "a coworker offering help",
       "register": "du",
-      "task": "Offer help and agree on a new meeting before lunch. Specify the day and time.",
+      "task": "Offer to cover Friday morning and reschedule your missed meeting for today before lunch.",
       "cast": [
         {
           "name": "You",

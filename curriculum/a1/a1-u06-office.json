@@ -24,7 +24,7 @@
       "partnerRole": "a technician answering the phone",
       "learnerRole": "an office worker with a broken printer",
       "register": "Sie",
-      "task": "Call about the printer. Ask whether two possible appointment times work, then confirm one.",
+      "task": "Arrange an on-site printer repair. Offer two possible times and confirm the appointment.",
       "cast": [
         {
           "name": "You",

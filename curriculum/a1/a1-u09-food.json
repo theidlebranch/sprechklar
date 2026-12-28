@@ -25,7 +25,7 @@
       "learnerRole": "a guest who wants a drink and a snack",
       "register": "Sie",
       "partnerExample": "Gerne. Mit Milch oder ohne?",
-      "task": "Order with möchte and explain what you enjoy eating with coffee.",
+      "task": "Order coffee with möchte, describe what you like to eat with it and agree on your order.",
       "cast": [
         {
           "name": "You",
@@ -46,7 +46,7 @@
       "learnerRole": "a guest who ordered coffee",
       "register": "Sie",
       "partnerExample": "Oh, Entschuldigung! Ich bringe Ihnen einen Kaffee.",
-      "task": "Explain what you dislike and politely ask for the correct drink with möchte.",
+      "task": "Explain that you received tea instead of coffee. Request the coffee with möchte and agree on a solution.",
       "cast": [
         {
           "name": "You",
@@ -66,7 +66,7 @@
       "partnerRole": "a dinner guest",
       "learnerRole": "a host serving soup",
       "register": "du",
-      "task": "Say what you usually eat and what you dislike. Ask what your guest would like and offer seconds.",
+      "task": "Welcome Emma, describe the food, offer something she likes and ask if she wants more.",
       "cast": [
         {
           "name": "You",

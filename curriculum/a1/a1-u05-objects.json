@@ -42,13 +42,13 @@
       "id": "label",
       "title": "A missing label",
       "partnerRole": "a colleague sorting products",
-      "learnerRole": "a shop assistant reading a label",
+      "learnerRole": "a shop assistant restocking drinks",
       "register": "du",
-      "task": "Read the label “Flasche · Glas · blau” aloud in full sentences. Clarify the product name and thank your colleague.",
+      "task": "Describe the blue glass bottle and ask Mara which price card belongs on the shelf.",
       "cast": [
         {
           "name": "You",
-          "role": "a shop assistant reading a label",
+          "role": "a shop assistant restocking drinks",
           "part": "you"
         },
         {

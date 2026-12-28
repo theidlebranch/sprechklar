@@ -40,19 +40,19 @@
     {
       "id": "diary",
       "title": "Today’s diary",
-      "partnerRole": "a sibling remembering chores",
-      "learnerRole": "a sibling writing a diary",
+      "partnerRole": "a sibling who can help with chores",
+      "learnerRole": "a sibling cleaning the kitchen",
       "register": "du",
-      "task": "Ask your sibling to help using an imperative. Write a diary line quoting a request with mich or ihn.",
+      "task": "Arrange chores with Luca using an imperative. Later, quote the request in your private diary.",
       "cast": [
         {
           "name": "You",
-          "role": "a sibling writing a diary",
+          "role": "a sibling cleaning the kitchen",
           "part": "you"
         },
         {
           "name": "Luca",
-          "role": "a sibling remembering chores",
+          "role": "a sibling who can help with chores",
           "part": "partner"
         }
       ]

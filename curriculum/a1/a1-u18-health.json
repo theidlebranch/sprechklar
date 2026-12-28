@@ -41,13 +41,13 @@
       "id": "tea",
       "title": "A message for Max",
       "partnerRole": "a flatmate asking about Max",
-      "learnerRole": "a friend relaying a note",
+      "learnerRole": "a flatmate who just spoke to Max",
       "register": "du",
-      "task": "Describe Max’s cold and pass on the note “Tee trinken, ausruhen” using er soll.",
+      "task": "Tell Sam that Max has a cold. Relay the doctor’s advice to drink tea and rest with er soll.",
       "cast": [
         {
           "name": "You",
-          "role": "a friend relaying a note",
+          "role": "a flatmate who just spoke to Max",
           "part": "you"
         },
         {

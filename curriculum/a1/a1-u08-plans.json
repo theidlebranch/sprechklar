@@ -41,7 +41,7 @@
     {
       "id": "invite",
       "title": "A picnic message",
-      "partnerRole": "a friend busy on Saturday",
+      "partnerRole": "a friend invited to a picnic",
       "learnerRole": "a picnic organiser",
       "register": "du",
       "task": "Write a short invitation with a time and place. If Saturday fails, suggest Sunday starting with Am Sonntag.",
@@ -53,7 +53,7 @@
         },
         {
           "name": "Ben",
-          "role": "a friend busy on Saturday",
+          "role": "a friend invited to a picnic",
           "part": "partner"
         }
       ]

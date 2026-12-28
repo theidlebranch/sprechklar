@@ -40,10 +40,10 @@
     {
       "id": "visitor",
       "title": "An unexpected visitor",
-      "partnerRole": "a neighbour surprised by an old friend’s visit",
+      "partnerRole": "a neighbour catching up after dinner",
       "learnerRole": "a neighbour who had a visitor",
       "register": "du",
-      "task": "Say who visited you with besucht. Describe how the person looks and what they told you with erzählt.",
+      "task": "Tell Peter about an old friend who visited earlier today. Use besucht and erzählt.",
       "cast": [
         {
           "name": "You",
@@ -52,7 +52,7 @@
         },
         {
           "name": "Peter",
-          "role": "a neighbour surprised by an old friend’s visit",
+          "role": "a neighbour catching up after dinner",
           "part": "partner"
         }
       ]
