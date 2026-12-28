@@ -60,10 +60,21 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     return id;
   }
 
+  test("a saved partner-first preference cannot insert a turn before an A1 scene", async () => {
+    const id = sessionId = await startPractice(learnerId, {
+      unitId: "a1-u01-introductions", scenarioId: "language-course", partnerFirst: true,
+    });
+    const practice = await loadPractice(learnerId, id);
+    expect(practice?.turns).toEqual([]);
+    expect(practice?.spec.plan?.scene?.setup).toContain("offers you the seat");
+    expect(generate).not.toHaveBeenCalled();
+    expect(decide).not.toHaveBeenCalled();
+  });
+
   test("an early semantic farewell gets credit without completing a partial session", async () => {
     const id = sessionId = await startPractice(learnerId, start);
     const text = "Mach's gut!";
-    decide.mockResolvedValueOnce(JSON.stringify({ achieved: [{ goal: 4, said: text }] }));
+    decide.mockResolvedValueOnce(JSON.stringify({ achieved: [{ goal: 6, said: text }] }));
     generate.mockResolvedValueOnce("Bis bald!");
     await submitTurn(learnerId, id, { requestId: randomUUID(), text });
     await endPractice(learnerId, id);
@@ -378,7 +389,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
       const third = await startPractice(learner, start);
       const plan = (await loadPractice(learner, third))?.spec.plan;
       expect(plan?.attempt).toBe(3);
-      expect(plan?.goals).toContain("Ask your colleague’s name");
+      expect(plan?.goals).toContain("Ask where the team has lunch");
       generate.mockResolvedValueOnce(partnerReply("Hallo!"));
       await submitTurn(learner, third, { requestId: randomUUID(), text: "Hallo!" });
       const prompt = generate.mock.calls.at(-1)?.[0][0].content;

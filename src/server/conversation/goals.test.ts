@@ -1,13 +1,15 @@
 import { expect, test, vi } from "vitest";
+import { a1Scenes } from "./a1-scenes";
 import { readCurriculum } from "../curriculum";
 import { buildPrompt, buildSession, converse, type Message } from "./engine";
-import { goalProgress, isFarewellGoal, practicePlan } from "./goals";
+import { decisionPrompt, goalProgress, isFarewellGoal, practicePlan } from "./goals";
 import type { Generate } from "./engine";
 
 const curriculum = await readCurriculum();
 const scenarioId = "order-coffee";
+// Saved sessions from before the A1 revision retain these three goal IDs.
 const lesson = buildSession({ ...curriculum, scenarioId, unitId: "a1-u09-food", now: new Date(), id: "sample",
-  plan: { ...practicePlan(scenarioId, 1), previous: [] } })!;
+  plan: { attempt: 1, goals: ["Order a drink using möchte", "Say what you like to eat with coffee", "Say goodbye"], previous: [] } })!;
 const history = [{ role: "user" as const, content: "Ich möchte Tee." }];
 const spoken = (text = "Und zum Essen?") => async () => text;
 const coaching = { done: [] as number[], previous: [] };
@@ -137,7 +139,7 @@ test("only grounded corrections earn credit and both kinds of success count", as
 });
 
 const family = buildSession({ ...curriculum, scenarioId: "translation", unitId: "a1-u03-family", now: new Date(), id: "family",
-  plan: { ...practicePlan("translation", 1), previous: [] } })!;
+  plan: { attempt: 1, goals: ["Explain two family relationships", "Compare the languages you speak", "Say goodbye"], previous: [] } })!;
 const parents = "Hallo Tim! Hier sind meine Eltern, sie heißt Bob und Lara. Sie kommen aus Tunesien. Hier ist meine Schwester, sie kommt auch aus Tunesien und studiert Medizin.";
 
 test("the chapter prompt keeps the grammar sample away from the partner", () => {
@@ -254,6 +256,84 @@ test("a provider failure preserves the dialogue without a second transport attem
 test("music tracks playing ability and limitations separately across visits", () => {
   for (const attempt of [1, 2, 3]) {
     const { goals } = practicePlan("music", attempt);
-    expect(goals.slice(1, 3)).toEqual(["Say what you can play", "Say what you can’t play"]);
+    expect(goals.slice(1, 3)).toEqual(["Say you can play the opening chords", "Explain that the fast ending is hard for you"]);
   }
+});
+
+test("every curated A1 visit freezes a scene, one private cue and 6–8 learner goals", () => {
+  const ids = new Set<string>();
+  for (const unit of curriculum.units) {
+    for (const scenario of unit.scenarios) {
+      const first = practicePlan(scenario.id, 1);
+      if (unit.level !== "A1") {
+        for (const attempt of [1, 2, 3]) {
+          const plan = practicePlan(scenario.id, attempt);
+          expect(plan.scene).toBeUndefined();
+          if (attempt > 1) {
+            expect(plan.goals.slice(0, -2)).toEqual(first.goals.slice(0, -1));
+            expect(plan.goals.at(-1)).toBe(first.goals.at(-1));
+          }
+        }
+        continue;
+      }
+      ids.add(scenario.id);
+      const directions = new Set<string>();
+      for (const attempt of [1, 2, 3]) {
+        const plan = practicePlan(scenario.id, attempt);
+        expect(plan.goals.length).toBeGreaterThanOrEqual(6);
+        expect(plan.goals.length).toBeLessThanOrEqual(8);
+        expect(new Set(plan.goals).size).toBe(plan.goals.length);
+        expect(plan.goals.filter(isFarewellGoal)).toHaveLength(1);
+        const spec = buildSession({ ...curriculum, scenarioId: scenario.id, unitId: unit.id,
+          now: new Date(), id: "scene", plan: { ...plan, previous: [] } })!;
+        expect(spec.plan?.scene).toEqual(plan.scene);
+        const { direction, setup } = spec.plan!.scene!;
+        directions.add(direction);
+        const reply = buildPrompt(spec);
+        const judge = decisionPrompt(plan, coaching);
+        expect(reply).toContain(direction);
+        expect(reply).not.toContain("Grammatikziel für dein Gegenüber");
+        expect(reply).not.toContain("frage einmal passend nach");
+        expect(reply).toContain(spec.lesson.exclusions.join("; "));
+        expect(reply).toContain(setup);
+        expect(judge).toContain(setup);
+        expect(judge).not.toContain(direction);
+        expect(plan.goals.join(" ")).not.toContain(direction);
+      }
+      expect(directions.size).toBe(3);
+      expect(practicePlan(scenario.id, 4)).toEqual({ ...first, attempt: 4 });
+    }
+  }
+  expect(ids).toEqual(new Set(Object.keys(a1Scenes)));
+});
+
+test("A1 introductions respect who has already spoken and who is still a stranger", () => {
+  const plan = practicePlan("new-colleague", 1);
+  const spec = buildSession({ ...curriculum, unitId: "a1-u01-introductions", scenarioId: "new-colleague",
+    id: "introduction", now: new Date(), plan: { ...plan, previous: [] } })!;
+  expect(buildPrompt(spec)).not.toContain("spricht für Lea");
+  expect(buildPrompt(spec)).not.toContain("Introduce yourself and Lea");
+  expect(plan.goals.join(" ")).not.toContain("Introduce Lea");
+  expect(course.plan?.goals.join(" ")).not.toContain("Alex");
+  expect(course.plan?.scene?.setup).not.toContain("Alex");
+});
+
+test("an entire written reply can earn several goals, including the final sign-off", async () => {
+  const plan = practicePlan("email", 1);
+  const spec = buildSession({ ...curriculum, unitId: "a1-u06-office", scenarioId: "email",
+    id: "mail", now: new Date(), plan: { ...plan, previous: [] } })!;
+  expect(buildPrompt(spec)).toContain("schriftliche Antwort");
+  expect(buildPrompt(spec)).not.toContain("Verabschiede dich nicht zuerst");
+  const proposal: Message = { role: "user", content: "Geht Dienstag um zehn? Viele Grüße, Lea" };
+  const initial = await converse(spec, [proposal], spoken("Ja, das passt!"), undefined,
+    {done: [0, 1], previous: []}, async () => JSON.stringify({
+      achieved: [{goal: 2, said: "Dienstag"}, {goal: 3, said: "Geht Dienstag um zehn?"}, {goal: 5, said: "Viele Grüße"}],
+    }));
+  expect(initial?.check).toMatchObject({ achieved: [2, 3], closed: false });
+  const result = await converse(spec, [proposal, { role: "assistant", content: "Ja, das passt!" },
+    { role: "user", content: "Dienstag um zehn passt. Viele Grüße, Lea" }],
+    spoken("Danke!"), undefined, {done: [0, 1, 2, 3], previous: []}, async () => JSON.stringify({
+      achieved: [{goal: 4, said: "Dienstag um zehn passt"}, {goal: 5, said: "Viele Grüße"}],
+    }));
+  expect(result?.check).toMatchObject({achieved: [4, 5], closed: true});
 });

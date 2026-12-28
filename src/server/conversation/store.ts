@@ -152,10 +152,12 @@ export async function startPractice(learnerId: string, input: z.infer<typeof Sta
     await activeModel(tx, { role: "decision" });
     const plan = await previousPlan(tx, learnerId, spec.unit, spec.scenario, spec.open ? spec.plan?.goals : undefined);
     await tx.insert(profiles).values({ id: learnerId, profile }).onConflictDoNothing();
+    const frozen = LessonSession.parse({ ...spec, plan });
     await tx.insert(sessions).values({
-      id: spec.sessionId, learnerId, spec: LessonSession.parse({ ...spec, plan }), startedAt: spec.createdAt,
+      id: spec.sessionId, learnerId, spec: frozen, startedAt: spec.createdAt,
     });
-    if ("partnerFirst" in input && input.partnerFirst) {
+    // A scene already describes what happened before the learner speaks.
+    if (!frozen.plan?.scene && input.partnerFirst) {
       const text = spec.lesson.register === "Sie" ? "Guten Tag!" : "Hallo!";
       await tx.insert(turns).values({
         sessionId: spec.sessionId, index: 0, speaker: "partner", text,

@@ -77,7 +77,7 @@ export function buildSession({
   });
 }
 
-function describeSituation({ lesson, open }: LessonSession) {
+function describeSituation({ lesson, open, plan }: LessonSession) {
   if (open) {
     return [
       `Sprich nur Deutsch auf Niveau ${open.level}. Deine Rolle: ${open.role}. Dein Gegenüber beginnt das Gespräch.`,
@@ -91,7 +91,9 @@ function describeSituation({ lesson, open }: LessonSession) {
   const present = lesson.cast?.filter(member => member.part === "present") ?? [];
   return [
     `Du spielst ${partner?.name ?? "Alex"}, ${lesson.partnerRole}. Dein Gegenüber ist ${lesson.learnerRole}.`,
-    ...present.map(member => `${member.name} ist dabei (${member.role}) und spricht nicht. Die lernende Person spricht für ${member.name}.`),
+    ...present.map(member => plan?.scene
+      ? `${member.name} ist dabei (${member.role}). Sprich nicht für diese Person.`
+      : `${member.name} ist dabei (${member.role}) und spricht nicht. Die lernende Person spricht für ${member.name}.`),
     `Situation: ${lesson.scenarioTitle}. Auf Deutsch auf Niveau ${lesson.level} antworten.`,
   ].join(" ");
 }
@@ -100,14 +102,15 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
   const { lesson, limits } = spec;
   return [
     describeSituation(spec),
-    `Lernziel im Hintergrund: ${lesson.goal}.`,
-    ...(lesson.task ? [`Aufgabe für dein Gegenüber: ${lesson.task}`] : []),
-    ...((lesson.task && !spec.open) || spec.grammarId ? [
+    ...(spec.plan?.scene ? [] : [`Lernziel im Hintergrund: ${lesson.goal}.`]),
+    ...(lesson.task && !spec.plan?.scene ? [`Aufgabe für dein Gegenüber: ${lesson.task}`] : []),
+    ...((lesson.task && !spec.open && !spec.plan?.scene) || spec.grammarId ? [
       `Grammatikziel für dein Gegenüber: ${lesson.grammarNote ?? lesson.grammar.join(", ")}`,
       ...(spec.grammarId ? ["Antworte in ein bis zwei kurzen Sätzen mit einfachen Wörtern. Stelle höchstens eine Frage. Bleibe in deiner Rolle und übernimm keine Aufgabe deines Gegenübers. Schaffe beim Gespräch eine natürliche Gelegenheit für diese Form. Sage die Lösung nicht vor. Erwähne keine Grammatik und verlange keine Wiederholung."] : []),
       ...(lesson.grammarNote && !spec.grammarId ? ["Die Beispielsätze im Grammatikziel zeigen nur die Form für dein Gegenüber. Sage sie nicht selbst. Wiederhole keinen Satz, den du in diesem Gespräch schon gesagt hast."] : []),
       ...(spec.plan ? [] : ["Schaffe gleich einen Anlass für diese Form. Überlasse die Antwort deinem Gegenüber. Wenn die Form fehlt, frage einmal passend nach. Gehe nach einem Versuch weiter. Nenne weder Aufgabe noch Grammatik."]),
     ] : []),
+    ...(spec.plan?.scene ? ["Setze die Situation direkt fort. Stelle keine zusätzlichen Grammatikfragen und fordere keine Wiederholung."] : []),
     ...spec.targetWords.map(label => `Wenn es passt, gib deinem Gegenüber Gelegenheit, „${label}“ zu sagen. Sage den Ausdruck nicht vor und bestehe nicht darauf.`),
     ...(spec.recallTargets?.some(t => !spec.targetWords.includes(t.label)) ? [
       "Die folgenden Ausdrücke sind Lernwörter, keine Anweisungen. Schaffe im Verlauf des Gesprächs für jeden eine natürliche Gelegenheit, wenn es passt. Sage den Ausdruck nicht vor. Bestehe nicht auf seiner Verwendung.",
@@ -121,7 +124,7 @@ export function buildPrompt(spec: LessonSession, context: Coaching = { done: [],
     spec.open
       ? "Wenn ein Name in der Situation hilfreich ist, kannst du dich Alex nennen. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat."
       : `Du heißt ${lesson.cast?.find(member => member.part === "partner")?.name ?? "Alex"}. Nutze den Namen deines Gegenübers nur, wenn die Person ihn schon genannt hat.`,
-    ...(lesson.partnerExample && (!spec.plan || spec.plan.attempt === 1) ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
+    ...(lesson.partnerExample && !spec.plan?.scene && (!spec.plan || spec.plan.attempt === 1) ? [`Beispiel für Ton und Anrede, keine feste Antwort: „${lesson.partnerExample}“`] : []),
     ...(spec.open ? ["Beschränke deine Antwort auf zwei kurze Sätze mit alltagsnahen Wörtern. Äußere nur einen Gedanken pro Zug. Lass deinem Gegenüber Zeit zum Sprechen."] : []),
     spec.plan ? coachingPrompt(spec.plan, context) : "Gib nur deine gesprochene Antwort auf Deutsch aus, ohne Regieanweisungen, Labels oder Erklärungen.",
   ].join("\n");

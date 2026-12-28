@@ -45,7 +45,7 @@ function supports(message: string, quote: string) {
   return phrase !== "" && ` ${tokens(message)} `.includes(` ${phrase} `);
 }
 
-function acceptDecision(goals: string[], learner: string, earlier: Message[], raw: string, done: number[]): GoalProgress | null {
+function acceptDecision(goals: string[], learner: string, earlier: Message[], raw: string, done: number[], written: boolean): GoalProgress | null {
   let result: z.infer<typeof Decision>;
   try {
     result = parseDecision(raw);
@@ -58,6 +58,9 @@ function acceptDecision(goals: string[], learner: string, earlier: Message[], ra
   for (const [goal, label] of goals.entries()) {
     if (done.includes(goal)) continue;
     const farewell = isFarewellGoal(label);
+    // All written visits require a response to the learner's proposal or question.
+    if (written && farewell && (!earlier.some(turn => turn.role === "user") ||
+      !goals.slice(0, goal).every((_, i) => done.includes(i) || achieved.includes(i)))) continue;
     const candidates = result.achieved.filter(item => item.goal === goal);
     const current = candidates.find(item => supports(learner, item.said));
     if (!current) {
@@ -86,7 +89,7 @@ export async function judgeGoals(spec: LessonSession, messages: Message[], gener
   const earlier = messages.slice(1, -1);
   const read = async (dialogue: Message[]) => {
     const raw = await generate(dialogue);
-    return raw ? acceptDecision(goals, learner.content, earlier, raw, done) : null;
+    return raw ? acceptDecision(goals, learner.content, earlier, raw, done, !!spec.plan?.scene?.written) : null;
   };
   const transcript = messages.slice(1).map(({role, content}) => ({
     speaker: role === "user" ? "learner" : "partner", text: content,
