@@ -10,6 +10,7 @@ Read `PROJECT.md` for the practice flow, `DECISIONS.md` for agreed choices, and 
 4. **Anki owns scheduling.** Read optional target cards and require confirmation for mistake-card or tag writes. Leave review intervals to Anki.
 5. **Keep dictation private.** Save final recognition text only with a submitted turn for speaking metrics. Send only the submitted wording to models. Delete recognition text with the transcript. Never store audio.
 6. **Do not commit vocabulary exports.** Nicos Weg and Anki data stay local. `data/` is git-ignored.
+7. **Follow the scene.** Use the frozen A1 visit for the situation and all visible goals. Start with the learner’s response to that situation. Skip automatic opening turns, staged goal reveals and extra grammar follow-ups. Keep lesson limits, explicit goal forms and optional grammar in custom practice. Answer written proposals even when signed.
 
 ## Stack
 
@@ -55,7 +56,7 @@ src/server/            session builder, prompts, checker, analysis, adapters
 
 ## Working order
 
-Follow `build-plan.md`. Prove text role-play and level control before integrating voice. For prompts and recall scoring, read `docs/session-and-prompts.md` and `docs/vocabulary-sync.md`.
+Follow `build-plan.md`. Prove text role-play and level control before integrating voice. For scenarios, conversation prompts, goal scoring and practice UI changes, read `docs/conversation-design.md` and check who knows each fact and who must speak. For prompts and recall scoring, read `docs/session-and-prompts.md` and `docs/vocabulary-sync.md`.
 
 <!-- BEGIN:nextjs-agent-rules -->
 

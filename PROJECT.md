@@ -31,5 +31,6 @@ These are combinations of context within one speaking loop. The first release us
 - `docs/pages.md` describes entry points, onboarding and the report.
 - `docs/progress.md` defines session processing, learner metrics and next-practice suggestions.
 - `docs/session-and-prompts.md` describes session construction, level control, role-play and analysis.
+- [Conversation design](docs/conversation-design.md) captures the A1 review principles for writing and checking future scenarios.
 - `docs/architecture.md` and `docs/data-model.md` cover services, persistence and history.
 - `docs/vocabulary-sync.md` covers optional deck input, matching and Anki exports.
