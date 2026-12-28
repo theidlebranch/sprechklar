@@ -504,8 +504,6 @@
   .practice-room-guidance .practice-room-evidence { @apply m-0 border-0 p-0 [font:inherit] text-inherit; }
   .practice-room-guidance .practice-room-evidence summary { @apply text-inherit [font:inherit] cursor-pointer; }
   .practice-room-guidance .practice-room-evidence p { @apply text-ink my-[.35rem] mx-0 font-normal; }
-  .practice-room-preview[data-expanded=false] [data-later=true] { @apply hidden; }
-  .practice-room-preview button { @apply border-0 py-2 px-0 text-accent text-secondary font-semibold; }
   .practice-room .listening { @apply inline-flex gap-1 items-center text-secondary text-error; }
   .practice-room .practice-finished { @apply flex gap-[.65rem] flex-wrap justify-between items-center; }
   .practice-room .practice-finished a { @apply text-on-accent bg-accent py-[.6rem] px-[.9rem] rounded-[.7rem] no-underline; }

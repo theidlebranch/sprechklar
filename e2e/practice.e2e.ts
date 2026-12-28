@@ -8,6 +8,8 @@ let attempt = 0;
 let interrupt = false;
 let rechecks = 0;
 let release: () => void;
+const proposal = "Hallo Paul, am Montag bin ich weg. Geht unser Treffen am Dienstag um zehn? Viele Grüße, Lea";
+const confirmation = "Dienstag um zehn passt. Viele Grüße, Lea";
 const model = createServer(async (req, res) => {
   let body = "";
   for await (const chunk of req) body += chunk;
@@ -19,9 +21,20 @@ const model = createServer(async (req, res) => {
       const {transcript} = z.object({transcript: z.array(z.object({text: z.string()}))})
         .parse(JSON.parse(messages.at(-1)!.content));
       const text = transcript.at(-1)?.text;
-      const achieved = text === "Ich möchtet Tee." ? [{ goal: 0, said: text, better: "Ich möchte Tee." }]
+      const achieved = text === "Ich möchtet Kaffee." ? [{ goal: 0, said: text, better: "Ich möchte Kaffee." }]
         : text === "Ich esse gern Kuchen." ? [{ goal: 1, said: text }]
-        : text === "Tschüss!" ? [{ goal: 2, said: text }]
+        : text === "Was für Kuchen haben Sie?" ? [{ goal: 2, said: text }]
+        : text === "Ein Stück, bitte. Kaffee und Kuchen, danke!" ? [
+          { goal: 3, said: "Ein Stück, bitte" }, { goal: 4, said: "Kaffee und Kuchen, danke" },
+        ]
+        : text === "Tschüss!" ? [{ goal: 5, said: text }]
+        // The judge prematurely credits the first email's courtesy closing.
+        : text === proposal ? [
+          { goal: 0, said: "Hallo Paul" }, { goal: 1, said: "am Montag bin ich weg" },
+          { goal: 2, said: "am Dienstag" }, { goal: 3, said: "Geht unser Treffen am Dienstag um zehn" },
+          { goal: 5, said: "Viele Grüße" },
+        ]
+        : text === confirmation ? [{ goal: 4, said: "Dienstag um zehn passt" }, { goal: 5, said: "Viele Grüße" }]
         : [];
       res.end(JSON.stringify({ choices: [{ message: { content: JSON.stringify({ achieved }) } }] }));
       return;
@@ -34,8 +47,8 @@ const model = createServer(async (req, res) => {
       res.end(JSON.stringify({ choices: [{ message: { content } }] }));
       return;
     }
-    const mistakes = input?.includes("Ich gehen.") ? [verb] : input?.includes("Ich möchtet Tee.") ? [{
-      turnIndex: 0, said: "Ich möchtet Tee.", better: "Ich möchte Tee.", explanation: "Use möchte with ich.",
+    const mistakes = input?.includes("Ich gehen.") ? [verb] : input?.includes("Ich möchtet Kaffee.") ? [{
+      turnIndex: 0, said: "Ich möchtet Kaffee.", better: "Ich möchte Kaffee.", explanation: "Use möchte with ich.",
     }] : [];
     if (failReview) {
       failReview = false;
@@ -51,13 +64,23 @@ const model = createServer(async (req, res) => {
   res.writeHead(200, { "Content-Type": "text/event-stream" });
   const send = (content: string) => res.write(`data: ${JSON.stringify({ choices: [{ delta: { content } }] })}\n\n`);
   const text = messages.at(-1)?.content;
+  if (text === proposal || text === confirmation) {
+    send(text === proposal ? "Ja, Dienstag um zehn passt!" : "Bis Dienstag!");
+    res.end("data: [DONE]\n\n");
+    return;
+  }
+  if (text === "Was für Kuchen haben Sie?" || text === "Ein Stück, bitte. Kaffee und Kuchen, danke!") {
+    send(text.startsWith("Was") ? "Heute haben wir Apfelkuchen." : "Sehr gern!");
+    res.end("data: [DONE]\n\n");
+    return;
+  }
   if (text === "Tschüss!") {
     send("Tschüss!");
     res.end("data: [DONE]\n\n");
     return;
   }
-  if (text === "Ich möchtet Tee." || text === "Ich esse gern Kuchen.") {
-    send(text === "Ich möchtet Tee." ? "Und zum Essen?" : "Danke, tschüss!");
+  if (text === "Ich möchtet Kaffee." || text === "Ich esse gern Kuchen.") {
+    send(text === "Ich möchtet Kaffee." ? "Und zum Essen?" : "Sehr gern!");
     res.end("data: [DONE]\n\n");
     return;
   }
@@ -218,6 +241,16 @@ test("browses A1 chapters and switches the primary scenario", async ({ page }) =
   await expect(page.locator(".library-card")).toContainText("A map over the phone");
 });
 
+test("the first class starts with a stranger and the learner can read the scene", async ({ page }) => {
+  await page.goto("/lessons");
+  await page.getByRole("button", { name: /Greetings/ }).click();
+  await page.locator(".library-scenario").filter({ hasText: "First day at a language course" }).getByText("Start").click();
+  await expect(page.getByLabel("Your situation")).toContainText("offers you the seat");
+  await expect(page.getByLabel("People in this conversation")).not.toContainText("Alex");
+  await expect(page.getByLabel("People in this conversation")).not.toContainText("another student at a German course");
+  await expect(page.getByText("Give your name and ask theirs")).toBeVisible();
+});
+
 test("live goals survive refresh and the partner finishes the order", async ({ page }) => {
   await page.goto("/lessons");
   const food = page.getByRole("button", { name: /Food & hosting/ });
@@ -225,30 +258,39 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await food.click();
   await page.locator(".library-scenario").filter({ hasText: "Coffee and cake" }).getByText("Start").click();
   const field = page.getByLabel("Your message");
-  await expect(page.getByText("Attempt 1 · 0 of 3 goals")).toBeVisible();
+  await expect(page.getByLabel("Your situation")).toContainText("Frau Sommer");
+  const response = await page.reload();
+  expect(response?.ok()).toBe(true);
+  expect(await response!.text()).not.toContain("Offer apple cake when asked");
+  await expect(page.getByText("Attempt 1 · 0 of 6 goals")).toBeVisible();
   await expect(page.getByRole("button", { name: "Expand sidebar" })).toBeVisible();
   await expect(page).toHaveTitle(await page.locator("h1").innerText());
-  const toggle = page.getByRole("button", { name: "Show all 3 goals" });
-  await toggle.click();
-  await page.getByRole("button", { name: "Show less" }).click();
-  await field.fill("Ich möchtet Tee.");
+  await expect(page.getByRole("img", { name: "Open", exact: true })).toHaveCount(6);
+  await expect(page.getByText("Say goodbye", { exact: true })).toBeVisible();
+  await field.fill("Ich möchtet Kaffee.");
   await field.press("Enter");
-  await expect(page.getByText("Attempt 1 · 1 of 3 goals")).toBeVisible();
+  await expect(page.getByText("Attempt 1 · 1 of 6 goals")).toBeVisible();
   await page.reload();
   await expect(page.getByRole("img", { name: "Reached with a correction" })).toHaveCount(1);
   await expect(page.getByText("With a correction")).toBeVisible();
   const guide = page.getByLabel("Practice guide");
   await guide.locator("details summary").first().click();
-  await expect(guide.getByText("„Ich möchtet Tee.“")).toBeVisible();
+  await expect(guide.getByText("„Ich möchtet Kaffee.“")).toBeVisible();
   await field.fill("Ich esse gern Kuchen.");
   await field.press("Enter");
-  await expect(page.getByText("Attempt 1 · 2 of 3 goals")).toBeVisible();
+  await expect(page.getByText("Attempt 1 · 2 of 6 goals")).toBeVisible();
+  await field.fill("Was für Kuchen haben Sie?");
+  await field.press("Enter");
+  await expect(page.getByText("Attempt 1 · 3 of 6 goals")).toBeVisible();
+  await field.fill("Ein Stück, bitte. Kaffee und Kuchen, danke!");
+  await field.press("Enter");
+  await expect(page.getByText("Attempt 1 · 5 of 6 goals")).toBeVisible();
   await expect(field).toBeVisible();
   review = Promise.withResolvers<void>();
   await field.fill("Tschüss!");
   await field.press("Enter");
-  await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(3);
-  await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(2);
+  await expect(page.getByRole("img", { name: "Reached" })).toHaveCount(6);
+  await expect(page.getByRole("img", { name: "Reached", exact: true })).toHaveCount(5);
   await expect(field).toHaveCount(0);
   await expect(page.getByText("Session complete")).toBeVisible();
   await expect(page.getByText("Preparing your report…")).toBeVisible();
@@ -256,11 +298,11 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await page.getByRole("link", { name: /View report/ }).click();
   await expect(page.getByRole("heading", { name: "Session report" })).toBeVisible();
   await expect(page.getByText(/goals reached/)).toBeVisible();
-  await expect(page.locator("#turn-0 mark")).toHaveText("Ich möchtet Tee.");
+  await expect(page.locator("#turn-0 mark")).toHaveText("Ich möchtet Kaffee.");
   await page.evaluate(() => { Reflect.deleteProperty(Window.prototype,"speechSynthesis"); Reflect.deleteProperty(window,"speechSynthesis"); });
   await page.getByRole("button", { name:"Play reply", exact:true }).click();
   await expect(page.getByText("Playback isn’t available in this browser.")).toBeVisible();
-  await expect(page.locator("#turn-0")).toContainText("Ich möchte Tee.");
+  await expect(page.locator("#turn-0")).toContainText("Ich möchte Kaffee.");
   await expect(page.locator("#turn-1 mark")).toHaveCount(0);
   await expect(page.getByRole("heading", { name: "Corrections" })).toHaveCount(0);
   await expect(page.getByText("Reviewing conversation…")).toBeVisible();
@@ -272,7 +314,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await expect(page.locator("#turn-0 mark")).toHaveCount(0);
   await expect(page.getByText("With a correction")).toHaveCount(0);
   await page.goto(conversation);
-  await expect(page.getByText("Attempt 1 · 3 of 3 goals")).toBeVisible();
+  await expect(page.getByText("Attempt 1 · 6 of 6 goals")).toBeVisible();
   await expect(page.getByRole("link", { name: /View report/ })).toHaveAttribute("href", new URL(conversation).pathname + "/report");
   await page.goto("/lessons");
   await page.locator(".library-group summary").nth(1).click();
@@ -281,8 +323,7 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   const picker = page.locator(".library-card");
   await expect(picker.getByText("Not practised yet")).toHaveCount(3);
   await picker.locator(".library-scenario").filter({ hasText: "1×" }).getByText("Start").click();
-  await expect(page.getByText("Attempt 2 · 0 of 4 goals")).toBeVisible();
-  await page.getByRole("button", { name: "Show all 4 goals" }).click();
+  await expect(page.getByText("Attempt 2 · 0 of 6 goals")).toBeVisible();
   await expect(page.getByText("Choose a size")).toBeVisible();
 });
 
@@ -385,4 +426,24 @@ test("rechecks corrections without changing messages and erases the transcript b
   await expect(page).toHaveURL(/\/history$/);
   await expect(entry).toHaveCount(0);
   expect(rechecks).toBe(2);
+});
+
+test("a signed A1 proposal stays open until the learner confirms the meeting", async ({ page }) => {
+  await page.goto("/lessons");
+  await page.getByRole("button", { name: /Office & technology/ }).click();
+  await page.locator(".library-scenario").filter({ hasText: "A meeting by email" }).getByText("Start").click();
+  await expect(page.getByText("Sign off politely", { exact: true })).toBeVisible();
+  const field = page.getByLabel("Your message");
+  await field.fill(proposal);
+  await field.press("Enter");
+  await expect(page.getByText("Attempt 1 · 4 of 6 goals")).toBeVisible();
+  await page.reload();
+  await expect(page.getByText("Ja, Dienstag um zehn passt!", { exact: true })).toBeVisible();
+  await expect(page.getByRole("img", { name: "Open", exact: true })).toHaveCount(2);
+  await field.fill(confirmation);
+  await field.press("Enter");
+  await expect(page.getByText("Session complete")).toBeVisible();
+  await page.getByRole("link", { name: /View report/ }).click();
+  await expect(page.getByText("6 of 6 goals reached")).toBeVisible();
+  await expect(page.locator("#turn-0")).toContainText(proposal);
 });

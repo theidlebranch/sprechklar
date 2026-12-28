@@ -1,5 +1,4 @@
 import { goalSource } from "../../lib/schemas/session";
-import { GoalPreview } from "./goal-preview";
 import { scoreRecall, freezeTargets, type RecallTarget } from "../../lib/recall";
 import { sceneCast } from "../../lib/cast";
 import { grammarTopic } from "../../lib/grammar";
@@ -51,6 +50,10 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
         <CastList lesson={lesson} open={open} />
       </div>
       <aside className="practice-room-guidance [grid-column:2] [grid-row:2] self-start max-h-full overflow-auto rounded-[1.15rem] [background:color-mix(in_srgb,_var(--accent)_6%,_var(--paper))] p-[1.4rem] leading-[1.6]" tabIndex={0} aria-label="Practice guide">
+        {plan?.scene && <section className="mb-4" aria-label="Your situation">
+          <h2>{plan.scene.setting}</h2>
+          <p>{plan.scene.setup}</p>
+        </section>}
         <h2><Target size={18} aria-hidden /> {plan ? "Your goals" : "Your task"}</h2>
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         {!!words.length && (
@@ -101,8 +104,6 @@ export function GoalList({ plan, turns, report }: {
   const checks = turns.flatMap(turn => turn.speaker === "partner" ? [turn.check] : []);
   const achieved = new Set(checks.flatMap(check => check.achieved ?? []));
   const corrections = checks.flatMap(check => check.goalCorrections ?? []);
-  const upcoming = plan.goals.map((_, i) => i).filter(i => !achieved.has(i));
-  const visible = upcoming.slice(0, 2);
   const list = (
     <ul className="practice-room-goals grid gap-[.45rem] mt-[.55rem] [font-size:.93em] leading-[1.4] p-0 wrap-anywhere">
       {plan.goals.map((goal, i) => {
@@ -114,7 +115,7 @@ export function GoalList({ plan, turns, report }: {
         const source = reply?.speaker === "partner"
           ? turns.find(turn => turn.index === goalSource(reply.check, reply.index, i)) : undefined;
         const evidence = !report && source?.speaker === "learner" && source.text;
-        return <li key={goal} data-later={!done && !visible.includes(i)} data-done={done} data-corrected={!!correction}>
+        return <li key={goal} data-done={done} data-corrected={!!correction}>
           <Icon size={16} role="img" aria-label={status} />
           <div>
             {evidence ? <details className="practice-room-evidence">
@@ -136,8 +137,7 @@ export function GoalList({ plan, turns, report }: {
         </svg>}
         Attempt {plan.attempt} · {achieved.size} of {plan.goals.length} goals{report && " reached"}
       </p>
-      {!report && upcoming.length > visible.length
-        ? <GoalPreview count={plan.goals.length}>{list}</GoalPreview> : list}
+      {list}
     </div>
   );
 }

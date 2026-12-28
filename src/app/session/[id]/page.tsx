@@ -23,6 +23,12 @@ export default async function SessionPage({ params }: Props) {
   if (!practice) notFound();
   const { spec, ended, turns, pending } = practice;
 
+  // A new classmate is a stranger until the introduction happens.
+  const anonymous = spec.plan?.scene && spec.scenario === "language-course";
+  const lesson = anonymous ? {
+    ...spec.lesson,
+    cast: spec.lesson.cast?.map(person => person.part === "partner" ? { ...person, name: "Classmate", role: "another student" } : person),
+  } : spec.lesson;
   const last = turns.at(-1);
   const closed = last?.speaker === "partner" && last.check.closed;
   if (ended) {
@@ -34,10 +40,10 @@ export default async function SessionPage({ params }: Props) {
   const report = ended ? await loadReport(await resolveLearnerId(), id) : null;
   return (
     <PracticeRoom grammarId={spec.grammarId} plan={spec.plan} turns={turns} focus={spec.targetWords[0]}
-      targets={spec.recallTargets} unit={spec.unit} lesson={spec.lesson} open={Boolean(spec.open)}>
+      targets={spec.recallTargets} unit={spec.unit} lesson={lesson} open={Boolean(spec.open)}>
       <TextPractice id={id} ended={ended} turns={turns} savedPending={pending}
         review={report && <ReportStatus id={id} conversation status={report.status} revision={report.revision} />}
-        partnerName={speakingPartner(spec.lesson, Boolean(spec.open))} />
+        partnerName={speakingPartner(lesson, Boolean(spec.open))} />
     </PracticeRoom>
   );
 }
