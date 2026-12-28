@@ -1,16 +1,6 @@
-// A visit changes the exchange, not just the wording of a final question.
-// See docs/conversation-design.md. Only the partner receives the direction.
-type Visit = { goals: [string, string]; direction: string };
-type Scene = {
-  setting: string;
-  setup: string;
-  start: string[];
-  visits: [Visit, Visit, Visit];
-  finish: string[];
-  written?: boolean;
-};
+import type { Scene } from "./scene";
 
-export const a1Scenes: Readonly<Record<string, Scene>> = {
+export const a1Scenes: Readonly<Record<string, Scene<[string, string]>>> = {
   "new-colleague": {
     setting: "Office kitchen",
     setup: "It’s your first morning at work. Lea is showing you around. In the kitchen she says, “Alex, das ist unser neues Teammitglied.” She steps aside to make coffee. Alex says hello.",
