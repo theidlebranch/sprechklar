@@ -1,4 +1,5 @@
 import { expect, test, vi } from "vitest";
+import { a2Scenes } from "./a2-scenes";
 import { a1Scenes } from "./a1-scenes";
 import { readCurriculum } from "../curriculum";
 import { buildPrompt, buildSession, converse, type Message } from "./engine";
@@ -260,12 +261,12 @@ test("music tracks playing ability and limitations separately across visits", ()
   }
 });
 
-test("every curated A1 visit freezes a scene, one private cue and 6–8 learner goals", () => {
+test("A1 and A2 freeze level-sized visits with private cues while B1 retains task rotation", () => {
   const ids = new Set<string>();
   for (const unit of curriculum.units) {
     for (const scenario of unit.scenarios) {
       const first = practicePlan(scenario.id, 1);
-      if (unit.level !== "A1") {
+      if (unit.level === "B1") {
         for (const attempt of [1, 2, 3]) {
           const plan = practicePlan(scenario.id, attempt);
           expect(plan.scene).toBeUndefined();
@@ -280,8 +281,8 @@ test("every curated A1 visit freezes a scene, one private cue and 6–8 learner 
       const directions = new Set<string>();
       for (const attempt of [1, 2, 3]) {
         const plan = practicePlan(scenario.id, attempt);
-        expect(plan.goals.length).toBeGreaterThanOrEqual(6);
-        expect(plan.goals.length).toBeLessThanOrEqual(8);
+        expect(plan.goals.length).toBeGreaterThanOrEqual(unit.level === "A1" ? 6 : 8);
+        expect(plan.goals.length).toBeLessThanOrEqual(unit.level === "A1" ? 8 : 10);
         expect(new Set(plan.goals).size).toBe(plan.goals.length);
         expect(plan.goals.filter(isFarewellGoal)).toHaveLength(1);
         const spec = buildSession({ ...curriculum, scenarioId: scenario.id, unitId: unit.id,
@@ -304,7 +305,7 @@ test("every curated A1 visit freezes a scene, one private cue and 6–8 learner 
       expect(practicePlan(scenario.id, 4)).toEqual({ ...first, attempt: 4 });
     }
   }
-  expect(ids).toEqual(new Set(Object.keys(a1Scenes)));
+  expect(ids).toEqual(new Set([...Object.keys(a1Scenes), ...Object.keys(a2Scenes)]));
 });
 
 test("A1 introductions respect who has already spoken and who is still a stranger", () => {
@@ -336,4 +337,32 @@ test("an entire written reply can earn several goals, including the final sign-o
       achieved: [{goal: 4, said: "Dienstag um zehn passt"}, {goal: 5, said: "Viele Grüße"}],
     }));
   expect(result?.check).toMatchObject({achieved: [4, 5], closed: true});
+});
+
+test("A2 separates a dictated postcard closing from the learner’s farewell", () => {
+  const plan = practicePlan("a2-a-postcard-from-the-coast", 1);
+  expect(plan.scene?.written).toBe(false);
+  expect(plan.goals).toHaveLength(9);
+  expect(goalProgress(plan.goals, [7]).goodbyeReached).toBe(false);
+  expect(goalProgress(plan.goals, [8]).goodbyeReached).toBe(true);
+});
+
+test("signed A2 messages get an answer before the final sign-off", async () => {
+  const written = Object.keys(a2Scenes).filter(id => practicePlan(id, 1).scene?.written);
+  expect(written).toEqual(["a2-a-letter-to-the-editor", "a2-a-breakfast-forum", "a2-a-message-from-hospital"]);
+  const scenarioId = "a2-a-letter-to-the-editor";
+  const plan = practicePlan(scenarioId, 1);
+  const spec = buildSession({ ...curriculum, scenarioId, unitId: "a2-u04-magazine",
+    now: new Date(), id: "letter", plan: { ...plan, previous: [] } })!;
+  const letter: Message = { role: "user", content: "Mein Titel ist Abendbücher. Viele Grüße, Lea" };
+  const signOff = { goal: 7, said: "Viele Grüße" };
+  const reply = "Was machen Sie jetzt nach der Arbeit?";
+  const initial = await converse(spec, [letter], spoken(reply), undefined, coaching,
+    async () => JSON.stringify({ achieved: [{ goal: 3, said: "Mein Titel ist Abendbücher" }, signOff] }));
+  expect(initial?.check).toMatchObject({ achieved: [3], closed: false });
+  const result = await converse(spec, [letter, { role: "assistant", content: reply },
+    { role: "user", content: "Mein neuer Titel ist Mein Abend. Viele Grüße, Lea" }],
+    spoken("Danke für den Titel!"), undefined, { done: [0, 1, 2, 3, 4, 5], previous: [] },
+    async () => JSON.stringify({ achieved: [{ goal: 6, said: "Mein neuer Titel ist Mein Abend" }, signOff] }));
+  expect(result?.check).toMatchObject({ achieved: [6, 7], closed: true });
 });

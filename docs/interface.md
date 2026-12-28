@@ -22,7 +22,7 @@ Lead with one achievable speaking task. Keep the goal and primary action visible
 
 At `/practice`, switch between Lessons and Grammar within a level. Browse by chapter section or grammar group and search grammar by title, ID or German wording. A bookmarked topic takes priority, followed by the first untouched topic and then the first unfinished one. Group counts track topics tried, and row counts track distinct scenarios tried. The selected topic lists every scenario with a direct Start button on the right, or above the list on narrow screens.
 
-Remember stores setup on this device per learner, unit and scenario. Lessons accept up to three manual expressions and offer only reviewed grammar pairings. Show every goal immediately. A1 scenes start from the situation even with a saved “Partner starts” preference. Any prior words from the partner belong in the setup. Other modes retain their existing first-speaker behaviour.
+Remember stores setup on this device per learner, unit and scenario. Lessons accept up to three manual expressions and offer only reviewed grammar pairings. Show every goal immediately. A1 and A2 scenes start from the situation even with a saved “Partner starts” preference. Any prior words from the partner belong in the setup. Other modes retain their existing first-speaker behaviour.
 
 ## Welcome scene
 
