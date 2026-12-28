@@ -4,11 +4,15 @@ import { memoryPrompt, type memoryChoices } from "./learning";
 import { reportTopics, type reportTranscript } from "./report";
 
 export function reportMessages(
-  {lesson, goals, grammarId}: Pick<LessonSession, "lesson" | "grammarId"> & {goals?: string[]},
+  {lesson, plan, grammarId}: Pick<LessonSession, "lesson" | "grammarId" | "plan">,
   transcript: ReturnType<typeof reportTranscript>,
   choices: ReturnType<typeof memoryChoices>,
 ): Message[] {
-  const { level, goal, scenarioTitle, task, grammarNote, grammar, exclusions, register } = lesson;
+  const { level, scenarioTitle, grammarNote, grammar, exclusions, register } = lesson;
+  const goals = plan?.goals;
+  // A chapter objective can assign an action to a different person than this visit does.
+  const goal = plan?.scene ? undefined : lesson.goal;
+  const task = plan?.scene ? `${plan.scene.setting}. ${plan.scene.setup}` : lesson.task;
   const topics = reportTopics(level);
   const observe = topics.length ? [
     "Also return grammar, an array of {id, turnIndex, said, outcome} for attempted points in topics only. Prioritise grammarId when selected.",

@@ -369,7 +369,7 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
     await tx.insert(sessionAnalytics).values({ sessionId: id, metrics, status: "running", lease })
       .onConflictDoUpdate({ target: sessionAnalytics.sessionId, set: { status: "running", lease } });
     const { lesson, plan, grammarId, recallTargets } = readSpec(session);
-    return { lesson, grammarId, recallTargets, goals: plan?.goals, rows, lease, feedback, revision: report?.revision ?? 0 };
+    return { lesson, plan, grammarId, recallTargets, rows, lease, feedback, revision: report?.revision ?? 0 };
   }));
   if (!claim) return;
 
