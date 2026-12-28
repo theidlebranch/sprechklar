@@ -1,4 +1,6 @@
 import { expect, test, vi } from "vitest";
+import { b1Scenes } from "./b1-scenes";
+import { reportMessages } from "./report-prompt";
 import { a2Scenes } from "./a2-scenes";
 import { a1Scenes } from "./a1-scenes";
 import { readCurriculum } from "../curriculum";
@@ -261,28 +263,17 @@ test("music tracks playing ability and limitations separately across visits", ()
   }
 });
 
-test("A1 and A2 freeze level-sized visits with private cues while B1 retains task rotation", () => {
+test("all curated levels freeze three distinct visits and cycle with cumulative attempts", () => {
   const ids = new Set<string>();
   for (const unit of curriculum.units) {
     for (const scenario of unit.scenarios) {
-      const first = practicePlan(scenario.id, 1);
-      if (unit.level === "B1") {
-        for (const attempt of [1, 2, 3]) {
-          const plan = practicePlan(scenario.id, attempt);
-          expect(plan.scene).toBeUndefined();
-          if (attempt > 1) {
-            expect(plan.goals.slice(0, -2)).toEqual(first.goals.slice(0, -1));
-            expect(plan.goals.at(-1)).toBe(first.goals.at(-1));
-          }
-        }
-        continue;
-      }
+      const minimum = unit.level === "A1" ? 6 : unit.level === "A2" ? 8 : 10;
       ids.add(scenario.id);
       const directions = new Set<string>();
       for (const attempt of [1, 2, 3]) {
         const plan = practicePlan(scenario.id, attempt);
-        expect(plan.goals.length).toBeGreaterThanOrEqual(unit.level === "A1" ? 6 : 8);
-        expect(plan.goals.length).toBeLessThanOrEqual(unit.level === "A1" ? 8 : 10);
+        expect(plan.goals.length).toBeGreaterThanOrEqual(minimum);
+        expect(plan.goals.length).toBeLessThanOrEqual(minimum + 2);
         expect(new Set(plan.goals).size).toBe(plan.goals.length);
         expect(plan.goals.filter(isFarewellGoal)).toHaveLength(1);
         const spec = buildSession({ ...curriculum, scenarioId: scenario.id, unitId: unit.id,
@@ -290,6 +281,13 @@ test("A1 and A2 freeze level-sized visits with private cues while B1 retains tas
         expect(spec.plan?.scene).toEqual(plan.scene);
         const { direction, setup } = spec.plan!.scene!;
         directions.add(direction);
+        expect(spec.plan?.goals).toEqual(plan.goals);
+        expect(spec.limits).toEqual(unit.limits);
+        expect(spec.lesson).toMatchObject({ register: scenario.register, learnerRole: scenario.learnerRole, partnerRole: scenario.partnerRole });
+        expect(reportMessages(spec, [], [])[1]!.content).not.toContain(direction);
+        for (const offset of [3, 6, 300]) {
+          expect(practicePlan(scenario.id, attempt + offset)).toEqual({ ...plan, attempt: attempt + offset });
+        }
         const reply = buildPrompt(spec);
         const judge = decisionPrompt(plan, coaching);
         expect(reply).toContain(direction);
@@ -302,10 +300,9 @@ test("A1 and A2 freeze level-sized visits with private cues while B1 retains tas
         expect(plan.goals.join(" ")).not.toContain(direction);
       }
       expect(directions.size).toBe(3);
-      expect(practicePlan(scenario.id, 4)).toEqual({ ...first, attempt: 4 });
     }
   }
-  expect(ids).toEqual(new Set([...Object.keys(a1Scenes), ...Object.keys(a2Scenes)]));
+  expect(ids).toEqual(new Set([...Object.keys(a1Scenes), ...Object.keys(a2Scenes), ...Object.keys(b1Scenes)]));
 });
 
 test("A1 introductions respect who has already spoken and who is still a stranger", () => {
@@ -365,4 +362,39 @@ test("signed A2 messages get an answer before the final sign-off", async () => {
     spoken("Danke für den Titel!"), undefined, { done: [0, 1, 2, 3, 4, 5], previous: [] },
     async () => JSON.stringify({ achieved: [{ goal: 6, said: "Mein neuer Titel ist Mein Abend" }, signOff] }));
   expect(result?.check).toMatchObject({ achieved: [6, 7], closed: true });
+});
+
+test("B1 treats correspondence as written and dictation to a partner as spoken", () => {
+  expect(Object.keys(b1Scenes).filter(id => practicePlan(id, 1).scene?.written)).toEqual([
+    "b1-someone-you-can-rely-on", "b1-a-missing-week", "b1-the-repair-that-failed",
+    "b1-a-cancelled-workshop", "b1-the-wallet-came-back", "b1-rain-at-the-summer-party",
+    "b1-two-events-on-one-evening",
+  ]);
+});
+
+test("a signed B1 complaint gets an answer before the final sign-off", async () => {
+  const scenarioId = "b1-the-repair-that-failed";
+  const plan = practicePlan(scenarioId, 2);
+  const spec = buildSession({ ...curriculum, scenarioId, unitId: "b1-u04-complaints",
+    now: new Date(), id: "complaint", plan: { ...plan, previous: [] } })!;
+  const letter: Message = { role: "user", content: "Bitte erstatten Sie mir 70 Euro. Viele Grüße, Lea" };
+  const signOff = { goal: 9, said: "Viele Grüße" };
+  const reply = "Wir können die Maschine kostenlos reparieren.";
+  const initial = await converse(spec, [letter], spoken(reply), undefined, coaching,
+    async () => JSON.stringify({ achieved: [{ goal: 3, said: "Bitte erstatten Sie mir 70 Euro" }, signOff] }));
+  expect(initial).toMatchObject({ text: reply, check: { achieved: [3], closed: false } });
+  const result = await converse(spec, [letter, { role: "assistant", content: reply },
+    { role: "user", content: "Ich möchte nur mein Geld zurück. Viele Grüße, Lea" }],
+    spoken("Wir überweisen den Betrag."), undefined, { done: [0, 1, 2, 3, 4, 5, 6, 7], previous: [] },
+    async () => JSON.stringify({ achieved: [{ goal: 8, said: "Ich möchte nur mein Geld zurück" }, signOff] }));
+  expect(result?.check).toMatchObject({ achieved: [8, 9], closed: true });
+});
+
+test("a saved B1 task keeps its original goals and partner approach", () => {
+  const plan = { attempt: 2, goals: ["Correct the dates", "Summarise the missing week",
+    "Request a new certificate", "Say goodbye"], previous: [] };
+  const spec = buildSession({ ...curriculum, scenarioId: "b1-a-missing-week", unitId: "b1-u02-internship",
+    now: new Date(), id: "legacy", plan })!;
+  expect(spec.plan).toEqual(plan);
+  expect(buildPrompt(spec)).toContain("Biete zwei konkrete Möglichkeiten an");
 });

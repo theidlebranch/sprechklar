@@ -64,7 +64,7 @@ Give each visit a distinct exchange that changes what the learner says. Keep the
 
 ## Reuse these judgments at higher levels
 
-The evidence comes from A1. The [49 A2 scenes](../src/server/conversation/a2-scenes.ts) apply these principles across three visits each. B1 still uses the earlier task rotation. Keep the same standard of clarity at every level. Increase what the learner has to do with the answer.
+The evidence comes from A1. The [49 A2 scenes](../src/server/conversation/a2-scenes.ts) apply these principles across three visits each. The [48 B1 scenes](../src/server/conversation/b1-scenes.ts) add a competing priority or objection to each visit. Keep the same standard of clarity at every level. Increase what the learner has to do with the answer.
 
 - **A1** can ask for a missing fact and make a concrete choice.
 - **A2** can explain a constraint, compare two workable alternatives and adjust a plan.

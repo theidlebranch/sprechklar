@@ -39,7 +39,7 @@ Rules:
 - `notYet` is as important as `grammar`: it tells the prompt what to avoid.
 - `limits` are per unit; stretch mode adds to `unknownWordBudget` (default +2).
 - Sources name where the content idea came from. Do not paste copyrighted text.
-- Optional `cast` names the learner (`you`), the person who replies (`partner`), and anyone else in the room (`present`). Exactly one `you` and one `partner`, with unique names. Every A1 and A2 scenario includes a cast. A lesson without one uses You and Alex.
+- Optional `cast` names the learner (`you`), the person who replies (`partner`), and anyone else in the room (`present`). Exactly one `you` and one `partner`, with unique names. Every curated scenario includes a cast. A lesson without one uses You and Alex.
 
 ## Vocabulary card (normalised view of an Anki note)
 
