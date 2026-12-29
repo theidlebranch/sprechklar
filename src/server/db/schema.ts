@@ -1,5 +1,5 @@
 import { sql } from "drizzle-orm";
-import { foreignKey, boolean, doublePrecision, index, integer, numeric, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
+import { check, foreignKey, boolean, doublePrecision, index, integer, numeric, jsonb, pgEnum, pgTable, primaryKey, text, timestamp, uniqueIndex, uuid } from "drizzle-orm/pg-core";
 import type { LearnerProfile } from "../../lib/schemas/profile";
 import type { CheckResult, LatencyMs, SessionSpec } from "../../lib/schemas/session";
 
@@ -143,3 +143,51 @@ export const modelUsage = pgTable("model_usage", {
   index("model_usage_learner_time_idx").on(table.learnerId, table.recordedAt),
   uniqueIndex("model_usage_attempt_idx").on(table.learnerId, table.requestId, table.operation, table.attempt),
 ]);
+
+// A publication marker distinguishes a successfully processed empty session
+// from a session awaiting import. No transcript or computed scores live here.
+export const memoryPublications = pgTable("memory_publications", {
+  sessionId: text("session_id").primaryKey().references(() => sessions.id, { onDelete: "cascade" }),
+  source: text("source", { enum: ["legacy", "report"] }).notNull(),
+  revision: integer("revision").notNull(),
+});
+
+type MemorySkillId = import("../../lib/memory-v1/skills").SkillId;
+const memorySource = () => ({
+  id: uuid("id").defaultRandom().primaryKey(),
+  sessionId: text("session_id").notNull().references(() => memoryPublications.sessionId, { onDelete: "cascade" }),
+  turnIndex: integer("turn_index").notNull(),
+  quote: text("quote").notNull(),
+  createdAt: created(),
+});
+
+export const memoryObservations = pgTable("memory_observations", {
+  ...memorySource(),
+  skillId: text("skill_id").$type<MemorySkillId>().notNull(),
+  outcome: text("outcome", { enum: ["correct", "prompted", "mistake"] }).notNull(),
+  normalized: text("normalized").notNull(),
+  correction: text("correction"),
+  correctionKey: text("correction_key"),
+}, t => [
+  foreignKey({ columns: [t.sessionId, t.turnIndex], foreignColumns: [turns.sessionId, turns.index] }).onDelete("cascade"),
+  uniqueIndex("memory_attempt").on(t.sessionId, t.turnIndex, t.skillId, t.normalized),
+  uniqueIndex("memory_fix").on(t.sessionId, t.turnIndex, t.correctionKey),
+  check("memory_outcome", sql`(${t.outcome} = 'mistake' AND ${t.correction} IS NOT NULL AND ${t.correctionKey} IS NOT NULL)
+    OR (${t.outcome} IN ('correct', 'prompted') AND ${t.correction} IS NULL AND ${t.correctionKey} IS NULL)`),
+]);
+
+// Provisional vocabulary is never part of a grammar score.
+export const memoryWords = pgTable("memory_words", {
+  ...memorySource(),
+  correction: text("correction").notNull(),
+  correctionKey: text("correction_key").notNull(),
+}, t => [
+  foreignKey({ columns: [t.sessionId, t.turnIndex], foreignColumns: [turns.sessionId, turns.index] }).onDelete("cascade"),
+  uniqueIndex("memory_word_fix").on(t.sessionId, t.turnIndex, t.correctionKey),
+]);
+
+export const learnerSkillSettings = pgTable("learner_skill_settings", {
+  learnerId: text("learner_id").notNull().references(() => profiles.id, { onDelete: "cascade" }),
+  skillId: text("skill_id").$type<MemorySkillId>().notNull(),
+  forgottenBefore: timestamp("forgotten_before", { withTimezone: true, mode: "string" }).notNull(),
+}, t => [primaryKey({ columns: [t.learnerId, t.skillId] })]);
