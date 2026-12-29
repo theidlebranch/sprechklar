@@ -1,139 +1,161 @@
 "use client";
 
-import Link from "next/link";
-import { useRef, useState } from "react";
-import { ArrowRight, BadgeCheck, Brain, ChevronRight, CircleHelp, CircleCheck, PencilLine, MessagesSquare, Target, TrendingUp } from "lucide-react";
-import { Tooltip, TooltipContent, TooltipProvider, TooltipTrigger } from "../../components/ui/tooltip";
+import { ArrowLeft, ArrowRight, ExternalLink, X } from "lucide-react";
+import { useEffect, useRef, useState, useTransition } from "react";
+import { RULES } from "../../lib/memory-v1/scoring";
+import { rejectEvidence } from "./reject";
+import { sessionDate } from "../history/session-time";
 import { Forget } from "../settings/memory/forget";
-import type { memoryBand } from "./band";
-import type { progression } from "../../lib/learning-progress";
 import styles from "./browser.module.css";
+import type { memoryBoard } from "./board";
 
-const filters = [
-  { label: "Struggling", icon: Target, empty: "No patterns need extra practice right now." },
-  { label: "Improving", icon: TrendingUp, empty: "Patterns appear here as you start using them independently." },
-  { label: "Solid", icon: BadgeCheck, empty: "Patterns appear here after consistent independent use across conversations." },
-] as const;
+type Props = ReturnType<typeof memoryBoard>;
+type MemoryItem = Props["items"][number];
+type Example = MemoryItem["evidence"][number] | Props["words"][number];
 
-export type MemoryItem = {
-  id: string;
-  title: string;
-  band: ReturnType<typeof memoryBand>;
-  date: string;
-  counts: ReturnType<typeof progression>["counts"];
-  evidence: string;
-  better?: string;
-  outcome: keyof MemoryItem["counts"];
-  explanation?: string;
-  href?: string;
-  examples: {
-    title: string; date: string; outcome: MemoryItem["outcome"]; href: string;
-    evidence: string; better?: string;
-  }[];
-};
+const status = { work: "Needs work", getting: "Getting there", strong: "Strong", new: "Not enough yet" };
+const outcome = { correct: "Correct", prompted: "With help", mistake: "Wrong", empty: "Not tried" };
+const dots = Array.from({ length: RULES.window }, (_, i) => {
+  const angle = (i / RULES.window) * 2 * Math.PI - Math.PI / 2;
+  return { cx: (50 + 40 * Math.cos(angle)).toFixed(1), cy: (50 + 40 * Math.sin(angle)).toFixed(1) };
+});
 
-export function MemoryBrowser({ items }: { items: MemoryItem[] }) {
-  const detail = useRef<HTMLElement>(null);
-  const groups = Map.groupBy(items, item => item.band);
-  const [filter, setFilter] = useState<MemoryItem["band"]>();
-  const [selection, select] = useState<string>();
-  const active = filters.find(f => f.label === filter) ?? filters.find(f => groups.has(f.label)) ?? filters[0];
-  const visible = groups.get(active.label) ?? [];
-  const current = visible.find(item => item.id === selection) ?? visible[0];
+function Ring({ item, current }: { item: MemoryItem; current?: Example }) {
+  return <svg className={styles.ring} viewBox="0 0 100 100" aria-hidden="true">
+    {item.status === "strong" && <circle cx="50" cy="50" r="27" className={styles.glow} />}
+    {dots.map((point, index) => {
+      const example = item.ring[index];
+      const result = example?.outcome ?? "empty";
+      return <circle key={index} {...point} data-result={result}
+        data-current={!!current && example?.observationId === current.observationId}
+        r={result === "mistake" ? 5.4 : 7} style={current ? undefined : { animationDelay: index * 35 + "ms" }} />;
+    })}
+    <text x="50" y="58" textAnchor="middle">{item.level}</text>
+  </svg>;
+}
 
-  return <div className={styles.browser} data-band={active.label}>
-    <div role="group" aria-label="Pattern status" className={styles.filters}>
-      {filters.map(({ label, icon: Icon }) =>
-        <button key={label} data-band={label} aria-pressed={label === active.label}
-          onClick={() => { setFilter(label); select(undefined); }}>
-          <Icon size={18} aria-hidden />{label}<span>{groups.get(label)?.length ?? 0}</span>
-        </button>)}
-    </div>
-    {!current ? <div className={styles.empty} role="status">
-      <Brain size={30} aria-hidden />
-      {items.length ? active.empty : <>
-        <h2>No patterns saved yet</h2>
-        <p>After a conversation, your report can add corrections and examples of German you used.</p>
-        <Link href="/practice">Choose a conversation →</Link>
-      </>}
-    </div> : <div className={styles.grid}>
-      <div className={styles.list}>
-        {visible.map(item => <button key={item.id} aria-pressed={current === item}
-          onClick={() => {
-            select(item.id);
-            if (window.matchMedia("(max-width: 800px)").matches) {
-              detail.current?.focus({ preventScroll: true });
-              detail.current?.scrollIntoView({ block: "start" });
-            }
-          }}>
-          <span><strong>{item.title}</strong><span lang="de">{item.better ?? item.evidence}</span></span>
-          <ChevronRight size={17} aria-hidden />
-        </button>)}
+export function MemoryBrowser({ items, words, focusIds }: Props) {
+  const [selected, select] = useState<string>();
+  // Retain the trigger through a refresh even after rejecting its final example.
+  const [initial] = useState(() => new Set(items.filter(item => item.evidence.length).map(item => item.id)));
+  const visible = items.filter(item => item.starter !== false || item.evidence.length || initial.has(item.id) || selected === item.id);
+  const current = visible.find(item => item.id === selected);
+  const groups = Map.groupBy(visible, item => item.group);
+  return <div className={styles.browser}>
+    <div className={styles.head}>
+      <p>Your last 10 tries per topic. Tap a ring.</p>
+      <div className={styles.key}>
+        {Object.entries(outcome).map(([id, label]) =>
+          <span key={id}><i aria-hidden data-result={id} />{label}</span>)}
       </div>
-      <section ref={detail} tabIndex={-1} aria-labelledby="memory-title" className={styles.card}>
-        <h2 id="memory-title">{current.title}</h2>
-        <div className={styles.example}>
-          {current.better && <del lang="de">{current.evidence}</del>}
-          <strong lang="de">{current.better ?? current.evidence}</strong>
-          {current.outcome === "mistake" && !current.better && <small>Original wording · See the report for feedback.</small>}
-          {current.explanation && <p>{current.explanation}</p>}
-        </div>
-        {current.href && <Link className={styles.practice} href={current.href}>Practise this topic <ArrowRight size={16} aria-hidden /></Link>}
-        <PatternExamples key={current.id} item={current} />
-        <div className={styles.forget}><Forget key={current.id} pattern={current.id} /></div>
-      </section>
-    </div>}
+    </div>
+    <div className={styles.board}>
+      {Array.from(groups, ([group, rows]) =>
+        <section key={group} className={styles.group} data-compact={group === "Word order and sentences" || group === "Prepositions"}>
+          <h2>{group}</h2>
+          {rows.map(item =>
+            <button key={item.id} className={styles.topic} data-status={item.status}
+              aria-haspopup="dialog" onClick={event => { event.currentTarget.focus(); select(item.id); }}>
+              <Ring item={item} />
+              <strong>{item.short}</strong>
+              <span className="sr-only">
+                {item.short !== item.title && item.title} {item.level}
+              </span>
+              <small>{status[item.status]}</small>
+              <span className="sr-only">{item.correct} of {item.attempts} correct without help.
+                {item.ring.map(row => outcome[row.outcome]).join(", ")}</span>
+            </button>)}
+        </section>)}
+    </div>
+    <button className={styles.words} aria-haspopup="dialog" onClick={event => { event.currentTarget.focus(); select("words"); }}>
+      {words.length} {words.length === 1 ? "word" : "words"} to make yours
+    </button>
+    {(current || selected === "words") && <Detail item={current} examples={current?.evidence ?? words}
+      focus={!!current && focusIds.includes(current.id)} onClose={() => select(undefined)} />}
   </div>;
 }
 
-const outcomes = [
-  { id: "mistake", label: "Needed a correction", icon: PencilLine,
-    help: "Your report flagged this pattern in something you said or wrote." },
-  { id: "independent", label: "Used on your own", icon: CircleCheck,
-    help: "You used it correctly without your partner giving you the wording in their previous message." },
-  { id: "prompted", label: "Used with help", icon: MessagesSquare,
-    help: "You used it correctly after your partner supplied the form or phrase in their previous message." },
-] as const;
+function Detail({ item, examples, focus, onClose }: {
+  item?: MemoryItem; examples: Example[]; focus: boolean; onClose: () => void;
+}) {
+  const dialog = useRef<HTMLDialogElement>(null);
+  const [position, setPosition] = useState(0);
+  const index = Math.min(position, examples.length - 1);
+  const example = examples[index];
+  const search = item?.search;
+  const outsideRing = item && !item.ring.some(row => row.observationId === example?.observationId);
+  useEffect(() => { dialog.current?.showModal(); }, []);
 
-function PatternExamples({ item }: { item: MemoryItem }) {
-  const [expanded, setExpanded] = useState<MemoryItem["outcome"]>();
-  const total = Object.values(item.counts).reduce((sum, n) => sum + n, 0);
-  return <TooltipProvider>
-    <h3>How you used this pattern</h3>
-    <p className={styles.summary}>{total} saved {total === 1 ? "example" : "examples"} across your conversations</p>
-    {outcomes.map(({ id, label, icon: Icon, help }) => {
-      const count = item.counts[id];
-      const open = expanded === id;
-      const examples = item.examples.filter(row => row.outcome === id);
-      return <div key={id} className={styles.outcome}>
-        <div className={styles.row}>
-          <Icon aria-hidden size={16} className={styles[id]} />
-          <button type="button" className={styles.toggle} disabled={!count}
-            aria-expanded={count ? open : undefined} onClick={() => setExpanded(open ? undefined : id)}>
-            {label}<strong>{count}</strong>
-            <ChevronRight size={15} aria-hidden />
-          </button>
-          <Help label={label} text={help} />
+  return <dialog className={styles.sheet} ref={dialog} aria-labelledby="memory-title"
+    onClose={onClose} onClick={event => {
+      if (event.target === event.currentTarget) dialog.current?.close();
+    }} onKeyDown={event => {
+      if (event.altKey || event.ctrlKey || event.metaKey) return;
+      if (event.key === "ArrowLeft" && index > 0) setPosition(index - 1);
+      if (event.key === "ArrowRight" && index < examples.length - 1) setPosition(index + 1);
+    }}>
+    <div className={styles.content}>
+      <button className={styles.close} aria-label="Close" onClick={() => dialog.current?.close()}><X size={18} /></button>
+      {item && <Ring item={item} current={example} />}
+      <h2 id="memory-title">{item?.title ?? "Words"}</h2>
+      {item && <div className={styles.score} data-status={item.status}>
+        <strong>{status[item.status]}</strong>
+        {focus && " · Suggested focus"}
+        {item.trend && (item.trend === "up" ? " · Trending up" : " · Trending down")}
+        {item.evidence.length > 0 && <details>
+          <summary>{item.correct} of {item.attempts} correct · {item.sessions} {item.sessions === 1 ? "conversation" : "conversations"}</summary>
+          <p>Dots run clockwise from the top, oldest first. Uses with help appear in the ring.
+            The score skips them and counts up to {RULES.window} recent tries, at most {RULES.perSession} per conversation.</p>
+          <p>After {RULES.minAttempts} tries across {RULES.minSessions} conversations, below {RULES.workBelow * 100}% is
+            Needs work. Strong takes at least {RULES.strongAt * 100}% across {RULES.strongSessions} conversations.
+            Other scores are Getting there.</p>
+        </details>}
+      </div>}
+      {example ? <>
+        <div className={styles.quote} aria-live="polite" aria-atomic="true">
+          {example.correction && <del lang="de">{example.quote}</del>}
+          <strong lang="de">{example.correction ?? example.quote}</strong>
+          <small>{outcome[example.outcome]}{outsideRing && " · Outside the ring"} · {sessionDate(example.date)} {`· Turn ${example.turn + 1}`}</small>
+          <a className={styles.open} href={`/session/${example.sessionId}/report#turn-${example.turn}`}>
+            Open conversation <ArrowRight size={15} aria-hidden />
+          </a>
         </div>
-        {open && <div className={styles.examples}>
-          {count > examples.length && <small>Latest {examples.length} of {count}</small>}
-          {examples.map((row, i) => <Link className={styles.report} key={i} href={row.href}>
-            <span><span lang="de">{row.better && <><del>{row.evidence}</del> → </>}{row.better ?? row.evidence}</span>
-              <small>{row.title} · {row.date}</small></span><ArrowRight size={15} aria-hidden />
-          </Link>)}
-        </div>}
-      </div>;
-    })}
-  </TooltipProvider>;
+        <div className={styles.nav}>
+          <button aria-label="Newer" disabled={index === 0} onClick={() => setPosition(index - 1)}><ArrowLeft size={18} /></button>
+          <span aria-live="polite">{index + 1} of {examples.length}</span>
+          <button aria-label="Older" disabled={index === examples.length - 1} onClick={() => setPosition(index + 1)}><ArrowRight size={18} /></button>
+        </div>
+      </> : <p className={styles.empty}>{!item ? "No vocabulary examples yet." :
+        "No proof for this topic yet."}</p>}
+      <div className={styles.links}>
+        {search && <a target="_blank" rel="noopener noreferrer"
+          href={`https://www.youtube.com/results?search_query=${encodeURIComponent(search)}`}>
+          Look it up on YouTube <ExternalLink size={13} aria-hidden />
+        </a>}
+      </div>
+      {example && <div className={styles.actions} key={example.observationId}>
+        <Reject id={example.observationId} kind={item ? "grammar" : "word"} />
+        {item && <Forget skill={item.id} />}
+      </div>}
+    </div>
+  </dialog>;
 }
 
-function Help({ label, text }: { label: string; text: string }) {
-  const [open, setOpen] = useState(false);
-  return <Tooltip open={open} onOpenChange={setOpen}>
-    <TooltipTrigger type="button" className={styles.help} aria-label={`What does “${label}” mean?`}
-      onClick={event => { event.preventDefault(); setOpen(true); }}>
-      <CircleHelp size={16} aria-hidden />
-    </TooltipTrigger>
-    <TooltipContent sideOffset={5} collisionPadding={12}>{text}</TooltipContent>
-  </Tooltip>;
+function Reject({ id, kind }: { id: string; kind: "grammar" | "word" }) {
+  const [confirming, setConfirming] = useState(false);
+  const [failed, setFailed] = useState(false);
+  const [pending, start] = useTransition();
+  if (!confirming) return <button onClick={() => setConfirming(true)}>This is wrong</button>;
+  return <div role="group" aria-label="Remove example">
+    <p>Remove just this example from Memory? Your report will stay.</p>
+    <button autoFocus disabled={pending} onClick={() => start(async () => {
+      try {
+        await rejectEvidence({ id, kind });
+      } catch {
+        setFailed(true);
+      }
+    })}>{pending ? "Removing…" : "Remove example"}</button>
+    <button disabled={pending} onClick={() => { setConfirming(false); setFailed(false); }}>Cancel</button>
+    {failed && <p role="alert">Could not remove this example. Please try again.</p>}
+  </div>;
 }

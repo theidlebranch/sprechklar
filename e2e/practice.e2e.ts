@@ -56,8 +56,8 @@ const model = createServer(async (req, res) => {
       return;
     }
     await review?.promise;
-    const learning = mistakes.map(({turnIndex,said})=>({turnIndex,said,category:"Verb conjugation", pattern:"Present tense", outcome:"mistake"}));
-    const content = JSON.stringify({ mistakes, learning, strength: null, focus: null });
+    const content = JSON.stringify({ mistakes: mistakes.map(item => ({ ...item, memory: "present" })),
+      observations: [], strength: null, focus: null });
     res.end(JSON.stringify({ choices: [{ message: { content } }] }));
     return;
   }
@@ -374,23 +374,18 @@ test("rechecks corrections without changing messages and erases the transcript b
   await expect(turn.locator("mark")).toHaveText("gehen");
   const report = new URL(page.url()).pathname;
   await page.goto("/settings/memory");
-  await page.getByRole("button", { name: /Improving/ }).click();
-  await expect(page.getByRole("button", { name: /Improving/ })).toHaveAttribute("aria-pressed", "true");
-  await page.getByRole("button", { name: /Struggling/ }).click();
-  await page.getByRole("button", { name: /Present tense/ }).click();
-  await expect(page.getByRole("heading", { name: "Present tense" })).toBeVisible();
-  await expect(page.getByRole("link", { name: "Practise this topic" })).toHaveAttribute("href", /topic=A1-01/);
   await expect(page.getByRole("link",{name:"Export learning memory"})).toBeVisible();
-  const help = page.getByRole("button", { name: /What does “Used with help”/ });
-  await help.hover();
-  await expect(page.getByRole("tooltip")).toContainText("your partner supplied");
+  await page.getByRole("button", { name: /Present tense/ }).click();
+  const dialog = page.getByRole("dialog");
+  await expect(dialog.getByRole("heading")).toHaveText("Present tense endings");
+  await expect(dialog.getByRole("link", { name: "Practise this topic" })).toHaveCount(0);
+  await expect(dialog.locator("del")).toHaveText("gehen");
+  await expect(dialog.getByRole("link", { name: "Open conversation" })).toHaveAttribute("href", report + "#turn-0");
+  await click("Forget this skill");
+  await click("Confirm deletion");
+  await expect(dialog).toContainText("No proof for this topic yet.");
   await page.keyboard.press("Escape");
-  await expect(page.getByRole("tooltip")).toBeHidden();
-  await page.getByRole("button", { name: /^Needed a correction/ }).click();
-  await expect(page.locator(`a[href="${report}#turn-0"]`)).toContainText("gehen");
-  await page.getByText("Forget this pattern").click();
-  await page.getByText("Confirm deletion").click();
-  await expect(page.getByText("Present tense",{exact:true})).toHaveCount(0);
+  await expect(dialog).toHaveCount(0);
   await page.goto(report);
   await page.locator(".report-card").getByText("This correction is wrong").click();
   await page.getByText("Review feedback in transcript").click();

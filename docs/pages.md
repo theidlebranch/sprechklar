@@ -4,7 +4,7 @@ Today, Session, Report, Progress and provider setup are the MVP. Additional page
 
 ## Current interface
 
-On desktop, Command+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. The account menu contains Settings, Theme, About and hosted sign-out. Owners have a separate Users link. Main pages share a heading row and use 92% of the space beside the sidebar up to 1100px, with 16px gutters on phones. Memory at `/memory` shows saved learning patterns and offers a JSON download in the heading. The previous `/settings/memory` address redirects there.
+On desktop, Command+B or the sidebar toggle switches between labels and an icon rail. Narrow screens use a horizontal icon bar. The account menu contains Settings, Theme, About and hosted sign-out. Owners have a separate Users link. Main pages share a heading row and use 92% of the space beside the sidebar up to 1100px, with 16px gutters on phones. Memory at `/memory` shows skill rings and vocabulary corrections and offers a JSON download in the heading. The previous `/settings/memory` address redirects there.
 
 [Browse grammar](grammar-practice.md) opens `/grammar`. Search the selected level by title, German term or checklist ID. Choose one of two situations per topic, expand the optional rule, then start. **Create a conversation** supports A1–B1 level-only starts, custom topics, everyday roles and custom partner or grammar descriptions. **My conversations** stores setups explicitly saved on this device’s deployment. The daily suggestion remains separate.
 
@@ -45,8 +45,8 @@ The route descriptions below also cover planned features such as Anki and timer 
 ## Session report `/session/[id]/report`
 
 - Default to **Simple** and remember the learner’s **Simple** or **Nerd** selection across reports. Show session context, attempt and supported goals, up to two quoted successes and two spoken changes with German playback. Keep writing suggestions, word lists and transcript collapsed. Turn links open the transcript. Only featured spoken changes are highlighted in Simple.
-- Show measured speaking time, replies, distinct words and independent recall among scored targets. A dash means unavailable. **Nerd** adds retained patterns, corrections and per-reply measurements. Response latency runs from partner playback end to first typing or speech. Character edit distance includes all changes to recognition and does not establish self-correction. Recognition stays on the server.
-- Compare measured speech seconds, words per trusted reply and mean measured latency against available session values in the five preceding retained sessions with trusted replies. Only earlier retained mistakes in the same pattern support improvement claims.
+- Show measured speaking time, replies, distinct words and independent recall among scored targets. A dash means unavailable. **Nerd** adds retained skill evidence, corrections and per-reply measurements. Response latency runs from partner playback end to first typing or speech. Character edit distance includes all changes to recognition and does not establish self-correction. Recognition stays on the server.
+- Compare measured speech seconds, words per trusted reply and mean measured latency against available session values in the five preceding retained sessions with trusted replies. Only earlier retained mistakes by this learner in the same skill support improvement claims.
 - **Practise again** starts the same setup with its targets. Keep the review state and retry outside the transcript while it updates.
 - Read saved turns, metrics and corrections. Only active practice offers simpler partner replies. The report keeps submitted text read-only and allows correction dismissal and rechecks.
 - When a follow-up is available, **Practise this** opens an editable draft. Keep both confirmed deletion options below the transcript, **Delete transcript, keep activity** and **Delete session**.

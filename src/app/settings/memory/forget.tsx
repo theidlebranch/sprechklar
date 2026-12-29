@@ -2,11 +2,11 @@
 import { useState, useTransition } from "react";
 import { forget } from "./actions";
 
-export function Forget({ pattern }: { pattern?: string }) {
+export function Forget({ skill }: { skill?: string }) {
   const [confirming, setConfirming] = useState(false);
   const [pending, start] = useTransition();
   const [failed, setFailed] = useState(false);
-  const label = pattern ? "Forget this pattern" : "Delete all learning memory";
+  const label = skill ? "Forget this skill" : "Delete all learning memory";
   if (!confirming)
     return (
       <button type="button" className="text-sm underline" onClick={() => setConfirming(true)}>
@@ -16,8 +16,10 @@ export function Forget({ pattern }: { pattern?: string }) {
   return (
     <div className="grid gap-2 text-sm" role="group" aria-label={label}>
       <p>
-        Remove {pattern ? "this pattern" : "all patterns"} from memory and progress? Your reports will stay. Memory will also hide older corrections without a pattern. Future
-        conversations can add new examples.
+        {skill
+          ? "Remove all examples of this skill from Memory?"
+          : "Remove all saved examples, including words and older learning memory?"}{" "}
+        Your reports will stay. Future conversations can add new examples.
       </p>
       <div className="flex gap-4">
         <button
@@ -26,7 +28,7 @@ export function Forget({ pattern }: { pattern?: string }) {
           onClick={() =>
             start(async () => {
               try {
-                await forget(pattern ?? "all");
+                await forget(skill ?? "all");
                 setConfirming(false);
               } catch {
                 setFailed(true);

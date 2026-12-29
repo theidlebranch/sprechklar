@@ -64,6 +64,16 @@ test("Memory opens from the sidebar and offers an icon download", async ({ page 
   await expect(download.locator("svg")).toBeVisible();
   await expect(download).toHaveText("");
   await expect(download).toHaveAttribute("download", "");
+  for (const width of [1440, 360]) {
+    await page.setViewportSize({ width, height: 800 });
+    const ring = page.getByRole("button", { name: /Modal verbs/ }).first();
+    await expect(ring.locator("circle[data-result]")).toHaveCount(10);
+    await expect(page.evaluate(() => document.documentElement.scrollWidth)).resolves.toBeLessThanOrEqual(width);
+    await ring.click();
+    await expect(page.getByRole("dialog")).toBeVisible();
+    await page.keyboard.press("Escape");
+    await expect(ring).toBeFocused();
+  }
 });
 
 test("sidebar pages align their titles and content at wide and narrow widths", async ({ page }) => {

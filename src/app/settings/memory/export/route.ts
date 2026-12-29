@@ -1,10 +1,11 @@
 import { resolveLearnerId } from "../../../../server/access";
-import { learningHistory } from "../../../../server/memory";
+import { usingDatabase } from "../../../../server/db/client";
+import { exportMemory } from "../../../../server/memory-v1/storage";
 
 export async function GET() {
-  const observations = await learningHistory(await resolveLearnerId());
+  const learner = await resolveLearnerId();
   return Response.json(
-    { version: 1, observations },
+    await usingDatabase(db => exportMemory(db, learner)),
     {
       headers: {
         "Cache-Control": "private, no-store",

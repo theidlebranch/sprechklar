@@ -73,7 +73,7 @@ Progress opens on Overview independently of report preferences. Speaking time ad
 
 Speaking details shows the latest value and up to 14 measured points per metric. Trends require two measured sessions or two timed dates for daily active time. Hover, touch or use arrow keys to inspect values. The summary uses the latest 14 conversations and omits counts with missing evidence. Count mixed turns as spoken, edited dictations once per turn, hints once per assisted turn and English fallbacks once per flagged turn. Time to start speaking averages nonnegative intervals from partner playback end to speech onset. Exclude missing measurements. Exposure counts each spelling once per conversation.
 
-The mistake table maps learning memory’s Improving and Consistent to improving and beaten. Other patterns with corrections are active. Arrows show recurrence or recovery according to those states. The can-do checklist uses quoted learner evidence from the existing report call. Older reports receive no backfill.
+The can-do checklist uses quoted learner evidence from the existing report call. Older reports receive no backfill.
 
 ## Manual vocabulary follow-ups
 
@@ -81,32 +81,27 @@ Each selected expression has a history in Progress. A recent miss, repetition or
 
 ## Learning memory
 
-Apply migration `0009_learning_memory` before deploying. It adds shared categories and lesson-sized patterns, private observations linked to submitted turns, and learner-specific deletion boundaries. Existing reports are left alone. There is no backfill or new model call.
+[Memory v1](memory-v1.md) requires migration 0012. A single report call supplies the observations. No automatic import runs.
 
 The conversation and transcript show the same background review state. You can open a report during analysis. A failed or expired review can be retried. Missing or invalid memory data leaves the report available with a notice. A stale report revision cannot publish new observations.
 
-Progress links to Memory, which includes single observations and shows up to five recent examples linking to the source turn. Each quoted example counts toward the totals. Each conversation counts at most once toward a streak, in order of completion. A correction takes priority over an independent success in that conversation. Prompted usage, missing evidence and unrelated conversations leave the streak unchanged.
+Dismissing a correction removes its linked observation. Editing or disputing a message removes its observations. Rechecks contribute only after acceptance and validation. Transcript or session deletion removes linked evidence. Forget dates prevent old sessions from repopulating a skill or all Memory on replay.
 
-- **Observed** means there is evidence but fewer than two conversations with corrections.
-- **Recurring** means corrections occurred in at least two conversations.
-- **Improving** requires two successive independent successes after recurring corrections.
-- **Consistent** requires at least three conversations with corrections followed by five successive independent successes.
-- **Needs attention again** follows another correction after improving or consistent. A new qualifying success streak restores the corresponding state.
+### Memory scoring
 
-These are estimates based on model interpretations of actual quotes. The thresholds live in `learningRules`. The current session level does not limit the learning catalogue.
+The [fixed catalogue](../src/lib/memory-v1/skills.ts) covers 62 skills. The 18 starter skills always appear. Additional skills appear with evidence. Vocabulary corrections stay in Words. Within one skill the same conversation, turn and normalized quote count once. Count the newest ten unassisted tries, at most three per conversation. Build the visible ring separately with the same caps and include assisted examples. Older evidence remains available.
 
-Dismissing a correction removes its linked observation. Editing or disputing a message removes its observations. Rechecks only contribute after acceptance and with validated lesson information. Transcript or session deletion cascades to source-linked observations. Forgetting a pattern or all memory removes the learner's observations while keeping reports and shared definitions. A timestamp prevents old sessions from repopulating forgotten evidence on retry. The private JSON download contains all retained observations with dates and lesson names.
+- **Not enough yet** applies until there are four scored tries in at least two conversations.
+- **Needs work** applies below 50% correct. Suggest up to three of these skills by missed tries, breaking ties by latest evidence.
+- **Strong** requires at least 85% correct across at least three conversations.
+- **Getting there** covers the remaining eligible scores.
+
+A trend requires ten scored tries and a change of at least two successes between the older five and newer five. See `src/lib/memory-v1/scoring.ts` for thresholds.
 
 ### Memory evidence and diagnostics
 
-The single report call selects existing patterns by numeric references scoped to its catalogue, using meaning across different phrasings. The catalogue includes reviewed curriculum titles even on first use. Corrections can carry pattern IDs directly, validated against the retained correction. New shared titles must pass the generic language-term check. Verified grammar findings also contribute under reviewed curriculum titles, even if the learning array is malformed. Each example must be grounded in submitted learner text. Writing-only changes, dismissed feedback and disputed evidence stay out. A failed pattern insert rolls back its own group. Sentry receives stage, issue counts and safe database codes without model or transcript text.
-
-Memory prioritises recurring corrections, links evidence to reports and offers mapped grammar practice. A correction is resolved against its retained turn, exact wording and replacement key. Two replacements for the same quote can be dismissed independently. Ambiguous historic titles do not select a lesson. Reports distinguish missing evidence, classification problems and failed saves. Only this learner’s previously corrected skills receive a revisit flag. Prior examples never supply evidence for a new report.
+Reports distinguish missing evidence, classification problems and failed saves. A correction is resolved against its retained turn, exact wording and replacement key. Report-only feedback stays outside Memory. Removing one example leaves its report intact. A fingerprint prevents republication on retry. Deleting the transcript removes this feedback. Sentry receives stage, issue counts and safe database codes without model or transcript text.
 
 The Essentials legend counts conversations (zero, one, two or three and above). Metrics count token-bearing attempts and calculate nearest-rank P50 and P95 from recorded durations in the selected range.
-
-Memory also shows retained spoken corrections without a linked pattern under “Corrections from reports”. They do not affect trends or modify saved reports. Disputed or dismissed evidence is excluded. Because unlinked corrections cannot be attributed to a forgotten pattern, only corrections after the latest forget or reset appear here.
-
-The reviewed catalogue also covers spoken vocabulary and conversation skills. Select their numeric IDs when applicable. When proposing a new shared skill, omit the ID and provide both restricted labels. Missing titles and rejected labels have separate diagnostic counts.
 
 Speaking details shows each of the last 14 Berlin dates through today. The smooth curve reaches the baseline on days without practice. Missing measurements appear as gaps marked with a dash. Daily words and pauses average measured conversation averages. Edits and active time are daily totals. Metric buttons show the latest measured value within the window.
