@@ -87,7 +87,7 @@ export function AppHeader({ beta, owner, name, email }: HeaderProps) {
   const label = collapsed ? "Expand sidebar" : "Collapse sidebar";
   if (path === "/signin") return null;
   return (
-    <header className="app-header h-[var(--header)] [border-bottom:var(--card-border)] bg-surface" data-collapsed={collapsed}>
+    <header className="app-header h-[var(--header)] [border-bottom:var(--card-border)] bg-surface lg:bg-paper" data-collapsed={collapsed}>
       {beta && <ActivityTracker />}
       <div className="app-header-inner h-full px-[clamp(.5rem,_2vw,_2rem)] gap-[.35rem] whitespace-nowrap">
         <Link className="app-header-brand" href="/" aria-label="Sprechklar">

@@ -143,7 +143,7 @@
   }
 
   @media (min-width: 1024px) {
-    :root { --header: 0px; --sidebar: 13rem }
+    :root { --header: 0px; --sidebar: 13.75rem }
     body:has(> header[data-collapsed=true]) {--sidebar: 3.75rem ;}
     body:has(> header) { @apply pl-[var(--sidebar)]; }
   }
@@ -630,16 +630,9 @@
 
 @layer components {
   @media (min-width: 1024px) {
-    body:has(.practice-room) {
-      --sidebar: 13.75rem;
-    }
-    body:has(.practice-room) .app-header[data-collapsed=false] {
-      background: var(--paper) !important;
+    body .app-header[data-collapsed=false] {
       .app-header-inner { @apply p-3 gap-y-3.5; }
       nav a, .account-trigger { @apply text-secondary; }
-      .app-header-brand svg, nav svg, .account-trigger .account-avatar, .account-trigger > svg { @apply hidden; }
-      .app-header-toggle { @apply opacity-[0]; }
-      &:hover .app-header-toggle, .app-header-toggle:focus-visible { @apply opacity-[1]; }
     }
   }
 
