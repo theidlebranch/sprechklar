@@ -533,12 +533,7 @@
   .report-body { @apply grid grid-cols-1 gap-5; container-type: inline-size; }
   .report-body > * { @apply min-w-0; }
   .report-body > div:has(> [role=status]:only-child:not(:has(*)):empty), .report-summary:empty { display:none; }
-  .report-body h1, .report-body h2 { @apply flex items-center gap-2 text-base font-semibold tracking-tight; }
-  .report-body h1 { @apply text-sm font-medium text-muted; }
-  .report-body header { @apply border-b border-line pb-4; }
-  .report-body .ui-segments { @apply gap-0 border border-line rounded-lg bg-paper p-[3px]; }
-  .report-body .ui-segments label { @apply text-label rounded-md text-muted; }
-  .report-body .ui-segments label:has(:checked) { @apply text-ink shadow-sm ring-1 ring-line; }
+  .report-body h2 { @apply flex items-center gap-2 text-base font-semibold tracking-tight; }
   .report-body .report-intro h2 { @apply text-3xl tracking-[-.04em] mb-1; }
   .report-intro h2 span { @apply text-xs tracking-normal border border-line px-2 py-1 rounded-md bg-surface; }
   .report-intro summary { @apply text-label text-muted; }
@@ -549,7 +544,7 @@
   .report-body > .actions { @apply text-sm; }
   .report-body > .actions a { @apply text-muted; }
   .report-summary, .report-data, .report-trends, .report-body [role=region] {
-    @apply rounded-xl overflow-hidden border border-line bg-surface;
+    @apply rounded-card overflow-hidden border border-line bg-surface;
   }
   .report-summary section { @apply px-5 py-4; }
   .report-summary section + section, .report-card + .report-card { @apply border-t border-line; }

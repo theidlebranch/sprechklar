@@ -1,6 +1,7 @@
 "use client";
 
-import { RotateCcw, FileText } from "lucide-react";
+import { PageHeader } from "../../../../components/layout/page-container";
+import { FileText, RotateCcw } from "lucide-react";
 import { createContext, useContext, useEffect, useState, type ReactNode } from "react";
 import { SegmentedControl } from "../../../../components/ui/foundations";
 import { Button, StatusMessage } from "../../../../components/ui/controls";
@@ -29,25 +30,26 @@ export function ReportView({ initial, children, nerd }: {
     window.addEventListener("hashchange", reveal);
     return () => window.removeEventListener("hashchange", reveal);
   }, []);
-  return <div className="report-body">
-    <header className="flex flex-wrap gap-3 justify-between items-center">
-      <h1><FileText size={16} aria-hidden/>Session report</h1>
+  return <>
+    <PageHeader title="Session report" icon={<FileText size={17} aria-hidden />}>
       <SegmentedControl label="Report detail" options={["Simple", "Nerd"] as const} value={mode}
         onChange={choice => {
           setMode(choice);
           setError(false);
           void saveReportMode(choice).catch(() => setError(true));
         }} />
-    </header>
-    {error && <StatusMessage>Couldn’t save your report preference. Try switching again.</StatusMessage>}
-    <DetailMode.Provider value={mode}>{children}</DetailMode.Provider>
-    {mode === "Nerd" && nerd}
-  </div>;
+    </PageHeader>
+    <div className="report-body">
+      {error && <StatusMessage>Couldn’t save your report preference. Try switching again.</StatusMessage>}
+      <DetailMode.Provider value={mode}>{children}</DetailMode.Provider>
+      {mode === "Nerd" && nerd}
+    </div>
+  </>;
 }
 
 export function Repeat(options: Parameters<typeof useStartPractice>[0]) {
   const {busy, start, message} = useStartPractice(options);
-  return <div><Button className="bg-ink text-paper border-ink hover:opacity-90" disabled={busy} onClick={start}><RotateCcw size={15} aria-hidden/>{busy ? "Starting…" : "Practise again"}</Button>{message}</div>;
+  return <div><Button className="bg-gold text-violet border-transparent hover:opacity-90" disabled={busy} onClick={start}><RotateCcw size={15} aria-hidden/>{busy ? "Starting…" : "Practise again"}</Button>{message}</div>;
 }
 
 export function Transcript({ reviewing, children }: { reviewing: boolean; children: ReactNode }) {
