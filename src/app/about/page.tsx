@@ -9,7 +9,7 @@ export default function About() {
     <PageContainer className="about-page">
       <PageHeader title="About Sprechklar" />
       <p>Practise German at your level, then revisit the words and expressions you used.</p>
-      <section>
+      <section className="rounded-card bg-surface p-6 [border:var(--card-border)]">
         <h2>How we count your practice</h2>
         <dl>
           <div id="completed-conversation">
@@ -26,7 +26,7 @@ export default function About() {
           </div>
         </dl>
       </section>
-      <section>
+      <section className="rounded-card bg-surface p-6 [border:var(--card-border)]">
         <h2>Vocabulary</h2>
         <dl>
           <div id="word-forms">
@@ -45,7 +45,7 @@ export default function About() {
           </div>
         </dl>
       </section>
-      <section id="reuse-and-recall">
+      <section className="rounded-card bg-surface p-6 [border:var(--card-border)]" id="reuse-and-recall">
         <h2>Vocabulary recall</h2>
         <dl>
           <div>
