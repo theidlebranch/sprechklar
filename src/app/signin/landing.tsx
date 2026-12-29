@@ -3,7 +3,6 @@
 import { Pause, Play } from "lucide-react";
 import { useRef, useState, type ReactNode } from "react";
 import { greetingsFor } from "./greetings";
-import styles from "./landing.module.css";
 
 function Learner() {
   const [text, setText] = useState("Servus!");
@@ -22,7 +21,7 @@ function Learner() {
   }
 
   return (
-    <div className={styles.learner} onAnimationStart={nextGreeting} onAnimationIteration={nextGreeting}>
+    <div className="landing-learner" onAnimationStart={nextGreeting} onAnimationIteration={nextGreeting}>
       <span lang="de">
         {text}
         <svg aria-hidden="true" viewBox="0 0 32 24">
@@ -35,7 +34,7 @@ function Learner() {
 
 function Wordmark() {
   return (
-    <div className={styles.brand} role="img" aria-label="Sprechklar">
+    <div className="landing-brand" role="img" aria-label="Sprechklar">
       <svg viewBox="0 0 76 13" aria-hidden="true" shapeRendering="crispEdges" fill="#fff5da">
         <path d="M1 0h6v1h1v2H6V2H2v2h5v1h1v4H7v1H1V9H0V7h2v1h4V6H1V5H0V1h1Z"/>
         <path fillRule="evenodd" d="M9 3h6v1h1v5h-1v1h-4v3H9Zm2 2v3h3V5Z"/>
@@ -56,20 +55,20 @@ export function Landing({ children }: { children: ReactNode }) {
   const [paused, setPaused] = useState<boolean>();
 
   return (
-    <main className={styles.scene} data-paused={paused}>
-      <div className={styles.sky} aria-hidden="true">
+    <main className="landing-scene" data-paused={paused}>
+      <div className="landing-sky" aria-hidden="true">
         {Array.from({ length: 6 }, (_, index) => <i key={index} />)}
       </div>
-      <div className={styles.bank} aria-hidden="true">
+      <div className="landing-bank" aria-hidden="true">
         <Learner />
       </div>
       <Wordmark />
-      <div className={styles.intro}>
+      <div className="landing-intro">
         <h1>Speak German <em>before you feel ready.</em></h1>
         <p>Order a coffee or meet a neighbour. Speak or type your reply and get feedback at your level.</p>
         {children}
       </div>
-      <button className={styles.motion} aria-label="Pause animation" aria-pressed={paused ?? false}
+      <button className="landing-motion" aria-label="Pause animation" aria-pressed={paused ?? false}
         onClick={() => setPaused(!paused)}>
         {paused ? <Play /> : <Pause />}
       </button>

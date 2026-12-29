@@ -1141,3 +1141,147 @@
   .words .word-detail a { @apply text-accent; }
   .words .word-detail small { white-space:normal; }
 }
+
+@layer components {
+  /* landing */
+  .landing-scene {
+    @apply relative;
+    isolation: isolate;
+    @apply overflow-hidden h-[100dvh] min-h-136 p-0;
+    background: #281774 url('../../public/passau-dawn.png') center / 100% 100% no-repeat;
+    image-rendering: pixelated;
+    @apply [color:#fff9eb];
+  }
+  .landing-scene::before {
+    content: "";
+    @apply absolute inset-0 [background:linear-gradient(#14094444,_#21145a80_34%,_transparent_57%)];
+  }
+  .landing-intro {
+    @apply absolute top-[27%];
+    transform: translateY(-50%);
+    @apply w-full text-center;
+  }
+  .landing-brand {
+    @apply absolute top-6 left-[3%];
+    width: clamp(135px, 13vw, 200px);
+    filter: drop-shadow(0 3px #241755);
+  }
+  .landing-intro h1 {
+    font: 730 min(8.7svh, 8vw, 6.5rem)/1 "Geist Variable", sans-serif;
+    @apply [letter-spacing:-.055em];
+    text-shadow: 0 3px 0 #361f77;
+  }
+  .landing-intro em {
+    @apply block;
+    font: italic 550 1em/1.1 "Source Serif 4 Variable", serif;
+    @apply [color:#ffda84];
+  }
+  .landing-intro p {
+    @apply [margin:clamp(12px,_2.2svh,_28px)_auto] text-[clamp(1rem,_2.15svh,_1.35rem)] font-medium;
+    text-shadow: 0 1px 4px #241755;
+    width: min(86%, 48ch);
+    text-wrap: balance;
+  }
+  .landing-intro :is(a,button) {
+    @apply inline-flex items-center gap-4 [padding:.8rem_1.6rem];
+    font: 750 1.1rem "Geist Variable", sans-serif;
+    @apply [color:#28164f] [background:#ffd372] [border:3px_solid_#291853] rounded-[9px];
+    box-shadow: inset 0 4px #fff0ab, 0 4px #c46a42, 0 7px #291853;
+    @apply no-underline cursor-pointer;
+  }
+  .landing-intro :is(a,button):hover { @apply [background:#ffe599]; transform: translateY(-2px); }
+  .landing-intro :is(a,button):active { transform: translateY(3px); }
+  .landing-intro small {
+    @apply block w-[fit-content] max-w-[90%] [margin:1rem_auto_0] [padding:.2rem_.65rem] [color:#fff9eb] [background:#291853cb] rounded-[.45rem] text-[.8rem];
+  }
+  .landing-intro button:disabled { @apply cursor-not-allowed opacity-[.8]; }
+  .landing-motion {
+    @apply absolute right-4 top-4 m-0 w-11 h-11 min-h-0 p-0 rounded-full cursor-pointer;
+  }
+  .landing-motion { @apply [background:#21154d80] [border:1px_solid_#ffffff55] [color:white]; }
+  .landing-motion svg { @apply w-4.5; fill: currentColor; }
+  .landing-sky i {
+    @apply absolute;
+    width: clamp(110px, 21vw, 42svh);
+    aspect-ratio: 1;
+    translate: -50% -50%;
+    background: url('./signin/clouds.png') 0 0 / 300% 200%;
+    @apply opacity-[.8];
+    animation: drift 24s ease-in-out infinite alternate;
+  }
+  .landing-sky i:nth-child(1) { @apply left-[13%] top-[19%]; animation-delay: -12s; }
+  .landing-sky i:nth-child(2) { @apply left-[4%] top-[34%]; background-position: 50% 0; animation-duration: 33s; }
+  .landing-sky i:nth-child(3) { @apply left-[88%] top-[20%]; background-position: 100% 0; animation-direction: alternate-reverse; }
+  .landing-sky i:nth-child(4) { @apply left-[96%] top-[39%]; background-position: 0 100%; }
+  .landing-sky i:nth-child(5) { @apply left-[68%] top-[45%]; background-position: 50% 100%; animation-delay: -9s; }
+  .landing-sky i:nth-child(6) { @apply left-[42%] top-[53%]; background-position: 100% 100%; animation-duration: 38s; }
+  @keyframes drift { from { transform: translateX(-6vw); } to { transform: translateX(6vw); } }
+  .landing-bank { @apply absolute inset-0; pointer-events: none; }
+  .landing-learner {
+    @apply absolute left-[73%] bottom-[1%];
+    translate: -50%;
+    @apply h-[37%];
+    aspect-ratio: 1/2;
+    background: url('./signin/learner.png') 0 0 / 400% 100%;
+    animation: greet 18s steps(1) infinite;
+  }
+  .landing-learner span {
+    @apply absolute;
+    bottom: calc(89% + 15px);
+    @apply left-[51%];
+    visibility: var(--speech, hidden);
+    @apply w-[max-content] max-w-[24vw] text-center;
+    text-wrap: balance;
+    @apply [padding:.5em_.9em];
+    font: 700 clamp(.85rem, 2.1svh, 1.4rem)/1.2 "Geist Mono Variable", monospace;
+    @apply [color:#291853] [background:#fff5da] [border:3px_solid] rounded-[1.25em];
+  }
+  .landing-learner svg {
+    @apply absolute left-2;
+    top: calc(100% - 1px);
+    @apply w-8;
+  }
+  /* The sprite frame and its inherited speech visibility change in the same step. */
+  @keyframes greet {
+    0%, 15%, 50%, 85%, 100% { background-position-x: 0; --speech: hidden; }
+    5%, 10% { background-position-x: calc(200% / 3); --speech: visible; }
+    7.5%, 12.5% { background-position-x: 100%; --speech: visible; }
+    36%, 71% { background-position-x: calc(100% / 3); --speech: hidden; }
+  }
+  .landing-bank::before {
+    content: "";
+    @apply absolute left-[77%] top-[82%] w-[2%] h-[.35%] [background:#fffad1];
+    box-shadow: -2vw 1vh #ffdf97, 1vw 2vh #fffad1, -3vw 4vh #ffdf97, 3vw 3vh #fffad1;
+    animation: sparkle 2.6s steps(5) infinite alternate;
+  }
+  @keyframes sparkle { from { opacity: .1; } to { opacity: 1; transform: translateX(-2vw); } }
+  @media (max-aspect-ratio: 4/3) {
+    .landing-scene { background-size: auto 100%; background-position: 74% center; }
+    .landing-learner { @apply left-[75%]; height: min(32%, 52vw); }
+    .landing-sky i:nth-child(2), .landing-sky i:nth-child(4) { @apply top-[46%]; }
+    .landing-sky i:nth-child(5), .landing-sky i:nth-child(6) { @apply hidden; }
+    .landing-sky i:nth-child(3) { @apply top-[13%] left-[78%]; }
+    .landing-intro { @apply top-[29%]; }
+    .landing-sky i:nth-child(1) { @apply top-[12%]; }
+    .landing-intro p { @apply text-body; }
+
+  }
+  .landing-scene[data-paused=true] *, .landing-scene[data-paused=true] *::before { animation-play-state: paused; }
+  @media (prefers-reduced-motion: reduce) {
+    .landing-scene *, .landing-scene *::before { animation: none; }
+    .landing-motion { @apply hidden; }
+  }
+  @media (max-aspect-ratio: 4/3) and (max-height: 740px) {
+    .landing-intro { @apply top-[34%]; }
+    .landing-intro h1 { @apply text-[min(7svh,_8vw)]; }
+    .landing-intro p { @apply [margin:10px_auto] text-[.9rem]; }
+    .landing-sky i:nth-child(1), .landing-sky i:nth-child(3) { @apply hidden; }
+  }
+  @media (max-width: 760px) {
+    .landing-learner { @apply left-[59%]; }
+    .landing-learner span { @apply max-w-[39vw]; }
+  }
+  @media (max-width: 420px) {
+    .landing-learner span { @apply text-[min(13px,_3.5vw)]; }
+  }
+}
