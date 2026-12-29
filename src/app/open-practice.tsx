@@ -10,7 +10,6 @@ import { grammarTopic, grammarTopics } from "../lib/grammar";
 import { OpenSetup, roles, setupTextLimit } from "../lib/schemas/open-practice";
 import { postPractice, PracticeRequestError } from "./practice-request";
 import { targetLimit } from "../lib/schemas/manual-targets";
-import styles from "./open-practice.module.css";
 import { useManualTargets } from "./manual-targets";
 
 const started = z.object({ id: z.uuid() });
@@ -82,7 +81,7 @@ export function OpenPractice({ saved, children }: { saved: OpenSetup[]; children
 
   return (
     <>
-      <form className={styles.setup} aria-label="Create a conversation" onSubmit={event => {
+      <form className="topic-setup grid min-w-0 gap-6 rounded-card bg-surface p-6 [border:var(--card-border)] max-sm:gap-4 max-sm:p-4" aria-label="Create a conversation" onSubmit={event => {
         event.preventDefault();
         if (!targets.invalid) void submit("start", undefined, targets.manualTargets);
       }}>
@@ -91,7 +90,7 @@ export function OpenPractice({ saved, children }: { saved: OpenSetup[]; children
           <textarea id="topic" name="topic" rows={2} maxLength={setupTextLimit} value={topic}
             disabled={busy} onChange={event => setTopic(event.target.value)}
             placeholder="e.g. Returning a jacket that doesn’t fit" />
-          <div className={styles.chips} role="group" aria-label="Topic suggestions">
+          <div className="topic-chips" role="group" aria-label="Topic suggestions">
             {topics.map(([title, Icon]) => <button key={title} type="button" disabled={busy}
               aria-pressed={topic === title} onClick={() => setTopic(topic === title ? "" : title)}>
               <Icon size={15} aria-hidden />{title}
@@ -103,16 +102,16 @@ export function OpenPractice({ saved, children }: { saved: OpenSetup[]; children
           <textarea id="partner" name="customRole" rows={2} maxLength={setupTextLimit} value={customRole}
             disabled={busy} onChange={event => setCustomRole(event.target.value)}
             placeholder="e.g. A friendly shop assistant in Berlin" />
-          <div className={styles.chips} role="group" aria-label="Partner suggestions">
+          <div className="topic-chips" role="group" aria-label="Partner suggestions">
             {partners.map(name => <button key={name} type="button" disabled={busy}
               aria-pressed={customRole === name} onClick={() => setCustomRole(customRole === name ? "" : name)}>
               {name}
             </button>)}
           </div>
         </div>
-        <details open className={styles.options}>
+        <details open className="topic-options">
           <summary><ChevronDown size={16} aria-hidden />Words and grammar <span>{targets.invalid ? "(check words)" : "(optional)"}</span></summary>
-          <div className={styles.fields}>
+          <div className="topic-fields mt-4 grid grid-cols-2 gap-4 max-[680px]:grid-cols-1">
             <div>
               <label htmlFor="words">Words to practise</label>
               <textarea id="words" rows={2} lang="de" disabled={busy} value={targets.text}
@@ -134,15 +133,15 @@ export function OpenPractice({ saved, children }: { saved: OpenSetup[]; children
             </div>
           </div>
         </details>
-        <div className={styles.footer}>
-          <div className={styles.levels} role="group" aria-label="Conversation level">
+        <div className="topic-footer">
+          <div className="topic-levels bg-paper [border:var(--card-border)] rounded-card p-1 gap-[3px]" role="group" aria-label="Conversation level">
             {levels.map(value => <button type="button" key={value} aria-pressed={level === value}
               disabled={busy} onClick={() => {
                 if (level !== value && grammarId) setCustomGrammar("");
                 setLevel(value);
               }}>{value}</button>)}
           </div>
-          <Button type="button" className={styles.save} disabled={busy} onClick={() => void submit("save")}>
+          <Button type="button" className="topic-save" disabled={busy} onClick={() => void submit("save")}>
             <Bookmark size={16} aria-hidden />Save setup
           </Button>
           <Button type="submit" disabled={busy || targets.invalid}>
