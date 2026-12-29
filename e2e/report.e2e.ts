@@ -8,9 +8,7 @@ test("report uses retained earlier evidence, keeps dictation private and remembe
   const ids: string[] = [];
   const privateText = "UNSUBMITTED_RECOGNITION";
   try {
-    const category = await db.query("insert into learning_categories(name,description) values ('Report fixture','Test') returning id");
-    const pattern = await db.query("insert into learning_patterns(category_id,title,description) values ($1,'Present tense fixture','Test') returning id", [category.rows[0].id]);
-    for (const [i, outcome] of ["independent","mistake","independent"].entries()) {
+    for (const [i, outcome] of ["correct","mistake","correct"].entries()) {
       const session = await page.request.post("/api/sessions", {data:{open:{level:"A1", topic:"My day"}}});
       const {id} = z.object({id:z.uuid()}).parse(await session.json());
       ids.push(id);
@@ -22,7 +20,9 @@ test("report uses retained earlier evidence, keeps dictation private and remembe
         [id,{version:1, learnerTurns:1, distinctWords:4, sentences:1},{strength:null,focus:null,mistakes:[
           {turnIndex:0,said:"hause",better:"Hause",explanation:"Capitalise nouns.",writingOnly:true},
         ]}]);
-      await db.query("insert into learning_observations(session_id,turn_index,pattern_id,outcome,evidence) values ($1,0,$2,$3,$4)",[id,pattern.rows[0].id,outcome,said]);
+      await db.query("insert into memory_publications values ($1,'report',0)", [id]);
+      await db.query("insert into memory_observations(session_id,turn_index,skill_id,outcome,quote,normalized,correction,correction_key) values ($1,0,'present',$2,$3,lower($3),$4,$5)",
+        [id, outcome, said, i === 1 ? "Ich gehe" : null, i === 1 ? "fixture" : null]);
     }
     const report = (i:number) => "/session/" + ids[i] + "/report";
     await page.goto(report(0));
@@ -65,8 +65,6 @@ test("report uses retained earlier evidence, keeps dictation private and remembe
   } finally {
     await db.query("update profiles set profile=profile-'reportMode' where id in (select learner_id from sessions where id=any($1))",[ids]);
     await db.query("delete from sessions where id=any($1)",[ids]);
-    await db.query("delete from learning_patterns where title='Present tense fixture'");
-    await db.query("delete from learning_categories where name='Report fixture'");
     await db.end();
   }
 });

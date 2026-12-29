@@ -1,6 +1,6 @@
 import { goalSource } from "../../../../lib/schemas/session";
 import { CircleCheck, Crosshair, ArrowRight, ChevronDown } from "lucide-react";
-import { correctionKey } from "../../../../server/conversation/learning";
+import { correctionKey } from "../../../../server/conversation/correction-key";
 import { Trends } from "./trends";
 import { PlayGerman } from "../browser-speech";
 import { ReportView, Repeat, Transcript, TranscriptLine } from "./view";
@@ -54,13 +54,13 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   }
   const all = [...corrections].flatMap(([turnIndex, items]) => items.map(item => {
     const key = correctionKey(item);
-    const patterns = evidence.filter(e => e.turnIndex === turnIndex && e.key === key).map(e => e.title);
-    return { ...item, turnIndex, patterns };
+    const titles = evidence.filter(e => e.turnIndex === turnIndex && e.key === key).map(e => e.title);
+    return { ...item, turnIndex, titles };
   }));
   const writing = all.filter(item => item.writingOnly);
   const spoken = all.filter(item => !item.writingOnly);
   const featured = spoken.slice(0, 2);
-  const independent = evidence.filter(e => e.outcome === "independent")
+  const independent = evidence.filter(e => e.outcome === "correct")
     .sort((a,b) => Number(b.improved) - Number(a.improved));
   const wins = independent.map(({turnIndex, said, improved, title}) => ({
     turnIndex, said, explanation: improved
@@ -83,7 +83,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
   const highlights = wins.filter((win,i) => wins.findIndex(w => w.said === win.said) === i).slice(0,2);
   const groups = new Map<string, typeof spoken>();
   for (const item of spoken) {
-    for (const title of item.patterns.length ? item.patterns : ["Other spoken corrections"]) {
+    for (const title of item.titles.length ? item.titles : ["Other spoken corrections"]) {
       groups.set(title, [...(groups.get(title) ?? []), item]);
     }
   }
@@ -99,14 +99,14 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
       </div>
       {explanation && <p>{explanation}</p>}
       <div className="report-controls flex flex-wrap items-center justify-between gap-x-3">
-        <a href={`#turn-${turnIndex}`}>Turn {turnIndex + 1}{item.patterns.map(title => " · " + title)}</a>
+        <a href={`#turn-${turnIndex}`}>Turn {turnIndex + 1}{item.titles.map(title => " · " + title)}</a>
         <Dismiss {...{id, revision, turnIndex, said, better}} />
       </div>
     </article>;
   }
   const nerd = !deleted && <div className="grid grid-cols-1 gap-7">
     <Trends current={current} previous={detail.previous}/>
-    {groups.size > 0 && <section className="report-patterns"><h2>Patterns and evidence</h2>
+    {groups.size > 0 && <section className="report-patterns"><h2>Skills and evidence</h2>
       {[...groups].map(([title, items]) => <article key={title}>
         <h3>{title}</h3>
         {items.map(item => <p key={all.indexOf(item)} >
@@ -154,7 +154,7 @@ export default async function ReportPage({ params }: { params: Promise<{ id: str
         {analysis?.memoryIncomplete && <p>Your report is saved. {analysis.memoryIssue === "evidence"
           ? "Memory skipped examples that couldn’t be verified against your messages."
           : analysis.memoryIssue === "classification"
-            ? "Some examples couldn’t be matched to a learning pattern."
+            ? "Some examples couldn’t be matched to a Memory skill."
             : "Some examples couldn’t be saved to Memory."}</p>}
         <div className="report-summary">
         {!!highlights.length && <section className="report-wins"><h2><CircleCheck size={17} aria-hidden/>Nice work</h2>

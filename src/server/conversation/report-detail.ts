@@ -1,8 +1,10 @@
+import { skills } from "../../lib/memory-v1/skills";
+import { installed } from "../memory-v1/boundaries";
 import { and, desc, eq, inArray, isNull, lt, sql } from "drizzle-orm";
 import { tokens } from "../../lib/essentials";
 import { LearnerProfile } from "../../lib/schemas/profile";
 import type { Transaction } from "../db/client";
-import { observations, patterns, profiles, sessions, turns } from "../db/schema";
+import { memoryObservations as observations, memoryWords, profiles, sessions, turns } from "../db/schema";
 
 type Measurement = Pick<typeof turns.$inferSelect, "text" | "speakingMs" | "responseLatencyMs">;
 
@@ -35,18 +37,31 @@ export async function reportDetail(tx: Transaction, learner: string, id: string,
     responseLatencyMs: turns.responseLatencyMs}).from(sessions).innerJoin(turns, eq(turns.sessionId, sessions.id))
     .where(and(eligible, inArray(sessions.id, recent))).orderBy(sessions.endedAt, sessions.id) : [];
   const previous = Array.from(Map.groupBy(history, row => row.id).values(), summarize);
-  const evidence = trusted.length ? await tx.select({
-    title: patterns.title, turnIndex: observations.turnIndex, said: observations.evidence,
+  const available = trusted.length && await installed(tx);
+  const grammar = available ? await tx.select({
+    skillId: observations.skillId, turnIndex: observations.turnIndex, said: observations.quote,
     outcome: observations.outcome, key: observations.correctionKey,
     improved: sql<boolean>`exists (
-      select 1 from learning_observations o join sessions s on s.id=o.session_id
+      select 1 from memory_observations o join sessions s on s.id=o.session_id
       join turns t on t.session_id=s.id and t.idx=o.turn_index
       where s.learner_id=${learner} and s.ended_at < ${ended} and s.transcript_deleted_at is null
-      and not t.disputed and o.pattern_id=${patterns.id} and o.outcome='mistake'
+      and not t.disputed and o.skill_id=${observations.skillId} and o.outcome='mistake'
     )`,
-  }).from(observations).innerJoin(patterns, eq(patterns.id, observations.patternId))
+  }).from(observations)
     .innerJoin(sessions, eq(sessions.id, observations.sessionId))
     .innerJoin(turns, and(eq(turns.sessionId, observations.sessionId), eq(turns.index, observations.turnIndex)))
-    .where(and(eligible, eq(sessions.id, id))).orderBy(turns.index, patterns.title) : [];
+    .where(and(eligible, eq(sessions.id, id))).orderBy(turns.index, observations.skillId) : [];
+  const words = available ? await tx.select({
+    turnIndex: memoryWords.turnIndex, said: memoryWords.quote, key: memoryWords.correctionKey,
+  }).from(memoryWords).innerJoin(sessions, eq(sessions.id, memoryWords.sessionId))
+    .innerJoin(turns, and(eq(turns.sessionId, memoryWords.sessionId), eq(turns.index, memoryWords.turnIndex)))
+    .where(and(eligible, eq(sessions.id, id))) : [];
+  const evidence = [
+    ...grammar.flatMap(({ skillId, ...row }) => {
+      const skill = skills.find(item => item.id === skillId);
+      return skill ? [{ ...row, title: skill.title }] : [];
+    }),
+    ...words.map(row => ({ ...row, title: "Words", outcome: "mistake" as const, improved: false })),
+  ];
   return { mode, measurements, current, previous, evidence };
 }
