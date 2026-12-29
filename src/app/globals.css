@@ -4,6 +4,8 @@
 @source "../**/*.tsx";
 
 @theme static inline {
+  --color-gold: var(--gold);
+  --color-violet: var(--violet);
   --color-ink: var(--ink);
   --color-accent: var(--accent);
   --color-on-accent: var(--on-accent);
@@ -50,14 +52,18 @@
     --state-shaky: light-dark(#b04009, #ff9860);
     --state-beaten: var(--accent);
     --layer-popup: 100;
-    --paper: light-dark(#f7f9fc, #0f1117);
-    --surface: light-dark(#ffffff, #191d26);
-    --ink: light-dark(#172136, #eff2fa);
-    --muted: light-dark(#536177, #abb6ca);
-    --line: light-dark(#dce2ed, #303744);
-    --wash: light-dark(#e9eff8, #222b3b);
-    --accent: light-dark(#245cba, #91baff);
-    --on-accent: light-dark(#ffffff, #0e2347);
+    /* Passau dawn, from the landing page */
+    --violet: #291853;
+    --gold: #ffd372;
+    --cream: #fff9eb;
+    --paper: light-dark(#f8f7fb, #141121);
+    --surface: light-dark(white, #1e1a30);
+    --ink: light-dark(#231b37, #f6f3fc);
+    --muted: light-dark(#635e73, #bdb6cf);
+    --line: light-dark(#e6e2ee, #37314b);
+    --wash: light-dark(#ede9f7, #342c50);
+    --accent: light-dark(var(--violet), var(--gold));
+    --on-accent: light-dark(var(--cream), var(--violet));
     --sage: light-dark(#16735e, #68d6bb);
     --error: light-dark(#a33127, #ff9685);
     --serif: "Geist Variable", system-ui, sans-serif;
@@ -98,7 +104,7 @@
   button, input { @apply text-[.89rem] py-2 px-[.85rem] rounded-control border border-solid border-line min-h-10; }
   button { @apply inline-flex items-center justify-center gap-[.4rem] font-medium shrink-0; }
   button:where(:hover:not(:disabled)), [data-highlighted] { @apply bg-wash; }
-  button:where([type=submit]) { @apply bg-accent text-on-accent border-accent; }
+  button:where([type=submit]) { @apply bg-gold text-violet border-transparent; }
   :disabled, [aria-disabled=true] { @apply cursor-default [opacity:.5]; }
   :focus-visible { @apply [outline:2px_solid_var(--accent)] [outline-offset:3px]; }
   .actions, .input-group { @apply flex items-center; }
@@ -622,24 +628,6 @@
 .practice-draft h2 { font-size:clamp(1.25rem,2vw,1.5rem); font-weight:650; letter-spacing:-.045em; margin:.6rem 0 .35rem; }
 
 @layer components {
-  /* practice-room */
-  body:has(.practice-room) {
-    /* Passau dawn, from the landing page */
-    --violet: #291853;
-    --gold: #ffd372;
-    --cream: #fff9eb;
-    --paper: light-dark(#f8f7fb, #141121);
-    --surface: light-dark(white, #1e1a30);
-    --ink: light-dark(#231b37, #f6f3fc);
-    --muted: light-dark(#635e73, #bdb6cf);
-    --line: light-dark(#e6e2ee, #37314b);
-    --wash: light-dark(#ede9f7, #342c50);
-    --accent: light-dark(var(--violet), var(--gold));
-    --on-accent: light-dark(var(--cream), var(--violet));
-    --sage: var(--accent);
-    --card-border: 1px solid var(--line);
-  }
-
   @media (min-width: 1024px) {
     body:has(.practice-room) {
       --sidebar: 13.75rem;
@@ -654,6 +642,7 @@
     }
   }
 
+  /* Practice room */
   .practice-room.shell {
     --gutter: 1.5rem;
     @apply grid w-full;
