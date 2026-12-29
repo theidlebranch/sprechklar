@@ -1,0 +1,89 @@
+repair | 2026-01-01T10:00:00Z | 3 turns
+learner: Können Sie mich bitte helfen?
+partner: Was ist denn kaputt?
+learner: Seit gestern ist die Heizung kalt.
+
+call | 2026-01-02T10:00:00Z | 3 turns
+learner: Holst du mir heute ab?
+partner: Ja, gern. Wo bist du?
+learner: Ich warte vor dem Kino.
+
+birthday | 2026-01-03T10:00:00Z | 3 turns
+learner: Ich habe ein Buch für ihm.
+partner: Und was schenkst du Anna?
+learner: Sie bekommt eine Tasche.
+
+station | 2026-01-04T10:00:00Z | 3 turns
+learner: Ich fahre mit die Bahn.
+partner: Wann geht es los?
+learner: Um neun fährt der Zug ab.
+
+new-colleague | 2026-01-05T10:00:00Z | 3 turns
+learner: Meine Bruder arbeitet hier.
+partner: Wo arbeitet er genau?
+learner: Er arbeitet in der Küche.
+
+order-coffee | 2026-01-06T10:00:00Z | 3 turns
+learner: Ich will einen Tee bestellen.
+partner: Was darf es noch sein?
+learner: Ich möchte noch einen Saft.
+
+a2-a-running-buddy | 2026-01-07T10:00:00Z | 3 turns
+learner: Ich möchte den Sportverein beitreten.
+partner: Hast du schon mit jemandem gesprochen?
+learner: Ich glaube, dass Lea dort trainiert.
+
+a2-a-desk-by-the-window | 2026-01-08T10:00:00Z | 3 turns
+learner: Ich lege das Buch auf dem Tisch.
+partner: Wo steht der Stuhl?
+learner: Er steht neben dem Regal.
+
+a2-a-delayed-train | 2026-01-09T10:00:00Z | 3 turns
+learner: Weißt du, wann kommt der nächste Zug?
+partner: In zehn Minuten. Wo bist du?
+learner: Ich bin gerade angekommen.
+
+a2-the-year-we-moved | 2026-01-10T10:00:00Z | 3 turns
+learner: Wir haben nach Bremen gezogen.
+partner: Wann war das?
+learner: Damals musste ich jeden Tag pendeln.
+
+a2-a-weekend-shift-swap | 2026-01-11T10:00:00Z | 3 turns
+learner: Ich brauche einen frei Tag.
+partner: Was hast du vor?
+learner: Ich besuche meinen Vater, weil er Geburtstag hat.
+
+a2-the-missing-suitcase | 2026-01-12T10:00:00Z | 3 turns
+learner: Kannst du mir meinen Koffer abholen?
+partner: Klar. Wo ist er?
+learner: Er liegt im Büro, das heute bis acht geöffnet ist.
+
+b1-who-should-welcome-the-new-team | 2026-01-13T10:00:00Z | 3 turns
+learner: Das ist die Kollegin, die ich gestern geholfen habe.
+partner: Und wer übernimmt die Einführung?
+learner: Ich würde das machen, wenn ich mehr Zeit hätte.
+
+b1-still-waiting-for-the-parcel | 2026-01-14T10:00:00Z | 3 turns
+learner: Ich weiß nicht, ob ist mein Paket schon da.
+partner: Wie lange dauert das schon?
+learner: Seit drei Wochen warte ich darauf.
+
+b1-the-last-day-in-the-office | 2026-01-15T10:00:00Z | 3 turns
+learner: Ich habe vergessen, die Tür abschließen.
+partner: Was ist dann passiert?
+learner: Der Hausmeister hatte schon alles kontrolliert, bevor ich zurückkam.
+
+b1-a-car-free-centre | 2026-01-16T10:00:00Z | 3 turns
+learner: Ich bin dafür, obwohl ich brauche manchmal das Auto.
+partner: Was müsste sich ändern?
+learner: Es sollten mehr Busse eingesetzt werden.
+
+b1-a-library-of-things | 2026-01-17T10:00:00Z | 3 turns
+learner: Ich leihe mir Werkzeug aus, um Geld sparen.
+partner: Hast du damit gute Erfahrungen gemacht?
+learner: Das Gerät, mit dem ich die Löcher gebohrt habe, war super.
+
+b1-a-hidden-talent | 2026-01-18T10:00:00Z | 3 turns
+learner: Als ich jünger war, habe ich im Chor gesungen.
+partner: Und heute?
+learner: Ich würde wieder singen, wenn ich mehr Zeit hätte.
