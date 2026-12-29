@@ -8,7 +8,6 @@ import { Card, Chip } from "../../components/ui/foundations";
 import { tokens } from "../../lib/essentials";
 import type { library } from "../../server/vocabulary";
 import { Pagination } from "./pagination";
-import "./words.css";
 
 type Item = ReturnType<typeof library>[number];
 const filters = ["All", "Not used yet", "Used"];
@@ -40,11 +39,11 @@ function Entry({ item, tracking, personal }: {
   const [open, expand] = useState(false);
   const { count, label, meaning, conversations } = item;
   const status = !count ? "Not used yet" : count + (count === 1 ? " conversation" : " conversations");
-  return <div className="word-entry" onKeyDown={event => {
+  return <div className="word-entry [border-top:var(--card-border)] [padding:0_16px]" onKeyDown={event => {
     if (event.key === "Escape") expand(false);
   }}>
     <div className="word-line">
-      {!personal && tracking && <span role="img" aria-label={status} title={status} className="word-dot"
+      {!personal && tracking && <span role="img" aria-label={status} title={status} className="word-dot w-[9px] h-[9px] [border:1px_solid] rounded-full flex-none"
         style={{ color: "var(--state-" + colours[Math.min(count, 3)] + ")", background: count ? "currentColor" : undefined }} />}
       <button className="word-name" aria-expanded={open} onClick={() => expand(!open)}>
         <span><strong lang="de">{label}</strong>{personal && <small>{item.source}</small>}</span>
@@ -88,7 +87,7 @@ export function Words({ personal, items, groups, tracking }: {
     {!personal && tracking && <div className="flex flex-wrap gap-x-4 gap-y-1 text-[13px] text-muted" aria-label="Usage by conversation">
       {["Not used yet", "1 conversation", "2 conversations", "3+ conversations"].map((label, index) =>
         <span key={label} className="inline-flex items-center gap-1.5">
-          <span aria-hidden className="word-dot" style={{color: "var(--state-" + colours[index] + ")", background: index ? "currentColor" : undefined}} />
+          <span aria-hidden className="word-dot w-[9px] h-[9px] [border:1px_solid] rounded-full flex-none" style={{color: "var(--state-" + colours[index] + ")", background: index ? "currentColor" : undefined}} />
           {label}
         </span>)}
     </div>}

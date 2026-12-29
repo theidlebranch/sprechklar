@@ -53,7 +53,7 @@ export function Browser({ collection, items, tracking }: {
       <span role="status">{pages > 1 && `${offset + 1}–${Math.min(offset + pageSize, filtered.length)} of `}{filtered.length} {filtered.length === 1 ? "entry" : "entries"}</span>
       {tracking && <span>Conversations</span>}
     </div>
-    <ul className="vocabulary-list border border-solid border-line rounded-2xl bg-surface mb-4">
+    <ul className="vocabulary-list border border-solid border-line rounded-card bg-surface mb-4">
       {filtered.slice(offset, offset + pageSize).map(item => (
         <li key={item.id}>
           <details open={view.entry === item.id}>
