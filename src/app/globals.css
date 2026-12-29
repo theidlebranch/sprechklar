@@ -22,14 +22,15 @@
   --color-state-shaky: var(--state-shaky);
   --color-state-beaten: var(--state-beaten);
   --radius-control: var(--radius);
+  --radius-card: .375rem;
   --text-body: 1rem;
   --text-secondary: .875rem;
   --text-label: .8125rem;
 }
 
 @layer components {
-  .shell .settings-card { @apply rounded-xl p-4; }
-  .settings-card, .card-surface { @apply min-w-0 bg-surface text-ink p-(--card-padding) rounded-(--card-radius) [border:var(--card-border)]; }
+  .shell .settings-card { @apply rounded-card p-5; }
+  .settings-card, .card-surface { @apply min-w-0 bg-surface text-ink p-(--card-padding) rounded-card [border:var(--card-border)]; }
 }
 
 @layer base {
@@ -69,7 +70,7 @@
     --serif: "Geist Variable", system-ui, sans-serif;
     --mono: "Geist Mono Variable", ui-monospace, monospace;
     --gap: var(--space-4);
-    --radius: .6rem;
+    --radius: .45rem;
     --header: 72px;
   }
   :root[data-theme=light] { color-scheme: light }
@@ -173,7 +174,7 @@
   .manual-targets-targets textarea[aria-invalid=true] { @apply border-error; }
   .manual-targets-targets .manual-targets-trigger { @apply text-secondary text-muted py-[.3rem] px-[.4rem] m-[.25rem_0_.25rem_-.4rem] border-0 min-h-8; }
   .manual-targets-targets .manual-targets-trigger:hover { @apply text-accent; }
-  .manual-targets-targets dialog { @apply w-[min(26rem,_92vw)] rounded-2xl p-[1.35rem] bg-surface text-ink border border-solid border-line overscroll-contain; }
+  .manual-targets-targets dialog { @apply w-[min(26rem,_92vw)] rounded-card p-[1.35rem] bg-surface text-ink border border-solid border-line overscroll-contain; }
   .manual-targets-targets dialog::backdrop { @apply [background:#10172566]; }
   .manual-targets-targets dialog h2 { @apply text-[1.2rem] mb-4; }
   .manual-targets-targets footer { @apply flex justify-end gap-2 mt-4; }
@@ -401,7 +402,7 @@
   .account-name { @apply flex-1 truncate text-left; }
   .account-trigger > svg { @apply text-muted; }
   .account-menu {
-    @apply fixed m-0 bg-surface text-ink border border-solid border-line rounded-xl p-1.5 text-[13px] overflow-y-auto;
+    @apply fixed m-0 bg-surface text-ink border border-solid border-line rounded-card p-1.5 text-[13px] overflow-y-auto;
     inset:auto auto 3.5rem 10px;
     width:min(16rem, calc(100vw - 20px));
     max-height:calc(100dvh - 5rem);
@@ -622,7 +623,7 @@
 
 .speech-note { @apply flex items-start gap-2 text-muted text-sm leading-snug; }
 .speech-note > svg { @apply shrink-0 mt-0.5; }
-.playback-note { @apply mt-2 max-w-sm rounded-xl bg-wash p-3; }
+.playback-note { @apply mt-2 max-w-sm rounded-card bg-wash p-3; }
 .playback-note > svg { @apply text-accent; }
 .playback-note button { @apply flex mt-2 bg-surface text-accent rounded-full; }
 .practice-draft h2 { font-size:clamp(1.25rem,2vw,1.5rem); font-weight:650; letter-spacing:-.045em; margin:.6rem 0 .35rem; }
@@ -676,7 +677,7 @@
     @apply [grid-row:2] max-h-[42dvh] overflow-auto;
   }
   .situation, .practice-room-guidance {
-    @apply [border:var(--card-border)] rounded-xl bg-surface overflow-hidden;
+    @apply [border:var(--card-border)] rounded-card bg-surface overflow-hidden;
   }
   .situation {
     summary { @apply p-4 text-muted; }
@@ -723,14 +724,14 @@
     .empty { @apply m-auto text-center p-2 text-[.9375rem]; }
     .empty + ol { @apply [flex:0]; }
     .transcript { @apply min-h-0 p-0 flex flex-col gap-3; }
-    .transcript li { @apply flex-none w-[fit-content] max-w-[79%] [padding:.65rem_.9rem] rounded-[.85rem] bg-surface [border:var(--card-border)]; }
+    .transcript li { @apply flex-none w-[fit-content] max-w-[79%] [padding:.65rem_.9rem] rounded-lg bg-surface [border:var(--card-border)]; }
     .transcript li:first-child { @apply mt-auto; }
     .transcript strong { @apply absolute; clip-path: inset(50%); }
     .transcript p { @apply m-0 text-[.9375rem] wrap-anywhere; }
     .transcript [data-speaker=learner] { @apply ml-auto [background:light-dark(var(--violet),_#49397a)] [color:var(--cream)]; }
     .reply-icon { @apply min-w-[2.4rem] min-h-[2.4rem]; }
     .practice-form { @apply pt-4; }
-    .input-group { @apply block p-2.5 bg-surface [border:var(--card-border)] rounded-xl; }
+    .input-group { @apply block p-2.5 bg-surface [border:var(--card-border)] rounded-card; }
     .input-group:focus-within { @apply [border-color:color-mix(in_srgb,_var(--ink)_18%,_transparent)]; }
     textarea { @apply block w-full max-h-[18dvh] [resize:none] [padding:.375rem_.5rem] [outline:none] text-[.9375rem]; }
     textarea::placeholder { @apply text-muted; }
