@@ -1,5 +1,6 @@
 "use client";
 
+import { ArrowUp } from "lucide-react";
 import { useLayoutEffect, useRef, type ReactNode, type RefObject } from "react";
 import { InputGroup } from "../ui/controls";
 
@@ -56,7 +57,7 @@ export function Composer({ value, onChange, listening, disabled, children, edito
       <div className="composer-actions">
         {children}
         <button type="submit" className="send-icon" disabled={disabled || listening || !value.trim()} aria-label="Send message" title="Send message">
-          Send
+          Send <ArrowUp size={16} aria-hidden />
         </button>
       </div>
     </InputGroup>
