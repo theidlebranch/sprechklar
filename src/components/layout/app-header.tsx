@@ -61,16 +61,16 @@ export function AppHeader({ beta, owner, name, email }: HeaderProps) {
   const path = usePathname();
   const [preference, setPreference] = useState(false);
   const session = /^\/session\/[^/]+$/.test(path) || path === "/preview/practice";
-  const [expandedPath, setExpandedPath] = useState<string | null>(null);
-  const collapsed = session ? expandedPath !== path : preference;
+  const [collapsedPath, setCollapsedPath] = useState<string | null>(null);
+  const collapsed = session ? collapsedPath === path : preference;
   const toggle = useCallback(() => {
-    if (session) setExpandedPath(current => current === path ? null : path);
+    if (session) setCollapsedPath(current => current === path ? null : path);
     else setPreference(value => !value);
   }, [path, session]);
   const [previousPath, setPreviousPath] = useState(path);
   if (previousPath !== path) {
     setPreviousPath(path);
-    setExpandedPath(null);
+    setCollapsedPath(null);
   }
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
@@ -103,7 +103,7 @@ export function AppHeader({ beta, owner, name, email }: HeaderProps) {
         </button>
         <nav aria-label="Main">
           {links.map(([href, label, Icon]) => (
-            <Link key={href} href={href} aria-current={path === href ? "page" : undefined} aria-label={label} title={label}><Icon size={16} aria-hidden /><span>{label}</span></Link>
+            <Link key={href} href={href} aria-current={path === href || (session && href === "/practice") ? "page" : undefined} aria-label={label} title={label}><Icon size={16} aria-hidden /><span>{label}</span></Link>
           ))}
         </nav>
         <div className="app-header-tools ml-auto">

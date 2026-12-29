@@ -1,9 +1,9 @@
 import { goalSource } from "../../lib/schemas/session";
 import { scoreRecall, freezeTargets, type RecallTarget } from "../../lib/recall";
-import { sceneCast } from "../../lib/cast";
+import { sceneCast, speakingPartner } from "../../lib/cast";
 import { grammarTopic } from "../../lib/grammar";
 import { essentials, lessonEssentials } from "../../lib/essentials";
-import { Circle, CircleCheck, BookOpen, Lightbulb, Target } from "lucide-react";
+import { Circle, CircleCheck } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SessionSpec, Turn } from "../../lib/schemas/session";
 import { PageContainer } from "../layout/page-container";
@@ -14,12 +14,12 @@ type Brief = Pick<NonNullable<SessionSpec["lesson"]>,
 export function CastList({ lesson, open = false }: { lesson: Brief; open?: boolean }) {
   const named = Boolean(lesson.cast?.length) || !open;
   return (
-    <ul className="practice-room-cast flex flex-wrap gap-y-3 gap-x-6 m-[.9rem_0_.2rem] p-0 list-none" aria-label="People in this conversation">
+    <ul className="practice-room-cast" aria-label="People in this conversation">
       {sceneCast(lesson, open).map(person => {
         const title = person.part === "you" ? "You" : named ? person.name : person.role;
         const role = person.part === "you" || named ? person.role : undefined;
         return <li key={`${person.part}:${person.name}`} data-part={person.part}>
-          <b aria-hidden>{title.slice(0, 1).toUpperCase()}</b>
+          <b aria-hidden>{person.part === "you" ? "You" : title.replace(/^(Herr|Frau) /, "").slice(0, 1).toUpperCase()}</b>
           <div>{title}{role && <span>{role}</span>}</div>
         </li>;
       })}
@@ -39,27 +39,41 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
   preview?: boolean;
   open?: boolean;
 }) {
+  const partner = speakingPartner(lesson, open);
+  const scene = plan?.scene;
+  const briefing = (
+    <>
+      {scene && <section aria-label="Your situation">
+        <h2>Situation</h2><span>{scene.setting}</span>
+        <p>{scene.setup}</p>
+      </section>}
+      <CastList lesson={lesson} open={open} />
+    </>
+  );
   const grammar = grammarTopic(grammarId)?.practice;
   const words = scoreRecall(targets.length || !focus ? targets : freezeTargets([focus]), turns);
   const starters = [...essentials.filter(item => item.label === focus), ...lessonEssentials(unit).filter(item => item.label !== focus)];
   return (
     <PageContainer className="practice-room">
-      <div className="practice-room-heading [grid-column:1_/_-1] p-[0_7rem_1.25rem_0] [border-bottom:var(--card-border)]">
-        <p><span>{lesson.level}</span> {lesson.title}</p>
-        <h1>{lesson.scenarioTitle}</h1>
-        <CastList lesson={lesson} open={open} />
+      <div className="practice-bar">
+        <span>{lesson.title}</span><span aria-hidden>/</span>
+        <h1>{lesson.scenarioTitle}</h1><b>{lesson.level}</b>
       </div>
-      <aside className="practice-room-guidance [grid-column:2] [grid-row:2] self-start max-h-full overflow-auto rounded-[1.15rem] [background:color-mix(in_srgb,_var(--accent)_6%,_var(--paper))] p-[1.4rem] leading-[1.6]" tabIndex={0} aria-label="Practice guide">
-        {plan?.scene && <section className="mb-4" aria-label="Your situation">
-          <h2>{plan.scene.setting}</h2>
-          <p>{plan.scene.setup}</p>
-        </section>}
-        <h2><Target size={18} aria-hidden /> {plan ? "Your goals" : "Your task"}</h2>
-        {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
+      <div className="practice-room-heading">
+        {scene && turns.length > 0 ? (
+          <details className="situation">
+            <summary>
+              <span>Talking to <strong>{partner}</strong> · {lesson.partnerRole}</span>
+              <b className="show-scene">Show situation</b>
+              <b className="hide-scene">Hide situation</b>
+            </summary>
+            {briefing}
+          </details>
+        ) : <div className="situation">{briefing}</div>}
         {!!words.length && (
-          <section className="practice-room-words [border-top:var(--card-border)] mt-4 pt-4">
-            <h2 aria-live="polite">Words to practise · {words.filter(word => word.outcome !== "unused").length} of {words.length}</h2>
-            <ul className="practice-room-goals grid gap-[.45rem] mt-[.55rem] [font-size:.93em] leading-[1.4] p-0 wrap-anywhere" aria-label="Vocabulary targets">
+          <section className="mt-3 flex flex-wrap items-baseline gap-x-4 gap-y-1 text-secondary">
+            <h2 className="font-semibold" aria-live="polite">Words to practise · {words.filter(word => word.outcome !== "unused").length} of {words.length}</h2>
+            <ul className="practice-room-goals flex flex-wrap gap-x-4 gap-y-1 [font-size:.93em] leading-[1.4] p-0 wrap-anywhere" aria-label="Vocabulary targets">
               {words.map(word => {
                 const used = word.outcome !== "unused";
                 const Icon = used ? CircleCheck : Circle;
@@ -71,27 +85,31 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
             </ul>
           </section>
         )}
+        {preview && <small className="block mt-2 text-secondary text-muted">Preview · Scripted replies. Nothing is saved.</small>}
+      </div>
+      <aside className="practice-room-guidance" tabIndex={0} aria-label="Practice guide">
+        <h2>{plan ? "Your goals" : "Your task"}</h2>
+        {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         {grammar ? (
           <details>
-            <summary><Lightbulb size={16} aria-hidden />Focus · {grammar.point}</summary>
+            <summary>Focus · {grammar.point}</summary>
             <p>{grammar.rule}</p>
             {grammar.examples.map(example => <p key={example} lang="de">{example}</p>)}
           </details>
         ) : lesson.grammarNote && (
           <details>
-            <summary><Lightbulb size={16} aria-hidden />Grammar hint</summary>
+            <summary>Grammar hint</summary>
             <p>{lesson.grammarNote}</p>
           </details>
         )}
         {!!starters.length && (
           <details>
-            <summary><BookOpen size={16} aria-hidden />Essential expressions</summary>
+            <summary>Essential expressions</summary>
             {starters.map(item => (
               <p key={item.label}><strong lang="de">{item.label}</strong> · {item.meaning}</p>
             ))}
           </details>
         )}
-        {preview && <small>Preview · Scripted replies. Nothing is saved.</small>}
       </aside>
       {children}
     </PageContainer>
@@ -105,7 +123,7 @@ export function GoalList({ plan, turns, report }: {
   const achieved = new Set(checks.flatMap(check => check.achieved ?? []));
   const corrections = checks.flatMap(check => check.goalCorrections ?? []);
   const list = (
-    <ul className="practice-room-goals grid gap-[.45rem] mt-[.55rem] [font-size:.93em] leading-[1.4] p-0 wrap-anywhere">
+    <ul className="practice-room-goals grid leading-[1.4] wrap-anywhere">
       {plan.goals.map((goal, i) => {
         const done = achieved.has(i);
         const correction = corrections.find(item => item.goal === i);
@@ -131,11 +149,8 @@ export function GoalList({ plan, turns, report }: {
   return (
     <div>
       <p className="practice-room-round text-muted text-secondary flex items-center gap-[.55rem]" aria-live={report ? undefined : "polite"}>
-        {!report && <svg width="26" height="26" viewBox="0 0 32 32" aria-hidden fill="none" stroke="currentColor" strokeWidth="3">
-          <circle cx="16" cy="16" r="13" opacity=".16" />
-          <circle cx="16" cy="16" r="13" pathLength="100" strokeDasharray={`${100 * achieved.size / plan.goals.length} 100`} transform="rotate(-90 16 16)" />
-        </svg>}
-        Attempt {plan.attempt} · {achieved.size} of {plan.goals.length} goals{report && " reached"}
+        <span className={report ? undefined : "sr-only"}>Attempt {plan.attempt} · </span>
+        {achieved.size} of {plan.goals.length}<span className={report ? undefined : "sr-only"}> goals{report && " reached"}</span>
       </p>
       {list}
     </div>

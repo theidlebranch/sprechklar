@@ -15,6 +15,12 @@ test("one button toggles between light and dark across screens", async ({ page }
   await page.getByRole("button", { name: "Switch to dark mode" }).click();
   await page.goto("/preview/practice");
   await expect(html).toHaveCSS("color-scheme", "dark");
+  const send = page.getByRole("button", { name: "Send message" });
+  await expect(send).toHaveCSS("background-color", "rgb(255, 211, 114)");
+  await page.getByRole("button", { name: "Account menu" }).click();
+  await page.getByRole("button", { name: "Switch to light mode" }).click();
+  await expect(html).toHaveCSS("color-scheme", "light");
+  await expect(send).toHaveCSS("background-color", "rgb(255, 211, 114)");
 });
 
 test("the browser tab uses the speech bubble", async ({ page }) => {

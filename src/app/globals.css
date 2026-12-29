@@ -429,77 +429,14 @@
   }
 
   /* practice-room */
-  .practice-room.shell { @apply relative grid grid-cols-[minmax(0,_1fr)_minmax(16rem,_29%)] grid-rows-[auto_minmax(0,_1fr)] gap-[1.4rem_clamp(2rem,_5vw,_5rem)] h-[calc(100dvh_-_var(--header))] min-h-144 py-[clamp(1.35rem,_4dvh,_3rem)_1.5rem]; }
-  .practice-room-heading p { @apply flex items-center gap-[.55rem] text-secondary text-muted; }
-  .practice-room-heading p span { @apply [font:600_var(--text-secondary)_var(--mono)] text-accent [background:color-mix(in_srgb,_var(--accent)_10%,_transparent)] py-[.2rem] px-[.45rem] rounded-[.35rem]; }
-  .practice-room-heading h1 { @apply [font:500_clamp(1.9rem,_4vw,_2.75rem)/1.15_var(--serif)] tracking-[-.035em] mt-2; }
-  .practice-room-cast li { @apply flex items-center gap-[.6rem] text-secondary font-semibold wrap-anywhere; }
-  .practice-room-cast span { @apply block text-secondary font-normal text-muted; }
-  .practice-room-cast b { @apply grid place-items-center flex-none w-[2.2rem] h-[2.2rem] rounded-full text-accent [background:color-mix(in_srgb,_currentColor_12%,_var(--paper))]; }
-  .practice-room-cast [data-part=you] b { @apply text-sage; }
   .practice-room:has(.listening) [data-part=you] b,
   .practice-room:has([data-generating=true], .reply-icon[aria-pressed=true]) [data-part=partner] b { @apply [outline:2px_solid_currentColor] [outline-offset:3px]; }
-  .practice-room .end-session { @apply absolute top-[clamp(1.35rem,_4dvh,_3rem)] right-0 bg-surface text-ink no-underline border border-solid border-line py-[.55rem] px-[.85rem] [font:inherit] text-secondary rounded-[.65rem]; }
-  .practice-room .end-session:hover { @apply bg-wash; }
-  .practice-room-guidance h2, .practice-room-guidance summary { @apply flex items-center gap-[.45rem] [font:inherit] leading-[1.25] tracking-[normal] [text-transform:none] text-ink font-semibold p-0 border-0; }
-  .practice-room-guidance svg { @apply text-accent; }
-  .practice-room-guidance p { @apply mt-[.7rem]; }
-  .practice-room-guidance details { @apply text-secondary text-muted; }
-  .practice-room-guidance details { @apply mt-4 [border-top:var(--card-border)] pt-4; }
-  .practice-room-guidance summary::after { @apply ml-auto; content: "+"; }
-  .practice-room-guidance details[open] summary::after {content: "−"; }
-  .practice-room-guidance small { @apply block mt-4 text-secondary text-muted; }
-  .practice-room .practice-conversation { @apply [grid-column:1] [grid-row:2] flex flex-col min-h-0 min-w-0 m-0; }
-  .practice-room .empty { @apply text-center mt-auto p-6 text-body; }
-  .practice-room .empty + ol { @apply [flex:0] mb-auto; }
-  .practice-room .transcript { @apply flex-1 min-h-0 py-[.2rem] px-[.4rem] overflow-y-auto; }
-  .practice-room .transcript li { @apply w-fit max-w-[88%] p-0 mb-[1.1rem]; }
-  .practice-room .transcript strong { @apply [font:inherit] text-secondary font-semibold text-accent; }
-  .practice-room .transcript p { @apply text-[1.1rem] leading-[1.55] m-[.28rem_0_0]; }
-  .practice-room .transcript li[data-speaker=learner] { @apply ml-auto [background:color-mix(in_srgb,_var(--sage)_10%,_var(--paper))] rounded-[1.2rem_1.2rem_.3rem_1.2rem] p-[.7rem_1.15rem_.95rem]; }
-  .practice-room [data-speaker=learner] strong { @apply text-sage; }
-  .practice-room .transcript .actions { @apply ml-[-.4rem] items-start flex-nowrap; }
-  .practice-room .reply-icon { @apply min-w-[2.4rem] min-h-[2.4rem]; }
-  .practice-room .practice-form { @apply pt-[.8rem]; }
-  .practice-room .input-group { @apply block bg-surface border border-solid border-line rounded-[1.2rem] p-[.85rem] [box-shadow:0_4px_16px_#35200d08]; }
-  .practice-room .input-group:focus-within { @apply border-accent [box-shadow:0_0_0_3px_color-mix(in_srgb,_var(--accent)_10%,_transparent)]; }
-  .practice-room textarea { @apply w-full [resize:none] block text-body max-h-[18dvh] p-[.22rem] [outline:none]; }
-  .practice-room textarea::placeholder { @apply text-muted; }
-  .practice-room .composer-actions, .practice-room .practice-voice { @apply flex items-center gap-[.65rem]; }
-  .practice-room .composer-actions { @apply justify-between mt-[.85rem]; }
-  .practice-room .practice-voice { @apply flex-wrap leading-[1.35]; }
-  .practice-room .practice-voice small { @apply max-w-96 text-secondary; }
-  .practice-room .voice-toggle, .practice-room .send-icon { @apply rounded-full h-11 min-w-11; }
-  .practice-room .send-icon { @apply bg-accent text-on-accent p-0 border-0; }
-  .practice-room .send-icon:hover:not(:disabled) { @apply bg-accent [opacity:.9]; }
-  .practice-room .voice-toggle[aria-pressed=true] { @apply text-error; }
-
-  @media (max-width: 800px) {
-    .practice-room.shell { @apply grid-cols-[minmax(0,_1fr)] grid-rows-[auto_auto_minmax(15rem,_1fr)] min-h-fit gap-[.7rem] py-[1rem_max(.7rem,_env(safe-area-inset-bottom))]; }
-    .practice-room-heading { @apply border-none p-0; }
-    .practice-room-heading p { @apply pr-28 text-secondary; }
-    .practice-room-heading h1 { @apply mt-[1.2rem] text-[1.8rem]; }
-    .practice-room .end-session { @apply top-[.7rem]; }
-    .practice-room-guidance { @apply [grid-column:1] py-3 px-4 text-secondary leading-[1.4]; }
-    .practice-room-guidance h2, .practice-room-guidance > p { @apply inline; }
-    .practice-room-guidance h2 { @apply mr-[.4rem] text-accent; }
-    .practice-room-guidance h2 svg { @apply hidden; }
-    .practice-room-guidance details { @apply mt-[.45rem] pt-[.45rem] text-secondary; }
-    .practice-room-guidance small { @apply mt-[.35rem]; }
-    .practice-room .practice-conversation { @apply [grid-row:3]; }
-    .practice-room .transcript p { @apply text-body; }
-    .practice-room .transcript li { @apply max-w-[96%] mb-3; }
-    .practice-room .input-group { @apply p-[.6rem]; }
-    .practice-room .composer-actions { @apply mt-[.4rem]; }
-    .practice-room .practice-voice button { @apply [flex-shrink:1] px-[.65rem]; }
-    .practice-room .reply-icon { @apply min-w-11 min-h-11; }
-  }
   .practice-room-goals li { @apply flex items-start gap-2; }
   .practice-room-goals svg { @apply text-muted flex-none mt-[.12em]; }
   .practice-room-goals [data-done=true], .practice-room-goals [data-done=true] svg { @apply text-sage font-[550]; }
   .practice-room .practice-finished { @apply text-sage p-4 text-center bg-wash rounded-[.9rem]; }
   .practice-room-goals [data-corrected=true], .practice-room-goals [data-corrected=true] svg { @apply [color:light-dark(#99460c,_#ffb26d)]; }
-  .practice-room-words h2 { @apply text-[.9rem]; }
+
   .practice-room-goals > li > div { @apply flex-1 min-w-0; }
   .practice-room-guidance .practice-room-evidence { @apply m-0 border-0 p-0 [font:inherit] text-inherit; }
   .practice-room-guidance .practice-room-evidence summary { @apply text-inherit [font:inherit] cursor-pointer; }
@@ -513,18 +450,6 @@
   }
   @keyframes pulse { to { opacity: .45; transform: scale(1.15) } }
   @keyframes tick { from { transform: scale(.5); opacity: .2 } 65% { transform: scale(1.18) } }
-  @media (max-width: 800px) {
-    .practice-room-guidance { @apply max-h-[27dvh] [scrollbar-width:thin]; }
-    .practice-room-guidance:has(.practice-room-round) > h2 { @apply [float:left] leading-[26px] mr-[.85rem]; }
-    .practice-room-guidance .practice-room-round { @apply m-0 gap-[.35rem] text-secondary; }
-    .practice-room-guidance .practice-room-goals { @apply [clear:both] mt-[.4rem] gap-[.35rem]; }
-    .practice-room-guidance .practice-room-words h2 { @apply text-secondary; }
-    .practice-room-cast { @apply gap-y-[.65rem] gap-x-4; }
-    .practice-room-cast li { @apply text-secondary; }
-    .practice-room-cast b { @apply w-[1.8rem] h-[1.8rem]; }
-    .practice-room-words { @apply mt-2 pt-2; }
-  }
-
   /* ui */
   .ui-header, .ui-row, .ui-input, .ui-segments, .ui-popover label { @apply flex items-center gap-2; }
   .ui-header p, .ui-empty p { @apply mt-2 text-muted; }
@@ -695,3 +620,151 @@
 .playback-note > svg { @apply text-accent; }
 .playback-note button { @apply flex mt-2 bg-surface text-accent rounded-full; }
 .practice-draft h2 { font-size:clamp(1.25rem,2vw,1.5rem); font-weight:650; letter-spacing:-.045em; margin:.6rem 0 .35rem; }
+
+@layer components {
+  /* practice-room */
+  body:has(.practice-room) {
+    /* Passau dawn, from the landing page */
+    --violet: #291853;
+    --gold: #ffd372;
+    --cream: #fff9eb;
+    --paper: light-dark(#f8f7fb, #141121);
+    --surface: light-dark(white, #1e1a30);
+    --ink: light-dark(#231b37, #f6f3fc);
+    --muted: light-dark(#635e73, #bdb6cf);
+    --line: light-dark(#e6e2ee, #37314b);
+    --wash: light-dark(#ede9f7, #342c50);
+    --accent: light-dark(var(--violet), var(--gold));
+    --on-accent: light-dark(var(--cream), var(--violet));
+    --sage: var(--accent);
+    --card-border: 1px solid var(--line);
+  }
+
+  @media (min-width: 1024px) {
+    body:has(.practice-room) {
+      --sidebar: 13.75rem;
+    }
+    body:has(.practice-room) .app-header[data-collapsed=false] {
+      background: var(--paper) !important;
+      .app-header-inner { @apply p-3 gap-y-3.5; }
+      nav a, .account-trigger { @apply text-secondary; }
+      .app-header-brand svg, nav svg, .account-trigger .account-avatar, .account-trigger > svg { @apply hidden; }
+      .app-header-toggle { @apply opacity-[0]; }
+      &:hover .app-header-toggle, .app-header-toggle:focus-visible { @apply opacity-[1]; }
+    }
+  }
+
+  .practice-room.shell {
+    --gutter: 1.5rem;
+    @apply grid w-full;
+    height: calc(100dvh - var(--header));
+    @apply min-h-144 relative grid-cols-[minmax(0,_1fr)_clamp(17rem,_22vw,_20rem)] grid-rows-[auto_auto_minmax(13rem,_1fr)] gap-[var(--gutter)] [padding:0_var(--gutter)_var(--gutter)] text-secondary leading-[1.45];
+    h1, h2 { font: inherit; @apply font-semibold [letter-spacing:normal]; }
+    summary { @apply flex items-center gap-3; }
+    summary::-webkit-details-marker { @apply hidden; }
+  }
+
+  .practice-bar {
+    @apply [grid-column:1_/_-1] flex items-center gap-[.7rem] bg-surface [margin-inline:calc(-1_*_var(--gutter))] [padding:.75rem_8rem_.75rem_var(--gutter)] min-h-16 [border-bottom:var(--card-border)] wrap-anywhere;
+    span { @apply text-muted; }
+    span[aria-hidden] { @apply opacity-[.5]; }
+    b { @apply [background:light-dark(#fff5da,_#403324)] [color:light-dark(var(--violet),_#ffda84)] text-[.75rem] font-medium [border:var(--card-border)] [padding:0_.5rem] rounded-[2rem]; }
+  }
+  .practice-room .end-session {
+    @apply absolute top-2.5 right-[var(--gutter)];
+  }
+  .practice-room :is(.end-session, .practice-voice button, .send-icon) {
+    font: inherit;
+    @apply font-medium h-11 [padding:0_.9rem] [border:var(--card-border)] text-ink bg-surface rounded-[.4rem];
+    &:hover:not(:disabled) { @apply bg-wash; }
+  }
+  .practice-room-heading, .practice-room .practice-conversation {
+    @apply [grid-column:1];
+    width: min(100%, 45rem);
+    @apply justify-self-center min-w-0;
+  }
+  .practice-room-heading {
+    @apply [grid-row:2] max-h-[42dvh] overflow-auto;
+  }
+  .situation, .practice-room-guidance {
+    @apply [border:var(--card-border)] rounded-xl bg-surface overflow-hidden;
+  }
+  .situation {
+    summary { @apply p-4 text-muted; }
+    summary strong, summary b { @apply text-ink font-[550]; }
+    summary b { @apply flex-none ml-auto; }
+    &[open] .show-scene, &:not([open]) .hide-scene { @apply hidden; }
+    &[open] summary { @apply [border-bottom:var(--card-border)]; }
+    section { @apply flex flex-wrap gap-[.55rem] p-[var(--gutter)]; }
+    section span { @apply text-muted ml-auto; }
+    section p { @apply w-full text-[1.0625rem] leading-[1.65]; }
+  }
+  .practice-room-cast {
+    @apply grid grid-cols-[repeat(auto-fit,minmax(min(100%,14rem),1fr))] bg-paper list-none p-0;
+    li { @apply flex items-center gap-3 [padding:1rem_var(--gutter)] font-semibold; }
+    li + li { @apply [border-left:var(--card-border)]; }
+    b { @apply grid; place-items: center; @apply flex-none w-8 h-8 bg-surface rounded-full [border:var(--card-border)] text-[.75rem]; }
+    [data-part=you] b { @apply [background:light-dark(var(--violet),_#49397a)] [color:var(--cream)]; }
+    span { @apply block text-muted font-normal mt-[.15rem]; }
+    span::first-letter { @apply uppercase; }
+  }
+  section + .practice-room-cast { @apply [border-top:var(--card-border)]; }
+
+  .practice-room-guidance {
+    @apply [grid-column:2] [grid-row:2_/_4];
+    align-self: start;
+    @apply max-h-full overflow-auto;
+    > h2 { @apply [padding:.95rem_1.25rem] [border-bottom:var(--card-border)]; }
+    > p { @apply [padding:1rem_1.25rem]; }
+    .practice-room-round { float: right; @apply [margin:-2.25rem_1.25rem_0_0]; }
+    .practice-room-goals { @apply [padding:1rem_1.25rem] gap-4 m-0 text-[inherit]; }
+    .practice-room-goals li { @apply gap-[.65rem]; }
+    [data-done=false] svg { @apply opacity-[.45]; }
+    .practice-room-goals li[data-done=true] svg { fill: var(--accent); @apply text-on-accent; }
+    [data-done=true] summary, [data-done=true] > div:not(:has(details)) { text-decoration: line-through; }
+    > details { @apply [border-top:var(--card-border)] [padding:.85rem_1.25rem]; }
+    > details summary { @apply font-medium; }
+    > details summary::after { @apply ml-auto; content: "+"; }
+    > details[open] summary::after { content: "−"; }
+    details p { @apply mt-[.65rem]; }
+  }
+
+  .practice-room .practice-conversation {
+    @apply [grid-row:3] flex flex-col min-h-0 m-0;
+    .empty { @apply m-auto text-center p-2 text-[.9375rem]; }
+    .empty + ol { @apply [flex:0]; }
+    .transcript { @apply min-h-0 p-0 flex flex-col gap-3; }
+    .transcript li { @apply flex-none w-[fit-content] max-w-[79%] [padding:.65rem_.9rem] rounded-[.85rem] bg-surface [border:var(--card-border)]; }
+    .transcript li:first-child { @apply mt-auto; }
+    .transcript strong { @apply absolute; clip-path: inset(50%); }
+    .transcript p { @apply m-0 text-[.9375rem] wrap-anywhere; }
+    .transcript [data-speaker=learner] { @apply ml-auto [background:light-dark(var(--violet),_#49397a)] [color:var(--cream)]; }
+    .reply-icon { @apply min-w-[2.4rem] min-h-[2.4rem]; }
+    .practice-form { @apply pt-4; }
+    .input-group { @apply block p-2.5 bg-surface [border:var(--card-border)] rounded-xl; }
+    .input-group:focus-within { @apply [border-color:color-mix(in_srgb,_var(--ink)_18%,_transparent)]; }
+    textarea { @apply block w-full max-h-[18dvh] [resize:none] [padding:.375rem_.5rem] [outline:none] text-[.9375rem]; }
+    textarea::placeholder { @apply text-muted; }
+    .composer-actions, .practice-voice { @apply flex gap-[.6rem] items-center; }
+    .composer-actions { @apply mt-2 justify-between; }
+    .practice-voice { @apply flex-wrap; }
+    .practice-voice small { @apply max-w-96; }
+    .voice-toggle[aria-pressed=true] { @apply text-error; }
+    .send-icon { @apply min-w-17.5 [background:var(--gold)] [color:var(--violet)] font-semibold [border-color:transparent] opacity-[1]; }
+    .send-icon:hover:not(:disabled) { @apply [background:#ffe599]; }
+  }
+  @media (max-width: 800px) {
+    .practice-room.shell {
+      --gutter: .8rem;
+      @apply grid-cols-[minmax(0,_1fr)] grid-rows-[auto_auto_auto_minmax(13rem,_1fr)] min-h-[fit-content];
+    }
+    .practice-bar span { @apply hidden; }
+    .situation section p { @apply text-[.9375rem] leading-[1.5]; }
+    .practice-room-cast li { @apply py-[.35rem]; }
+    .practice-room-cast li + li { @apply [border:none]; }
+    .practice-room-guidance { @apply [grid-column:1] [grid-row:3] max-h-[22dvh]; }
+    .practice-room-guidance .practice-room-goals { @apply gap-2; }
+    .practice-room .practice-conversation { @apply [grid-row:4]; }
+    .practice-room .practice-conversation textarea { @apply text-body; }
+  }
+}
