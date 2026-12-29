@@ -28,7 +28,7 @@ export async function PracticeHome({ view, searchParams }: {
   if (!configured) {
     return <PageContainer className="today-page">
       <PageHeader title="Welcome to Sprechklar" />
-      <section className="today-setup max-w-156 mt-8 bg-surface border border-solid border-line p-8 rounded-2xl">
+      <section className="today-setup max-w-156 mt-8 bg-surface border border-solid border-line p-8 rounded-card">
         <h2>Start your first conversation</h2>
         <p>Connect your OpenRouter account, then pick a topic and practise in German. You can type or use your microphone.</p>
         <p>We save your submitted messages and reports. Your browser may process dictation online. Sprechklar doesn’t store audio.</p>
