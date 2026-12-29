@@ -1,3 +1,4 @@
+import { skills } from "../../lib/memory-v1/skills";
 import { unwrapJson } from "./structured";
 import { z } from "zod";
 import { tokens } from "../../lib/essentials";
@@ -31,6 +32,7 @@ function withoutEvidence(
   removeChange: (item: Change) => boolean = remove,
 ): Analysis {
   return {
+    ...(analysis.englishFallbackTurns && { englishFallbackTurns: analysis.englishFallbackTurns }),
     ...(analysis.memoryIncomplete && { memoryIncomplete: true, memoryIssue: analysis.memoryIssue }),
     mistakes: analysis.mistakes.filter(item => !removeChange(item)),
     strength: analysis.strength && !remove(analysis.strength) ? analysis.strength : null,
@@ -108,7 +110,7 @@ export function applyFeedback(analysis: Analysis | null, feedback: Feedback, inp
   };
 }
 
-const Result = z.strictObject({ correction: Correction.nullable() });
+const Result = z.strictObject({ correction: Correction.omit({ lesson: true }).nullable() });
 
 function prompt(context: string, retry: boolean): Message[] {
   return [
@@ -117,7 +119,7 @@ function prompt(context: string, retry: boolean): Message[] {
       "Check only the indicated phrase if supplied. Use the partner's previous reply only as context.",
       'Return only JSON {"correction":null} if the wording is acceptable or uncertain.',
       'Otherwise return {"correction":{"turnIndex":number,"said":"exact learner quote","better":"German replacement","explanation":"short English explanation"}}.',
-      "For writing polish add writingOnly:true. Otherwise include lesson:{category,pattern} inside correction using generic English grammar lesson titles such as Grammatical cases / Dative prepositions.",
+      "For writing polish add writingOnly:true. For a spoken error set memory to the narrowest skill ID from skills, word for vocabulary or null for report-only feedback.",
       "Identify one clear error, copying the learner turnIndex and quoting only the words that need changing.",
       ...(retry ? ["Correct the format and quote only the requested learner text."] : []),
     ].join(" ") },
@@ -130,7 +132,10 @@ export async function recheck(rows: ReportTurn[], level: string, input: Recheck,
   const text = rows.find(row => row.index === turnIndex && row.speaker === "learner" && !row.disputed)?.text;
   if (!text || (said && !text.includes(said))) throw unavailable();
   const prior = rows.find(row => row.index === turnIndex - 1 && row.speaker === "partner");
-  const context = JSON.stringify({ level, partner: prior?.text, learner: { turnIndex, said: text }, phrase: said });
+  const context = JSON.stringify({
+    level, skills: skills.map(({ id, title }) => ({ id, title })),
+    partner: prior?.text, learner: { turnIndex, said: text }, phrase: said,
+  });
   for (const retry of [false, true]) {
     let raw: string | null;
     try {

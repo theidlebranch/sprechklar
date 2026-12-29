@@ -284,7 +284,7 @@ test("all curated levels freeze three distinct visits and cycle with cumulative 
         expect(spec.plan?.goals).toEqual(plan.goals);
         expect(spec.limits).toEqual(unit.limits);
         expect(spec.lesson).toMatchObject({ register: scenario.register, learnerRole: scenario.learnerRole, partnerRole: scenario.partnerRole });
-        expect(reportMessages(spec, [], [])[1]!.content).not.toContain(direction);
+        expect(reportMessages(spec, [])[1]!.content).not.toContain(direction);
         for (const offset of [3, 6, 300]) {
           expect(practicePlan(scenario.id, attempt + offset)).toEqual({ ...plan, attempt: attempt + offset });
         }

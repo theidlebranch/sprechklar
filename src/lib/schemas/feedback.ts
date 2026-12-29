@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { SkillId } from "../memory-v1/skills";
 import { SubmitTurn } from "./text-practice";
 
 const revision = z.int().nonnegative();
@@ -9,11 +10,15 @@ const Dismissal = z.object({ turnIndex, ...identity });
 const detail = phrase.trim().min(1).max(500);
 export const Correction = z.object({ turnIndex, said: detail, better: detail, explanation: detail,
   writingOnly: z.boolean().optional(),
+  memory: z.union([SkillId, z.literal("word")]).nullable().optional(),
+  // Read previously accepted corrections. New rechecks only select fixed IDs.
   lesson: z.object({category: detail, pattern: detail}).optional(),
 });
 export type Correction = z.infer<typeof Correction>;
 
 export const Feedback = z.object({
+  memoryEligible: z.array(z.hash("sha256")).optional(),
+  rejectedMemory: z.array(z.hash("sha256")).optional(),
   edited: z.array(turnIndex).default([]),
   dismissed: z.array(Dismissal).default([]),
   accepted: z.array(Correction).default([]),

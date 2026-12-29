@@ -1,4 +1,5 @@
-import { reportCorrections, forgetMemory, learningHistory, publishMemory, catalogue } from "../memory";
+import { forgetAll } from "../memory-v1/boundaries";
+import { usingDatabase } from "../db/client";
 import { learnerActivity } from "../activity";
 import { randomUUID } from "node:crypto";
 import { eq } from "drizzle-orm";
@@ -91,7 +92,7 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     for (const text of ["Ich heiße Mia.", "Das ist Lea."])
       await submitTurn(learnerId, id, {requestId: randomUUID(), text});
     await endPractice(learnerId, id);
-    generate.mockResolvedValueOnce(JSON.stringify({mistakes: [], learning: [], focus: null, strength: null}));
+    generate.mockResolvedValueOnce(JSON.stringify({mistakes: [], observations: [], focus: null, strength: null}));
     await analyzePractice(learnerId, id, false);
     await changeReport(learnerId, id, {action: "dispute", turnIndex: 2, revision: 1});
     expect((await loadReport(learnerId, id))?.practice.turns[3]).toMatchObject({
@@ -101,64 +102,14 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     expect((await loadReport(learnerId, id))?.practice.turns[3]).toMatchObject({check: {achieved: [], goalSources: []}});
   });
 
-  test("unassigned report corrections stay private and disappear on dispute", async () => {
+  test("the default report groups a verified correction by skill until dismissed", async () => {
     const id = await finished();
-    generate.mockResolvedValueOnce(analysis);
+    generate.mockResolvedValueOnce(JSON.stringify({ mistakes: [{ ...finding, memory: "accusative" }],
+      observations: [], strength: null, focus: null }));
     await analyzePractice(learnerId, id, false);
-    const visible = async () => (await reportCorrections(learnerId, [])).filter(row => row.sessionId === id);
-    expect(await visible()).toMatchObject([finding]);
-    expect(await reportCorrections("another", [])).toEqual([]);
-    await changeReport(learnerId, id, {action: "dispute", turnIndex: 0, revision: 1});
-    expect(await visible()).toEqual([]);
-  });
-
-  test("shared lessons, private observations and forgetting survive republication", async () => {
-    const id = await finished();
-    const item = {turnIndex:0,said:"ein Apfel",category:"Grammatical cases",pattern:"Accusative articles", outcome:"mistake" as const};
-    const document = JSON.stringify({mistakes:[finding],strength:null,focus:null,learning:[item,item]});
-    generate.mockResolvedValueOnce(["```json", document, "```"].join("\n"));
-    await analyzePractice(learnerId,id,false);
-    const history = (await learningHistory(learnerId)).filter(row=>row.sessionId===id);
-    expect(history).toHaveLength(1);
-    expect(history[0]?.correction).toBeUndefined();
-    const detailed = (await learningHistory(learnerId, true)).find(row => row.sessionId === id);
-    expect(detailed?.correction).toEqual({better: finding.better, explanation: finding.explanation});
-    expect((await catalogue(learnerId)).patterns.filter(p=>p.pattern===item.pattern)).toMatchObject([{revisit: true}]);
-    expect((await catalogue("another")).patterns.find(p=>p.pattern===item.pattern)?.revisit).toBeNull();
-    expect(await learningHistory("another")).toEqual([]);
-    const row = history[0]!;
-    expect((await reportCorrections(learnerId, await learningHistory(learnerId, true))).some(r => r.sessionId === id)).toBe(false);
-    await forgetMemory(learnerId,row.patternId);
-    expect((await reportCorrections(learnerId, [])).some(r => r.sessionId === id)).toBe(false);
-    const connection = connectDatabase(process.env.DATABASE_URL);
-    try {
-      await connection.db.transaction(tx=>publishMemory(tx,learnerId,id,row.date!,[{...item,correctionKey:"key"}]));
-      expect((await learningHistory(learnerId)).filter(r=>r.sessionId===id)).toEqual([]);
-    } finally { await connection.close(); }
-  });
-
-  test("a failed observation foreign key does not discard other patterns", async () => {
-    const id = await finished();
-    const item = {turnIndex: 0, said: "ein Apfel", category: "Grammatical cases", pattern: "Accusative articles",
-      outcome: "mistake" as const, correctionKey: "test"};
-    const connection = connectDatabase(process.env.DATABASE_URL);
-    try {
-      const errors = await connection.db.transaction(tx => publishMemory(tx, learnerId, id, new Date().toISOString(),
-        [item, {...item, pattern: "Dative articles", turnIndex: 999}]));
-      expect(errors).toBe(1);
-      expect((await learningHistory(learnerId)).filter(row => row.sessionId === id).map(row => row.title))
-        .toEqual([item.pattern]);
-    } finally { await connection.close(); }
-  });
-
-  test("dismissal removes only supported learning evidence", async()=>{
-    const id = await finished();
-    generate.mockResolvedValueOnce(JSON.stringify({mistakes:[finding],strength:null,focus:null,
-      learning:[{...correction,outcome:"mistake",category:"Grammatical cases",pattern:"Accusative articles"}]}));
-    await analyzePractice(learnerId,id,false);
-    expect((await learningHistory(learnerId)).some(r=>r.sessionId===id)).toBe(true);
-    await changeReport(learnerId,id,{action:"dismiss",revision:1,...correction});
-    expect((await learningHistory(learnerId)).some(r=>r.sessionId===id)).toBe(false);
+    expect((await loadReport(learnerId, id))?.detail.evidence).toMatchObject([{ said: correction.said, outcome: "mistake" }]);
+    await changeReport(learnerId, id, { action: "dismiss", revision: 1, ...correction });
+    expect((await loadReport(learnerId, id))?.detail.evidence).toEqual([]);
   });
 
   test("reset during analysis blocks publication while retaining corrections", async () => {
@@ -166,17 +117,17 @@ describe.skipIf(!withDatabase)("saved turns in Postgres", () => {
     const model = pauseModel();
     const job = analyzePractice(learnerId, id, false);
     await model.started;
-    await forgetMemory(learnerId);
-    model.release(JSON.stringify({mistakes:[finding],strength:null,focus:null,
-      learning:[{...correction,outcome:"mistake",category:"Grammatical cases",pattern:"Accusative articles"}]}));
+    await usingDatabase(db => db.transaction(tx => forgetAll(tx, learnerId)));
+    model.release(JSON.stringify({ mistakes: [{ ...finding, memory: "accusative" }],
+      observations: [], strength: null, focus: null }));
     await job;
     expect((await loadReport(learnerId, id))?.analysis?.mistakes).toEqual([finding]);
-    expect(await learningHistory(learnerId)).toEqual([]);
+    expect((await loadReport(learnerId, id))?.detail.evidence).toEqual([]);
   });
 
-  test("invalid learning output preserves the report", async () => {
+  test("invalid Memory output preserves the report", async () => {
     const id = await finished();
-    generate.mockResolvedValueOnce(JSON.stringify({mistakes:[finding],strength:null,focus:null,learning:"invalid"}));
+    generate.mockResolvedValueOnce(JSON.stringify({mistakes:[finding],strength:null,focus:null,observations:"invalid"}));
     await analyzePractice(learnerId,id,false);
     expect(await loadReport(learnerId,id)).toMatchObject({status:"ready",analysis:{mistakes:[finding],memoryIncomplete:true,memoryIssue:"classification"}});
   });

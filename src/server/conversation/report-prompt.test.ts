@@ -1,12 +1,11 @@
 import {expect, test} from "vitest";
 import {reportMessages} from "./report-prompt";
 import {reportTranscript} from "./report";
-import {memoryChoices} from "./learning";
 import {readCurriculum} from "../curriculum";
 import {practicePlan} from "./goals";
 import {buildSession} from "./engine";
 
-test("report classification uses submitted dialogue and learner-specific revisit flags", async () => {
+test("report classification uses submitted dialogue and only fixed skills", async () => {
   const spec = buildSession({...await readCurriculum(), scenarioId:"order-coffee", unitId:"a1-u09-food",
     now:new Date(), id:"example"})!;
   const rows = [
@@ -14,10 +13,10 @@ test("report classification uses submitted dialogue and learner-specific revisit
     {index:1,speaker:"partner" as const,text:"Und sonst?"},
     {index:2,speaker:"learner" as const,text:"disputed wording",disputed:true},
   ];
-  const choices = memoryChoices([{pattern:"Dative basics", category:"Cases", revisit:true}]);
-  const messages = reportMessages(spec,reportTranscript(rows),choices);
-  expect(messages[0]?.content).toContain("Copy said verbatim");
-  expect(messages[1]?.content).toContain('"revisit":true');
+  const messages = reportMessages(spec,reportTranscript(rows));
+  expect(messages[0]?.content).toContain("Copy submitted wording exactly");
+  expect(messages[1]?.content).toContain('"id":"dative"');
+  expect(messages[1]?.content).not.toMatch(/revisit|catalogue|patternId/);
   expect(messages[1]?.content).toContain("Ich möchte Tee.");
   expect(messages[1]?.content).not.toContain("private recognition");
   expect(messages[1]?.content).not.toContain("disputed wording");
@@ -28,7 +27,7 @@ test("A1 reports use the actual visit without private instructions or conflictin
   const plan = practicePlan("new-colleague", 1);
   const spec = buildSession({...await readCurriculum(), scenarioId: "new-colleague", unitId: "a1-u01-introductions",
     now: new Date(), id: "intro", plan: {...plan, previous: []}})!;
-  const context = reportMessages(spec, [], [])[1]!.content;
+  const context = reportMessages(spec, [])[1]!.content;
   expect(context).toContain(plan.scene!.setting);
   expect(context).toContain(plan.scene!.setup);
   expect(context).toContain(plan.goals[0]);

@@ -73,12 +73,13 @@ const rows = [
 ];
 const request = { ...target, ...dismissed, action: "recheck" as const };
 
-test("a targeted recheck sends only the learner text, cue and phrase, without anchoring to the old correction", async () => {
+test("a targeted recheck includes fixed skills, learner text, cue and phrase, without anchoring to the old correction", async () => {
   const generate = vi.fn<Generate>().mockResolvedValue(JSON.stringify({ correction: null }));
   expect(await recheck(rows, "A1", request, generate)).toBeNull();
   expect(generate).toHaveBeenCalledOnce();
   const content = generate.mock.calls[0]![0][1]!.content;
   expect(JSON.parse(content)).toEqual({
+    skills: expect.arrayContaining([expect.objectContaining({ id: "present" })]),
     level: "A1", partner: rows[1]!.text, learner: { turnIndex: 2, said: rows[2]!.text }, phrase: first.said,
   });
 });
@@ -90,7 +91,7 @@ test("a malformed reply gets one retry, and only the verified correction is retu
 });
 
 test.each([null, "{}", ...[
-  { ...first, turnIndex: 0 }, { ...first, said: "ein Zoo" },
+  { ...first, memory: "invented" }, { ...first, turnIndex: 0 }, { ...first, said: "ein Zoo" },
   { ...first, said: "Gibt es" }, { ...first, better: first.said },
 ].map(correction => JSON.stringify({ correction }))])("unusable recheck output is bounded and fails explicitly (%s)", async raw => {
   const generate = vi.fn<Generate>().mockResolvedValue(raw);

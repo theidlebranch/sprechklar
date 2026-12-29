@@ -118,7 +118,7 @@ On 2026-12-09, the same ten local text fixtures passed the automated overshoot t
 
 ## Learning evidence in the report call
 
-Include the learner's recently used patterns first in a bounded shared catalogue. The same analysis response includes `learning` items with an exact learner quote (`said`, `turnIndex`), `outcome` (mistake, independent or prompted), `category` and `pattern`. Use a lesson-sized topic such as Dative prepositions across different prepositions. Reuse existing titles. New shared titles must be composed of generic teaching terms from the server vocabulary. This privacy filter can reject unfamiliar terminology. Expand its vocabulary independently of the database. Only server-authored description templates and validated labels enter the shared catalogue. Case and whitespace variants reuse the same identity. Semantic duplicates are possible and no existing titles are overwritten.
+Use the fixed [Memory skills](memory-v1.md) in the single report call. Each mistake has a memory field with one skill ID, word for vocabulary or null for report-only feedback. Successful uses appear in observations with turnIndex, quote, skillId and outcome (correct or prompted). Only submitted learner quotes qualify. Never send earlier Memory evidence or request model-created titles. Targeted rechecks use the same fixed IDs and require acceptance.
 
 Mistakes must match a retained correction. Exclude writing-only corrections and changes that differ only after surface formatting. A correct phrase echoed from the preceding partner is prompted. Never send recognition drafts. Validate memory independently of report corrections and use a transaction savepoint so publication failures keep usable reports.
 

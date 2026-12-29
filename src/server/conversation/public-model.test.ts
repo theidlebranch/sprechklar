@@ -26,12 +26,3 @@ test("hosted JSON and streaming requests use the installed dispatcher's protocol
     agent.assertNoPendingInterceptors();
   } finally { await agent.close(); }
 });
-
-test("structured learning requires a catalogue ID or a complete new label", async () => {
-  const {learningEntry, memoryClassification} = await import("./structured-model");
-  const item = {turnIndex: 0, said: "Guten Tag", outcome: "independent"};
-  expect(learningEntry.safeParse({...item, patternId:null, category:null, pattern:null}).success).toBe(false);
-  expect(learningEntry.safeParse({...item, patternId:0}).success).toBe(true);
-  expect(learningEntry.safeParse({...item, category:"Communication", pattern:"Greetings"}).success).toBe(true);
-  expect(memoryClassification.safeParse({assignments:[], successes:[{...item, outcome:"mistake", patternId:0}]}).success).toBe(false);
-});

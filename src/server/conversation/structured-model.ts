@@ -4,34 +4,27 @@ import { fetch as publicFetch } from "undici";
 import { z } from "zod";
 import { OPENROUTER_BASE_URL } from "../../lib/settings/model-options";
 import { publicModelDispatcher } from "./endpoint";
+import { Classification, Success } from "./memory-report";
 import type { Message } from "./engine";
 
 const quote = z.object({ turnIndex: z.int().nonnegative(), said: z.string() });
 const finding = quote.extend({ explanation: z.string() });
 const point = quote.extend({ id: z.string() });
-const patternId = z.int().nonnegative().nullable();
-const observation = quote.extend({outcome: z.enum(["mistake", "independent", "prompted"])});
-export const learningEntry = z.union([
-  observation.extend({patternId: z.int().nonnegative()}),
-  observation.extend({category: z.string().min(3), pattern: z.string().min(3)}),
-]);
-export const memoryClassification = z.object({
-  assignments: z.array(z.object({correction: z.int().nonnegative(), patternId: z.int().nonnegative()})),
-  successes: z.array(quote.extend({outcome: z.enum(["independent", "prompted"]), patternId: z.int().nonnegative()})),
-});
+const commonReport = {
+  strength: finding.nullable(), focus: finding.nullable(),
+  englishFallbackTurns: z.array(z.int().nonnegative()),
+  abilities: z.array(point),
+  grammar: z.array(point.extend({outcome: z.enum(["corrected", "independent", "prompted"])})),
+};
 const schemas = {
-  memory: memoryClassification,
+  report: z.object({
+    ...commonReport,
+    mistakes: z.array(finding.extend({ better: z.string(), writingOnly: z.boolean(), memory: Classification })),
+    observations: z.array(Success),
+  }),
   goals: z.object({ achieved: z.array(z.object({
     goal: z.int().nonnegative(), said: z.string(), better: z.string().nullable(),
   })) }),
-  report: z.object({
-    mistakes: z.array(finding.extend({ better: z.string(), writingOnly: z.boolean(), patternId })),
-    strength: finding.nullable(), focus: finding.nullable(),
-    englishFallbackTurns: z.array(z.int().nonnegative()),
-    abilities: z.array(point),
-    grammar: z.array(point.extend({outcome: z.enum(["corrected", "independent", "prompted"])})),
-    learning: z.array(learningEntry),
-  }),
 };
 
 export type StructuredTask = keyof typeof schemas;

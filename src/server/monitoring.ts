@@ -34,7 +34,7 @@ export function reportDatabaseHealthFailure(error: unknown) {
 
 // Provider errors, validation messages and SQL exceptions can contain private text.
 export function reportLearningFailure(
-  stage: "catalogue" | "validation" | "extraction" | "persistence" | "decision" | "report",
+  stage: "validation" | "persistence" | "decision" | "report",
   counts: Record<string, number> = {},
   cause?: unknown,
 ) {

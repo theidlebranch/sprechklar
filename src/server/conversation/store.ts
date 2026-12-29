@@ -1,11 +1,9 @@
-import { unwrapJson } from "./structured";
+import { installed } from "../memory-v1/boundaries";
+import { eligibleCorrections, publishV1 } from "../memory-v1/storage";
+import { generateMemoryReport } from "./memory-report";
 import { reportLearningFailure } from "../monitoring";
-import { reportMessages } from "./report-prompt";
 import { reportDetail } from "./report-detail";
-import { catalogue, publishMemory } from "../memory";
-import { memoryChoices, readLearning, type Finding } from "./learning";
 import { Feedback } from "../../lib/schemas/feedback";
-import { mergeFeedback } from "./feedback";
 import { RecallResultSchema } from "../../lib/recall";
 import { buildGuidedSession, buildOpenSession } from "./open";
 import { followUp } from "../../lib/follow-up";
@@ -26,7 +24,7 @@ import { profiles, sessionAnalytics, sessions, turns } from "../db/schema";
 import { checkReply, buildSession, converse, LessonSession, simplifyReply } from "./engine";
 import type { DraftUpdate, Message } from "./engine";
 import { PracticeError } from "../errors";
-import { parseAnalysis, reportMetrics, reportTranscript, REPORT_OUTPUT_TOKENS } from "./report";
+import { parseAnalysis, reportMetrics, REPORT_OUTPUT_TOKENS } from "./report";
 import { activeModel } from "../settings/model-settings";
 
 const LEASE_MS = 105_000;
@@ -342,17 +340,6 @@ export async function loadReport(learnerId: string, id: string) {
   }));
 }
 
-export async function prepareReport(learnerId: string, id: string) {
-  const [generate, known] = await Promise.all([
-    usingDatabase(db => activeModel(db, { sessionId: id, operation: "report", maxTokens: REPORT_OUTPUT_TOKENS })),
-    catalogue(learnerId).catch(error => {
-      reportLearningFailure("catalogue", {}, error);
-      return undefined;
-    }),
-  ]);
-  return { generate, choices: memoryChoices(known?.patterns ?? []) };
-}
-
 export async function analyzePractice(learnerId: string, id: string, retry: boolean, revision?: number) {
   const claim = await usingDatabase((db) => db.transaction(async (tx) => {
     const session = await lockSession(tx, learnerId, id);
@@ -373,55 +360,40 @@ export async function analyzePractice(learnerId: string, id: string, retry: bool
   }));
   if (!claim) return;
 
-  let findings: Finding[] | undefined;
-  let fallback: number[] | undefined;
-  let analysis: ReturnType<typeof parseAnalysis> = null;
+  let v1: Awaited<ReturnType<typeof generateMemoryReport>> = null;
   try {
-    const { generate, choices } = await prepareReport(learnerId, id);
-    const { level } = claim.lesson;
-    const transcript = reportTranscript(claim.rows).filter(row => !claim.feedback.edited.includes(row.index));
-    const reply = await generate(reportMessages(claim, transcript, choices));
-    const document = reply ? unwrapJson(reply) : "";
-    const parsed = parseAnalysis(document, transcript, level);
-    if (!parsed) reportLearningFailure("report", { empty: Number(!document), invalid: Number(!!document) });
-    if (parsed) {
-      analysis = mergeFeedback(parsed, claim.feedback);
-      fallback = parsed.englishFallbackTurns;
-      try {
-        const memory = readLearning(document, transcript, analysis, claim.feedback, choices);
-        findings = memory.result;
-        if (memory.incomplete) {
-          reportLearningFailure("validation", memory.issues);
-          analysis.memoryIssue = memory.issues.missingQuote || memory.issues.unmatchedCorrection ? "evidence" : "classification";
-          analysis.memoryIncomplete = true;
-        }
-      } catch {
-        reportLearningFailure("extraction");
-        analysis.memoryIssue = "classification";
-        analysis.memoryIncomplete = true;
-      }
-    }
+    const generate = await usingDatabase(db => activeModel(db, {
+      sessionId: id, operation: "report", maxTokens: REPORT_OUTPUT_TOKENS,
+    }));
+    v1 = await generateMemoryReport(generate, claim, claim.rows, claim.feedback);
+    if (!v1) reportLearningFailure("report");
+    else if (v1.analysis.memoryIncomplete) reportLearningFailure("validation", v1.issues);
   } catch {
     reportLearningFailure("report");
   }
+  const analysis = v1?.analysis;
+  const fallback = analysis?.englishFallbackTurns;
   await usingDatabase((db) => db.transaction(async (tx) => {
     const [session] = await tx.select().from(sessions).where(ownedSession(learnerId, id)).for("update");
     if (!session || session.transcriptDeletedAt) return;
     const metrics = analysis ? reportMetrics(claim.rows, claim.recallTargets, analysis.mistakes) : undefined;
     const [saved] = await tx.update(sessionAnalytics).set({
+      ...(v1 && { feedback: { ...claim.feedback, memoryEligible: eligibleCorrections(v1) } }),
       metrics, status: analysis ? "ready" : "failed", analysis: analysis ?? undefined, lease: null,
       revision: claim.revision + 1,
     }).where(and(eq(sessionAnalytics.sessionId, id), eq(sessionAnalytics.lease, claim.lease),
       eq(sessionAnalytics.revision, claim.revision))).returning({ id: sessionAnalytics.sessionId });
-    if (saved && analysis && findings && session.endedAt) {
-      const ended = session.endedAt;
-      const items = findings;
+    if (saved && analysis && v1) {
+      const result = v1;
       try {
-        const failed = await tx.transaction(inner => publishMemory(inner, learnerId, id, ended, items));
-        if (failed) await tx.update(sessionAnalytics).set({analysis:{...analysis,memoryIncomplete:true,memoryIssue:"storage"}}).where(eq(sessionAnalytics.sessionId,id));
+        await tx.transaction(async inner => {
+          if (!await installed(inner)) throw new Error("Memory migration 0012 is missing.");
+          await publishV1(inner, learnerId, id, claim.revision + 1, result);
+        });
       } catch (error) {
-        reportLearningFailure("persistence", { attempted: items.length }, error);
-        await tx.update(sessionAnalytics).set({analysis:{...analysis,memoryIncomplete:true,memoryIssue:"storage"}}).where(eq(sessionAnalytics.sessionId,id));
+        reportLearningFailure("persistence", { attempted: result.observations.length + result.words.length }, error);
+        await tx.update(sessionAnalytics).set({ analysis: { ...analysis, memoryIncomplete: true, memoryIssue: "storage" } })
+          .where(eq(sessionAnalytics.sessionId, id));
       }
     }
     if (saved && analysis && fallback) {

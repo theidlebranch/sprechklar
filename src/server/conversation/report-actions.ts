@@ -1,13 +1,11 @@
+import { syncFeedback } from "../memory-v1/storage";
 import { goalSource } from "../../lib/schemas/session";
-import { reportLearningFailure } from "../monitoring";
 import { goalProgress } from "./goals";
-import { publishMemory } from "../memory";
-import { acceptedFinding, correctionKey } from "./learning";
 import { and, eq } from "drizzle-orm";
 import { Feedback, type FeedbackAction } from "../../lib/schemas/feedback";
 import { CheckResult } from "../../lib/schemas/session";
 import { usingDatabase, type Transaction } from "../db/client";
-import { observations, sessionAnalytics, sessions, turns } from "../db/schema";
+import { sessionAnalytics, sessions, turns } from "../db/schema";
 import { PracticeError } from "../errors";
 import { activeModel } from "../settings/model-settings";
 import { applyFeedback, recheck, related } from "./feedback";
@@ -44,6 +42,7 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
         revision, metrics: { version, learnerTurns, sentences, distinctWords, ...goalProgress(spec.plan?.goals ?? [], completedGoals(rows)) },
         analysis: null, feedback: null, lease: null, status: "empty" as const,
       };
+      await syncFeedback(tx, learner, id, input);
       await tx.delete(turns).where(eq(turns.sessionId, id));
       await tx.update(sessions).set({ transcriptDeletedAt: new Date().toISOString() }).where(eq(sessions.id, id));
       await tx.insert(sessionAnalytics).values({ sessionId: id, ...values })
@@ -89,35 +88,13 @@ export async function changeReport(learner: string, id: string, input: FeedbackA
     } else if (check && partner) await tx.update(turns).set({ check }).where(at(id, partner.index));
 
     const next = applyFeedback(analysis, feedback, input);
-    const source = and(eq(observations.sessionId,id),eq(observations.turnIndex,turnIndex));
-    if (input.action === "edit" || input.action === "dispute") await tx.delete(observations).where(source);
-    if (input.action === "dismiss") await tx.delete(observations).where(and(source,eq(observations.correctionKey,correctionKey(input))));
-    if (input.action === "accept" && feedback.suggestion) {
-      const findings = acceptedFinding(feedback.suggestion);
-      const ended = session.endedAt;
-      if (ended && findings.length) {
-        try {
-          await tx.transaction(inner=>publishMemory(inner,learner,id,ended,findings,"append"));
-        } catch (error) {
-          reportLearningFailure("persistence", { attempted: findings.length }, error);
-          if (next.analysis) {
-            next.analysis.memoryIncomplete = true;
-            next.analysis.memoryIssue = "storage";
-          }
-        }
-      }
-      const items = await tx.select().from(observations).where(source);
-      for (const item of items) {
-        if (!item.correctionKey && related({turnIndex,said:item.evidence},feedback.suggestion))
-          await tx.delete(observations).where(eq(observations.id,item.id));
-      }
-    }
     const metrics = reportMetrics(rows, spec.recallTargets, next.analysis?.mistakes);
     const eligible = rows.some(row => row.speaker === "learner" && !row.disputed && !next.feedback.edited.includes(row.index));
     const status = report?.status === "ready" || !eligible ? "ready" : "failed";
     const values = { ...next, revision, metrics, lease: null, status } as const;
     await tx.insert(sessionAnalytics).values({ sessionId: id, ...values })
       .onConflictDoUpdate({ target: sessionAnalytics.sessionId, set: values });
+    await syncFeedback(tx, learner, id, input, feedback.suggestion);
   }));
 
   if (!claim) return;
