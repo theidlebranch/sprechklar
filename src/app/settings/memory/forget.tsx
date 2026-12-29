@@ -9,7 +9,7 @@ export function Forget({ skill }: { skill?: string }) {
   const label = skill ? "Forget this skill" : "Delete all learning memory";
   if (!confirming)
     return (
-      <button type="button" className="text-sm underline" onClick={() => setConfirming(true)}>
+      <button type="button" className="text-sm text-muted hover:text-error" onClick={() => setConfirming(true)}>
         {label}
       </button>
     );
