@@ -141,7 +141,7 @@ Apply migration 0012 before enabling Memory on another installation. Without it,
 
 The board starts with the approved 18 topics. Every additional skill with evidence appears in its catalogue group. Extra rows can require scrolling. How to keep a much larger board on one screen is still open. After the last example is removed, its ring stays until reload so keyboard focus can return there.
 
-Select a ring or Words to browse newest first. Arrow keys move through the full list. An example outside the ten dots has no pulse. Escape closes the dialog. Open conversation follows the report's existing turn link, which opens the transcript, scrolls and highlights the submitted turn. YouTube searches use only the catalogue search terms.
+Select a ring to follow the dots clockwise from the top, then browse examples outside the ring newest first. Words opens newest first. Arrow keys move through the full list. An example outside the ten dots has no pulse. Escape closes the dialog. Open conversation follows the report's existing turn link, which opens the transcript, scrolls and highlights the submitted turn. YouTube searches use only the catalogue search terms.
 
 This is wrong asks for confirmation. Removing an example uses the Phase 3 rejection fingerprint for correct uses, prompted uses, mistakes and words. It removes only the selected Memory evidence and leaves the report intact. A refresh recalculates the ring from the remaining examples.
 

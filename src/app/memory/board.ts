@@ -21,10 +21,12 @@ export function memoryBoard({ rows, words, focus }: Memory) {
   const bySkill = new Map(rows.map(row => [row.skill.id, row]));
   const items = skills.map(skill => {
     const row = bySkill.get(skill.id) ?? summarise<Observation & { id: string }>([]);
+    const ringIds = new Set(row.ring.map(use => use.id));
+    const outside = row.evidence.filter(use => !ringIds.has(use.id));
     return {
       ...skill, short: names[skill.id] ?? skill.title, starter: !!names[skill.id],
       status: row.status, trend: row.trend, attempts: row.attempts, correct: row.correct, sessions: row.sessions,
-      ring: row.ring.map(example), evidence: row.evidence.map(example),
+      ring: row.ring.map(example), evidence: [...row.ring, ...outside].map(example),
     };
   });
   return { items, focusIds: focus.map(row => row.skill.id),

@@ -28,7 +28,7 @@ function Ring({ item, current }: { item: MemoryItem; current?: Example }) {
       const result = example?.outcome ?? "empty";
       return <circle key={index} {...point} data-result={result}
         data-current={!!current && example?.observationId === current.observationId}
-        r={result === "mistake" ? 5.4 : 7} style={current ? undefined : { animationDelay: index * 35 + "ms" }} />;
+        r="7" style={current ? undefined : { animationDelay: index * 35 + "ms" }} />;
     })}
     <text x="50" y="58" textAnchor="middle">{item.level}</text>
   </svg>;
@@ -121,9 +121,9 @@ function Detail({ item, examples, focus, onClose }: {
           </a>
         </div>
         <div className={styles.nav}>
-          <button aria-label="Newer" disabled={index === 0} onClick={() => setPosition(index - 1)}><ArrowLeft size={18} /></button>
+          <button aria-label="Previous example" disabled={index === 0} onClick={() => setPosition(index - 1)}><ArrowLeft size={18} /></button>
           <span aria-live="polite">{index + 1} of {examples.length}</span>
-          <button aria-label="Older" disabled={index === examples.length - 1} onClick={() => setPosition(index + 1)}><ArrowRight size={18} /></button>
+          <button aria-label="Next example" disabled={index === examples.length - 1} onClick={() => setPosition(index + 1)}><ArrowRight size={18} /></button>
         </div>
       </> : <p className={styles.empty}>{!item ? "No vocabulary examples yet." :
         "No proof for this topic yet."}</p>}

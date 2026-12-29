@@ -24,3 +24,13 @@ test("every catalogue skill can display its evidence with the original identity 
     expect(item.attempts).toBe(0);
   }
 });
+
+test("next follows the ring from the top before showing skipped examples once", () => {
+  const uses = [1, 2, 3, 4].map(turn => ({
+    id: String(turn), skillId: skills[0].id, date: "2026-03-01T10:00:00Z",
+    sessionId: "example", turn, correction: undefined, quote: "Ich fahre.", outcome: "correct" as const,
+  }));
+  const { items: [item] } = memoryBoard({ ...buildMemory(uses), words: [] });
+  expect(item?.ring.map(use => use.turn)).toEqual([2, 3, 4]);
+  expect(item?.evidence.map(use => use.turn)).toEqual([2, 3, 4, 1]);
+});

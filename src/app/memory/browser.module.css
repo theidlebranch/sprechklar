@@ -18,7 +18,7 @@
 .browser [data-result=correct] { --dot: var(--sage); }
 .browser [data-result=prompted] { --dot: var(--help); }
 .browser [data-result=empty] { --dot: var(--empty); }
-.key i[data-result=mistake] { background: none; border: 3px solid var(--error); }
+.browser [data-result=mistake] { --dot: var(--error); }
 
 .board {
   display: grid;
@@ -65,13 +65,13 @@
 .glow { fill: color-mix(in srgb, var(--sage) 12%, var(--surface)); }
 .glow ~ text { fill: var(--sage); }
 .ring [data-result] { fill: var(--dot); transform-box: fill-box; transform-origin: center; }
-.ring [data-result=mistake] { fill: none; stroke: var(--error); stroke-width: 3.5; }
 .ring [data-current=true] { transform: scale(1.33); }
 .words { display: flex; margin: 16px auto 0; background: var(--surface); border-radius: 99px; }
 .words:hover, .open:hover { background: var(--wash); }
 
 .sheet {
   width: min(440px, 92vw);
+  margin: 4dvh auto 0;
   max-height: 92dvh;
   padding: 0;
   border: var(--card-border);
