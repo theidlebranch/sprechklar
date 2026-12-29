@@ -2,7 +2,6 @@ import { grammarTopic } from "../../lib/grammar";
 import { resolveLearnerId } from "../../server/access";
 import { listCompletedPractice } from "../../server/conversation/store";
 import { HistoryList } from "./history-list";
-import "./history.css";
 
 export async function SessionHistory() {
   const learner = await resolveLearnerId();

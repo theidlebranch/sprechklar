@@ -80,8 +80,8 @@ export function HistoryList({ sessions }: { sessions: Session[] }) {
   </section>;
 
   const visible = sessions.filter(row => filter === "All" || row.completed === (filter === "Completed"));
-  return <div className="history">
-    <div role="group" aria-label="Filter sessions" className="session-filters">
+  return <div className="history grid gap-6 text-sm">
+    <div role="group" aria-label="Filter sessions" className="session-filters flex gap-1.5">
       {filters.map(name => <button key={name} aria-pressed={name === filter} onClick={() => select(name)}>{name}</button>)}
     </div>
     {!visible.length && <p role="status">No {filter.toLowerCase()} conversations.</p>}
