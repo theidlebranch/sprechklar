@@ -8,7 +8,6 @@ import { PageHeader } from "../../components/layout/page-container";
 import { SegmentedControl } from "../../components/ui/foundations";
 import type { getMetrics } from "../../server/metrics";
 import { summarize } from "./summary";
-import "./usage.css";
 
 type Summary = ReturnType<typeof summarize>;
 type Group = Summary["breakdown"][number];
@@ -92,7 +91,7 @@ function UsageRow({group, total, byModel, first}: {group: Group; total: number; 
   const tokens = group.input + group.output;
   return <details open={first}>
     <summary className="usage-grid">
-      <span className="usage-name"><ChevronRight size={13} aria-hidden/>
+      <span className="usage-name flex items-center gap-3 font-medium"><ChevronRight size={13} aria-hidden/>
         <UsageIcon label={group.label} model={byModel}/>{group.label}
       </span>
       <span><span className="sr-only">Calls </span>{format(group.calls)}</span>
@@ -160,7 +159,7 @@ export function Dashboard({ today, periods, rows }: Awaited<ReturnType<typeof ge
           <h2>Where tokens go</h2>
           <SegmentedControl label="Breakdown" options={modes} value={mode} onChange={setMode}/>
         </div>
-        <div className="usage-table">
+        <div className="usage-table [border:var(--divider)] rounded-card bg-surface overflow-hidden text-secondary">
           <div className="usage-grid usage-columns">
             <span>{byModel ? "Model" : "Task"}</span><span>Calls</span><span>Tokens</span><span>Share</span>
           </div>

@@ -962,6 +962,82 @@
 }
 
 @layer components {
+  /* usage */
+  .shell.usage-page {
+    --divider: 1px solid var(--line);
+    @apply grid grid-cols-[minmax(0,1fr)] gap-5 text-secondary leading-[1.5] [font-variant-numeric:tabular-nums];
+  }
+  .usage-row,.usage-total,.usage-axis {
+    @apply flex flex-wrap items-center justify-between gap-2.5 m-0;
+  }
+  .usage-page h2 { font:600 20px/1.35 "Geist Variable",sans-serif; @apply [letter-spacing:-.02em]; text-transform:none; @apply p-0 border-0; }
+  .usage-page .ui-segments { @apply [border:var(--divider)] p-[3px] rounded-lg gap-0 [background:transparent]; }
+  .usage-page .ui-segments label { @apply flex items-center justify-center text-secondary font-medium rounded-[5px] [padding:0_14px] min-h-8; }
+  .usage-page .ui-segments label:has(:checked) { @apply text-ink bg-wash; }
+  .usage-card { @apply [border:var(--divider)] bg-surface rounded-card [padding:16px_20px] text-muted; }
+  .usage-total { @apply items-baseline; }
+  .usage-total strong { @apply text-[36px] [letter-spacing:-.02em] text-ink; }
+  .usage-plot { @apply relative h-[clamp(110px,13vw,144px)] [margin:10px_0_12px] text-accent [border-bottom:var(--divider)]; }
+  .usage-plot svg,.usage-plot input { @apply absolute inset-0 w-full h-full m-0 p-0; }
+  .usage-plot input { @apply opacity-[0] cursor-crosshair; touch-action:pan-y; }
+  .usage-plot:has(:focus-visible) { @apply [outline:2px_solid_currentColor] [outline-offset:4px]; }
+  .usage-plot i { @apply absolute; transform:translate(-50%,-50%); @apply [background:currentColor] w-[11px] h-[11px] rounded-full; }
+  .usage-plot span { @apply absolute bg-ink text-paper [padding:5px_10px] rounded-[7px]; transform:translateX(-50%); @apply text-secondary whitespace-nowrap; }
+  .usage-axis { @apply text-secondary text-muted; }
+  .usage-hint { @apply inline; font:inherit; @apply border-0 rounded-none p-0 min-h-0 cursor-help; text-decoration:underline dotted; text-underline-offset:4px; }
+  .usage-hint:hover,.usage-hint:focus-visible { @apply text-ink [background:transparent]; }
+
+  .usage-list > .usage-row { @apply gap-4 mb-4; }
+  .usage-grid {
+    @apply grid grid-cols-[minmax(0,1fr)_56px_76px_110px] items-center gap-3 [padding:0_16px] text-right;
+  }
+  .usage-grid > :first-child { @apply text-left; }
+  .usage-columns { @apply h-10 text-label text-muted; }
+  .usage-table details { @apply [border-top:var(--divider)]; }
+  .usage-table summary { @apply min-h-14 cursor-pointer list-none; }
+  .usage-table summary::-webkit-details-marker { @apply hidden; }
+  .usage-table summary:hover { @apply bg-wash; }
+  .usage-table summary:focus-visible { @apply [outline:2px_solid_var(--accent)] [outline-offset:-2px]; }
+  .usage-name > svg { @apply flex-none mx-[-4px] text-muted; }
+  .usage-table details[open] .usage-name > svg { transform:rotate(90deg); }
+  .usage-icon {
+    @apply flex-none grid; place-items:center; @apply w-7.5 h-7.5 rounded-[7px] text-accent [background:color-mix(in_srgb,currentColor_12%,transparent)];
+  }
+  .usage-icon[data-model=true],.token-counts div:nth-child(2) svg { @apply text-sage; }
+  .usage-share { @apply flex items-center justify-end gap-2.5; }
+  .usage-bar { @apply w-15 h-1 bg-wash rounded-[2px] overflow-hidden; }
+  .usage-bar i { @apply block h-full bg-accent; }
+  .usage-expanded { @apply [padding:16px_16px_16px_33px] [border-top:var(--divider)]; }
+  .token-counts { @apply grid grid-cols-[repeat(auto-fit,minmax(110px,1fr))] gap-4; }
+  .token-counts dt { @apply flex items-center gap-1.5 text-muted text-[12px]; }
+  .token-counts svg { @apply w-[13px] h-[13px] text-accent; }
+  .token-counts dd { @apply mt-1; }
+  .usage-expanded p,.usage-list footer { @apply mt-3.5 text-label text-muted; }
+  .usage-expanded b { @apply font-medium text-ink; }
+  .usage-expanded > p b { @apply ml-1.5 font-normal; }
+  .usage-detail { @apply mt-4 [border-top:var(--divider)] text-label text-muted; }
+  .usage-detail p { @apply text-[12px] mb-1; }
+  .usage-detail > div { @apply flex gap-3 [padding:10px_0]; }
+  .usage-detail > div > div { @apply flex-1 min-w-0 grid gap-1; }
+  .usage-detail .usage-row { gap:4px 12px; }
+  .usage-io { @apply flex flex-wrap; gap:4px 16px; }
+
+  @media(max-width:600px) {
+    .usage-page .ui-segments label { @apply [padding:0_12px]; }
+    .usage-card { @apply p-3.5; }
+    .usage-axis { @apply grid grid-cols-[1fr_1fr] gap-1; }
+    .usage-axis span:nth-child(2) { @apply [grid-row:2] [grid-column:1/-1] text-center; }
+    .usage-axis span:last-child { @apply text-right; }
+    .usage-total strong { @apply text-[clamp(22px,6.5vw,28px)]; }
+    .usage-total { @apply gap-1; }
+  }
+  @media(max-width:520px) {
+    .usage-grid { @apply grid-cols-[minmax(0,1fr)_40px_64px_34px] gap-2; }
+    .usage-icon,.usage-bar { @apply hidden; }
+  }
+}
+
+@layer components {
   /* progress */
   .shell.progress-page {
     @apply grid grid-cols-[minmax(0,1fr)] gap-5 text-secondary leading-[1.5];
