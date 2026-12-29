@@ -21,20 +21,22 @@ export default async function SettingsPage() {
   const settings = await usingDatabase(readModelSettings).catch(() => null);
 
   return (
-    <PageContainer>
+    <PageContainer className="account-settings">
       <PageHeader title="Settings" />
-      <section className="settings-card" id="weekly">
-        <h2>Weekly goal</h2>
-        {goal === null ? <p role="alert">Your weekly goal is unavailable.</p> : <WeeklySettings initial={goal} />}
-      </section>
-      <section className="settings-card" aria-labelledby="model-heading">
-        <h2 id="model-heading">Conversation model</h2>
-        {settings
-          ? <><p>{hosted() && "Use your own OpenRouter key. OpenRouter receives your conversation text and may charge for usage."}</p>
-          {hosted() && <a className="get-key" href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Create an OpenRouter key ↗</a>}
-          <ModelSettingsForm beta={hosted()} initialSettings={settings} /></>
-          : <p className="practice-error" role="alert">Settings are unavailable. Check the database and run the latest migration.</p>}
-      </section>
+      <div className="grid items-start gap-5 lg:grid-cols-[minmax(16rem,1fr)_minmax(0,2fr)]">
+        <section className="settings-card mt-0" id="weekly">
+          <h2>Weekly goal</h2>
+          {goal === null ? <p role="alert">Your weekly goal is unavailable.</p> : <WeeklySettings initial={goal} />}
+        </section>
+        <section className="settings-card mt-0" aria-labelledby="model-heading">
+          <h2 id="model-heading">Conversation model</h2>
+          {settings
+            ? <><p>{hosted() && "Use your own OpenRouter key. OpenRouter receives your conversation text and may charge for usage."}</p>
+            {hosted() && <a className="get-key" href="https://openrouter.ai/settings/keys" target="_blank" rel="noreferrer">Create an OpenRouter key ↗</a>}
+            <ModelSettingsForm beta={hosted()} initialSettings={settings} /></>
+            : <p className="practice-error" role="alert">Settings are unavailable. Check the database and run the latest migration.</p>}
+        </section>
+      </div>
     </PageContainer>
   );
 }
