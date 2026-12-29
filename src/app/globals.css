@@ -286,7 +286,7 @@
 
   /* progress */
   .progress-page { @apply tabular-nums;--gold: light-dark(#c58d39, #e1b06b);--light-green: color-mix(in srgb, var(--sage) 56%, var(--surface)); }
-  .progress-panels section { @apply bg-surface border border-solid border-line p-[clamp(1.15rem,_2.4vw,_2rem)] rounded-[1.15rem] flex flex-col [box-shadow:0_2px_6px_#38231605] min-w-0; }
+  .progress-panels section { @apply bg-surface border border-solid border-line p-[clamp(1.15rem,_2.4vw,_2rem)] rounded-card flex flex-col [box-shadow:0_2px_6px_#38231605] min-w-0; }
   .progress-panels h2 { @apply [font:500_1.47rem/1.26_var(--serif)] text-ink tracking-[-.035em] [text-transform:none] p-0 border-0; }
   .progress-ranges button { @apply min-h-[1.9rem] [font:500_var(--text-secondary)_var(--mono)] text-muted py-0 px-[.58rem] rounded-[.45rem] border-none bg-transparent; }
   .progress-ranges button[aria-pressed=true], .progress-ranges button:hover:not(:disabled) { @apply bg-surface text-ink [box-shadow:0_1px_4px_#38231618]; }
@@ -826,6 +826,74 @@
     .topic-chips { @apply gap-1.5; }
     .topic-chips button { @apply text-[12px] [padding:6px_10px]; }
   }
+}
+
+@layer components {
+  /* progress */
+  .shell.progress-page {
+    @apply grid grid-cols-[minmax(0,1fr)] gap-5 text-secondary leading-[1.5];
+  }
+  .progress-page h2 { font:650 18px/1.35 "Geist Variable",sans-serif; @apply [letter-spacing:-.02em]; text-transform:none; @apply p-0 border-0; }
+  .progress-page .ui-segments { @apply [border:var(--card-border)] p-[3px] rounded-md gap-0 [background:transparent]; }
+  .progress-page .ui-segments label { @apply text-secondary font-medium rounded-md py-1.5 px-3; }
+  .progress-page .ui-segments label:has(:checked) { @apply text-ink bg-wash; }
+  .progress-page .progress-stats { @apply m-0; }
+  .progress-page .progress-stats dd { font:700 clamp(24px,3vw,32px)/1.3 "Geist Variable",sans-serif; @apply [letter-spacing:-.02em] mb-[5px]; }
+  .progress-page .progress-stats small { font:inherit; }
+  .progress-page .progress-stats dt,.progress-activity .progress-row p { @apply text-[inherit]; }
+  .progress-help { @apply opacity-[0]; }
+  .progress-stats dt:hover .progress-help,.progress-help:focus-visible { @apply opacity-[1]; }
+  .word-bar:empty { @apply bg-wash; }
+  .word-bar span { @apply bg-accent; }
+  .word-bar [data-group=growing] { @apply opacity-[.6]; }
+  .word-bar [data-group=new] { @apply opacity-[.25]; }
+  .word-legend { @apply flex flex-wrap; gap:6px 30px; @apply text-muted; }
+  .word-legend strong,.metric-options strong { @apply text-ink; }
+  .progress-activity,.trend { @apply [border:var(--card-border)] rounded-card p-5.5; }
+  .calendar-scroll { direction:rtl; @apply overflow-x-auto [margin:14px_-2px_12px]; }
+  .progress-grid { direction:ltr; @apply grid grid-rows-[repeat(7,16px)] [grid-auto-flow:column] [grid-auto-columns:16px] w-[max-content] mr-auto; }
+  .progress-grid i { @apply rounded-[3px]; }
+  .progress-grid i[data-count]:not([data-count="0"]) { @apply [background:light-dark(#238663,#80d3b5)]; }
+  .progress-grid button[aria-pressed=true]:not(:hover,:focus-visible) i { @apply [outline:none]; }
+  .calendar-caption { @apply text-muted text-secondary; }
+  .skills { @apply grid grid-cols-[repeat(3,1fr)]; gap:8px 24px; @apply mt-3.5; }
+  .skills li { @apply flex gap-[5px]; }
+  .progress-page #practice { @apply m-0; }
+  .progress-next,.speaking-note { @apply bg-wash rounded-card [padding:18px_22px]; }
+  .progress-next { @apply flex gap-3.5 items-center flex-wrap; }
+  .progress-next div { @apply [flex:1_1_200px] wrap-anywhere; }
+  .progress-next p { @apply text-muted; }
+  .progress-next a { @apply text-violet bg-gold [padding:12px_20px] rounded-md no-underline font-[650]; }
+  .progress-next button { @apply text-muted text-[20px] p-1 [border:none]; }
+  .speaking { @apply grid grid-cols-[minmax(0,1fr)] gap-5.5; }
+  .metric-options { @apply grid grid-cols-[repeat(4,minmax(0,1fr))] gap-2.5; }
+  .metric-options button { @apply [border:var(--card-border)] rounded-card text-muted text-[15px] [padding:14px_17px] text-left flex flex-col items-start gap-0 justify-between; }
+  .metric-options button:hover,.metric-options button[aria-pressed=true] { @apply [border-color:var(--accent)] bg-wash; }
+  .metric-options strong { @apply text-[clamp(20px,2.4vw,27px)] leading-[1.35] [letter-spacing:-.02em]; }
+  .progress-plot { @apply relative h-[clamp(170px,24vw,240px)] [margin:20px_8px_36px] text-accent [background:linear-gradient(var(--line)_1px,transparent_1px)_0_0/100%_50%] [border-bottom:var(--card-border)]; }
+  .progress-plot input { touch-action:pan-y; }
+  .speaking a { @apply text-accent no-underline; justify-self:start; }
+  .progress-page a:hover { text-decoration:underline; }
+  @media(max-width:850px) {
+    .progress-page .progress-stats,.metric-options,.skills { @apply grid-cols-[repeat(2,minmax(0,1fr))]; }
+    .progress-help { @apply opacity-[1]; }
+  }
+  @media(max-width:600px) {
+    .progress-page .ui-segments label { @apply text-secondary [padding:9px_13px]; }
+    .progress-page .progress-stats { gap:12px 6px; @apply [padding:18px_0]; }
+    .skills { @apply grid-cols-[1fr]; }
+    .trend,.progress-activity,.speaking-note,.progress-next { @apply p-3.5; }
+    .metric-options button { @apply text-label p-2.5; }
+    .metric-options strong { @apply text-[18px]; }
+    .speaking { @apply gap-4; }
+  }
+  .daily-tick { @apply absolute; inset-block:0; }
+  .daily-tick i { @apply absolute; transform:translate(-50%,-50%); @apply [background:currentColor] w-[5px] h-[5px] rounded-full; }
+  .daily-tick time,.daily-tick span { @apply absolute; transform:translateX(-50%); @apply text-muted; }
+  .daily-tick span { @apply bottom-0; }
+  .daily-tick time { @apply w-[max-content] whitespace-nowrap; top:calc(100% + 6px); @apply text-[clamp(11px,2vw,14px)] [font-variant-numeric:tabular-nums]; }
+  .daily-tick[data-selected=true] time { @apply text-ink font-semibold; }
+  .daily-tick[data-selected=true] i { @apply w-[11px] h-[11px]; }
 }
 
 @layer components {

@@ -12,7 +12,6 @@ import { Activity, Speaking } from "./charts";
 import { Dashboard } from "./dashboard";
 import { speakingDetails } from "./speaking";
 
-import "./progress.css";
 import { durationLabel, progressSummary } from "./progress";
 
 export const metadata = { title: "Progress · Sprechklar" };
@@ -53,8 +52,8 @@ export default async function Progress() {
   ] as const;
   return <PageContainer className="progress-page">
     <Dashboard details={<Speaking {...speakingDetails(sessions, summary.days)}/>}>
-      <section className="overview-stats">
-        <dl className="progress-stats grid grid-cols-4" aria-label="All time">
+      <section className="overview-stats rounded-card bg-surface px-5 [border:var(--card-border)]">
+        <dl className="progress-stats grid grid-cols-4 gap-4 py-5 max-sm:grid-cols-2" aria-label="All time">
           <div><MetricLabel name="Speaking time" description={`Active speaking and typing time from ${timed.length} timed conversations. Older sessions without timing are excluded.`}/>
             <dd>{durationLabel(active)}</dd></div>
           <div><dt>Conversations</dt><dd>{sessions.length}</dd></div>
@@ -66,7 +65,7 @@ export default async function Progress() {
       </section>
       <section>
         <h2>How well you know your words</h2>
-        <div className="word-bar" aria-hidden>{groups.map(([count,label]) =>
+        <div className="word-bar flex h-4.5 gap-0.5 rounded-[5px] overflow-hidden [margin:15px_0_12px]" aria-hidden>{groups.map(([count,label]) =>
           count ? <span key={label} data-group={label} style={{flex: count}}/> : null)}</div>
         <div className="word-legend">{groups.map(([count,label,detail]) =>
           <span key={label}><strong>{count} {label}</strong> · {detail}</span>)}</div>
