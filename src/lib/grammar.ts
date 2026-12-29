@@ -65,14 +65,3 @@ const ambiguousTitles = new Set(grammarTopics.filter(t =>
 export function memoryTitle(topic: GrammarTopic) {
   return ambiguousTitles.has(topic.title) && topic.practice ? topic.practice.point : topic.title;
 }
-
-export function memoryTopic(title: string) {
-  const normalize = (value: string) => value.normalize("NFC").toLowerCase().replace(/[^\p{L}\p{N}]+/gu, " ").trim();
-  const name = normalize(title);
-  const exact = grammarTopics.filter(item => item.practice && normalize(memoryTitle(item)) === name);
-  if (exact.length === 1) return exact[0];
-  const matches = grammarTopics.filter(item => item.practice &&
-    [item.title, item.german, item.practice.point].some(label => normalize(label) === name ||
-      (label === "Dative basics" && /^(the )?(dative|dativ)( case)?$/.test(name))));
-  return matches.length === 1 ? matches[0] : undefined;
-}
