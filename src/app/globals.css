@@ -753,6 +753,43 @@
 }
 
 @layer components {
+  /* practice */
+  .practice-library { --tint: var(--wash); }
+  .library-header nav, .library-header a, .library-group summary, .library-scenario,
+  .library-label, .library-scenario span { @apply flex items-center; }
+  .library-header nav { @apply bg-paper p-1 [border:var(--card-border)] rounded-lg; }
+  .library-header a { @apply no-underline py-1.5 px-4 rounded-md text-secondary font-medium text-muted; }
+  .library-header a:hover, .library-group button:hover { @apply bg-wash; }
+  .library-header a[aria-current], .library-group button[aria-pressed=true] { @apply [background:var(--tint)] text-accent font-semibold; }
+  .library-search svg { @apply absolute left-3.5; top:calc(50% - 8px); @apply text-muted; }
+  .library-search input { @apply w-full pl-10 bg-surface; }
+  .library-group { @apply py-1; }
+  .library-group + .library-group { @apply [border-top:var(--card-border)]; }
+  .library-group summary { @apply text-[15px] font-[620] gap-2.5 [padding:14px_12px] cursor-pointer; }
+  .library-group summary::-webkit-details-marker { @apply hidden; }
+  .library-group svg { @apply text-accent flex-none; }
+  .library-group:not([open]) svg { transform:rotate(-90deg); }
+  .library-group button { @apply w-full [padding:13px_14px] text-left; justify-content:start; @apply gap-4.5; font:inherit; @apply text-[15px] [border:none] [background:none] [color:inherit]; }
+  .library-group button span { font:13px var(--mono); @apply text-muted; }
+  .library-group small { @apply ml-auto text-muted font-[450] whitespace-nowrap [font-variant-numeric:tabular-nums]; }
+  .library-group button[aria-pressed=true] :is(span,small) { @apply [color:inherit]; }
+  .library-card { @apply sticky top-6; scroll-margin-top:16px; @apply [border:var(--card-border)] rounded-card [padding:26px_26px_8px] bg-surface; }
+  .library-card h2 { @apply text-xl leading-tight font-semibold; }
+  .library-card p { @apply text-muted [margin:9px_0_24px] text-[15px]; }
+  .library-card p[lang] { @apply text-sage mb-1.5; }
+  .library-scenario { @apply [border-top:var(--card-border)] [padding:18px_0] gap-3 justify-between font-[550]; }
+  .library-scenario small { @apply block text-label font-normal mt-[3px]; }
+  .library-scenario span { @apply gap-[5px] text-sage; }
+  .library-scenario button { @apply bg-gold text-violet [padding:8px_14px] text-secondary border-0; }
+  .library-scenario button:hover { filter:brightness(.92); }
+  @media(max-width:800px) {
+    .library-card { @apply static [padding:18px_18px_2px]; }
+    .library-header a { @apply [padding:8px_clamp(6px,2.4vw,14px)]; }
+    .library-group summary, .library-group button { @apply px-1.5 text-secondary; }
+  }
+}
+
+@layer components {
   /* open-practice */
   .topic-setup { --tint: var(--wash); }
   .topic-setup label, .topic-options summary, .topic-chips, .topic-levels, .topic-footer { @apply flex items-center gap-2; }

@@ -1,6 +1,7 @@
 "use client";
 
 import { ArrowRight, BookOpen, CheckCircle2, ChevronDown, Languages, Search } from "lucide-react";
+import { PageHeader } from "../components/layout/page-container";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { useRef, useState } from "react";
@@ -8,7 +9,6 @@ import { z } from "zod";
 import { Button, Input, StatusMessage } from "../components/ui/controls";
 import type { scenarioProgress } from "./lesson-progress";
 import { postPractice } from "./practice-request";
-import "./practice.css";
 
 export type Topic = {
   id: string;
@@ -52,20 +52,21 @@ export function PracticeBrowser({ topics, level, grammar, selected, tracking }: 
   }
 
   return <section aria-labelledby="practice-heading">
-    <header className="library-header">
-      <h1 id="practice-heading">Practice</h1>
-      <nav aria-label="Practice level">
-        {["A1", "A2", "B1"].map(id =>
-          <Link key={id} href={url(id, grammar)} aria-current={level === id ? "page" : undefined}>{id}</Link>)}
-      </nav>
-      <nav aria-label="Practice type">
-        <Link href={url(level, false)} aria-current={!grammar ? "page" : undefined}>Lessons</Link>
-        <Link href={url(level, true)} aria-current={grammar ? "page" : undefined}>Grammar</Link>
-      </nav>
-    </header>
-    <div className="library-grid">
-      <div>
-        {grammar && <div className="library-search">
+    <PageHeader id="practice-heading" title="Practice">
+      <div className="library-header flex flex-wrap items-center gap-2">
+        <nav aria-label="Practice level">
+          {["A1", "A2", "B1"].map(id =>
+            <Link key={id} href={url(id, grammar)} aria-current={level === id ? "page" : undefined}>{id}</Link>)}
+        </nav>
+        <nav aria-label="Practice type">
+          <Link href={url(level, false)} aria-current={!grammar ? "page" : undefined}>Lessons</Link>
+          <Link href={url(level, true)} aria-current={grammar ? "page" : undefined}>Grammar</Link>
+        </nav>
+      </div>
+    </PageHeader>
+    <div className="library-grid grid grid-cols-[1.15fr_1fr] items-start gap-6 max-[800px]:flex max-[800px]:flex-col-reverse max-[800px]:items-stretch">
+      <div className="min-w-0 rounded-card bg-surface px-3 [border:var(--card-border)]">
+        {grammar && <div className="library-search relative my-3">
           <Search size={16} aria-hidden />
           <Input type="search" aria-label="Search grammar topics" placeholder={`Search ${level} topics`}
             value={search} onChange={event => setSearch(event.target.value)} />
@@ -114,7 +115,7 @@ function ScenarioCard({ topic, grammar, level, tracking }: {
     }
   }
   return <>
-    <div className="library-label"><Icon size={17} aria-hidden />{level} · {grammar ? "Grammar" : "Lesson"} {topic.number}</div>
+    <div className="library-label text-label font-[650] text-accent gap-2 mb-3.5"><Icon size={17} aria-hidden />{level} · {grammar ? "Grammar" : "Lesson"} {topic.number}</div>
     <h2 id="topic-heading">{topic.title}</h2>
     {topic.german && <p lang="de">{topic.german}</p>}
     <p>{topic.goal}</p>
