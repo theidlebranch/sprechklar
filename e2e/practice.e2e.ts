@@ -287,6 +287,16 @@ test("live goals survive refresh and the partner finishes the order", async ({ p
   await field.fill("Ich esse gern Kuchen.");
   await field.press("Enter");
   await expect(page.getByText("Attempt 1 · 2 of 6 goals")).toBeVisible();
+  await page.emulateMedia({ colorScheme: "dark" });
+  const clean = guide.locator("li[data-done=true][data-corrected=false]").first();
+  const corrected = guide.locator("li[data-corrected=true]").first();
+  for (const [goal, color] of [[clean, "rgb(104, 214, 187)"], [corrected, "rgb(255, 178, 109)"]] as const) {
+    await expect(goal).toHaveCSS("color", color);
+    await expect(goal.locator("svg")).toHaveCSS("color", color);
+  }
+  await expect(guide.locator("li[data-done=false]").first()).toHaveCSS("color",
+    await guide.locator(".practice-room-goals").evaluate(list => getComputedStyle(list).color));
+  await page.emulateMedia({ colorScheme: null });
   await field.fill("Was für Kuchen haben Sie?");
   await field.press("Enter");
   await expect(page.getByText("Attempt 1 · 3 of 6 goals")).toBeVisible();

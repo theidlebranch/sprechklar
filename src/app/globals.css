@@ -449,6 +449,8 @@
   .practice-room .practice-finished { @apply text-sage p-4 text-center bg-wash rounded-card; }
   .practice-room-goals [data-corrected=true] { @apply [color:light-dark(#99460c,_#ffb26d)]; }
 
+  .practice-room-guidance .practice-room-goals li[data-done=true][data-corrected=false] { @apply text-sage; }
+  .practice-room-guidance .practice-room-goals li[data-done=true] svg { @apply text-inherit; }
   .practice-room-goals > li > div { @apply flex-1 min-w-0; }
   .practice-room-guidance .practice-room-evidence { @apply m-0 border-0 p-0 [font:inherit] text-inherit; }
   .practice-room-guidance .practice-room-evidence summary { @apply text-inherit [font:inherit] cursor-pointer; }
@@ -697,7 +699,6 @@
     .practice-room-goals { @apply [padding:1rem_1.25rem] gap-4 m-0 text-[inherit]; }
     .practice-room-goals li { @apply gap-[.65rem]; }
     [data-done=false] svg { @apply opacity-[.45]; }
-    .practice-room-goals li[data-done=true] svg { fill: var(--accent); @apply text-on-accent; }
     [data-done=true] summary, [data-done=true] > div:not(:has(details)) { text-decoration: line-through; }
     > details { @apply [border-top:var(--card-border)] [padding:.85rem_1.25rem]; }
     > details summary { @apply font-medium; }
