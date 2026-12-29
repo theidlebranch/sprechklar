@@ -35,6 +35,8 @@ test("Command+B retains a working icon rail across navigation", async ({ page })
   const nav = page.getByRole("navigation", { name: "Main" });
   const lessons = nav.getByRole("link", { name: "Practice" });
   await expect(lessons.locator("span")).toBeVisible();
+  await expect(lessons.locator("svg")).toBeVisible();
+  await expect(page.getByRole("form", { name: "Create a conversation" })).toHaveCSS("border-radius", "6px");
   await page.keyboard.press("Control+b");
   await expect(lessons.locator("span")).toBeVisible();
   await page.keyboard.press("Meta+b");
@@ -86,7 +88,7 @@ test("sidebar pages align their titles and content at wide and narrow widths", a
   for (const width of [1600, 390]) {
     await page.setViewportSize({ width, height: 800 });
     const layouts = [];
-    for (const path of ["/", "/lessons", "/grammar", "/vocabulary", "/progress", "/history", "/memory", "/settings", "/about"]) {
+    for (const path of ["/", "/lessons", "/grammar", "/vocabulary", "/progress", "/history", "/memory", "/settings", "/about", "/usage"]) {
       await page.goto(path);
       layouts.push(await page.locator("main h1").evaluate(title => {
         const { x, y } = title.getBoundingClientRect();
