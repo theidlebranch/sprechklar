@@ -19,7 +19,7 @@ export default async function Users() {
       <PageHeader title="Users" />
       {!users ? <p role="alert">Couldn’t load the user list. Reload to try again.</p> : <>
         <p>{users.length} {users.length === 1 ? "account" : "accounts"} · Most recently active first · Berlin time</p>
-        <table>
+        <table className="overflow-hidden rounded-card border border-solid border-line bg-surface text-left text-sm">
           <thead><tr><th>Google account</th><th>First sign-in</th><th>Last active</th></tr></thead>
           <tbody>{users.map(({email, joined, active}) =>
             <tr key={email + joined}>
