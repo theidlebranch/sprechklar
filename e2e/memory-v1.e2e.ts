@@ -90,11 +90,14 @@ test("Memory shows synthetic evidence and links to the submitted turns", async (
     await expect(dialog.locator("[data-current=true]")).toHaveCSS("animation-iteration-count", "infinite");
     await expect(dialog.getByRole("link", { name: /Practise/ })).toHaveCount(0);
     await expect(dialog.getByText("1 of 6")).toBeVisible();
+    // The top dot is the oldest visible example. Moving clockwise advances in time.
+    const open = dialog.getByRole("link", { name: "Open conversation" });
+    await expect(open).toHaveAttribute("href", `/session/${ids[0]}/report#turn-0`);
     await page.keyboard.press("ArrowRight");
     await expect(dialog.getByText("2 of 6")).toBeVisible();
+    await expect(open).toHaveAttribute("href", `/session/${ids[1]}/report#turn-0`);
     await page.keyboard.press("ArrowLeft");
-    const open = dialog.getByRole("link", { name: "Open conversation" });
-    await expect(open).toHaveAttribute("href", `/session/${ids.at(-1)}/report#turn-0`);
+    await expect(open).toHaveAttribute("href", `/session/${ids[0]}/report#turn-0`);
     await expect(dialog.getByRole("link", { name: /YouTube/ })).toHaveAttribute("href", /youtube.com\/results/);
     await capture("example");
     await open.click();
