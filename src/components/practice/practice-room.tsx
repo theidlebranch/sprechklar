@@ -3,7 +3,7 @@ import { scoreRecall, freezeTargets, type RecallTarget } from "../../lib/recall"
 import { sceneCast, speakingPartner } from "../../lib/cast";
 import { grammarTopic } from "../../lib/grammar";
 import { essentials, lessonEssentials } from "../../lib/essentials";
-import { Circle, CircleCheck } from "lucide-react";
+import { BookOpen, Circle, CircleCheck, Lightbulb, Target } from "lucide-react";
 import type { ReactNode } from "react";
 import type { SessionSpec, Turn } from "../../lib/schemas/session";
 import { PageContainer } from "../layout/page-container";
@@ -88,23 +88,23 @@ export function PracticeRoom({ grammarId, plan, turns = [], focus, targets = [],
         {preview && <small className="block mt-2 text-secondary text-muted">Preview · Scripted replies. Nothing is saved.</small>}
       </div>
       <aside className="practice-room-guidance" tabIndex={0} aria-label="Practice guide">
-        <h2>{plan ? "Your goals" : "Your task"}</h2>
+        <h2><Target size={17} aria-hidden />{plan ? "Your goals" : "Your task"}</h2>
         {plan ? <GoalList plan={plan} turns={turns} /> : <p>{lesson.task ?? lesson.goal}</p>}
         {grammar ? (
           <details>
-            <summary>Focus · {grammar.point}</summary>
+            <summary><Lightbulb size={16} aria-hidden />Focus · {grammar.point}</summary>
             <p>{grammar.rule}</p>
             {grammar.examples.map(example => <p key={example} lang="de">{example}</p>)}
           </details>
         ) : lesson.grammarNote && (
           <details>
-            <summary>Grammar hint</summary>
+            <summary><Lightbulb size={16} aria-hidden />Grammar hint</summary>
             <p>{lesson.grammarNote}</p>
           </details>
         )}
         {!!starters.length && (
           <details>
-            <summary>Essential expressions</summary>
+            <summary><BookOpen size={16} aria-hidden />Essential expressions</summary>
             {starters.map(item => (
               <p key={item.label}><strong lang="de">{item.label}</strong> · {item.meaning}</p>
             ))}

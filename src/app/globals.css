@@ -440,9 +440,9 @@
   .practice-room:has([data-generating=true], .reply-icon[aria-pressed=true]) [data-part=partner] b { @apply [outline:2px_solid_currentColor] [outline-offset:3px]; }
   .practice-room-goals li { @apply flex items-start gap-2; }
   .practice-room-goals svg { @apply text-muted flex-none mt-[.12em]; }
-  .practice-room-goals [data-done=true], .practice-room-goals [data-done=true] svg { @apply text-sage font-[550]; }
-  .practice-room .practice-finished { @apply text-sage p-4 text-center bg-wash rounded-[.9rem]; }
-  .practice-room-goals [data-corrected=true], .practice-room-goals [data-corrected=true] svg { @apply [color:light-dark(#99460c,_#ffb26d)]; }
+  .practice-room-goals [data-done=true] { @apply text-accent font-medium; }
+  .practice-room .practice-finished { @apply text-sage p-4 text-center bg-wash rounded-card; }
+  .practice-room-goals [data-corrected=true] { @apply [color:light-dark(#99460c,_#ffb26d)]; }
 
   .practice-room-goals > li > div { @apply flex-1 min-w-0; }
   .practice-room-guidance .practice-room-evidence { @apply m-0 border-0 p-0 [font:inherit] text-inherit; }
@@ -697,7 +697,7 @@
     @apply [grid-column:2] [grid-row:2_/_4];
     align-self: start;
     @apply max-h-full overflow-auto;
-    > h2 { @apply [padding:.95rem_1.25rem] [border-bottom:var(--card-border)]; }
+    > h2 { @apply flex items-center gap-2 [padding:.95rem_1.25rem] [border-bottom:var(--card-border)]; }
     > p { @apply [padding:1rem_1.25rem]; }
     .practice-room-round { float: right; @apply [margin:-2.25rem_1.25rem_0_0]; }
     .practice-room-goals { @apply [padding:1rem_1.25rem] gap-4 m-0 text-[inherit]; }
