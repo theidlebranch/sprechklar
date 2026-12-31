@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import { modelOptions, recommendedModel } from "../src/lib/settings/model-options";
 import { createServer } from "node:http";
 import { z } from "zod";
 
@@ -152,7 +153,26 @@ test("mobile dark mode and grouped settings", async ({ page }) => {
   }
   await page.goto("/settings");
   await expect(page.getByLabel("API key")).toHaveAttribute("type", "password");
-  await expect(page.getByLabel("Model ID")).toBeVisible();
+  await expect(page.getByLabel("Model ID", { exact: true })).toBeVisible();
+  await page.getByLabel("Provider", { exact: true }).click();
+  await page.getByRole("option", { name: "OpenRouter" }).click();
+  await expect(page.getByLabel("Model ID", { exact: true })).toHaveCount(0);
+  await expect(page.getByText("Reasoning", { exact: true })).toHaveCount(0);
+  const model = page.getByRole("combobox", { name: "Conversation", exact: true });
+  await expect(model).toContainText(recommendedModel.label);
+  await model.click();
+  await expect(page.getByRole("option")).toHaveCount(modelOptions.conversation.length);
+  await page.getByRole("option", { name: modelOptions.conversation[1].label }).click();
+  await expect(model).toContainText(modelOptions.conversation[1].label);
+  for (const [label, choices] of [["Goal checks", modelOptions.goals], ["Corrections and memory", modelOptions.report]] as const) {
+    const field = page.getByRole("combobox", { name: label });
+    await expect(field).toContainText(choices[0].label);
+    await field.click();
+    await expect(page.getByRole("option")).toHaveCount(choices.length);
+    await page.getByRole("option").last().click();
+    await expect(field).toContainText(choices.at(-1)!.label);
+  }
+  expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
 });
 
 test("denied mic, edited recognition, interrupted provider and saved-only playback", async ({ page }) => {

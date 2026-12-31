@@ -5,9 +5,10 @@ import { and, eq } from "drizzle-orm";
 import { ENV } from "varlock/env";
 import { ModelProvider, ModelReasoning } from "../../lib/schemas/model-settings";
 import type { ModelSettingsRequest, PublicModelSettings } from "../../lib/schemas/model-settings";
-import { OPENROUTER_BASE_URL, decisionMaxTokens, decisionModel, recommendedModel } from "../../lib/settings/model-options";
+import { OPENROUTER_BASE_URL, decisionMaxTokens, decisionModel, modelOptions, modelPreset, recommendedModel } from "../../lib/settings/model-options";
 import { modelBaseUrl } from "../conversation/endpoint";
-import { ModelRequestError, modelClient } from "../conversation/model";
+import { testConnection } from "./test-connection";
+import { modelClient } from "../conversation/model";
 import type { Database, Transaction } from "../db/client";
 import { recordUsage, type Operation, type UsageContext } from "../metrics";
 import { modelSettings } from "../db/schema";
@@ -65,6 +66,7 @@ function publicSettings(defaults: Deployment, saved?: ModelSettingsRow): PublicM
     model,
     reasoning,
     decisionModel: decision.model,
+    reportModel: saved ? saved.reportModel : provider === "openrouter" ? modelOptions.report[0].id : null,
     decisionReasoning: decision.reasoning,
     keyConfigured: saved
       ? Boolean(saved.encryptedKey || (saved.useDeploymentKey && saved.baseUrl === defaults.baseUrl && defaults.key))
@@ -118,16 +120,24 @@ export async function activeModel(
   const conversationModel = saved?.model ?? defaults.model;
   const conversationReasoning = saved ? ModelReasoning.nullable().parse(saved.reasoning) : defaults.reasoning;
   const decision = options?.role === "decision";
+  // Older saves and compatible deployments used the conversation model for reports.
+  const reporting = options?.operation === "report" || options?.operation === "recheck";
+  const report = reporting && saved?.provider === "openrouter" && saved.reportModel
+    ? modelPreset("report", saved.reportModel) : undefined;
+  if (reporting && saved?.reportModel && !report) {
+    throw new PracticeError(400, "MODEL_PRESET_REQUIRED", "Choose an available feedback model in Settings.");
+  }
   const choice = decision
     ? resolveDecision(baseUrl, conversationModel ?? "", conversationReasoning, saved)
-    : { model: conversationModel, reasoning: conversationReasoning };
+    : { model: report?.id ?? conversationModel, reasoning: report?.reasoning ?? conversationReasoning };
   if (baseUrl === OPENROUTER_BASE_URL && choice.model) requireKey("openrouter", key);
   const generate = modelClient({
     ...options,
     structuredTask: decision ? "goals" : options?.operation === "report" ? "report" : undefined,
     onUsage: options?.onUsage ?? recordUsage(defaults.learner, baseUrl, choice.model,
       decision ? "goals" : options?.operation ?? "reply", options),
-    maxTokens: options?.maxTokens ?? (decision ? decisionMaxTokens(choice.reasoning) : undefined),
+    maxTokens: options?.maxTokens ?? (decision || (report && options?.operation === "recheck")
+      ? decisionMaxTokens(choice.reasoning) : undefined),
     baseUrl, model: choice.model, key, publicOnly: defaults.publicOnly,
     reasoningEffort: choice.reasoning ?? undefined,
   });
@@ -149,33 +159,18 @@ function draftCredential(draft: Draft, defaults: Deployment, baseUrl: string, sa
   return { key: undefined, useDeploymentKey: false };
 }
 
-const failureMessages = {
-  credential: "The provider rejected the request. Check the API key and its permissions.",
-  model: "The provider rejected this configuration. Check the model ID and reasoning setting.",
-  rate_limit: "The provider hit a usage limit. Check your balance or try again shortly.",
-  timeout: "The provider timed out. Check the endpoint and try again.",
-  unavailable: "The provider could not be reached. Check the approved endpoint and try again.",
-} as const;
-
 async function testModel(draft: Draft, defaults: Deployment, baseUrl: string, key: string | undefined) {
-  const generate = modelClient({
-    onUsage: recordUsage(defaults.learner, baseUrl, draft.model, "test"),
-    baseUrl, model: draft.model, key, publicOnly: defaults.publicOnly, reasoningEffort: draft.reasoning ?? undefined,
-  });
-  if (!generate) throw new PracticeError(400, "MODEL_NOT_CONFIGURED", "Choose a model and an approved endpoint.");
   const started = Date.now();
-  let reply: string | undefined;
-  try {
-    reply = (await generate([
-      { role: "user", content: "Begrüße mich auf Deutsch mit einem kurzen, natürlichen Satz." },
-    ]))?.trim();
-  } catch (error) {
-    const kind = error instanceof ModelRequestError ? error.kind : "unavailable";
-    throw new PracticeError(502, "MODEL_TEST_FAILED", failureMessages[kind]);
+  const connection = { learner: defaults.learner, publicOnly: defaults.publicOnly, baseUrl, key };
+  const reply = await testConnection({ ...connection, model: draft.model, reasoning: draft.reasoning }, "conversation");
+  if (draft.provider === "openrouter") {
+    const report = modelPreset("report", draft.reportModel);
+    await testConnection({ ...connection, model: draft.decisionModel, reasoning: draft.decisionReasoning }, "goals");
+    if (report && report.id !== draft.decisionModel) {
+      await testConnection({ ...connection, model: report.id, reasoning: report.reasoning }, "report");
+    }
   }
-  if (!reply) throw new PracticeError(502, "MODEL_TEST_EMPTY", "The provider returned no usable text. Check the model and reasoning setting.");
-  // A compatible endpoint can echo input or headers. Return only the redacted sample.
-  return { action: "tested", reply: key ? reply.replaceAll(key, "[redacted]") : reply, latencyMs: Date.now() - started } as const;
+  return { reply, latencyMs: Date.now() - started };
 }
 
 export async function changeModelSettings(db: Database, input: ModelSettingsRequest) {
@@ -184,11 +179,19 @@ export async function changeModelSettings(db: Database, input: ModelSettingsRequ
   const saved = await loadSaved(db, id);
   if (input.revision !== (saved?.revision ?? null)) changedSettings();
 
+  if (input.action !== "reset" && input.provider === "openrouter") {
+    const conversation = modelPreset("conversation", input.model);
+    const goals = modelPreset("goals", input.decisionModel);
+    if (!conversation || !goals || !modelPreset("report", input.reportModel) ||
+        input.reasoning !== conversation.reasoning || input.decisionReasoning !== goals.reasoning) {
+      throw new PracticeError(400, "MODEL_PRESET_REQUIRED", "Choose a listed model for each task.");
+    }
+  }
   if (input.action === "test") {
     const baseUrl = approvedEndpoint(input.provider, defaults);
     const { key } = draftCredential(input, defaults, baseUrl, saved);
     requireKey(input.provider, key);
-    return testModel(input, defaults, baseUrl, key);
+    return { action: "tested", ...await testModel(input, defaults, baseUrl, key) } as const;
   }
   if (!id) {
     throw new PracticeError(503, "MODEL_SETTINGS_ID_REQUIRED", "Set a unique MODEL_SETTINGS_ID on the server to save model settings.");
@@ -211,8 +214,12 @@ export async function changeModelSettings(db: Database, input: ModelSettingsRequ
     }
     encryptedKey = encryptCredential(defaults.encryption, key, credentialBinding(id, input.provider, baseUrl));
   }
+  // Verify a replacement before writing. The revision condition below still guards concurrent saves.
+  const test = input.provider === "openrouter" && input.credential.action !== "remove"
+    ? await testModel(input, defaults, baseUrl, key) : undefined;
   const record = {
     deploymentId: id, provider: input.provider, baseUrl, model: input.model,
+    reportModel: input.provider === "openrouter" ? input.reportModel : null,
     reasoning: input.reasoning, decisionModel: input.decisionModel, decisionReasoning: input.decisionReasoning,
     encryptedKey, useDeploymentKey, revision: randomUUID(),
   };
@@ -222,5 +229,5 @@ export async function changeModelSettings(db: Database, input: ModelSettingsRequ
       .returning()
     : await db.insert(modelSettings).values(record).onConflictDoNothing().returning();
   if (!updated) changedSettings();
-  return { action: "saved", settings: publicSettings(defaults, updated) } as const;
+  return { action: "saved", settings: publicSettings(defaults, updated), test } as const;
 }

@@ -59,3 +59,54 @@ test("database health failures include a safe network code", async () => {
     sqlState: undefined, systemCode: "ECONNREFUSED",
   } });
 });
+
+test.each([
+  [400, "model"], [401, "credential"], [402, "credits"], [403, "forbidden"],
+  [408, "timeout"], [429, "rate_limit"], [503, "unavailable"],
+] as const)("model tests distinguish upstream %i from the app status", async (providerStatus, modelReason) => {
+  const { testConnection } = await import("./settings/test-connection");
+  const { recommendedModel, OPENROUTER_BASE_URL } = await import("../lib/settings/model-options");
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: { message: "private" } }, { status: providerStatus })));
+  try {
+    const response = await practiceResponse("settings.model", async () => Response.json(await testConnection({
+      model: recommendedModel.id, baseUrl: OPENROUTER_BASE_URL, key: "private", learner: "private",
+      reasoning: recommendedModel.reasoning, publicOnly: false,
+    }, "conversation")));
+    expect(response.status).toBe(502);
+    const diagnostics = { modelReason, providerStatus, modelId: recommendedModel.id, modelRole: "conversation" };
+    expect(logger.error).toHaveBeenLastCalledWith("Practice request failed", { code: "MODEL_TEST_FAILED", status: 502, ...diagnostics });
+    const [error, context] = vi.mocked(captureException).mock.calls.at(-1)!;
+    expect(context).toMatchObject({ tags: { failureCode: "MODEL_TEST_FAILED", status: 502, ...diagnostics } });
+    expect(JSON.stringify([error, context, await response.text()])).not.toContain("private");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});
+
+test.each([
+  ["conversation", { choices: [{ message: { content: "" }, finish_reason: "length" }] }, "token_limit"],
+  ["goals", { choices: [{ message: { role: "assistant", content: '{"achieved":' }, finish_reason: "length" }] }, "token_limit"],
+  ["goals", { choices: [{ message: { role: "assistant", content: null }, finish_reason: "length" }] }, "token_limit"],
+  ["goals", { private: "malformed" }, "invalid_response"],
+  ["conversation", { choices: [{ message: { content: null }, finish_reason: "stop" }] }, "empty"],
+  ["conversation", { private: "malformed" }, "invalid_response"],
+] as const)("identifies incomplete %s tests without logging provider output", async (role, payload, modelReason) => {
+  const { testConnection } = await import("./settings/test-connection");
+  const { modelOptions, OPENROUTER_BASE_URL } = await import("../lib/settings/model-options");
+  const preset = modelOptions[role][0];
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json(payload)));
+  try {
+    const response = await practiceResponse("settings.model", async () => Response.json(await testConnection({
+      model: preset.id, baseUrl: OPENROUTER_BASE_URL, key: "private", learner: "private",
+      reasoning: preset.reasoning, publicOnly: false,
+    }, role)));
+    const code = modelReason === "empty" ? "MODEL_TEST_EMPTY" : "MODEL_TEST_FAILED";
+    const diagnostics = { modelReason, modelRole: role, modelId: preset.id };
+    expect(logger.error).toHaveBeenLastCalledWith("Practice request failed", { code, status: 502, ...diagnostics });
+    const [error, context] = vi.mocked(captureException).mock.calls.at(-1)!;
+    expect(context).toMatchObject({ tags: { failureCode: code, ...diagnostics } });
+    expect(JSON.stringify([error, context, await response.text()])).not.toContain("private");
+  } finally {
+    vi.unstubAllGlobals();
+  }
+});

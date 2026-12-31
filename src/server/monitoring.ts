@@ -1,5 +1,5 @@
 import { captureException, logger } from "@sentry/nextjs";
-import { PracticeError } from "./errors";
+import { ModelTestError, PracticeError } from "./errors";
 
 // Database and network error codes are safe; messages, SQL and parameters are not.
 function diagnosticCodes(error: unknown) {
@@ -24,8 +24,9 @@ export function reportFailure(error: unknown, message: "Practice request failed"
   const status = error instanceof PracticeError ? error.status : 500;
   if (status < 500) return;
   const code = error instanceof PracticeError ? error.code : "PRACTICE_UNAVAILABLE";
-  logger.error(message, { status, code });
-  captureException(error, { tags: { failureCode: code, operation, status, ...diagnosticCodes(error) } });
+  const model = error instanceof ModelTestError ? error.diagnostics : undefined;
+  logger.error(message, { status, code, ...model });
+  captureException(error, { tags: { failureCode: code, operation, status, ...model, ...diagnosticCodes(error) } });
 }
 
 export function reportDatabaseHealthFailure(error: unknown) {

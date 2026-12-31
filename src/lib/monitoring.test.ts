@@ -53,3 +53,21 @@ test("rejects unsafe diagnostic values and groups learning failures by safe stag
   expect(event.fingerprint).toEqual(["learning", "persistence", "attempted"]);
   expect(JSON.stringify(event)).not.toContain("private");
 });
+
+test("model test diagnostics survive privacy filtering in issues and logs without arbitrary data", async () => {
+  const { recommendedModel } = await import("./settings/model-options");
+  const fields = { modelId: recommendedModel.id, modelRole: "conversation", modelReason: "credits", providerStatus: 402 };
+  const tags = { failureCode: "MODEL_TEST_FAILED", status: 502, ...fields };
+  const event = monitoring.beforeSend({ type: undefined, tags: { ...tags, raw: "private" },
+    exception: { values: [{ value: "private" }] } });
+  expect(event.exception?.values?.[0]?.value).toBe("MODEL_TEST_FAILED (conversation, credits)");
+  expect(event.fingerprint).toEqual(["MODEL_TEST_FAILED", "conversation", "credits"]);
+  expect(event.tags).toEqual(tags);
+  const attributes = { code: tags.failureCode, status: 502, ...fields };
+  expect(monitoring.beforeSendLog({ level: "error", message: "Practice request failed",
+    attributes: { ...attributes, raw: "private" } })?.attributes).toEqual(attributes);
+  for (const unsafe of [{ modelReason: "private" }, { modelRole: "private" }, { modelId: "private" }, { providerStatus: 12345 }]) {
+    expect(monitoring.beforeSend({ type: undefined, tags: { ...tags, ...unsafe } }).tags)
+      .toEqual({ failureCode: tags.failureCode, status: 502 });
+  }
+});

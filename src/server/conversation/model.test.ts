@@ -163,3 +163,23 @@ test("reasoning-enabled decisions reserve space for both reasoning and structure
   expect(decisionMaxTokens("minimal")).toBeGreaterThan(decisionMaxTokens("none"));
   expect(decisionMaxTokens(null)).toBe(decisionMaxTokens("minimal"));
 });
+
+test.each([undefined, "goals"] as const)("uses a numeric provider error inside HTTP 200 for %s without exposing its body", async structuredTask => {
+  vi.stubGlobal("fetch", vi.fn().mockResolvedValue(Response.json({ error: { code: 402, message: "private" } })));
+  const generate = modelClient({ model: "test", baseUrl: OPENROUTER_BASE_URL, structuredTask })!;
+  await expect(generate([{role:"user", content:"Hallo"}])).rejects.toMatchObject({
+    kind: "credits", providerStatus: 402, message: "The model provider could not complete the request.",
+  });
+});
+
+test("conversation presets disable reasoning and use the short reply budget", async () => {
+  const { modelOptions, replyMaxTokens } = await import("../../lib/settings/model-options");
+  const fetch = vi.fn().mockImplementation(() => Response.json({ choices: [{ message: { content: "Hallo!" } }] }));
+  vi.stubGlobal("fetch", fetch);
+  for (const preset of modelOptions.conversation) {
+    await modelClient({ model: preset.id, baseUrl: OPENROUTER_BASE_URL, reasoningEffort: preset.reasoning })!([]);
+    expect(JSON.parse(fetch.mock.calls.at(-1)?.[1].body)).toMatchObject({
+      max_tokens: replyMaxTokens, reasoning: { enabled: false },
+    });
+  }
+});

@@ -1,3 +1,4 @@
+import { ModelDiagnostics } from "./settings/model-failures";
 import type { ErrorEvent, Log, BrowserOptions } from "@sentry/nextjs";
 
 type StreamedSpanJSON = Parameters<NonNullable<BrowserOptions["beforeSendSpan"]>>[0];
@@ -7,6 +8,11 @@ const messages = new Set([
   "Turn stream failed", "Speech recognition failed", "Model usage write failed",
   "Database health check failed", "Practice network request failed",
 ]);
+
+function modelDiagnostics(code: unknown, fields: unknown) {
+  if (code !== "MODEL_TEST_FAILED" && code !== "MODEL_TEST_EMPTY") return;
+  return ModelDiagnostics.safeParse(fields).data;
+}
 
 // Only preserve code locations. Inline scripts can use the current document URL.
 function codeFile(path?: string) {
@@ -42,6 +48,8 @@ export const monitoring = {
     const failure = typeof code === "string" && /^[A-Z_]+$/.test(code) ? code : "Application failure";
     const tags: Record<string, string | number> = {};
     if (typeof code === "string" && /^[A-Z_]{1,60}$/.test(code)) tags.failureCode = code;
+    const model = modelDiagnostics(code, event.tags);
+    Object.assign(tags, model);
     const { operation, stage, sqlState, systemCode, status } = event.tags ?? {};
     if (typeof operation === "string" && operations.has(operation)) tags.operation = operation;
     if (typeof stage === "string" && stages.has(stage)) tags.stage = stage;
@@ -53,7 +61,8 @@ export const monitoring = {
     const route = routeCategory(event.transaction ?? "");
     return {
       tags, extra, transaction: route,
-      fingerprint: typeof stage === "string" && stages.has(stage)
+      fingerprint: model ? [failure, model.modelRole, model.modelReason]
+        : typeof stage === "string" && stages.has(stage)
         ? ["learning", stage, typeof tags.sqlState === "string" ? tags.sqlState : Object.keys(extra).filter(key => extra[key]).sort().join(",")]
         : undefined,
       type: undefined, event_id: event.event_id, timestamp: event.timestamp, level: event.level,
@@ -65,7 +74,7 @@ export const monitoring = {
       }) },
       exception: { values: event.exception?.values?.map(exception => ({
         type: exception.type && /^[A-Za-z]+Error$/.test(exception.type) ? exception.type : "Error",
-        value: failure,
+        value: model ? `${failure} (${model.modelRole}, ${model.modelReason})` : failure,
         mechanism: exception.mechanism && { type: exception.mechanism.type, handled: exception.mechanism.handled },
         stacktrace: { frames: exception.stacktrace?.frames?.map(frame => ({
           filename: codeFile(frame.filename), abs_path: codeFile(frame.abs_path),
@@ -81,6 +90,7 @@ export const monitoring = {
     if (typeof status === "number") attributes.status = status;
     if (typeof durationMs === "number") attributes.durationMs = durationMs;
     if (typeof code === "string" && /^[A-Z_]+$/.test(code)) attributes.code = code;
+    Object.assign(attributes, modelDiagnostics(code, log.attributes));
     return { level: log.level, message: log.message, attributes };
   },
   beforeSendSpan(span: StreamedSpanJSON): StreamedSpanJSON {

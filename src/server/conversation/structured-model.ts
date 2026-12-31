@@ -7,6 +7,8 @@ import { publicModelDispatcher } from "./endpoint";
 import { Classification, Success } from "./memory-report";
 import type { Message } from "./engine";
 
+export const ProviderError = z.object({ error: z.object({ code: z.int().min(400).max(599) }) });
+
 const quote = z.object({ turnIndex: z.int().nonnegative(), said: z.string() });
 const finding = quote.extend({ explanation: z.string() });
 const point = quote.extend({ id: z.string() });
@@ -16,7 +18,7 @@ const commonReport = {
   abilities: z.array(point),
   grammar: z.array(point.extend({outcome: z.enum(["corrected", "independent", "prompted"])})),
 };
-const schemas = {
+export const structuredSchemas = {
   report: z.object({
     ...commonReport,
     mistakes: z.array(finding.extend({ better: z.string(), writingOnly: z.boolean(), memory: Classification })),
@@ -27,7 +29,7 @@ const schemas = {
   })) }),
 };
 
-export type StructuredTask = keyof typeof schemas;
+export type StructuredTask = keyof typeof structuredSchemas;
 
 export async function generateStructured(task: StructuredTask, options: {
   model: string; key?: string; publicOnly?: boolean; messages: Message[];
@@ -58,14 +60,30 @@ export async function generateStructured(task: StructuredTask, options: {
       messages: options.messages.filter(m => m.role !== "system"),
       temperature: 0.3, maxOutputTokens: options.maxTokens, seed: options.seed,
       abortSignal: options.signal, maxRetries: 0,
-      output: Output.object<z.infer<typeof schemas[StructuredTask]>>({name: task, schema: schemas[task]}),
+      output: Output.object<z.infer<typeof structuredSchemas[StructuredTask]>>({name: task, schema: structuredSchemas[task]}),
     });
-    return {text: JSON.stringify(result.output), response: result.response.body};
+    // The SDK's output getter throws for a length stop, even with usable metadata.
+    const text = result.finishReason === "length" ? result.text : JSON.stringify(result.output);
+    return { text, response: result.response.body, finishReason: result.finishReason };
   } catch (error) {
     // The existing validators can salvage valid observations from a partial report.
     // They alone own the single decision retry and never re-run report generation.
-    if (NoObjectGeneratedError.isInstance(error)) return {text: error.text ?? null, response: {model: error.response?.modelId, usage: error.usage?.raw}};
-    if (APICallError.isInstance(error)) return {status: error.statusCode ?? 500};
+    if (NoObjectGeneratedError.isInstance(error)) return {
+      text: error.text ?? null, finishReason: error.finishReason,
+      response: { model: error.response?.modelId, usage: error.usage?.raw },
+    };
+    if (APICallError.isInstance(error)) {
+      if (error.statusCode === undefined) return { failure: "network" as const };
+      if (error.statusCode >= 400) return { status: error.statusCode };
+      // A provider can return an error envelope after sending HTTP 200.
+      try {
+        const failure = ProviderError.safeParse(JSON.parse(error.responseBody ?? ""));
+        if (failure.success) return { status: failure.data.error.code };
+      } catch {
+        // The provider body is untrusted and must never reach diagnostics.
+      }
+      return { failure: "invalid_response" as const };
+    }
     throw error;
   }
 }

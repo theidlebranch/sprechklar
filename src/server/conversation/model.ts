@@ -1,13 +1,14 @@
-import { generateStructured, type StructuredTask } from "./structured-model";
+import type { ModelFailureReason } from "../../lib/settings/model-failures";
+import { generateStructured, ProviderError, type StructuredTask } from "./structured-model";
 import { fetch as publicFetch } from "undici";
 import { createParser } from "eventsource-parser";
 import { z } from "zod";
-import { OPENROUTER_BASE_URL } from "../../lib/settings/model-options";
+import { OPENROUTER_BASE_URL, replyMaxTokens } from "../../lib/settings/model-options";
 import { modelBaseUrl, publicModelDispatcher } from "./endpoint";
 import type { Generate } from "./engine";
 
 const Completion = z.object({
-  choices: z.array(z.object({ message: z.object({ content: z.string().nullable() }) })).min(1),
+  choices: z.array(z.object({ message: z.object({ content: z.string().nullable() }), finish_reason: z.string().nullish() })).min(1),
 });
 const count = z.int32().nonnegative().nullish();
 const ServedModel = z.string().trim().min(1).max(200).regex(/^[a-zA-Z0-9._:/@+-]+$/);
@@ -29,29 +30,23 @@ function parseUsage(result: unknown): Usage | undefined {
 }
 
 export class ModelRequestError extends Error {
-  constructor(public readonly kind: "credential" | "model" | "rate_limit" | "timeout" | "unavailable") {
+  constructor(public readonly kind: ModelFailureReason, public readonly providerStatus?: number) {
     super("The model provider could not complete the request.");
   }
 }
 
 function rejectStatus(status: number): never {
-  switch (status) {
-    case 401:
-    case 403:
-      throw new ModelRequestError("credential");
-    case 400:
-    case 404:
-      throw new ModelRequestError("model");
-    case 402:
-    case 429:
-      throw new ModelRequestError("rate_limit");
-    default:
-      throw new ModelRequestError("unavailable");
-  }
+  const reasons: Partial<Record<number, ModelFailureReason>> = {
+    400: "model", 401: "credential", 402: "credits", 403: "forbidden", 404: "model",
+    408: "timeout", 422: "model", 429: "rate_limit", 504: "timeout",
+  };
+  throw new ModelRequestError(reasons[status] ?? "unavailable", status);
 }
 
 export function modelClient(configuration: {
   structuredTask?: StructuredTask;
+  // Settings probes must finish cleanly. Practice has its own retry and salvage rules.
+  requireCompleteResponse?: boolean;
   baseUrl?: string;
   model?: string;
   key?: string;
@@ -70,7 +65,7 @@ export function modelClient(configuration: {
   const routing = { provider: { allow_fallbacks: false }, reasoning: effort === "none" ? { enabled: false } : effort ? { effort } : undefined };
   const providerOptions = isOpenRouter ? routing : { reasoning_effort: effort };
 
-  const maxTokens = configuration.maxTokens ?? 256;
+  const maxTokens = configuration.maxTokens ?? replyMaxTokens;
   let attempts = 0;
   return async (messages, onDelta) => {
     const attempt = ++attempts;
@@ -95,10 +90,12 @@ export function modelClient(configuration: {
         messages, model, key: configuration.key, routing, signal, publicOnly: configuration.publicOnly,
         maxTokens, seed: configuration.seed,
       }).catch(() => { throw new ModelRequestError(signal.aborted ? "timeout" : "unavailable"); });
+      if (result.failure) throw new ModelRequestError(signal.aborted ? "timeout" : result.failure);
       if (result.status !== undefined) rejectStatus(result.status);
       observeModel(z.object({model: z.unknown().optional()}).safeParse(result.response).data?.model);
       const usage = parseUsage(result.response);
       if (usage) await report(usage);
+      if (configuration.requireCompleteResponse && result.finishReason === "length") throw new ModelRequestError("token_limit");
       return result.text;
     }
     const options = {
@@ -117,7 +114,7 @@ export function modelClient(configuration: {
       // installed Undici agent. Keep DNS validation on the matching client.
       response = configuration.publicOnly ? await publicFetch(endpoint, options) : await fetch(endpoint, options);
     } catch {
-      throw new ModelRequestError(signal.aborted ? "timeout" : "unavailable");
+      throw new ModelRequestError(signal.aborted ? "timeout" : "network");
     }
     if (!response.ok) {
       rejectStatus(response.status);
@@ -141,8 +138,15 @@ export function modelClient(configuration: {
     const usage = parseUsage(result);
     if (usage) await report(usage);
     const completion = Completion.safeParse(result);
-    if (!completion.success) return null;
-    return completion.data.choices[0]!.message.content;
+    if (!completion.success) {
+      const failure = ProviderError.safeParse(result);
+      if (failure.success) rejectStatus(failure.data.error.code);
+      if (configuration.requireCompleteResponse) throw new ModelRequestError("invalid_response");
+      return null;
+    }
+    const choice = completion.data.choices[0]!;
+    if (configuration.requireCompleteResponse && choice.finish_reason === "length") throw new ModelRequestError("token_limit");
+    return choice.message.content;
   };
 }
 

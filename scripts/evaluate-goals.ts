@@ -1,5 +1,5 @@
 // Manual evaluation only. Uses synthetic dialogue and the production adapter and evidence checks.
-import { decisionMaxTokens, decisionModel, OPENROUTER_BASE_URL } from "../src/lib/settings/model-options";
+import { decisionMaxTokens, decisionModel, modelPreset, OPENROUTER_BASE_URL } from "../src/lib/settings/model-options";
 import { readCurriculum } from "../src/server/curriculum";
 import { buildSession, type Message } from "../src/server/conversation/engine";
 import { decisionMessages, judgeGoals } from "../src/server/conversation/coached-reply";
@@ -44,8 +44,11 @@ if (!key) throw new Error("Set MODEL_API_KEY to an OpenRouter key.");
 const curriculum = await readCurriculum();
 const models = process.argv.slice(2);
 for (const model of models.length ? models : [decisionModel.id]) {
-  const reasoningEffort = process.env.DECISION_REASONING_EFFORT ?? decisionModel.reasoning;
+  const reasoningEffort = process.env.DECISION_REASONING_EFFORT ?? modelPreset("goals", model)?.reasoning ?? decisionModel.reasoning;
+  const costs: number[] = [];
+  let calls = 0;
   const generate = modelClient({structuredTask: "goals", publicOnly:true, baseUrl: OPENROUTER_BASE_URL, key,
+    onUsage({ cost }) { if (cost !== undefined) costs.push(cost); },
     model, reasoningEffort, maxTokens: decisionMaxTokens(reasoningEffort)})!;
   const times: number[] = [];
   let errors = 0;
@@ -58,7 +61,7 @@ for (const model of models.length ? models : [decisionModel.id]) {
     const history = lines.map((content, i): Message => ({role: i % 2 ? "user" : "assistant", content}));
     const messages = decisionMessages(spec, history, {done, previous:[]})!;
     const start = performance.now();
-    const result = await judgeGoals(spec, messages, generate, done);
+    const result = await judgeGoals(spec, messages, async request => { calls++; return generate(request); }, done);
     times.push(Math.round(performance.now() - start));
     if (!result || ("goalCheckFailed" in result && result.goalCheckFailed)) { errors++; return; }
     const ids = result.achieved;
@@ -73,5 +76,5 @@ for (const model of models.length ? models : [decisionModel.id]) {
   }));
   times.sort((a,b) => a-b);
   console.log({model, exact, total:cases.length, errors, missed, extra,
-    p50:times[Math.ceil(times.length / 2)-1], p95:times[Math.ceil(times.length * .95)-1]});
+    calls, priced: costs.length, reportedUSD: costs.reduce((a,b) => a+b, 0), p50:times[Math.ceil(times.length / 2)-1], p95:times[Math.ceil(times.length * .95)-1]});
 }

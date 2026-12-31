@@ -15,6 +15,7 @@ const Draft = z.strictObject({
   model: ModelId,
   reasoning: ModelReasoning.nullable(),
   decisionModel: ModelId,
+  reportModel: ModelId.optional(),
   decisionReasoning: ModelReasoning.nullable(),
   credential: Credential,
   revision: Revision,
@@ -32,6 +33,7 @@ export const PublicModelSettings = z.strictObject({
   model: z.string(),
   reasoning: ModelReasoning.nullable(),
   decisionModel: z.string(),
+  reportModel: z.string().nullable(),
   decisionReasoning: ModelReasoning.nullable(),
   keyConfigured: z.boolean(),
   compatibleAvailable: z.boolean(),
@@ -40,10 +42,12 @@ export const PublicModelSettings = z.strictObject({
   revision: Revision,
 });
 
+const ConnectionTest = z.strictObject({ reply: z.string().min(1), latencyMs: z.int().nonnegative() });
+
 export const ModelSettingsResponse = z.discriminatedUnion("action", [
-  z.strictObject({ action: z.literal("saved"), settings: PublicModelSettings }),
+  z.strictObject({ action: z.literal("saved"), settings: PublicModelSettings, test: ConnectionTest.optional() }),
   z.strictObject({ action: z.literal("reset"), settings: PublicModelSettings }),
-  z.strictObject({ action: z.literal("tested"), reply: z.string().min(1), latencyMs: z.int().nonnegative() }),
+  ConnectionTest.extend({ action: z.literal("tested") }),
 ]);
 
 export type ModelSettingsRequest = z.infer<typeof ModelSettingsRequest>;

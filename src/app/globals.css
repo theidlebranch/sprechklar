@@ -126,9 +126,9 @@
   .tooltip { @apply py-[.3rem] px-[.6rem] text-secondary text-paper bg-ink; }
   .reply-icon { @apply p-[.45rem] min-w-[2.1rem] min-h-[2.1rem] border-0 text-muted; }
 
-  .settings-help, .settings-status { @apply text-muted text-secondary; }
-  .settings-status, .settings-test, .settings-field, .settings-form .actions { @apply my-4; }
-  .settings-field { @apply grid gap-[.4rem] grid-cols-[minmax(0,_1fr)]; }
+  .settings-help { @apply text-muted text-secondary; }
+  .settings-form .actions { @apply mt-4; }
+  .settings-field { @apply my-4 grid gap-[.4rem] grid-cols-[minmax(0,_1fr)]; }
   .settings-field > span:first-child { @apply font-[550]; }
   .empty { @apply py-5; }
   .transcript { @apply overflow-y-auto flex-1 px-[.2rem] overscroll-contain; }
@@ -153,10 +153,22 @@
     body:has(> header) { @apply pl-[var(--sidebar)]; }
   }
   .settings-card h2 { @apply mb-3; }
-  .settings-card .get-key { @apply inline-block mt-[.6rem] text-accent; }
-  .settings-form summary { @apply text-muted font-[550] text-[.9rem]; }
-  .settings-form details { @apply py-4 [border-block:1px_solid_var(--line)]; }
-  .settings-form [role=status] a { @apply text-accent; }
+  .settings-form a { @apply inline-flex items-center gap-0.5 text-accent font-medium; }
+  .settings-form label { @apply font-[550]; }
+  .settings-form input { @apply min-w-0 w-full; }
+  .model-badge { @apply ml-auto px-2 py-0.5 rounded-control bg-wash text-accent text-xs font-medium; }
+  .settings-test, .settings-form .practice-error { @apply mt-4 rounded-control p-3; }
+  .settings-test { background: color-mix(in srgb, var(--sage) 7%, transparent); }
+  .settings-form .practice-error { background: color-mix(in srgb, var(--error) 7%, transparent); }
+  .settings-models { @apply pb-4 [border-block:1px_solid_var(--line)]; }
+  .model-alternative { @apply text-sage bg-transparent; }
+  .settings-form { container-type:inline-size; }
+  @container (width < 24rem) {
+    .settings-models .select-trigger .model-badge { @apply hidden; }
+  }
+  @media (max-width: 430px) {
+    .options .option-with-badge:has(.model-badge) { @apply flex-col items-start gap-1; }
+  }
 }
 
 @layer utilities {

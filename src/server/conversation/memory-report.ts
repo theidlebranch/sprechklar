@@ -12,7 +12,8 @@ import { observationsLimit, reportMessages } from "./report-prompt";
 
 // A single choice on the actual correction avoids a second, ambiguous join by quote.
 // Unclassified feedback stays in the report. Vocabulary has its own output list.
-export const Classification = z.union([SkillId, z.literal("word")]).nullable();
+// A single enum keeps the generated JSON schema free of nested anyOf clauses.
+export const Classification = z.enum([...SkillId.options, "word"]).nullable();
 export const Success = z.strictObject({
   turnIndex: z.int().nonnegative(),
   quote: z.string().min(1).max(500),
