@@ -35,7 +35,7 @@ For database tests, set `DATABASE_URL` to an isolated PostgreSQL database, then 
 
 ## Text practice
 
-Open [Settings](http://localhost:3000/settings), paste your OpenRouter key and choose **Save**. **Test connection** only checks the entered configuration. Expand **Model options** to customize conversation and goal-check models. Saving applies on the next model request.
+Open [Settings](http://localhost:3000/settings), paste your OpenRouter key and choose **Test and save**. Each task has a recommended model. Corrections and memory use one shared report. The connection checks use a small amount of OpenRouter credit. If a check fails, the previous settings stay active. On success, choose **Start practising**.
 
 Open a lesson, choose a scenario, and select **Start text practice**. Type the first message in German. Reopening its session URL restores the saved dialogue. Use **Retry reply** if the last message is waiting, or **End session** to close the conversation and view its saved transcript.
 

@@ -66,7 +66,7 @@ A hint is a one-line pointer shown after the partner has started to reply. It ne
 
 ## 6. Post-session analysis (one model call)
 
-The text report uses the active conversation-model configuration. It saves
+The text report uses the selected corrections and memory model. Legacy saves and compatible endpoints use the conversation model. The app saves
 versioned learner turn, sentence and word counts before calling the provider.
 The text response includes `mistakes`, `strength` and `focus`. Each finding
 references a learner turn and quotes an exact substring of that turn. Text
@@ -98,7 +98,7 @@ Code-side processing (never trust the model blindly):
 
 Goal: choose the cheapest model that obeys the language rules.
 
-1. Pick 3 to 5 candidate open-source models available through an OpenAI-compatible endpoint.
+1. Pick 3 to 5 candidates available through OpenRouter or a compatible endpoint. Include both proprietary and open-weight models.
 2. For each candidate, run 10 sessions: 5 at A1 (units a1-u01, a1-u02), 5 at A2 (a2-u06, a2-u07). Use a scripted learner (fixed answers, including one wrong or very short answer per session) so runs are comparable.
 3. Record per model: checker pass rate on the first reply, share of sessions where the retry fixed the problem, average reply length in words, how often it used English, how often it asked more than one question, average latency, cost per 100 replies.
 4. Read 10 replies per model by hand and mark any unnatural German or forbidden grammar (`notYet`).
@@ -114,7 +114,42 @@ A paired run used Gemma `12b-it-qat` with reasoning disabled and seed 42. The re
 
 The revised café partner adapted to a switch from coffee to water by asking about mineral or tap water. The baseline acknowledged the switch but continued offering cake. The revised shop assistant spoke as a store employee, correcting the baseline’s claim to be the clothing store itself. The revised wording remained awkward in the size-exchange scenario, where the clerk asked about size M, and the language-course partner repeated a question about where the learner lived.
 
-On 2026-12-09, the same ten local text fixtures passed the automated overshoot thresholds with Gemma `12b-it-qat`. The output included useful register in the café and restaurant scenarios, a repeated residence question and a clothing-size question that sounded like the learner’s role. The direct comparison with DeepSeek V4.1 Flash is pending a configured OpenRouter key.
+On 2026-12-09, the same ten local text fixtures passed the automated overshoot thresholds with Gemma `12b-it-qat`. The output included useful register in the café and restaurant scenarios, a repeated residence question and a clothing-size question that sounded like the learner’s role. The later hosted comparison used the same automated thresholds.
+
+### OpenRouter comparison on 2026-12-31
+
+These are single runs on synthetic German dialogue. Costs are the USD amounts returned by OpenRouter, including any cache discounts. Latencies are medians in milliseconds. Routing, caching and sampling can change results. The review covered short exchanges and has no independent German-speaker assessment.
+
+| Conversation candidate | A1/A2 sessions within the retry threshold | Requests | Median turn | Total USD |
+| --- | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash 1214 | 10/10 | 21 | 854 | 0.000077 |
+| Qwen4 35B A3B | 10/10 | 22 | 509 | 0.000357 |
+| GLM 5.3 Flash | 10/10 | 21 | 1100 | 0.000508 |
+| Kimi K3.2 Flash | 10/10 | 21 | 990 | 0.004472 |
+
+The mixed fixtures in `scripts/evaluate-text.ts` measure replies without a goal plan. All four models also stayed within the retry threshold on three open A1–B1 sessions. DeepSeek handled switching from coffee to water and kept the requested pullover in focus. Qwen replied fastest but used “letztes Woche” and switched to a jacket. GLM used “Hast du … aufgestanden?” and kept coffee in the order. Kimi sometimes repeated questions and switched garments. The conversation menu recommends DeepSeek and offers Qwen for speed.
+
+| Goal candidate | Exact sets out of 25 | Extra goals | Missed goals | Median check | Total USD |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Kimi K3.2 Flash | 24 | 0 | 1 | 887 | 0.006361 |
+| Gemini 3.8 Flash | 24 | 0 | 1 | 2126 | 0.015413 |
+| GLM 5.3 Flash | 23 | 0 | 2 | 2465 | 0.000495 |
+| Qwen4 35B A3B | 22 | 3 | 0 | 523 | 0.000452 |
+| DeepSeek V4.1 Flash 1214 | 21 | 3 | 1 | 922 | 0.000341 |
+
+All 125 goal requests returned priced results without retries. Kimi and Gemini both missed the implied comparison in “Englisch und ein bisschen Italienisch.” Kimi is recommended for matching Gemini at lower cost and latency. GLM is the lowest-cost option with no extra credit in these fixtures. Use minimal reasoning for all three goal choices and disable reasoning for the conversation choices.
+
+The final DeepSeek and Kimi pairing took 921 ms per turn at the median and 2033 ms at p90 across six open turns. The 12 requests cost $0.001457 in total. All three sessions stayed within the retry threshold. Three replies exceeded the stricter vocabulary or sentence targets and one turn needed a second attempt.
+
+| Corrections and memory | Correct reports out of 6 | Median report | Completion tokens | Total USD |
+| --- | ---: | ---: | ---: | ---: |
+| DeepSeek V4.1 Flash 1214 | 6 | 2102 | 1913 | 0.000298 |
+| Kimi K3.2 Flash | 6 | 4270 | 1726 | 0.008855 |
+| Gemini 3.8 Flash | 6 | 4921 | 2541 | 0.030108 |
+| GLM 5.3 Flash | 6 | 7084 | 2637 | 0.000881 |
+| Qwen4 35B A3B | 4 | 2418 | 3126 | 0.000996 |
+
+Each model received three short dialogues with one error each (coffee article, verb position after *weil*, inversion after *dann*) and three correct controls from the same situations. A pass required the expected fixes only and a usable memory response. Memory labels were not independently scored. Qwen proposed a redundant edit, returned incomplete memory once and changed the valid “Einen Kaffee” to “Eine Kaffee”. DeepSeek gave the fastest and least expensive complete reports. Kimi and Gemini remain available for comparison. GLM was slowest on this task.
 
 ## Learning evidence in the report call
 
