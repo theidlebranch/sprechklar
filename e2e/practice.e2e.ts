@@ -1,4 +1,5 @@
 import { expect, test } from "@playwright/test";
+import manifest from "../package.json" with { type: "json" };
 import { modelOptions, recommendedModel } from "../src/lib/settings/model-options";
 import { createServer } from "node:http";
 import { z } from "zod";
@@ -152,6 +153,7 @@ test("mobile dark mode and grouped settings", async ({ page }) => {
     expect(await page.evaluate(() => document.documentElement.scrollWidth)).toBeLessThanOrEqual(360);
   }
   await page.goto("/settings");
+  await expect(page.locator("main").getByText(`Sprechklar v${manifest.version}`, { exact: true })).toBeVisible();
   await expect(page.getByLabel("API key")).toHaveAttribute("type", "password");
   await expect(page.getByLabel("Model ID", { exact: true })).toBeVisible();
   await page.getByLabel("Provider", { exact: true }).click();

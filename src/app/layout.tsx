@@ -1,3 +1,4 @@
+import manifest from "../../package.json";
 import { Telemetry } from "./telemetry";
 import { auth } from "../server/auth";
 import { googleConfigured } from "../server/beta";
@@ -28,7 +29,7 @@ export default async function RootLayout({ children }: Readonly<{ children: Reac
     <html lang="en" suppressHydrationWarning>
       <head><script dangerouslySetInnerHTML={{ __html: themeScript }} /></head>
       <body>
-        <AppHeader beta={hosted()} owner={session?.owner === true}
+        <AppHeader version={manifest.version} beta={hosted()} owner={session?.owner === true}
           name={session?.user?.name} email={session?.user?.email} />
         {children}
         {process.env.VERCEL === "1" && <Telemetry />}

@@ -1,4 +1,5 @@
 import { eq } from "drizzle-orm";
+import manifest from "../../../package.json";
 import { resolveLearnerId } from "../../server/access";
 import { profiles } from "../../server/db/schema";
 import { defaultWeeklyGoal, LearnerProfile } from "../../lib/schemas/profile";
@@ -35,6 +36,7 @@ export default async function SettingsPage() {
           {goal === null ? <p role="alert">Your weekly goal is unavailable.</p> : <WeeklySettings initial={goal} />}
         </section>
       </div>
+      <footer className="settings-help mt-5">Sprechklar v{manifest.version}</footer>
     </PageContainer>
   );
 }

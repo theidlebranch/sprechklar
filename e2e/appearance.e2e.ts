@@ -1,3 +1,4 @@
+import manifest from "../package.json" with { type: "json" };
 import { expect, test } from "@playwright/test";
 
 test("one button toggles between light and dark across screens", async ({ page }) => {
@@ -33,6 +34,11 @@ test("the browser tab uses the speech bubble", async ({ page }) => {
 test("Command+B retains a working icon rail across navigation", async ({ page }) => {
   await page.goto("/");
   const nav = page.getByRole("navigation", { name: "Main" });
+  const version = page.locator(".app-header-brand small");
+  await expect(version).toHaveText(`v${manifest.version}`);
+  await expect(version).toBeVisible();
+  expect(await version.evaluate(element => element.getBoundingClientRect().right <=
+    document.querySelector(".app-header-toggle")!.getBoundingClientRect().left)).toBe(true);
   const lessons = nav.getByRole("link", { name: "Practice" });
   await expect(lessons.locator("span")).toBeVisible();
   await expect(lessons.locator("svg")).toBeVisible();
@@ -40,6 +46,7 @@ test("Command+B retains a working icon rail across navigation", async ({ page })
   await page.keyboard.press("Control+b");
   await expect(lessons.locator("span")).toBeVisible();
   await page.keyboard.press("Meta+b");
+  await expect(version).toBeHidden();
   await expect(lessons.locator("span")).toBeHidden();
   await expect(lessons.locator("svg")).toBeVisible();
   await lessons.click();

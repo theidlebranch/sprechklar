@@ -435,6 +435,7 @@
     .app-header-inner { @apply grid grid-cols-[minmax(0,1fr)_auto] grid-rows-[auto_1fr_auto] items-start p-[14px_10px_10px] gap-y-5 gap-x-0; }
     .app-header-inner nav, .app-header-tools { @apply col-span-full flex-col items-stretch gap-0.5; }
     .app-header-tools { @apply [border-top:var(--card-border)] pt-2 m-0; }
+    .app-header-inner .app-header-brand { @apply pr-0; }
     .app-header-toggle { @apply inline-flex text-muted min-h-9; }
     .app-header[data-collapsed=true] .app-header-inner { @apply flex flex-col items-stretch gap-2; }
     .app-header[data-collapsed=true] :is(a span, .account-name, .account-trigger > svg) { @apply hidden; }

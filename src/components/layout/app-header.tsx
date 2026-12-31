@@ -50,13 +50,14 @@ function Appearance() {
 }
 
 type HeaderProps = {
+  version: string;
   beta: boolean;
   owner: boolean;
   name?: string | null;
   email?: string | null;
 };
 
-export function AppHeader({ beta, owner, name, email }: HeaderProps) {
+export function AppHeader({ version, beta, owner, name, email }: HeaderProps) {
   const displayName = name?.trim() || email?.split("@")[0] || (beta ? "Account" : "Local profile");
   const path = usePathname();
   const [preference, setPreference] = useState(false);
@@ -95,7 +96,7 @@ export function AppHeader({ beta, owner, name, email }: HeaderProps) {
             <path fill="currentColor" d="M18 2C8 2 1 8 1 17c0 5 2 9 6 12l-1 5 9-3c11 1 20-5 20-14C35 8 28 2 18 2Z" />
             <path d="M10 15v4m5-9v14m6-12v10m5-7v4" stroke="var(--on-accent)" strokeWidth="2.6" strokeLinecap="round" />
           </svg>
-          <span>Sprechklar</span>
+          <span>Sprechklar <small className="text-muted text-[11px] font-medium tracking-normal">v{version}</small></span>
         </Link>
         <button type="button" className="app-header-toggle hidden border-0 p-2" aria-label={label} aria-expanded={!collapsed}
           aria-keyshortcuts="Meta+b" title={`${label} (⌘B)`} onClick={() => toggle()}>

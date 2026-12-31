@@ -2,6 +2,8 @@
 
 Practise German with 24 chapters each at A1, A2 and B1 or an open A1–B1 conversation. The [grammar catalogue](docs/grammar-practice.md) offers 72 topics with two situations each. Save custom setups in My conversations and revisit related reports in Progress. Postgres stores learner profiles, sessions and turns.
 
+The sidebar and Settings show the release version from `package.json`. Bump its `version` field manually when preparing a release.
+
 ## Google sign-in
 
 Follow the [setup guide](docs/private-beta.md) for the five local variables and the additional Varlock key required on Vercel. Google sign-in is the default. To use the original single profile and local model without login, explicitly set `APP_MODE=local` on your private machine.
