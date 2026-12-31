@@ -1,0 +1,1 @@
+ALTER TABLE "model_settings" ADD COLUMN "report_model" text;
